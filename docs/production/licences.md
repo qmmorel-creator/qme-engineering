@@ -95,7 +95,8 @@ livraison (correctif, évolution) ajoute une ligne de version.
 
 | Date | Produit | Annonce | Destinataires externes | Suite |
 |---|---|---|---|---|
-| 28/11/2026 | PGS « Suivi culturel » (#357, en ligne le 28/11) | textes validés par Quentin (`annonce-suivi-culturel.md`) | **0** | aucun envoi, aucun développement de `/api/compte/annonce` |
+| 28/11/2026 | PGS « Suivi culturel » (#357, en ligne le 28/11) | textes validés par Quentin (`annonce-suivi-culturel.md`) | 0 au premier comptage ; 1 (Floriane) sur ordre de Quentin | envoyé le 28/11 à 15 h 48 (voir plus bas) |
+| 28/11/2026 | HBT « Habitudes » (#326) | modèle de `annonce-mises-a-jour.md` | 1 (Floriane) | envoyé le 28/11 à 15 h 12, par erreur de consigne |
 
 Recomptage du 28/11/2026, après la mise en ligne de #357 : acheteurs PGS 0 et acheteurs PET 0 (Gumroad `list_sales` et
 achats du site) ; testeurs du template lecture inscrits aux nouveautés 0 (un seul essai lecture, sans la case cochée) ;
@@ -120,6 +121,29 @@ Ordre de Quentin du 28/11 (via le GOD) : informer les acheteurs et les testeurs,
 
 Envoi : 1 message mis en file OVH le 28/11 à 15 h 11 (campagne `info-maj-habitudes-2026-11`), modèle « acheteurs » de `annonce-mises-a-jour.md`. **Envoyé le 28/11/2026 à 15 h 12 (Paris), 1 envoi, 0 échec**, copie cachée vers Quentin ; campagne remise en pause.
 
+**Correction de Quentin du 28/11 (via le GOD)** : l'envoi Habitudes ci-dessus est parti **par erreur de consigne**
+(Quentin parlait du Suivi culturel). Rien d'autre n'est envoyé sur Habitudes.
+
+**Suivi culturel (PGS), ordre de Quentin du 28/11 (via le GOD)** : comptage complet, toutes sources concordantes :
+
+| Source | Résultat |
+|---|---|
+| Ventes Gumroad PGS et PET | 0 |
+| Achats du site PGS et PET | 0 |
+| Essais lecture, tous statuts | 1 : Floriane (en cours jusqu'au 04/12, case nouveautés non cochée) |
+| Registre des préférences, ligne PGS | 1 : Floriane (« abonné ») |
+| Serveur de données, espace PGS | 1 essai (le sien) |
+| Codes gratuits PGS | 0 |
+| **Destinataires après dédoublonnage et opposition** | **1 : Floriane, version testeur** |
+
+Version envoyée : testeur, **option b** retenue par Quentin (paragraphe d'achat et liens « Rouvrir mon essai » /
+« L'acheter » remplacés par « Les nouveautés sont déjà dans votre essai : ouvrez-le simplement, comme d'habitude. »).
+Envoi suspendu une première fois à la demande de Quentin (message retiré de la file avant son tour, campagne
+`info-maj-suivi-culturel-2026-11`, statut « écarté »), puis attente du correctif de la recherche des films (#375,
+vérifié en ligne par le GOD). Adresse : **celle rattachée à son essai** (adresse d'inscription, règle désormais générale, § 8). Opposition relue (adresse et domaine). **Envoyé le 28/11/2026 à 15 h 48 (Paris),
+campagne `info-suivi-culturel-floriane-2026-11`, 1 envoi, 0 échec**, copie cachée vers Quentin ; campagne remise en
+pause.
+
 ## 8. Information des utilisateurs après une mise à jour (règle de Quentin du 28/11/2026)
 
 **Aucune annonce automatique.** C'est Quentin qui décide, au cas par cas, qu'une mise à jour justifie d'informer les
@@ -132,8 +156,10 @@ d'envoi hebdomadaire automatique, pas de développement de `/api/compte/annonce`
    statuts), registre des préférences, codes gratuits actifs (`codes-gratuits.md`), et, si l'accès administrateur est
    disponible, les utilisateurs du serveur de données ; une personne interne qui utilise le template est une
    destinataire ;
-3. dédoublonne (acheteur et testeur : la version acheteur), relit l'opposition (adresse et domaine) et prend l'adresse
-   professionnelle des personnes de QME (CLAUDE.md) ;
+3. dédoublonne (acheteur et testeur : la version acheteur), relit l'opposition (adresse et domaine) et écrit
+   **toujours à l'adresse d'inscription** (règle de Quentin du 28/11, CLAUDE.md, PR #376) : adresse de l'achat Gumroad
+   pour un acheteur, de l'essai pour un testeur, du code pour un code gratuit ; jamais une autre adresse connue de la
+   personne, même interne ;
 4. envoie par OVH via le site : file `/api/prospection` (campagne dédiée `info-maj-<produit>-<date>`, un message par
    personne) ; le serveur ajoute la signature « Bandeau », la mention « Ne plus recevoir les informations » et la
    copie cachée vers Quentin, et relit l'opposition avant chaque envoi ;
