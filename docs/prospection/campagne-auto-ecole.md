@@ -40,3 +40,4 @@ sur-mesure. Skill : `.claude/skills/campagne-ciblee-pack/`.
 | 2026-11-27 (matin) | 18 | 0 | 0 | Point du 26/11 traité le 27/11 au matin ; 324 en file |
 | 2026-11-27 | 93 | 0 | 0 | 1 échec (CESR 20 Bastia, 11:14 Paris) : « 550 Mail quota exceeded » de la boîte OVH, comme 4 envois gîtes entre 11:06 et 12:12 ; envois normaux ensuite jusqu'à 17:58 ; aucune nouvelle réponse ; 248 en file |
 | 2026-11-28 | — | — | — | CESR 20 (Bastia), en échec le 27/11 (quota OVH), remis en file sous l'id `cesr-20-bastia-r` |
+| 2026-11-28 | 60 | 2 refus | 1 | Fronton Conduite : refus poli (réponse type envoyée par Quentin, `perdu`) ; Serrier (Jarville) : « ne plus nous démarcher » → opposition (adresse + domaine `serrier.fr`), `oppose` ; aucune erreur d'envoi ; CESR 20 toujours en file (`cesr-20-bastia-r`) ; 189 en file |

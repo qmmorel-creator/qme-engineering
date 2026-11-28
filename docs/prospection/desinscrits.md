@@ -15,3 +15,4 @@ administrateur), qui est la référence vérifiée avant tout envoi : `docs/temp
 | 2026-11-10 | Renfort Solutions (Arnas) | domaines `renfort-solutions.fr` et `renfortek.fr` ; `maxime.thevenet@rhea-solutions.fr` (en copie de la réponse) | « stop », réponse injurieuse |
 | 2026-11-24 | Agence des Mots (affiliation booktubeurs) | `contact@agencedesmots.com` | « stop » (réponse du 24/11 à 18:33, reçue dans la boîte Workspace) ; inscrite sur la liste d'opposition le jour même |
 | 2026-11-26 | Lot Ô École (Cahors), campagne auto-écoles | `contact@lotoecole.fr`, `accueil@lotoecole.fr`, domaine `lotoecole.fr` | « STOP STOP STOP » (réponse du 26/11 à 13:23) ; inscrite sur la liste d'opposition le 27/11 |
+| 2026-11-28 | Auto-moto-école Serrier (Jarville-la-Malgrange), campagne auto-écoles | `contact@serrier.fr`, domaine `serrier.fr` | « Merci de supprimer notre mail […] et de ne plus nous démarcher » ; liste d'opposition le 28/11 |
