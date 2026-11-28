@@ -1,0 +1,1094 @@
+[
+  {
+    "id": "aub-clean-troyes",
+    "nom": "Aub'Clean",
+    "ville": "Troyes",
+    "cp": "10000",
+    "departement": "10",
+    "email": "aubclean3@outlook.fr",
+    "site": "https://www.aubclean.fr",
+    "source": "https://www.aubclean.fr/contact",
+    "fait": "votre équipe de 20 à 49 collaborateurs est répartie entre Troyes et un second établissement à Romilly-sur-Seine",
+    "verifie": "2026-11-28",
+    "taille": "20 à 49 collaborateurs (page « À propos »)",
+    "note": "SARL créée le 1er août 2018 (RCS Troyes 842 381 527), capital 100 000 € ; adresse outlook affichée comme adresse de l'entreprise (webmail, non nominative) ; fait aussi des prestations pour particuliers",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Aub'Clean\"",
+        "list_qme domain=prospects query=\"aubclean\""
+      ],
+      "gmail": "in:anywhere aubclean.fr"
+    }
+  },
+  {
+    "id": "nvl-saint-jean-de-la-ruelle",
+    "nom": "NVL",
+    "ville": "Saint-Jean-de-la-Ruelle",
+    "cp": "45140",
+    "departement": "45",
+    "email": "nvl@fr-nvl.com",
+    "site": "https://www.nvl-proprete.fr",
+    "source": "https://www.nvl-proprete.fr/une-equipe/",
+    "fait": "votre équipe de 48 personnes compte 42 agents de service et assure du nettoyage récurrent depuis 2005 autour d'Orléans",
+    "verifie": "2026-11-28",
+    "taille": "48 personnes (page « Une équipe »)",
+    "note": "SIRET 752 470 518 ; adresse générique de l'accueil (les autres adresses de la page sont nominatives, non retenues) ; à la limite haute de la cible",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"NVL\"",
+        "list_qme domain=prospects query=\"fr-nvl\""
+      ],
+      "gmail": "in:anywhere fr-nvl.com"
+    }
+  },
+  {
+    "id": "agl-nettoyage-dijon",
+    "nom": "AGL Nettoyage",
+    "ville": "Dijon",
+    "cp": "21000",
+    "departement": "21",
+    "email": "agl.nettoyage@orange.fr",
+    "site": "https://agl-nettoyage-21.fr",
+    "source": "https://agl-nettoyage-21.fr/fr/page/contact",
+    "fait": "vous intervenez pour les syndics, entreprises et collectivités du secteur de Dijon, y compris en shampoing de moquettes",
+    "verifie": "2026-11-28",
+    "taille": "plus de 10 ans d'activité, capital 200 000 € (effectif non indiqué)",
+    "note": "SIRET 500 272 695 (créée vers 2007) ; adresse orange affichée comme adresse de l'entreprise ; fait aussi des particuliers",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"AGL Nettoyage\"",
+        "list_qme domain=prospects query=\"agl-nettoyage-21\""
+      ],
+      "gmail": "in:anywhere agl-nettoyage-21.fr"
+    }
+  },
+  {
+    "id": "npv-nettoyage-proprete-vesuliens-vesoul",
+    "nom": "NPV (Nettoyage & Propreté Vésuliens)",
+    "ville": "Vesoul",
+    "cp": "70000",
+    "departement": "70",
+    "email": "contact@npv70.fr",
+    "site": "https://www.npv70.fr",
+    "source": "https://www.npv70.fr/contact.html",
+    "fait": "vous entretenez locaux et copropriétés du secteur de Vesoul jusqu'à Lure, Luxeuil-les-Bains et Rioz depuis plus de 17 ans",
+    "verifie": "2026-11-28",
+    "taille": "45 salariés (compteur de la page d'accueil)",
+    "note": "60 boulevard des Alliés ; fait aussi des prestations pour particuliers",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"NPV (Nettoyage & Propreté Vésuliens)\"",
+        "list_qme domain=prospects query=\"npv70\""
+      ],
+      "gmail": "in:anywhere npv70.fr"
+    }
+  },
+  {
+    "id": "miermont-proprete-aurillac",
+    "nom": "Miermont Propreté",
+    "ville": "Aurillac",
+    "cp": "15000",
+    "departement": "15",
+    "email": "contact@miermontproprete.com",
+    "site": "https://www.miermontproprete.com",
+    "source": "https://www.miermontproprete.com/contact",
+    "fait": "votre entreprise de nettoyage est installée à Aurillac depuis 1975",
+    "verifie": "2026-11-28",
+    "taille": "50 salariés (« emploie à ce jour 50 salariés »)",
+    "note": "SARL, SIRET 483 407 532 ; à la limite haute de la cible",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Miermont Propreté\"",
+        "list_qme domain=prospects query=\"miermontproprete\""
+      ],
+      "gmail": "in:anywhere miermontproprete.com"
+    }
+  },
+  {
+    "id": "alcimo-clean-service-montauban",
+    "nom": "Alcimo Clean Service",
+    "ville": "Montauban",
+    "cp": "82000",
+    "departement": "82",
+    "email": "alcimo.cleanservice@gmail.com",
+    "site": "http://www.alcimo.fr",
+    "source": "http://www.alcimo.fr/mentions-legales/",
+    "fait": "vous entretenez copropriétés et bureaux dans le Tarn-et-Garonne et le Lot-et-Garonne, de Montech à Agen",
+    "verifie": "2026-11-28",
+    "taille": "13 à 15 collaborateurs (page d'accueil)",
+    "note": "née en 1993, reprise en 2022 par sa directrice d'agence ; RCS Montauban 402 485 171 ; gmail générique au nom de l'entreprise ; ville exacte du siège non affichée (RCS Montauban)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Alcimo Clean Service\"",
+        "list_qme domain=prospects query=\"alcimo\""
+      ],
+      "gmail": "in:anywhere alcimo.fr"
+    }
+  },
+  {
+    "id": "clean-service-24-bergerac",
+    "nom": "Clean Service 24",
+    "ville": "Bergerac",
+    "cp": "24100",
+    "departement": "24",
+    "email": "contact@cleanservice24.fr",
+    "site": "https://cleanservice24.fr",
+    "source": "https://cleanservice24.fr/contact/",
+    "fait": "votre équipe de 15 professionnels du nettoyage intervient depuis Bergerac pour les professionnels, collectivités et particuliers",
+    "verifie": "2026-11-28",
+    "taille": "équipe de 15 professionnels (page d'accueil)",
+    "note": "SARL unipersonnelle, RCS Bergerac 815 082 003 (2015) ; fait aussi des particuliers (crédit d'impôt)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Clean Service 24\"",
+        "list_qme domain=prospects query=\"cleanservice24\""
+      ],
+      "gmail": "in:anywhere cleanservice24.fr"
+    }
+  },
+  {
+    "id": "nickel-chrome-niort",
+    "nom": "Nickel Chrome",
+    "ville": "Niort",
+    "cp": "79000",
+    "departement": "79",
+    "email": "agenceniort@nickelchrome.net",
+    "site": "https://www.nickelchrome.net",
+    "source": "https://www.nickelchrome.net",
+    "fait": "vous avez deux agences, à Niort et à Royan, et un traitement EcoGum contre les chewing-gums",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SARL au capital de 64 000 €, deux agences",
+    "note": "SARL DEBORY, SIRET 530 462 175 (2011) ; adresse d'agence (Niort) ; actualités du site anciennes (2020), à vérifier",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Nickel Chrome\"",
+        "list_qme domain=prospects query=\"nickelchrome\""
+      ],
+      "gmail": "in:anywhere nickelchrome.net"
+    }
+  },
+  {
+    "id": "rg-proprete-services-brive-la-gaillarde",
+    "nom": "RG Propreté & Services",
+    "ville": "Brive-la-Gaillarde",
+    "cp": "19100",
+    "departement": "19",
+    "email": "direction@rgproprete.fr",
+    "site": "https://rg-proprete-brive.fr",
+    "source": "https://rg-proprete-brive.fr/contact/",
+    "fait": "vous intervenez dans toute la Corrèze, de Brive à Tulle, Ussel et Uzerche, avec la certification FEP",
+    "verifie": "2026-11-28",
+    "taille": "45 collaborateurs au 1er décembre 2025 (page d'accueil ; un autre bloc indique 55)",
+    "note": "SIREN 819 119 991 (2016), capital 30 000 € ; adresse de rôle (direction@), administratif@rgproprete.fr aussi affichée ; les autres adresses de la page sont nominatives ; fait aussi des particuliers",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"RG Propreté & Services\"",
+        "list_qme domain=prospects query=\"rgproprete\""
+      ],
+      "gmail": "in:anywhere rgproprete.fr"
+    }
+  },
+  {
+    "id": "acces-nettoyage-services-la-rochelle",
+    "nom": "Accès Nettoyage Services",
+    "ville": "La Rochelle",
+    "cp": "17000",
+    "departement": "17",
+    "email": "contact@ans17.fr",
+    "site": "https://www.acces-nettoyage-services.fr",
+    "source": "https://www.acces-nettoyage-services.fr",
+    "fait": "vous nettoyez les vitrages en grande hauteur depuis le sol, avec un système à eau pure et une perche de 15 m",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; créée en 2002, intervient dans toute la Charente-Maritime",
+    "note": "SIRET 443 355 730 ; volet particuliers séparé (ansap.fr) ; site peu mis à jour (articles de 2021)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Accès Nettoyage Services\"",
+        "list_qme domain=prospects query=\"ans17\""
+      ],
+      "gmail": "in:anywhere ans17.fr"
+    }
+  },
+  {
+    "id": "npp-entretien-limonest",
+    "nom": "NPP Entretien",
+    "ville": "Limonest",
+    "cp": "69760",
+    "departement": "69",
+    "email": "contact@nppentretien.com",
+    "site": "https://www.npp-entretien.com",
+    "source": "https://www.npp-entretien.com/contact",
+    "fait": "vos deux agences de l'ouest lyonnais assurent l'entretien de bureaux avec une flotte de 12 véhicules et des produits biodégradables",
+    "verifie": "2026-11-28",
+    "taille": "30 salariés (page d'accueil ; une autre page indique 40 collaborateurs)",
+    "note": "SIRET 808 380 950 (2014) ; bureaux, copropriétés et industries ; Rhône déjà présent au lot 1 (1 entreprise)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"NPP Entretien\"",
+        "list_qme domain=prospects query=\"nppentretien\""
+      ],
+      "gmail": "in:anywhere nppentretien.com"
+    }
+  },
+  {
+    "id": "lac-et-montagne-nettoyage-thonon-les-bains",
+    "nom": "Lac et Montagne Nettoyage",
+    "ville": "Thonon-les-Bains",
+    "cp": "74200",
+    "departement": "74",
+    "email": "contact@lac-et-montagne.net",
+    "site": "https://www.lac-et-montagne.net",
+    "source": "https://www.lac-et-montagne.net",
+    "fait": "vos équipes passent avant 8 h sur 300 sites chaque semaine, d'Évian à Veigy-Foncenex sur la rive du Léman",
+    "verifie": "2026-11-28",
+    "taille": "30 salariés (page d'accueil)",
+    "note": "SARL créée en 2006 ; copropriétés et bureaux ; Haute-Savoie déjà présente au lot 1 (4 entreprises), à garder si le plafond s'entend par lot",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Lac et Montagne Nettoyage\"",
+        "list_qme domain=prospects query=\"lac-et-montagne\""
+      ],
+      "gmail": "in:anywhere lac-et-montagne.net"
+    }
+  },
+  {
+    "id": "cop-net-services-nice",
+    "nom": "COP NET Services",
+    "ville": "Nice",
+    "cp": "06000",
+    "departement": "06",
+    "email": "contact@copnet.fr",
+    "site": "https://www.nettoyage-cop-net.fr",
+    "source": "https://www.nettoyage-cop-net.fr/mentions-legales",
+    "fait": "vous entretenez bureaux et copropriétés à Nice depuis 1993, avec l'agrément Qualipropre",
+    "verifie": "2026-11-28",
+    "taille": "plus de 30 salariés (page d'accueil)",
+    "note": "SIRET 389 960 633 ; adresse sur copnet.fr (MX Google vérifié), site sur nettoyage-cop-net.fr ; 37 boulevard Dubouchage",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"COP NET Services\"",
+        "list_qme domain=prospects query=\"copnet\""
+      ],
+      "gmail": "in:anywhere copnet.fr"
+    }
+  },
+  {
+    "id": "nova-helios-multiservices-frepillon",
+    "nom": "Nova Hélios Multiservices",
+    "ville": "Frépillon",
+    "cp": "95740",
+    "departement": "95",
+    "email": "contact@nova-helios.com",
+    "site": "https://nettoyage-entreprise-paris.com",
+    "source": "https://nettoyage-entreprise-paris.com/mentions-legales/",
+    "fait": "vos 15 salariés comptent des laveurs de vitres et des cordistes, avec des agences à Paris 20e, Neuilly-sur-Seine et Montreuil",
+    "verifie": "2026-11-28",
+    "taille": "15 salariés (page « À propos »)",
+    "note": "SARL créée en 2011, RCS Pontoise 534 287 750 ; site sur nettoyage-entreprise-paris.com, adresse sur nova-helios.com",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Nova Hélios Multiservices\"",
+        "list_qme domain=prospects query=\"nova-helios\""
+      ],
+      "gmail": "in:anywhere nova-helios.com"
+    }
+  },
+  {
+    "id": "platinium-paris",
+    "nom": "Platinium",
+    "ville": "Paris",
+    "cp": "75004",
+    "departement": "75",
+    "email": "team@platinium.care",
+    "site": "https://platinium.care",
+    "source": "https://platinium.care/mentions-legales/",
+    "fait": "vous entretenez locaux professionnels et immeubles à Paris et en petite couronne avec vos propres produits",
+    "verifie": "2026-11-28",
+    "taille": "une vingtaine de salariés (page « Qui sommes-nous »)",
+    "note": "SIREN 829 175 884 (2017), capital 50 000 € ; adresse d'équipe générique ; site possiblement ancien",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Platinium\"",
+        "list_qme domain=prospects query=\"platinium\""
+      ],
+      "gmail": "in:anywhere platinium.care"
+    }
+  },
+  {
+    "id": "paris-nord-services-paris",
+    "nom": "Paris Nord Services",
+    "ville": "Paris",
+    "cp": "75009",
+    "departement": "75",
+    "email": "info@parisnordservices.com",
+    "site": "https://www.parisnordservices.fr",
+    "source": "https://www.parisnordservices.fr",
+    "fait": "vous assurez depuis 25 ans le nettoyage et la sortie des poubelles de plus d'une centaine d'immeubles et bureaux à Paris",
+    "verifie": "2026-11-28",
+    "taille": "une trentaine de salariés (page d'accueil)",
+    "note": "SARL, 3 rue Choron ; site sur .fr, adresse sur .com",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Paris Nord Services\"",
+        "list_qme domain=prospects query=\"parisnordservices\""
+      ],
+      "gmail": "in:anywhere parisnordservices.com"
+    }
+  },
+  {
+    "id": "espace-proprete-montpellier",
+    "nom": "Espace Propreté",
+    "ville": "Montpellier",
+    "cp": "34000",
+    "departement": "34",
+    "email": "contact@espace-proprete.com",
+    "site": "https://espace-proprete.com",
+    "source": "https://espace-proprete.com/nos-valeurs/",
+    "fait": "vous êtes une société à mission et majorez les heures supplémentaires de vos agents à 28 %",
+    "verifie": "2026-11-28",
+    "taille": "une quarantaine de spécialistes (page « Nos valeurs »)",
+    "note": "créée en 1998 ; bureaux et locaux professionnels ; Hérault déjà présent au lot 1 (4 entreprises), à garder si le plafond s'entend par lot",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Espace Propreté\"",
+        "list_qme domain=prospects query=\"espace-proprete\""
+      ],
+      "gmail": "in:anywhere espace-proprete.com"
+    }
+  },
+  {
+    "id": "pioclean-proprete-le-gond-pontouvre",
+    "nom": "Pioclean Propreté",
+    "ville": "Le Gond-Pontouvre",
+    "cp": "16160",
+    "departement": "16",
+    "email": "devis@pioclean.fr",
+    "site": "https://www.pioclean.fr",
+    "source": "https://www.pioclean.fr",
+    "fait": "votre équipe basée près d'Angoulême intervient jusqu'à Limoges, Niort, Bourges et Aurillac pour bureaux, commerces et immeubles",
+    "verifie": "2026-11-28",
+    "taille": "plus de 11 collaborateurs (page d'accueil)",
+    "note": "SAS au capital de 500 €, SIRET 912 853 249 (créée en 2022) ; adresse de devis générique ; Charente déjà présente au lot 1 (1 entreprise)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Pioclean Propreté\"",
+        "list_qme domain=prospects query=\"pioclean\""
+      ],
+      "gmail": "in:anywhere pioclean.fr"
+    }
+  },
+  {
+    "id": "ultimate-proprete-heillecourt",
+    "nom": "Ultimate Propreté",
+    "ville": "Heillecourt",
+    "cp": "54180",
+    "departement": "54",
+    "email": "lorraine@ultimateproprete.fr",
+    "site": "https://www.entreprise-nettoyage-nancy.fr",
+    "source": "https://www.entreprise-nettoyage-nancy.fr/contact/",
+    "fait": "implantés en Meurthe-et-Moselle et dans la Meuse, vous intervenez dans toute la Lorraine selon une charte qualité",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 2013 (SIREN 797 624 152), capital 7 500 €",
+    "note": "adresse d'agence (lorraine@), domaine ultimateproprete.fr (MX OVH) différent du site ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Ultimate Propreté\"",
+        "list_qme domain=prospects query=\"ultimateproprete\""
+      ],
+      "gmail": "in:anywhere ultimateproprete.fr"
+    }
+  },
+  {
+    "id": "multiclean-blainville-sur-l-eau",
+    "nom": "Multiclean",
+    "ville": "Blainville-sur-l'Eau",
+    "cp": "54360",
+    "departement": "54",
+    "email": "contact@multiclean54.fr",
+    "site": "https://www.multiclean-nettoyage-lorraine.fr",
+    "source": "https://www.multiclean-nettoyage-lorraine.fr/mentions-legales/",
+    "fait": "vous entretenez bureaux, communs de copropriété et même un centre aquatique, de Nancy à Lunéville",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SAS au capital de 40 000 €, SIREN 510 876 113 (2009)",
+    "note": "fait aussi espaces verts ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Multiclean\"",
+        "list_qme domain=prospects query=\"multiclean54\""
+      ],
+      "gmail": "in:anywhere multiclean54.fr"
+    }
+  },
+  {
+    "id": "pro-nettoyage-nancy",
+    "nom": "Pro Nettoyage",
+    "ville": "Nancy",
+    "cp": "54000",
+    "departement": "54",
+    "email": "contact@pro-nettoyage.fr",
+    "site": "https://pro-nettoyage.fr",
+    "source": "https://pro-nettoyage.fr/contactez-nous/",
+    "fait": "vous entretenez bureaux, copropriétés et établissements éducatifs sur Nancy et la région nancéienne",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SARL au capital de 100 000 €, SIRET 823 968 136 (2016)",
+    "note": "autres adresses affichées : info@pro-nettoyage.fr, pro.nettoyage54@gmail.com ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Pro Nettoyage\"",
+        "list_qme domain=prospects query=\"pro-nettoyage\""
+      ],
+      "gmail": "in:anywhere pro-nettoyage.fr"
+    }
+  },
+  {
+    "id": "panazol-nettoyage-panazol",
+    "nom": "Panazol Nettoyage",
+    "ville": "Panazol",
+    "cp": "87350",
+    "departement": "87",
+    "email": "contact@panazolnettoyage.fr",
+    "site": "https://www.panazolnettoyage.fr",
+    "source": "https://www.panazolnettoyage.fr/fr/contact",
+    "fait": "vous entretenez les locaux professionnels près de Limoges depuis 1985, les particuliers relevant d'une entité dédiée",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 1985",
+    "note": "2 rue Louis Armand ; gestion d'immeubles, sinistres, remise en état ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Panazol Nettoyage\"",
+        "list_qme domain=prospects query=\"panazolnettoyage\""
+      ],
+      "gmail": "in:anywhere panazolnettoyage.fr"
+    }
+  },
+  {
+    "id": "net-et-propre-corbie",
+    "nom": "Net et Propre",
+    "ville": "Corbie",
+    "cp": "80800",
+    "departement": "80",
+    "email": "netetpropre.nettoyage@orange.fr",
+    "site": "https://www.netetpropre.fr",
+    "source": "https://www.netetpropre.fr",
+    "fait": "votre entreprise familiale fondée à Corbie en 1992 lave les vitres à l'eau pure, à la perche et en nacelle",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SAS familiale fondée en 1992",
+    "note": "adresse orange affichée comme adresse de l'entreprise ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Net et Propre\"",
+        "list_qme domain=prospects query=\"netetpropre\""
+      ],
+      "gmail": "in:anywhere netetpropre.fr"
+    }
+  },
+  {
+    "id": "bross-nett-vichy",
+    "nom": "Bross'Nett",
+    "ville": "Vichy",
+    "cp": "03200",
+    "departement": "03",
+    "email": "contact@brossnett.fr",
+    "site": "https://www.brossnett.fr",
+    "source": "https://www.brossnett.fr",
+    "fait": "vous traitez bureaux et copropriétés autour de Vichy depuis plus de 20 ans, jusqu'au nettoyage des fientes de pigeon",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; « équipe fidèle », plus de 20 ans d'activité",
+    "note": "entreprise familiale reprise en 2021 ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Bross'Nett\"",
+        "list_qme domain=prospects query=\"brossnett\""
+      ],
+      "gmail": "in:anywhere brossnett.fr"
+    }
+  },
+  {
+    "id": "netwin-rungis",
+    "nom": "Netwin",
+    "ville": "Rungis",
+    "cp": "94150",
+    "departement": "94",
+    "email": "contact@netwin94.com",
+    "site": "https://www.netwin94.com",
+    "source": "https://www.netwin94.com/mentions-legales",
+    "fait": "vous travaillez au MIN de Rungis depuis 1995, y compris en chambres froides, avec une équipe salariée",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; près de 30 ans d'activité",
+    "note": "bureaux, copropriétés, entrepôts ; fait aussi des particuliers ; Val-de-Marne déjà au lot 1 (1) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Netwin\"",
+        "list_qme domain=prospects query=\"netwin94\""
+      ],
+      "gmail": "in:anywhere netwin94.com"
+    }
+  },
+  {
+    "id": "marie-eugenie-marseille",
+    "nom": "Marie Eugénie",
+    "ville": "Marseille",
+    "cp": "13004",
+    "departement": "13",
+    "email": "contact@marie-eugenie.fr",
+    "site": "https://www.marie-eugenie.fr",
+    "source": "https://www.marie-eugenie.fr/fr/contact.htm",
+    "fait": "vos salariés ont 22 ans d'ancienneté moyenne et vous intervenez uniquement à Marseille depuis 1975",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; 15 % d'encadrants, 6 % d'apprentis",
+    "note": "PME familiale ; taille pouvant dépasser 50 (à vérifier) ; 1 rue Raspail",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Marie Eugénie\"",
+        "list_qme domain=prospects query=\"marie-eugenie\""
+      ],
+      "gmail": "in:anywhere marie-eugenie.fr"
+    }
+  },
+  {
+    "id": "la-retheloise-nettoyage-coucy",
+    "nom": "La Rethéloise Nettoyage",
+    "ville": "Coucy",
+    "cp": "08300",
+    "departement": "08",
+    "email": "laretheloise.nettoyage@wanadoo.fr",
+    "site": "https://retheloise-nettoyage.fr",
+    "source": "https://retheloise-nettoyage.fr/contact",
+    "fait": "depuis 1978, vous assurez nettoyage et déblaiement autour de Rethel, avec aussi des travaux de toiture",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 1978 (SIRET 312 384 027)",
+    "note": "multiservice (nettoyage, déblaiement, toiture) ; adresse wanadoo affichée comme adresse de l'entreprise ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"La Rethéloise Nettoyage\"",
+        "list_qme domain=prospects query=\"retheloise-nettoyage\""
+      ],
+      "gmail": "in:anywhere retheloise-nettoyage.fr"
+    }
+  },
+  {
+    "id": "beaune-net-beaune",
+    "nom": "Beaune Net",
+    "ville": "Beaune",
+    "cp": "21200",
+    "departement": "21",
+    "email": "beaune.net.proprete@gmail.com",
+    "site": "https://www.beaune-net.fr",
+    "source": "https://www.beaune-net.fr/contact/",
+    "fait": "membre de la FEP Grand Est, vous intervenez depuis 1980 dans un rayon de 40 km autour de Beaune",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 1980 (SIRET 443 143 011)",
+    "note": "gmail générique au nom de l'entreprise (l'autre adresse affichée est nominative, non retenue) ; syndics et copropriétés ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Beaune Net\"",
+        "list_qme domain=prospects query=\"beaune-net\""
+      ],
+      "gmail": "in:anywhere beaune-net.fr"
+    }
+  },
+  {
+    "id": "hestia-proprete-beaune",
+    "nom": "Hestia Propreté",
+    "ville": "Beaune",
+    "cp": "21200",
+    "departement": "21",
+    "email": "contact@hestia-proprete.fr",
+    "site": "https://www.hestia-proprete.fr",
+    "source": "https://www.hestia-proprete.fr/contact/",
+    "fait": "installée à Beaune depuis 2015, vous associez entretien des locaux et lutte contre les nuisibles, jusqu'à Dijon",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SARL fondée en 2015 (SIRET 812 860 559)",
+    "note": "tertiaire, espaces communs et copropriétés ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Hestia Propreté\"",
+        "list_qme domain=prospects query=\"hestia-proprete\""
+      ],
+      "gmail": "in:anywhere hestia-proprete.fr"
+    }
+  },
+  {
+    "id": "net-hygiene-services-beaune",
+    "nom": "Net Hygiène Services",
+    "ville": "Beaune",
+    "cp": "21200",
+    "departement": "21",
+    "email": "contact@net-hygiene-services.fr",
+    "site": "https://www.net-hygiene-services.fr",
+    "source": "https://www.net-hygiene-services.fr/contact",
+    "fait": "vous nettoyez bureaux et bardages autour de Beaune en respectant les normes HACCP, depuis plus de 15 ans",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; plus de 15 ans d'expérience",
+    "note": "26 rue du Faubourg Madeleine ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Net Hygiène Services\"",
+        "list_qme domain=prospects query=\"net-hygiene-services\""
+      ],
+      "gmail": "in:anywhere net-hygiene-services.fr"
+    }
+  },
+  {
+    "id": "talian-proprete-miramont-de-guyenne",
+    "nom": "Talian Propreté",
+    "ville": "Miramont-de-Guyenne",
+    "cp": "47800",
+    "departement": "47",
+    "email": "contact@talian-proprete.com",
+    "site": "https://www.talian-proprete.com",
+    "source": "https://www.talian-proprete.com",
+    "fait": "qualifiée Qualipropre, votre équipe nettoie bureaux, usines et parties communes et assure aussi l'enlèvement d'encombrants",
+    "verifie": "2026-11-28",
+    "taille": "47 collaborateurs (page d'accueil)",
+    "note": "SIRET 828 460 113 (RCS Agen, 2017) ; l'autre adresse affichée est nominative (non retenue) ; à la limite haute de la cible",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Talian Propreté\"",
+        "list_qme domain=prospects query=\"talian-proprete\""
+      ],
+      "gmail": "in:anywhere talian-proprete.com"
+    }
+  },
+  {
+    "id": "marti-clean-cugnaux",
+    "nom": "Marti-Clean",
+    "ville": "Cugnaux",
+    "cp": "31270",
+    "departement": "31",
+    "email": "contact@marti-clean.fr",
+    "site": "https://marti-clean.fr",
+    "source": "https://marti-clean.fr/contact.html",
+    "fait": "votre équipe de plus de 30 collaborateurs intervient dans toute la région toulousaine depuis plus de 20 ans",
+    "verifie": "2026-11-28",
+    "taille": "plus de 30 collaborateurs (page d'accueil)",
+    "note": "SARL, SIRET 800 674 830 ; entreprise familiale ; Haute-Garonne déjà au lot 1 (3 entreprises)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Marti-Clean\"",
+        "list_qme domain=prospects query=\"marti-clean\""
+      ],
+      "gmail": "in:anywhere marti-clean.fr"
+    }
+  },
+  {
+    "id": "nett-plus-paris",
+    "nom": "Nett Plus",
+    "ville": "Paris",
+    "cp": "75015",
+    "departement": "75",
+    "email": "contact@nettplusparis.fr",
+    "site": "https://nettplusparis.fr",
+    "source": "https://nettplusparis.fr/mentions-legales/",
+    "fait": "votre entreprise familiale entretient des immeubles à Paris depuis plus de 30 ans, jusqu'à la distribution du courrier",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SARL, SIRET 440 456 960",
+    "note": "copropriétés uniquement (syndics) ; siège chez SDM, 75 rue de Lourmel ; autre adresse affichée nettplus@aol.com ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Nett Plus\"",
+        "list_qme domain=prospects query=\"nettplusparis\""
+      ],
+      "gmail": "in:anywhere nettplusparis.fr"
+    }
+  },
+  {
+    "id": "oxynet-wasquehal",
+    "nom": "Oxynet",
+    "ville": "Wasquehal",
+    "cp": "59290",
+    "departement": "59",
+    "email": "contact@oxynet.fr",
+    "site": "https://www.oxynet.fr",
+    "source": "https://www.oxynet.fr/contact",
+    "fait": "créée en 2016, votre entreprise entretient bureaux, immeubles et copropriétés de la métropole lilloise",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; « grande équipe d'agents d'entretien »",
+    "note": "adresse de contact affichée à Lille (679 avenue de la République) ; fait aussi des particuliers ; Nord déjà au lot 1 (4 entreprises) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Oxynet\"",
+        "list_qme domain=prospects query=\"oxynet\""
+      ],
+      "gmail": "in:anywhere oxynet.fr"
+    }
+  },
+  {
+    "id": "snns-societe-nouvelle-de-nettoyage-et-de-service-poitiers",
+    "nom": "SNNS (Société Nouvelle de Nettoyage et de Service)",
+    "ville": "Poitiers",
+    "cp": "86000",
+    "departement": "86",
+    "email": "contact@sarl-snns.fr",
+    "site": "https://poitiers-nettoyage.com",
+    "source": "https://poitiers-nettoyage.com/contact/",
+    "fait": "vous travaillez avec plus de 15 agences immobilières de l'hyper-centre de Poitiers pour l'entretien des parties communes",
+    "verifie": "2026-11-28",
+    "taille": "une vingtaine de personnes (page « L'entreprise »)",
+    "note": "créée en 1996, structure familiale ; retenir l'adresse .fr de la page Contact (MX vérifié ; la variante sarl-snns.com de l'accueil n'a pas de MX) ; fait aussi espaces verts et petit bricolage ; code postal exact non relevé",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"SNNS (Société Nouvelle de Nettoyage et de Service)\"",
+        "list_qme domain=prospects query=\"sarl-snns\""
+      ],
+      "gmail": "in:anywhere sarl-snns.fr"
+    }
+  },
+  {
+    "id": "net-service-saint-benoit",
+    "nom": "Net Service",
+    "ville": "Saint-Benoît",
+    "cp": "86280",
+    "departement": "86",
+    "email": "net.service@net-service86.fr",
+    "site": "https://net-service86.fr",
+    "source": "https://net-service86.fr/fr/page/contact",
+    "fait": "votre entreprise familiale de Saint-Benoît nettoie bureaux, parties communes et même panneaux photovoltaïques depuis plus de 35 ans",
+    "verifie": "2026-11-28",
+    "taille": "35 collaborateurs (page d'accueil)",
+    "note": "144 avenue des Hauts de la Chaume ; fait aussi des particuliers",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Net Service\"",
+        "list_qme domain=prospects query=\"net-service86\""
+      ],
+      "gmail": "in:anywhere net-service86.fr"
+    }
+  },
+  {
+    "id": "somap-nettoyage-mont-de-marsan",
+    "nom": "SOMAP Nettoyage",
+    "ville": "Mont-de-Marsan",
+    "cp": "40000",
+    "departement": "40",
+    "email": "secretariat@somap-nettoyage.fr",
+    "site": "https://www.somap-nettoyage-mdm.fr",
+    "source": "https://www.somap-nettoyage-mdm.fr/contact",
+    "fait": "créée en 1996 par un groupement de professionnels pour les syndics montois, votre société fait aussi le ramonage",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; créée en 1996",
+    "note": "adresse de secrétariat (rôle, non nominative) ; fait aussi des services à la personne ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"SOMAP Nettoyage\"",
+        "list_qme domain=prospects query=\"somap-nettoyage\""
+      ],
+      "gmail": "in:anywhere somap-nettoyage.fr"
+    }
+  },
+  {
+    "id": "ctoutnett-angers",
+    "nom": "Ctoutnett",
+    "ville": "Angers",
+    "cp": "49000",
+    "departement": "49",
+    "email": "contact@ctoutnett.fr",
+    "site": "https://ctoutnett.fr",
+    "source": "https://ctoutnett.fr/contact",
+    "fait": "vous entretenez cages d'escaliers, ascenseurs et vitres des copropriétés, avec un encadrement et un contrôle de chaque collaborateur",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SIRET 478 420 797 (2004)",
+    "note": "36 boulevard Yvonne Poirel ; copropriétés et entreprises ; Maine-et-Loire déjà au lot 1 (2) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Ctoutnett\"",
+        "list_qme domain=prospects query=\"ctoutnett\""
+      ],
+      "gmail": "in:anywhere ctoutnett.fr"
+    }
+  },
+  {
+    "id": "as-net-service-cholet",
+    "nom": "AS Net Service",
+    "ville": "Cholet",
+    "cp": "49300",
+    "departement": "49",
+    "email": "contact@asnetservice.com",
+    "site": "https://www.asnetservice.com",
+    "source": "https://www.asnetservice.com/contact/",
+    "fait": "implantée depuis 2007 à Cholet, Clisson et Angers, vous assurez aussi les vitreries en hauteur et les panneaux photovoltaïques",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; trois implantations (Cholet, Clisson, Angers)",
+    "note": "SIRET 500 882 857 ; volet particuliers dans une structure distincte (As Domicile Service, agrément SAP) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"AS Net Service\"",
+        "list_qme domain=prospects query=\"asnetservice\""
+      ],
+      "gmail": "in:anywhere asnetservice.com"
+    }
+  },
+  {
+    "id": "soleil-cormontreuil",
+    "nom": "Soleil +",
+    "ville": "Cormontreuil",
+    "cp": "51350",
+    "departement": "51",
+    "email": "contact@soleil-plus-nettoyage-reims.fr",
+    "site": "https://www.soleil-plus-nettoyage-reims.fr",
+    "source": "https://www.soleil-plus-nettoyage-reims.fr/mentions.php",
+    "fait": "entreprise familiale depuis 2002, vous mettez vos agents d'entretien au service des locaux professionnels de Reims, Épernay et Châlons",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 2002 (SIRET 489 296 749)",
+    "note": "39 rue des Blancs Monts ; Marne déjà au lot 1 (2) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Soleil +\"",
+        "list_qme domain=prospects query=\"soleil-plus-nettoyage-reims\""
+      ],
+      "gmail": "in:anywhere soleil-plus-nettoyage-reims.fr"
+    }
+  },
+  {
+    "id": "az-nettoyage-saint-brice-courcelles",
+    "nom": "AZ Nettoyage",
+    "ville": "Saint-Brice-Courcelles",
+    "cp": "51370",
+    "departement": "51",
+    "email": "contact.aznettoyage@orange.fr",
+    "site": "https://az-nettoyage-51.fr",
+    "source": "https://az-nettoyage-51.fr/mentions-legales",
+    "fait": "installée à Saint-Brice-Courcelles, votre entreprise familiale entretient immeubles et bureaux autour de Reims depuis plus de 30 ans",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; plus de 300 clients, SAS au capital de 50 000 €",
+    "note": "SIREN 881 413 744 (structure actuelle immatriculée en 2020, activité plus ancienne) ; adresse orange affichée comme adresse de l'entreprise (l'autre est nominative, non retenue) ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"AZ Nettoyage\"",
+        "list_qme domain=prospects query=\"az-nettoyage-51\""
+      ],
+      "gmail": "in:anywhere az-nettoyage-51.fr"
+    }
+  },
+  {
+    "id": "tassi-net-tours",
+    "nom": "Tassi Net",
+    "ville": "Tours",
+    "cp": "37100",
+    "departement": "37",
+    "email": "contact@tassi-net.fr",
+    "site": "https://www.tassi-net.fr",
+    "source": "https://www.tassi-net.fr/fr/contact-societe-de-nettoyage",
+    "fait": "vos agents d'entretien et laveurs de vitres interviennent à Tours pour les syndics, entreprises et collectivités",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; SIREN 818 626 798 (2016)",
+    "note": "56 rue de Suède ; fait aussi du ménage chez les particuliers ; Indre-et-Loire déjà au lot 1 (2) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Tassi Net\"",
+        "list_qme domain=prospects query=\"tassi-net\""
+      ],
+      "gmail": "in:anywhere tassi-net.fr"
+    }
+  },
+  {
+    "id": "ngt-proprete-marseille",
+    "nom": "NGT Propreté",
+    "ville": "Marseille",
+    "cp": "13000",
+    "departement": "13",
+    "email": "nettoyage@ngt-proprete.fr",
+    "site": "https://www.ngt-proprete.fr",
+    "source": "https://www.ngt-proprete.fr/à-propos",
+    "fait": "implantée à Marseille depuis 2000, vous entretenez bureaux et établissements médicaux jusqu'à Aubagne, Aix et Martigues",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 2000",
+    "note": "adresse générique (nettoyage@) ; fait aussi des particuliers ; code postal exact non relevé ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"NGT Propreté\"",
+        "list_qme domain=prospects query=\"ngt-proprete\""
+      ],
+      "gmail": "in:anywhere ngt-proprete.fr"
+    }
+  },
+  {
+    "id": "prestige-service-aubagne",
+    "nom": "Prestige Service",
+    "ville": "Aubagne",
+    "cp": "13400",
+    "departement": "13",
+    "email": "contact@prestige-service.fr",
+    "site": "https://www.prestige-service.fr",
+    "source": "https://www.prestige-service.fr/contact",
+    "fait": "votre entreprise familiale d'Aubagne, créée en 2016, nettoie aussi les vitreries en hauteur dans les Bouches-du-Rhône et le Var",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 2016",
+    "note": "fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Prestige Service\"",
+        "list_qme domain=prospects query=\"prestige-service\""
+      ],
+      "gmail": "in:anywhere prestige-service.fr"
+    }
+  },
+  {
+    "id": "plus-de-services-aux-pros-cugnaux",
+    "nom": "Plus de Services aux Pros",
+    "ville": "Cugnaux",
+    "cp": "31270",
+    "departement": "31",
+    "email": "contact@plusdeservices-auxpros.fr",
+    "site": "https://plusdeservices-auxpros.fr",
+    "source": "https://plusdeservices-auxpros.fr/contact",
+    "fait": "votre entreprise familiale de Cugnaux accompagne les professionnels de l'agglomération toulousaine depuis plus de dix ans",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; plus de dix ans d'activité",
+    "note": "B2B ; même commune que Marti-Clean (vérifier qu'il ne s'agit pas de la même structure) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Plus de Services aux Pros\"",
+        "list_qme domain=prospects query=\"plusdeservices-auxpros\""
+      ],
+      "gmail": "in:anywhere plusdeservices-auxpros.fr"
+    }
+  },
+  {
+    "id": "entretien-auxerrois-auxerre",
+    "nom": "Entretien Auxerrois",
+    "ville": "Auxerre",
+    "cp": "89000",
+    "departement": "89",
+    "email": "entretienauxerrois@gmail.com",
+    "site": "https://entretien-auxerrois.fr",
+    "source": "https://entretien-auxerrois.fr",
+    "fait": "vous intervenez à Auxerre depuis 1999 pour les syndics, entreprises et administrations, du lundi au dimanche de 8 h à 19 h",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; « agents qualifiés »",
+    "note": "gmail générique au nom de l'entreprise ; adresse postale non affichée ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Entretien Auxerrois\"",
+        "list_qme domain=prospects query=\"entretien-auxerrois\""
+      ],
+      "gmail": "in:anywhere entretien-auxerrois.fr"
+    }
+  },
+  {
+    "id": "transparence-nettoyage-saint-maurice-de-gourdans",
+    "nom": "Transparence Nettoyage",
+    "ville": "Saint-Maurice-de-Gourdans",
+    "cp": "01800",
+    "departement": "01",
+    "email": "transparence.net@wanadoo.fr",
+    "site": "https://www.transparence-nettoyage.com",
+    "source": "https://www.transparence-nettoyage.com/nettoyage-de-copropriete.html",
+    "fait": "depuis votre création en 1993, vous entretenez parties communes de copropriétés et vitres depuis Saint-Maurice-de-Gourdans",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 1993 (SIRET 390 757 011)",
+    "note": "adresse wanadoo affichée comme adresse de l'entreprise ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Transparence Nettoyage\"",
+        "list_qme domain=prospects query=\"transparence-nettoyage\""
+      ],
+      "gmail": "in:anywhere transparence-nettoyage.com"
+    }
+  },
+  {
+    "id": "aixel-nettoyage-le-bourget-du-lac",
+    "nom": "AIXEL Nettoyage",
+    "ville": "Le Bourget-du-Lac",
+    "cp": "73370",
+    "departement": "73",
+    "email": "aixelnettoyage@gmail.com",
+    "site": "https://www.aixelnettoyage.com",
+    "source": "https://www.aixelnettoyage.com/contact-aixelnettoyage",
+    "fait": "votre équipe d'une douzaine de collaborateurs entretient bureaux et copropriétés d'Aix-les-Bains à Chambéry",
+    "verifie": "2026-11-28",
+    "taille": "une douzaine de collaborateurs (page d'accueil)",
+    "note": "gmail générique au nom de l'entreprise ; date de création non relevée sur le site (site Wix), à vérifier ; Savoie déjà au lot 1 (2)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"AIXEL Nettoyage\"",
+        "list_qme domain=prospects query=\"aixelnettoyage\""
+      ],
+      "gmail": "in:anywhere aixelnettoyage.com"
+    }
+  },
+  {
+    "id": "net-services-la-motte-servolex",
+    "nom": "Net'Services",
+    "ville": "La Motte-Servolex",
+    "cp": "73290",
+    "departement": "73",
+    "email": "contact@net-services.fr",
+    "site": "https://net-services.fr",
+    "source": "https://net-services.fr/contact-devis/",
+    "fait": "depuis 1999, vous entretenez entreprises, copropriétés et cabinets de La Motte-Servolex, Chambéry et Aix-les-Bains",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 1999",
+    "note": "75 rue de la Petite Eau ; fait aussi lavage de vitres pour particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Net'Services\"",
+        "list_qme domain=prospects query=\"net-services\""
+      ],
+      "gmail": "in:anywhere net-services.fr"
+    }
+  },
+  {
+    "id": "eclanet-saint-nazaire",
+    "nom": "Éclanet",
+    "ville": "Saint-Nazaire",
+    "cp": "44600",
+    "departement": "44",
+    "email": "contact@eclanet.com",
+    "site": "https://eclanet.com",
+    "source": "https://eclanet.com/mentions-legales/",
+    "fait": "implantée à Saint-Nazaire depuis 1976, vous intervenez sous 48 h dans tout le bassin nazairien, y compris en milieu médical",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; active depuis 1976",
+    "note": "bureaux, copropriétés, santé ; Loire-Atlantique déjà au lot 1 (2) ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Éclanet\"",
+        "list_qme domain=prospects query=\"eclanet\""
+      ],
+      "gmail": "in:anywhere eclanet.com"
+    }
+  },
+  {
+    "id": "abc-nettoyage-la-baule-escoublac",
+    "nom": "ABC Nettoyage",
+    "ville": "La Baule-Escoublac",
+    "cp": "44500",
+    "departement": "44",
+    "email": "abcnettoyagelabaule@gmail.com",
+    "site": "https://abc-nettoyage.fr",
+    "source": "https://abc-nettoyage.fr/mentions-legales",
+    "fait": "depuis 1989, vous intervenez à La Baule, Saint-Nazaire, Guérande et dans toute la presqu'île guérandaise",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; plus de 35 ans d'activité",
+    "note": "gmail générique au nom de l'entreprise ; fait aussi des particuliers ; taille à confirmer",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"ABC Nettoyage\"",
+        "list_qme domain=prospects query=\"abc-nettoyage\""
+      ],
+      "gmail": "in:anywhere abc-nettoyage.fr"
+    }
+  },
+  {
+    "id": "jfh-nettoyage-brest",
+    "nom": "JFH Nettoyage",
+    "ville": "Brest",
+    "cp": "29200",
+    "departement": "29",
+    "email": "jfhnettoyage@gmail.com",
+    "site": "https://jfhnettoyage.fr",
+    "source": "https://jfhnettoyage.fr/contact",
+    "fait": "vous intervenez dans un rayon de 25 km autour de Brest Métropole avec des produits certifiés Ecolabel",
+    "verifie": "2026-11-28",
+    "taille": "effectif non indiqué ; « entreprise à taille humaine », 30 ans d'expérience revendiqués",
+    "note": "gmail générique au nom de l'entreprise ; locaux professionnels ; taille à confirmer (risque de petite structure)",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"JFH Nettoyage\"",
+        "list_qme domain=prospects query=\"jfhnettoyage\""
+      ],
+      "gmail": "in:anywhere jfhnettoyage.fr"
+    }
+  }
+]

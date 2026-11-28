@@ -60,6 +60,7 @@ Bande « Mode démo » masquée, fenêtre d'accueil fermée. Les démos sont des
 | Lot | Fichier | Adresses | Contrôles (27/11/2026) |
 |---|---|---|---|
 | 1 | `docs/prospection/lots/proprete-lot1.json` (écartés : `proprete-lot1-ecartes.md`) | 96, 56 départements (49 nord, 47 sud) ; 19 webmails affichés sur le site de l'entreprise | 100 sourcées → 1 écartée à la relecture (taille) ; `doublons --campagne proprete` : 0 écarté ; Nexora par nom : 3 écartés (vague 31) ; Nexora par radical du domaine : 0 ; Gmail, une requête par domaine entre guillemets, témoins `melko-nettoyage.fr` (trouvé) et domaine inventé (rien) : 3 écartés (les mêmes) ; désinscrits : 0 ; opposition (API) : 0 |
+| 2 | `docs/prospection/lots/proprete-lot2.json` (écartés : `proprete-lot2-ecartes.md`) | 52 (20 avec effectif affiché, 32 « taille à confirmer ») ; départements absents du lot 1 et grandes villes | ~230 examinées ; `doublons --campagne proprete` (référence 2 968 adresses) : 0 ; Nexora par nom : 0 ; Nexora par radical et par adresse : 0 ; Gmail, une requête par domaine, témoins conformes : 0 ; désinscrits : 0 ; opposition : 0. Cugnaux : Marti-Clean et Plus de Services aux Pros distinctes (adresse, téléphone, hébergement ; SIRET de la seconde non publié). Éclanet Saint-Nazaire : aucun lien trouvé avec Candor (l'Eclanet rachetée est celle de Dieppe). Mis en file le 28/11 au soir |
 
 À surveiller dans le lot 1 : taille incertaine ou faible (Solhygie, Allo Services, Ann'Net, DRT Propreté, Aquitaine
 Nettoyage, Clair & Net, ABC Propreté, ECOCLEAN 07, SouaClean, Éclat Vitres Services, Propreté Mosellane, MS PRO',
@@ -79,3 +80,4 @@ Grésy-sur-Aix. Effectifs non recoupés avec l'annuaire des entreprises (inacces
 |---|---|---|---|---|
 | 2026-11-27 | 0 | 0 | 0 | Page, captures, modèle de mail, concept Nexora `cpt-proprete` (brouillon), PR #333 (aperçu contrôlé), brouillon Gmail de validation ; lot 1 : 96 adresses contrôlées ; campagne non créée sur le serveur, rien en file ; en attente de validation |
 | 2026-11-28 | 13 | 0 | 0 | Feu vert de Quentin (« go 8 campagnes »), PR #333 fusionnée (84aab67), page en production ; campagne créée, 96 mails en file, 96 fiches Nexora ; pause levée par la session Audit à 13:04. Envois de 13:18 à 16:56, aucune erreur ; 13 fiches passées à « contacte », relance au 05/12. Aucune réponse ni rejet dans Gmail (copies cachées OVH absentes de la boîte Gmail, toutes campagnes). File : 83 ; sourcing du lot 2 lancé |
+| 2026-11-28 (soir) | — | — | — | Lot 2 : 52 adresses contrôlées et mises en file (135 en file) ; 52 fiches Nexora (lot 2) |
