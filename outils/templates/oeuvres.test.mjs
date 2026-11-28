@@ -82,6 +82,52 @@ test('films : « Intouchables » trouvé sur Wikidata (titre français, année, 
   assert.match(appels[0].requete, /hint:optimizer "None"/, 'recherche avant filtre (sinon plus de 10 s)');
 });
 
+test('films et séries : requête de secours si Wikidata tarde, résultat partiel non gardé, Server-Timing', async () => {
+  // Anomalie du 28/11/2026 : depuis Netlify, la requête complète dépasse parfois 5 s pour les mots courts et courants
+  // (« Dark », « Alien ») et la recherche répondait « indisponible ». Ici, la requête complète ne répond jamais (jusqu'à
+  // son annulation) ; la requête de secours (recherche par libellé seule) répond aussitôt.
+  const AVATAR = { o: `${ENTITE}Q24871`, titreMul: 'Avatar', annee: 2009, createurs: 'James Cameron', liens: 122, ordre: 101 };
+  const lent = () => {
+    const appels = [];
+    const f = (url, init = {}) => {
+      const requete = new URLSearchParams(init.body).get('query');
+      const complete = requete.includes('wikibase:api "Search"');
+      appels.push(complete ? 'complete' : 'secours');
+      if (!complete) return Promise.resolve(sparqlRep([AVATAR]));
+      return new Promise((_, rejeter) => init.signal.addEventListener('abort', () => rejeter(new Error('annulée'))));
+    };
+    return { f, appels };
+  };
+  const st = memoire();
+  const { f, appels } = lent();
+  const d = Date.now();
+  const x = await traiterOeuvres(req('recherche?media=film&q=Avatar'), { secret: SECRET, stockage: st, fetchImpl: f, relaisWikidata: 50 });
+  const corps = await x.json();
+  assert.ok(Date.now() - d < 1500, `réponse en ${Date.now() - d} ms (attendu : relais 50 ms, pas le délai de 7 s)`);
+  assert.equal(corps.indisponible, undefined);
+  assert.equal(corps.resultats[0]?.annee, 2009);
+  assert.deepEqual(appels, ['complete', 'secours']);
+  assert.ok(![...st.m.keys()].some((k) => k.startsWith(`q${VERSION_CACHE}/film/`)), 'résultat partiel non gardé en cache');
+  assert.ok([...st.m.keys()].some((k) => k.startsWith(`vu${VERSION_CACHE}/film/wd/`)), 'fiche lue mémorisée (ajout possible)');
+  assert.match(x.headers.get('server-timing') || '', /source;dur=\d+.*partiel;dur=1.*total;dur=\d+/);
+
+  // Requête complète rapide : pas de secours, résultat gardé en cache.
+  const st2 = memoire();
+  const appels2 = [];
+  const rapide = async (url, init = {}) => { appels2.push(new URLSearchParams(init.body).get('query').includes('wikibase:api "Search"') ? 'complete' : 'secours'); return sparqlRep([AVATAR]); };
+  const y = await traiterOeuvres(req('recherche?media=film&q=Avatar'), { secret: SECRET, stockage: st2, fetchImpl: rapide, relaisWikidata: 200 });
+  assert.equal((await y.json()).resultats[0]?.annee, 2009);
+  await new Promise((r) => setTimeout(r, 250));
+  assert.deepEqual(appels2, ['complete'], 'aucune requête de secours quand la complète répond à temps');
+  assert.ok([...st2.m.keys()].some((k) => k.startsWith(`q${VERSION_CACHE}/film/`)), 'résultat complet gardé en cache');
+
+  // Écritures différées (context.waitUntil) : la réponse n'attend pas le stockage.
+  const differees = [];
+  const z = await traiterOeuvres(req('recherche?media=film&q=Avatar'), { secret: SECRET, stockage: memoire(), fetchImpl: rapide, differer: (p) => differees.push(p) });
+  assert.equal(z.status, 200);
+  assert.equal(differees.length, 1);
+});
+
 test('films : classement par notoriété et titre exact, libellé « mul » lu (Avatar 2009, Titanic 1997, Le Parrain 1972)', async () => {
   // Anomalie du 28/11/2026, données réelles de Wikidata : Avatar (2009) et Titanic (1997) n'ont plus qu'un libellé
   // « mul » (aucun fr ni en) et n'apparaissent que par la recherche par libellé (rang 100 et plus) ; ils étaient écartés,
