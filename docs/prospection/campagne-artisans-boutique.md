@@ -97,3 +97,5 @@ Fichiers de lot hors dépôt (adresses ; un lot versé dans `docs/` serait ensui
 | Date | Partis | Réponses | Oppositions | Notes |
 |---|---|---|---|---|
 | 2026-11-27 | 0 | 0 | 0 | Page, captures, modèle de mail (PR #336), concept Nexora `brouillon`, campagne créée en pause ; lot 1 : 117 adresses contrôlées (40 fleuristes, 41 brasseries, 36 ateliers ; 0 écarté par les contrôles) ; brouillon de validation dans Gmail ; en attente du feu vert de Quentin |
+| 2026-11-28 | 0 | 0 | 0 | Feu vert de Quentin (« go 8 campagnes », vérifié dans la session Audit). PR #336 fusionnée (de2d99a), page en production (200, noindex), concept `en-ligne`. Lot 1 : 117 mis en file (0 refusé), 117 fiches Nexora `a-contacter`, pause levée vers 14 h 07. Tâche planifiée de pilotage lun–sam 19:17 (trig_01WVqfQjFLKcC2UfcsUpFuoX) |
+| 2026-11-28 (soir) | 13 | 0 | 0 | Aucune erreur d'envoi, aucun rejet ni réponse automatique dans Gmail. 104 en file. Fiches Nexora des 13 partis `contacte`, relance 2026-12-05 ; concept `envoye`. File sous 150 : sourcing du lot 2 lancé |
