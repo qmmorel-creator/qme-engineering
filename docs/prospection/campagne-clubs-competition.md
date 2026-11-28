@@ -54,3 +54,6 @@ Lancée le 27/11/2026 (sous-campagne de la session « Audit campagnes ciblées �
   (200, noindex), concept « en-ligne ». Passe finale : 0 écarté (doublons --campagne, opposition). 118 en file, 118 fiches
   Nexora. Pause levée à 13:10 par la session Audit. Pilotage 18:49 : 13 partis, 0 erreur, 105 en file ; fiches des
   partis à « contacte », relance 05/12 ; 0 réponse dans Gmail ; 0 opposition.
+- 28/11/2026 : relecture des mails. Avant la mise en file : début de la phrase personnalisée des 118 mails relu (correction
+  « du <nom> » quand le nom contient « Club »). Après (règle commune du 28/11) : phrase complète des 105 non partis relue ;
+  une seule maladresse, « de l'HAC Triathlon » (on dit « du HAC »), laissée en file (un retrait est définitif).
