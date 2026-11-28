@@ -78,3 +78,4 @@ Grésy-sur-Aix. Effectifs non recoupés avec l'annuaire des entreprises (inacces
 | Date | Partis | Réponses | Oppositions | Notes |
 |---|---|---|---|---|
 | 2026-11-27 | 0 | 0 | 0 | Page, captures, modèle de mail, concept Nexora `cpt-proprete` (brouillon), PR #333 (aperçu contrôlé), brouillon Gmail de validation ; lot 1 : 96 adresses contrôlées ; campagne non créée sur le serveur, rien en file ; en attente de validation |
+| 2026-11-28 | 13 | 0 | 0 | Feu vert de Quentin (« go 8 campagnes »), PR #333 fusionnée (84aab67), page en production ; campagne créée, 96 mails en file, 96 fiches Nexora ; pause levée par la session Audit à 13:04. Envois de 13:18 à 16:56, aucune erreur ; 13 fiches passées à « contacte », relance au 05/12. Aucune réponse ni rejet dans Gmail (copies cachées OVH absentes de la boîte Gmail, toutes campagnes). File : 83 ; sourcing du lot 2 lancé |
