@@ -45,7 +45,7 @@ signale. Les démos ouvertes depuis la page restent les démos génériques (ate
 Lot 1, réserves : 6 fiches sans fait relevé (phrase sans fait) ; 17 adresses en messagerie grand public au nom de
 l'hôtel (gmail, orange, wanadoo) ; Hôtel de France à Chaudeyrac (aussi camping et pods) et quelques hôtels labellisés
 Logis ou Relais & Châteaux, gardés comme indépendants. Fichier de lot hors dépôt (adresses), comme pour `gites`.
-Les doublons sont relancés juste avant `file` (d'autres campagnes tournent en même temps).
+Les doublons sont relancés juste avant `file` (d'autres campagnes tournent en même temps). **Relecture avant `file`** (règle commune du 28/11/2026) : toutes les phrases personnalisées du lot sont relues (articles, élisions, accords, nom découpé) ; une faute vue après la mise en file ne se corrige plus. Lot 1 : relu (4 tournures corrigées dans le modèle avant `file`) ; lot 2 : relu en entier (noms en « Au », « Cottage », « Camp » corrigés avant `file`).
 
 ## Journal
 
