@@ -61,6 +61,8 @@ de la Fondation pour l'école ; chaque adresse a été relevée sur une page pr�
 | Gmail, une requête par domaine `in:anywhere "<domaine>"` (160 requêtes ; témoins : `cipec.com` trouvé, domaine inventé vide ; 13 requêtes refaites après dépassement du quota Gmail) | 0 |
 | Liste d'opposition | 0 |
 
+Relecture avant mise en file (règle commune du 28/11) : les 160 phrases personnalisées générées par `messages` ont été relues avant `file` le 27/11 ; articles corrigés dans le modèle (« de l'Archipel », « de l'Institution Sainte-Anne », « de l'Ensemble scolaire », « de la Maison d'éducation »), puis mails régénérés.
+
 Répartition : Sud 47, Ouest 48, Nord et Île-de-France 65. À revoir par Quentin s'il le souhaite : Ein Gedi (jeunes
 avec un trouble du développement intellectuel), The Old School (anglophone), écoles de deux classes (Montessori by the
 Sea, 1-2-3 Colibris, Croque la Vie, 1, 2, 3 Soleil), statut non écrit sur le site mais « hors contrat » dans l'annuaire
