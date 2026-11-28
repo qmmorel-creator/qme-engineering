@@ -128,6 +128,38 @@ test('films et séries : requête de secours si Wikidata tarde, résultat partie
   assert.equal(differees.length, 1);
 });
 
+test('films : candidats aussi par la recherche par libellé en anglais (« Heat » 1995, « Seven » 1995)', async () => {
+  // Anomalie du 28/11/2026, données réelles : Heat (Q42198, Michael Mann) et Seven (Q190908, David Fincher) n'ont qu'un
+  // libellé « mul » ; ni la recherche plein texte ni la recherche par libellé en français ne les trouvent, la recherche
+  // par libellé en anglais si (rangs 38 et 28). Sans elle, « Les Flingueuses » et « Blanche-Neige » sortaient premiers.
+  const AUTRES = {
+    Heat: { o: `${ENTITE}Q2088316`, titreFr: 'Les Flingueuses', titreEn: 'The Heat', annee: 2013, liens: 31, ordre: 1 },
+    Seven: { o: `${ENTITE}Q134430`, titreFr: 'Blanche-Neige et les Sept Nains', titreEn: 'Snow White and the Seven Dwarfs', annee: 1937, liens: 100, ordre: 1 },
+  };
+  const ANGLAIS = {
+    Heat: { o: `${ENTITE}Q42198`, titreMul: 'Heat', annee: 1995, createurs: 'Michael Mann', liens: 60, ordre: 238 },
+    Seven: { o: `${ENTITE}Q190908`, titreMul: 'Seven', annee: 1995, createurs: 'David Fincher', liens: 70, ordre: 228 },
+  };
+  const requetes = [];
+  const f = async (url, init = {}) => {
+    const requete = new URLSearchParams(init.body).get('query');
+    requetes.push(requete);
+    const terme = (requete.match(/mwapi:search "([^"]*)"/) || [])[1] || '';
+    const lignes = [AUTRES[terme]];
+    if (/mwapi:language "en"/.test(requete)) lignes.push(ANGLAIS[terme]);
+    return sparqlRep(lignes.filter(Boolean));
+  };
+  for (const [q, titre] of [['Heat', 'Heat'], ['Seven', 'Seven']]) {
+    const r = await appeler(req(`recherche?media=film&q=${q}`), { stockage: memoire(), fetchImpl: f });
+    assert.deepEqual([r.corps.resultats[0]?.titre, r.corps.resultats[0]?.annee], [titre, 1995], `« ${q} » : le film de 1995 d'abord`);
+  }
+  // Requête de secours (libellé seul) : français et anglais.
+  const secours = requeteWikidata('film', 'Heat', { libelleSeul: true });
+  assert.match(secours, /mwapi:language "fr"/);
+  assert.match(secours, /mwapi:language "en"/);
+  assert.doesNotMatch(secours, /wikibase:api "Search"/);
+});
+
 test('films : classement par notoriété et titre exact, libellé « mul » lu (Avatar 2009, Titanic 1997, Le Parrain 1972)', async () => {
   // Anomalie du 28/11/2026, données réelles de Wikidata : Avatar (2009) et Titanic (1997) n'ont plus qu'un libellé
   // « mul » (aucun fr ni en) et n'apparaissent que par la recherche par libellé (rang 100 et plus) ; ils étaient écartés,

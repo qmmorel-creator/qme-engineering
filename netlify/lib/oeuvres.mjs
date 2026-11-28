@@ -126,7 +126,8 @@ export function requeteWikidata(media, q, { libelleSeul = false } = {}) {
   // (« Inception » : 1 509 résultats, 9 s), dépasse le délai de 5 s et rend la recherche indisponible (28/11/2026).
   // Candidats : recherche plein texte (« Search », mots dans le désordre, article initial facultatif) + recherche par
   // libellé (« EntitySearch », classée par Wikidata, qui trouve les titres très courants : « Avatar » 2009 et « Titanic »
-  // 1997 n'étaient pas dans les 50 premiers résultats plein texte). Titre : fr, sinon « mul » (libellé commun à toutes les
+  // 1997 n'étaient pas dans les 50 premiers résultats plein texte), en français puis en anglais (« Heat » 1995 et
+  // « Seven » 1995, au libellé « mul » seulement, n'arrivent que par la recherche en anglais, rangs 38 et 28). Titre : fr, sinon « mul » (libellé commun à toutes les
   // langues, seul libellé d'Avatar ou de Titanic depuis 2025), sinon en. Classement : trierWikidata().
   const terme = termeWikidata(q);
   return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?tm) AS ?titreMul) (SAMPLE(?te) AS ?titreEn) (MAX(?sl) AS ?liens) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
@@ -136,6 +137,9 @@ ${libelleSeul ? '' : `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api 
   UNION
 `}  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "fr"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelle wikibase:apiOrdinal true. }
     BIND(?rangLibelle + 100 AS ?rang) }
+  UNION
+  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "en"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelleEn wikibase:apiOrdinal true. }
+    BIND(?rangLibelleEn + 200 AS ?rang) }
   ?o wdt:P31/wdt:P279* wd:${classe} .
   OPTIONAL { ?o rdfs:label ?tf FILTER(LANG(?tf) = "fr") }
   OPTIONAL { ?o rdfs:label ?tm FILTER(LANG(?tm) = "mul") }
