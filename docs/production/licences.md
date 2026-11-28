@@ -124,6 +124,12 @@ Envoi : 1 message mis en file OVH le 28/11 à 15 h 11 (campagne `info-maj-habitu
 **Correction de Quentin du 28/11 (via le GOD)** : l'envoi Habitudes ci-dessus est parti **par erreur de consigne**
 (Quentin parlait du Suivi culturel). Rien d'autre n'est envoyé sur Habitudes.
 
+**Renvoi Habitudes, consigne de Quentin du 28/11 (via le GOD)** (« renvoie Habitudes à son adresse perso ») : même
+texte que l'envoi de 15 h 12, à l'adresse personnelle de Floriane (celle de son essai lecture ; le site n'enregistre
+aucune adresse pour un code gratuit, son code HBT n'est rattaché à aucune). Opposition relue (adresse et domaine).
+**Envoyé le 28/11/2026 à 15 h 52 (Paris), campagne `info-maj-habitudes-perso-2026-11`, 1 envoi, 0 échec** ; campagne
+remise en pause.
+
 **Suivi culturel (PGS), ordre de Quentin du 28/11 (via le GOD)** : comptage complet, toutes sources concordantes :
 
 | Source | Résultat |
