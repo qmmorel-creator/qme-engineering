@@ -33,8 +33,8 @@ const fait = (p) => String(p.fait || '').trim().replace(/[.;\s]+$/, '');
 const LIEU = { fleuriste: 'la boutique', brasserie: 'la brasserie', atelier: 'l\'atelier' };
 const de = (nom, profil) => {
   const n = String(nom).trim();
-  if (/^(Brasserie|Maison|Fabrique|Boutique|Ferme|Savonnerie|Maroquinerie|Poterie|Faïencerie|Manufacture)\s/i.test(n)) return `de la ${n}`;
-  if (/^(Au|Aux|À la|A la)\s/.test(n)) return `de ${LIEU[profil] || 'la maison'} ${n}`;
+  if (/^(Brasserie|Microbrasserie|Micro-brasserie|Maison|Fabrique|Boutique|Ferme|Savonnerie|Maroquinerie|Poterie|Faïencerie|Manufacture)\s/i.test(n)) return `de la ${n}`;
+  if (/^(Au|Aux|À la|A la|À|A)\s/.test(n)) return `de ${LIEU[profil] || 'la maison'} ${n}`;
   if (/^Atelier\s/.test(n)) return `de l'${n}`;
   if (/^L['’]/.test(n)) return `de l'${n.slice(2)}`;
   if (/^Le\s/.test(n)) return `du ${n.slice(3)}`;
