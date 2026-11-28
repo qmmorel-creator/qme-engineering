@@ -1,0 +1,1498 @@
+[
+  {
+    "id": "etbs-ingenierie-ajaccio",
+    "nom": "ETBS Ingénierie",
+    "ville": "Ajaccio",
+    "cp": "20090",
+    "departement": "2A",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "ingenierie@sas-etbs.fr",
+    "site": "https://www.sas-etbs.fr/",
+    "source": "https://www.sas-etbs.fr/contactez-nous/",
+    "fait": "vous assurez maîtrise d'œuvre publique et privée, ordonnancement, coordination et pilotage de chantier",
+    "factSource": "https://www.sas-etbs.fr/nos-metiers/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"ETBS Ingénierie\"",
+        "list_qme domain=prospects query=\"sas-etbs\""
+      ],
+      "gmail": "in:anywhere sas-etbs.fr"
+    }
+  },
+  {
+    "id": "sud-etudes-engineering-les-mees",
+    "nom": "Sud Études Engineering",
+    "ville": "Les Mées",
+    "cp": "04190",
+    "departement": "04",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@seesa.fr",
+    "site": "https://www.seesa.fr/",
+    "source": "https://www.seesa.fr/",
+    "fait": "vous assurez depuis 1992 des missions de maîtrise d'œuvre tous corps d'état, dont l'OPC et le suivi de chantier",
+    "factSource": "https://www.seesa.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Sud Études Engineering\"",
+        "list_qme domain=prospects query=\"seesa\""
+      ],
+      "gmail": "in:anywhere seesa.fr"
+    }
+  },
+  {
+    "id": "espace-ingb-belfort",
+    "nom": "Espace INGB",
+    "ville": "Belfort",
+    "cp": "90000",
+    "departement": "90",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "bureau@espace-ingb.com",
+    "site": "https://www.espace-ingb.com/",
+    "source": "https://www.espace-ingb.com/contact/",
+    "fait": "vous accompagnez depuis 1989 maîtres d'ouvrage publics et privés dans le suivi de projets tous corps d'état",
+    "factSource": "https://www.espace-ingb.com/notre-entreprise/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Espace INGB\"",
+        "list_qme domain=prospects query=\"espace-ingb\""
+      ],
+      "gmail": "in:anywhere espace-ingb.com"
+    }
+  },
+  {
+    "id": "acm-sarl-saint-jean-de-verges",
+    "nom": "ACM SARL",
+    "ville": "Saint-Jean-de-Verges",
+    "cp": "09000",
+    "departement": "09",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "acm@acm-sarl.fr",
+    "site": "https://acm-sarl.fr/",
+    "source": "https://acm-sarl.fr/contact/",
+    "fait": "vous êtes spécialisés depuis 1998 dans la maîtrise d'œuvre et le pilotage des travaux du bâtiment",
+    "factSource": "https://acm-sarl.fr/a-propos/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"ACM SARL\"",
+        "list_qme domain=prospects query=\"acm-sarl\""
+      ],
+      "gmail": "in:anywhere acm-sarl.fr"
+    }
+  },
+  {
+    "id": "les-bientisseurs-spei-saint-nabord",
+    "nom": "Les Bientisseurs (SPEI)",
+    "ville": "Saint-Nabord",
+    "cp": "88200",
+    "departement": "88",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@lesbientisseurs.fr",
+    "site": "https://www.lesbientisseurs.fr/",
+    "source": "https://www.lesbientisseurs.fr/",
+    "fait": "votre bureau d'études tous corps d'état assure maîtrise d'œuvre, économie de la construction et OPC",
+    "factSource": "https://www.lesbientisseurs.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Les Bientisseurs (SPEI)\"",
+        "list_qme domain=prospects query=\"lesbientisseurs\""
+      ],
+      "gmail": "in:anywhere lesbientisseurs.fr"
+    }
+  },
+  {
+    "id": "caeba-orsay",
+    "nom": "CAEBA",
+    "ville": "Orsay",
+    "cp": "91400",
+    "departement": "91",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@caeba.fr",
+    "site": "https://www.caeba.fr/",
+    "source": "https://www.caeba.fr/index.php/contact/",
+    "fait": "vous intervenez en maîtrise d'œuvre tous corps d'état, direction des travaux et ordonnancement, pilotage et coordination",
+    "factSource": "https://www.caeba.fr/index.php/qui-sommes-nous/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"CAEBA\"",
+        "list_qme domain=prospects query=\"caeba\""
+      ],
+      "gmail": "in:anywhere caeba.fr"
+    }
+  },
+  {
+    "id": "arkatlas-marcq-en-barul",
+    "nom": "Arkatlas",
+    "ville": "Marcq-en-Barœul",
+    "cp": "59700",
+    "departement": "59",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@arkatlas.fr",
+    "site": "https://www.arkatlas.fr/",
+    "source": "https://www.arkatlas.fr/contact",
+    "fait": "vous assurez la direction de l'exécution des travaux, les visas et l'OPC jusqu'à la réception des ouvrages",
+    "factSource": "https://www.arkatlas.fr/missions",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Arkatlas\"",
+        "list_qme domain=prospects query=\"arkatlas\""
+      ],
+      "gmail": "in:anywhere arkatlas.fr"
+    }
+  },
+  {
+    "id": "codess-2-0-colembert",
+    "nom": "Codess 2.0",
+    "ville": "Colembert",
+    "cp": "62142",
+    "departement": "62",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@codess-online.fr",
+    "site": "https://www.codess-online.fr/",
+    "source": "https://www.codess-online.fr/contact/",
+    "fait": "votre entreprise est spécialisée dans la conduite de travaux de bâtiments, en OPC et en maîtrise d'œuvre",
+    "factSource": "https://www.codess-online.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Codess 2.0\"",
+        "list_qme domain=prospects query=\"codess-online\""
+      ],
+      "gmail": "in:anywhere codess-online.fr"
+    }
+  },
+  {
+    "id": "gm-qualite-cenon",
+    "nom": "GM Qualité",
+    "ville": "Cenon",
+    "cp": "33150",
+    "departement": "33",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@gm-qualite.fr",
+    "site": "https://www.gm-qualite.fr/",
+    "source": "https://www.gm-qualite.fr/contact",
+    "fait": "vous intervenez depuis 1994 en coordination OPC, assistance à maîtrise d'ouvrage et maîtrise d'œuvre d'exécution",
+    "factSource": "https://www.gm-qualite.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"GM Qualité\"",
+        "list_qme domain=prospects query=\"gm-qualite\""
+      ],
+      "gmail": "in:anywhere gm-qualite.fr"
+    }
+  },
+  {
+    "id": "lesueur-meunier-coordination-creissan",
+    "nom": "Lesueur Meunier Coordination",
+    "ville": "Creissan",
+    "cp": "34370",
+    "departement": "34",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@lmcoordination.fr",
+    "site": "https://www.lmcoordination.fr/",
+    "source": "https://www.lmcoordination.fr/contact/",
+    "fait": "vous assurez des missions OPC avec une présence régulière sur le terrain dans l'Hérault, l'Aude et le Gard",
+    "factSource": "https://www.lmcoordination.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Lesueur Meunier Coordination\"",
+        "list_qme domain=prospects query=\"lmcoordination\""
+      ],
+      "gmail": "in:anywhere lmcoordination.fr"
+    }
+  },
+  {
+    "id": "kaliope-exe-gradignan",
+    "nom": "Kaliopé.exé",
+    "ville": "Gradignan",
+    "cp": "33170",
+    "departement": "33",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "kaliope.exe@kaliope.fr",
+    "site": "https://kaliope.fr/",
+    "source": "https://kaliope.fr/contact.html",
+    "fait": "vous êtes spécialistes de la maîtrise d'œuvre d'exécution, de l'OPC et de l'assistance à maîtrise d'ouvrage",
+    "factSource": "https://kaliope.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Kaliopé.exé\"",
+        "list_qme domain=prospects query=\"kaliope\""
+      ],
+      "gmail": "in:anywhere kaliope.fr"
+    }
+  },
+  {
+    "id": "ingeco-tassin-la-demi-lune",
+    "nom": "Ingeco",
+    "ville": "Tassin-la-Demi-Lune",
+    "cp": "69160",
+    "departement": "69",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "ingeco@ingeco.fr",
+    "site": "https://ingeco.fr/",
+    "source": "https://ingeco.fr/mentions-legales/",
+    "fait": "vous intervenez en maîtrise d'œuvre générale tous corps d'état et en contractant général, de la page blanche à la livraison",
+    "factSource": "https://ingeco.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Ingeco\"",
+        "list_qme domain=prospects query=\"ingeco\""
+      ],
+      "gmail": "in:anywhere ingeco.fr"
+    }
+  },
+  {
+    "id": "hugues-tournier-architecte-rodez",
+    "nom": "Hugues Tournier Architecte",
+    "ville": "Rodez",
+    "cp": "12000",
+    "departement": "12",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@huguestournier.fr",
+    "site": "https://www.huguestournier.fr/",
+    "source": "https://www.huguestournier.fr/nous-contacter",
+    "fait": "votre agence assure conception et suivi de chantier pour particuliers, professionnels et collectivités depuis le centre de Rodez",
+    "factSource": "https://www.huguestournier.fr/agence",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Hugues Tournier Architecte\"",
+        "list_qme domain=prospects query=\"huguestournier\""
+      ],
+      "gmail": "in:anywhere huguestournier.fr"
+    }
+  },
+  {
+    "id": "atelier-micarre-rodez",
+    "nom": "Atelier Micarré",
+    "ville": "Rodez",
+    "cp": "12000",
+    "departement": "12",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@ateliermicarre.com",
+    "site": "https://www.ateliermicarre.com/",
+    "source": "https://www.ateliermicarre.com/",
+    "fait": "vous menez vos projets de l'étude de faisabilité au suivi de chantier, y compris pour des collectivités",
+    "factSource": "https://www.ateliermicarre.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Atelier Micarré\"",
+        "list_qme domain=prospects query=\"ateliermicarre\""
+      ],
+      "gmail": "in:anywhere ateliermicarre.com"
+    }
+  },
+  {
+    "id": "cobalp-ingenierie-annecy",
+    "nom": "Cobalp Ingénierie",
+    "ville": "Annecy",
+    "cp": "74960",
+    "departement": "74",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "info@cobalp.fr",
+    "site": "https://www.cobalp.fr/",
+    "source": "https://www.cobalp.fr/contact/",
+    "fait": "vous assurez depuis 1989 maîtrise d'œuvre et économie de la construction, avec direction des travaux et OPC",
+    "factSource": "https://www.cobalp.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Cobalp Ingénierie\"",
+        "list_qme domain=prospects query=\"cobalp\""
+      ],
+      "gmail": "in:anywhere cobalp.fr"
+    }
+  },
+  {
+    "id": "equatech-le-petit-quevilly",
+    "nom": "Equatech",
+    "ville": "Le Petit-Quevilly",
+    "cp": "76140",
+    "departement": "76",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "secretariat@equatech.fr",
+    "site": "https://equatech.fr/",
+    "source": "https://equatech.fr/contact",
+    "fait": "vous assurez le suivi et la direction des travaux de bâtiments professionnels en Normandie, jusqu'à la réception",
+    "factSource": "https://equatech.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Equatech\"",
+        "list_qme domain=prospects query=\"equatech\""
+      ],
+      "gmail": "in:anywhere equatech.fr"
+    }
+  },
+  {
+    "id": "ecometris-lyon",
+    "nom": "Ecometris",
+    "ville": "Lyon",
+    "cp": "69004",
+    "departement": "69",
+    "profil": "moe",
+    "segment": "Économiste de la construction",
+    "email": "administratif@ecometris.fr",
+    "site": "https://ecometris.com/",
+    "source": "https://ecometris.com/contact/",
+    "fait": "vous assurez en économie de la construction les missions de la loi MOP, DET et AOR comprises",
+    "factSource": "https://ecometris.com/missions/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Ecometris\"",
+        "list_qme domain=prospects query=\"ecometris\""
+      ],
+      "gmail": "in:anywhere ecometris.fr"
+    }
+  },
+  {
+    "id": "batipreco-davezieux",
+    "nom": "Batipreco",
+    "ville": "Davézieux",
+    "cp": "07430",
+    "departement": "07",
+    "profil": "moe",
+    "segment": "Économiste de la construction",
+    "email": "batipreco@batipreco.fr",
+    "site": "https://batipreco.fr/",
+    "source": "https://batipreco.fr/",
+    "fait": "vous accompagnez vos clients en économie de la construction puis dans le suivi de travaux",
+    "factSource": "https://batipreco.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Batipreco\"",
+        "list_qme domain=prospects query=\"batipreco\""
+      ],
+      "gmail": "in:anywhere batipreco.fr"
+    }
+  },
+  {
+    "id": "lc-developpement-coulans-sur-gee",
+    "nom": "LC Développement",
+    "ville": "Coulans-sur-Gée",
+    "cp": "72550",
+    "departement": "72",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "office@lc-developpement.fr",
+    "site": "https://lc-developpement.fr/",
+    "source": "https://lc-developpement.fr/mentions-legales/",
+    "fait": "vous menez depuis 2008 des missions de maîtrise d'œuvre du diagnostic jusqu'à la réception, OPC compris",
+    "factSource": "https://lc-developpement.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"LC Développement\"",
+        "list_qme domain=prospects query=\"lc-developpement\""
+      ],
+      "gmail": "in:anywhere lc-developpement.fr"
+    }
+  },
+  {
+    "id": "bt-consulting-management-montreuil",
+    "nom": "BT Consulting & Management",
+    "ville": "Montreuil",
+    "cp": "93100",
+    "departement": "93",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "bet@btconsulting.fr",
+    "site": "https://btconsulting.fr/",
+    "source": "https://btconsulting.fr/",
+    "fait": "votre bureau d'études accompagne maîtres d'ouvrage publics et privés et collectivités jusqu'au suivi d'exécution",
+    "factSource": "https://btconsulting.fr/apropos.html",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"BT Consulting & Management\"",
+        "list_qme domain=prospects query=\"btconsulting\""
+      ],
+      "gmail": "in:anywhere btconsulting.fr"
+    }
+  },
+  {
+    "id": "planete-management-paris",
+    "nom": "Planète Management",
+    "ville": "Paris",
+    "cp": "75018",
+    "departement": "75",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@planete-management.com",
+    "site": "https://planete-management.com/",
+    "source": "https://planete-management.com/contact-planete-management-2.html",
+    "fait": "vous assurez maîtrise d'œuvre d'exécution, OPC et planification, notamment sur des groupes scolaires et des crèches",
+    "factSource": "https://planete-management.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Planète Management\"",
+        "list_qme domain=prospects query=\"planete-management\""
+      ],
+      "gmail": "in:anywhere planete-management.com"
+    }
+  },
+  {
+    "id": "gv-ingenierie-paris",
+    "nom": "GV Ingénierie",
+    "ville": "Paris",
+    "cp": "75012",
+    "departement": "75",
+    "profil": "moe",
+    "segment": "Économiste de la construction",
+    "email": "gving@gvingenierie.fr",
+    "site": "https://gvingenierie.fr/",
+    "source": "https://gvingenierie.fr/",
+    "fait": "vous accompagnez depuis 1991 les maîtres d'ouvrage en économie de la construction, OPC et maîtrise d'œuvre d'exécution",
+    "factSource": "https://gvingenierie.fr/a-propos/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"GV Ingénierie\"",
+        "list_qme domain=prospects query=\"gvingenierie\""
+      ],
+      "gmail": "in:anywhere gvingenierie.fr"
+    }
+  },
+  {
+    "id": "alidade-tinchebray",
+    "nom": "Alidade",
+    "ville": "Tinchebray",
+    "cp": "61800",
+    "departement": "61",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@alidade.fr",
+    "site": "https://alidade.fr/",
+    "source": "https://alidade.fr/contact",
+    "fait": "vous assistez maîtres d'ouvrage publics et privés de la programmation jusqu'au suivi de la réalisation",
+    "factSource": "https://alidade.fr/l-agence-alidade",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Alidade\"",
+        "list_qme domain=prospects query=\"alidade\""
+      ],
+      "gmail": "in:anywhere alidade.fr"
+    }
+  },
+  {
+    "id": "ecoarchi-bollene",
+    "nom": "Ecoarchi",
+    "ville": "Bollène",
+    "cp": "84500",
+    "departement": "84",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@ecoarchi.fr",
+    "site": "https://www.ecoarchi.fr/",
+    "source": "https://www.ecoarchi.fr/contact/",
+    "fait": "vous accompagnez particuliers, professionnels et collectivités jusqu'au pilotage, à la coordination et au suivi de chantier",
+    "factSource": "https://www.ecoarchi.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Ecoarchi\"",
+        "list_qme domain=prospects query=\"ecoarchi\""
+      ],
+      "gmail": "in:anywhere ecoarchi.fr"
+    }
+  },
+  {
+    "id": "ad-quadratum-offemont",
+    "nom": "AD Quadratum",
+    "ville": "Offemont",
+    "cp": "90300",
+    "departement": "90",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "adquadratum@orange.fr",
+    "site": "https://www.ad-quadratum.com/",
+    "source": "https://www.ad-quadratum.com/mentions-legales/",
+    "fait": "vous exercez depuis 2009 en architecture et maîtrise d'œuvre, jusqu'au suivi de chantier",
+    "factSource": "https://www.ad-quadratum.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"AD Quadratum\"",
+        "list_qme domain=prospects query=\"ad-quadratum\""
+      ],
+      "gmail": "in:anywhere ad-quadratum.com"
+    }
+  },
+  {
+    "id": "sprint-cahors",
+    "nom": "Sprint",
+    "ville": "Cahors",
+    "cp": "46000",
+    "departement": "46",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "info@sprint-retail.fr",
+    "site": "https://sprint-retail.fr/",
+    "source": "https://sprint-retail.fr/",
+    "fait": "vous intervenez en contractant général tous corps d'état pour les magasins, et en DET et OPC sur marchés publics",
+    "factSource": "https://sprint-retail.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Sprint\"",
+        "list_qme domain=prospects query=\"sprint-retail\""
+      ],
+      "gmail": "in:anywhere sprint-retail.fr"
+    }
+  },
+  {
+    "id": "agence-schneider-caen",
+    "nom": "Agence Schneider",
+    "ville": "Caen",
+    "cp": "14000",
+    "departement": "14",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@agence-schneider.fr",
+    "site": "https://www.agence-schneider.fr/",
+    "source": "https://www.agence-schneider.fr/mentions-legales/",
+    "fait": "vous intervenez depuis 1992 en architecture, avec des missions complètes incluant exécution et OPC",
+    "factSource": "https://www.agence-schneider.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Agence Schneider\"",
+        "list_qme domain=prospects query=\"agence-schneider\""
+      ],
+      "gmail": "in:anywhere agence-schneider.fr"
+    }
+  },
+  {
+    "id": "azema-architectes-toulouse",
+    "nom": "Azema Architectes",
+    "ville": "Toulouse",
+    "cp": "31500",
+    "departement": "31",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@azemaarchis.fr",
+    "site": "https://www.azemaarchis.fr/",
+    "source": "https://www.azemaarchis.fr/mentions-legales-et-credits/",
+    "fait": "votre agence généraliste travaille depuis 1999 en marchés publics et privés, des études à la direction de travaux",
+    "factSource": "https://www.azemaarchis.fr/agence-architecture-azema-architectes-toulouse-france/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Azema Architectes\"",
+        "list_qme domain=prospects query=\"azemaarchis\""
+      ],
+      "gmail": "in:anywhere azemaarchis.fr"
+    }
+  },
+  {
+    "id": "nurarchitectes-montpellier",
+    "nom": "NURArchitectes",
+    "ville": "Montpellier",
+    "cp": "34000",
+    "departement": "34",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@nurarchitectes.com",
+    "site": "https://www.nurarchitectes.com/",
+    "source": "https://www.nurarchitectes.com/",
+    "fait": "vous assurez des missions complètes loi MOP jusqu'à la réception, ainsi que l'exécution et l'OPC de chantier",
+    "factSource": "https://www.nurarchitectes.com/agence",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"NURArchitectes\"",
+        "list_qme domain=prospects query=\"nurarchitectes\""
+      ],
+      "gmail": "in:anywhere nurarchitectes.com"
+    }
+  },
+  {
+    "id": "duo-realisations-brison-saint-innocent",
+    "nom": "Duo Réalisations",
+    "ville": "Brison-Saint-Innocent",
+    "cp": "73100",
+    "departement": "73",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@duorealisations.fr",
+    "site": "https://duorealisations.fr/",
+    "source": "https://duorealisations.fr/contact",
+    "fait": "vous réunissez suivi de chantier tous corps d'état, économie de la construction et ordonnancement, pilotage et coordination",
+    "factSource": "https://duorealisations.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Duo Réalisations\"",
+        "list_qme domain=prospects query=\"duorealisations\""
+      ],
+      "gmail": "in:anywhere duorealisations.fr"
+    }
+  },
+  {
+    "id": "lt-archi-saint-gilles-croix-de-vie",
+    "nom": "LT Archi",
+    "ville": "Saint-Gilles-Croix-de-Vie",
+    "cp": "85800",
+    "departement": "85",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@ltarchi.fr",
+    "site": "https://www.ltarchi.fr/",
+    "source": "https://www.ltarchi.fr/contact/",
+    "fait": "votre agence d'architecture réalise depuis 1980 ses projets de l'esquisse jusqu'au suivi de chantier",
+    "factSource": "https://www.ltarchi.fr/agence-lt-archi-presentation/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"LT Archi\"",
+        "list_qme domain=prospects query=\"ltarchi\""
+      ],
+      "gmail": "in:anywhere ltarchi.fr"
+    }
+  },
+  {
+    "id": "ubik-architectes-la-rochelle",
+    "nom": "Ubik Architectes",
+    "ville": "La Rochelle",
+    "cp": "17000",
+    "departement": "17",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@ubik-architectes.com",
+    "site": "https://www.ubik-architectes.com/",
+    "source": "https://www.ubik-architectes.com/mentions-legales/",
+    "fait": "vous intervenez de la mission de conseil à la réalisation complète, suivi de chantier et livraison compris",
+    "factSource": "https://www.ubik-architectes.com/agence/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Ubik Architectes\"",
+        "list_qme domain=prospects query=\"ubik-architectes\""
+      ],
+      "gmail": "in:anywhere ubik-architectes.com"
+    }
+  },
+  {
+    "id": "l2a-agencement-rueil-malmaison",
+    "nom": "L2A Agencement",
+    "ville": "Rueil-Malmaison",
+    "cp": "92500",
+    "departement": "92",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "contact@l2a-agencement.com",
+    "site": "https://www.l2a-agencement.com/",
+    "source": "https://www.l2a-agencement.com/",
+    "fait": "vous réalisez depuis 2007 en contractant général le second œuvre et l'agencement de bureaux, magasins et hôtels",
+    "factSource": "https://www.l2a-agencement.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"L2A Agencement\"",
+        "list_qme domain=prospects query=\"l2a-agencement\""
+      ],
+      "gmail": "in:anywhere l2a-agencement.com"
+    }
+  },
+  {
+    "id": "tec-etudes-saint-jean-de-maurienne",
+    "nom": "TEC Études",
+    "ville": "Saint-Jean-de-Maurienne",
+    "cp": "73300",
+    "departement": "73",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@tec-etudes.com",
+    "site": "https://tec-etudes.com/",
+    "source": "https://tec-etudes.com/fr",
+    "fait": "votre bureau d'études assure structures, économie de la construction, maîtrise d'œuvre et suivi de chantier, y compris en marchés publics",
+    "factSource": "https://tec-etudes.com/bureau-etudes-presentation.html",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"TEC Études\"",
+        "list_qme domain=prospects query=\"tec-etudes\""
+      ],
+      "gmail": "in:anywhere tec-etudes.com"
+    }
+  },
+  {
+    "id": "pro2-architecteurs-narbonne",
+    "nom": "PRO2 Architecteurs",
+    "ville": "Narbonne",
+    "cp": "11100",
+    "departement": "11",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "pro2@pro2-architecteurs.com",
+    "site": "https://pro2-architecteurs.fr/",
+    "source": "https://pro2-architecteurs.fr/contact/",
+    "fait": "vous intervenez en architecte et constructeur, contractant général pour EHPAD, bâtiments industriels, commerces et bureaux",
+    "factSource": "https://pro2-architecteurs.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"PRO2 Architecteurs\"",
+        "list_qme domain=prospects query=\"pro2-architecteurs\""
+      ],
+      "gmail": "in:anywhere pro2-architecteurs.com"
+    }
+  },
+  {
+    "id": "alta-amenagement-verrieres-en-anjou",
+    "nom": "Alta Aménagement",
+    "ville": "Verrières-en-Anjou",
+    "cp": "49112",
+    "departement": "49",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "contact@alta-amenagement.fr",
+    "site": "https://www.alta-amenagement.fr/",
+    "source": "https://www.alta-amenagement.fr/mentions-legales/",
+    "fait": "vous aménagez les espaces de travail tertiaires et industriels des entreprises, du diagnostic des besoins au contrôle des installations",
+    "factSource": "https://www.alta-amenagement.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Alta Aménagement\"",
+        "list_qme domain=prospects query=\"alta-amenagement\""
+      ],
+      "gmail": "in:anywhere alta-amenagement.fr"
+    }
+  },
+  {
+    "id": "b-e-batitech-saint-quentin",
+    "nom": "B.E. BâtiTECH",
+    "ville": "Saint-Quentin",
+    "cp": "02100",
+    "departement": "02",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@be-batitech.fr",
+    "site": "https://be-batitech.fr/",
+    "source": "https://be-batitech.fr/",
+    "fait": "vous assurez maîtrise d'œuvre tous corps d'état, suivi des travaux et OPC, notamment pour des groupes scolaires",
+    "factSource": "https://be-batitech.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"B.E. BâtiTECH\"",
+        "list_qme domain=prospects query=\"be-batitech\""
+      ],
+      "gmail": "in:anywhere be-batitech.fr"
+    }
+  },
+  {
+    "id": "delage-couliou-chartres",
+    "nom": "Delage & Couliou",
+    "ville": "Chartres",
+    "cp": "28000",
+    "departement": "28",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@delage-couliou.com",
+    "site": "https://www.delage-couliou.com/",
+    "source": "https://www.delage-couliou.com/contacts/",
+    "fait": "vous concevez les installations fluides et électricité, puis assurez la direction et le suivi des travaux jusqu'à la réception",
+    "factSource": "https://www.delage-couliou.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Delage & Couliou\"",
+        "list_qme domain=prospects query=\"delage-couliou\""
+      ],
+      "gmail": "in:anywhere delage-couliou.com"
+    }
+  },
+  {
+    "id": "activ-archi-saint-priest-en-jarez",
+    "nom": "Activ'Archi",
+    "ville": "Saint-Priest-en-Jarez",
+    "cp": "42270",
+    "departement": "42",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@activarchi.com",
+    "site": "https://www.activarchi.com/",
+    "source": "https://www.activarchi.com/about",
+    "fait": "vous assurez maîtrise d'œuvre et suivi de chantier pour logements, lieux culturels, équipements publics et tertiaire",
+    "factSource": "https://www.activarchi.com/contact",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Activ'Archi\"",
+        "list_qme domain=prospects query=\"activarchi\""
+      ],
+      "gmail": "in:anywhere activarchi.com"
+    }
+  },
+  {
+    "id": "kaibily-architectes-la-chapelle-heulin",
+    "nom": "Kaibily Architectes",
+    "ville": "La Chapelle-Heulin",
+    "cp": "44330",
+    "departement": "44",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@kaibily-architectes.com",
+    "site": "https://www.kaibily-architectes.com/",
+    "source": "https://www.kaibily-architectes.com/a-propos",
+    "fait": "vous avez repris le suivi de chantier d'un marché public à Saint-Nazaire après la défaillance du cabinet concepteur",
+    "factSource": "https://www.kaibily-architectes.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Kaibily Architectes\"",
+        "list_qme domain=prospects query=\"kaibily-architectes\""
+      ],
+      "gmail": "in:anywhere kaibily-architectes.com"
+    }
+  },
+  {
+    "id": "baticonseil28-morancez",
+    "nom": "Baticonseil28",
+    "ville": "Morancez",
+    "cp": "28630",
+    "departement": "28",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@baticonseil28.com",
+    "site": "https://baticonseil28.com/",
+    "source": "https://baticonseil28.com/",
+    "fait": "vous assurez le pilotage des chantiers en OPC, la direction des travaux et l'assistance à la réception",
+    "factSource": "https://baticonseil28.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Baticonseil28\"",
+        "list_qme domain=prospects query=\"baticonseil28\""
+      ],
+      "gmail": "in:anywhere baticonseil28.com"
+    }
+  },
+  {
+    "id": "bd-ingenierie-wimille",
+    "nom": "BD Ingénierie",
+    "ville": "Wimille",
+    "cp": "62126",
+    "departement": "62",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@bd-ing.fr",
+    "site": "https://www.bd-ing.fr/",
+    "source": "https://www.bd-ing.fr/",
+    "fait": "vous assurez la maîtrise d'œuvre bâtiment tous corps d'état, de l'étude au suivi de chantier, OPC compris",
+    "factSource": "https://www.bd-ing.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"BD Ingénierie\"",
+        "list_qme domain=prospects query=\"bd-ing\""
+      ],
+      "gmail": "in:anywhere bd-ing.fr"
+    }
+  },
+  {
+    "id": "deelles-ingenierie-mondeville",
+    "nom": "Déelles Ingénierie",
+    "ville": "Mondeville",
+    "cp": "14120",
+    "departement": "14",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "info@deelles.fr",
+    "site": "https://www.deelles.com/",
+    "source": "https://www.deelles.com/mentions-legales/",
+    "fait": "vous réalisez depuis plus de 15 ans construction, réhabilitation et agencement de bureaux et de magasins autour de Caen",
+    "factSource": "https://www.deelles.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Déelles Ingénierie\"",
+        "list_qme domain=prospects query=\"deelles\""
+      ],
+      "gmail": "in:anywhere deelles.fr"
+    }
+  },
+  {
+    "id": "adc-architectes-massy",
+    "nom": "ADC Architectes",
+    "ville": "Massy",
+    "cp": "91300",
+    "departement": "91",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "adc@adcarchitectes.com",
+    "site": "https://www.adcarchitectes.com/",
+    "source": "https://www.adcarchitectes.com/contact-candidature",
+    "fait": "votre équipe pluridisciplinaire exerce depuis plus de 40 ans en conception et en direction de travaux",
+    "factSource": "https://www.adcarchitectes.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"ADC Architectes\"",
+        "list_qme domain=prospects query=\"adcarchitectes\""
+      ],
+      "gmail": "in:anywhere adcarchitectes.com"
+    }
+  },
+  {
+    "id": "atrium-maitrise-d-uvre-sornay",
+    "nom": "Atrium Maîtrise d'Œuvre",
+    "ville": "Sornay",
+    "cp": "70150",
+    "departement": "70",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@atriummo.fr",
+    "site": "https://atriummo.fr/",
+    "source": "https://atriummo.fr/contact/",
+    "fait": "votre cabinet de maîtrise d'œuvre accompagne professionnels et particuliers de la conception au suivi des travaux",
+    "factSource": "https://atriummo.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Atrium Maîtrise d'Œuvre\"",
+        "list_qme domain=prospects query=\"atriummo\""
+      ],
+      "gmail": "in:anywhere atriummo.fr"
+    }
+  },
+  {
+    "id": "eco-sud-ingenierie-porto-vecchio",
+    "nom": "Eco Sud Ingénierie",
+    "ville": "Porto-Vecchio",
+    "cp": "20137",
+    "departement": "2A",
+    "profil": "moe",
+    "segment": "Économiste de la construction",
+    "email": "contact@eco-sud.fr",
+    "site": "https://eco-sud.fr/",
+    "source": "https://eco-sud.fr/contact/",
+    "fait": "votre bureau d'études est spécialisé dans la maîtrise d'œuvre tous corps d'état et l'économie de la construction",
+    "factSource": "http://eco-sud.fr/lentreprise/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Eco Sud Ingénierie\"",
+        "list_qme domain=prospects query=\"eco-sud\""
+      ],
+      "gmail": "in:anywhere eco-sud.fr"
+    }
+  },
+  {
+    "id": "camborde-architectes-bizanos",
+    "nom": "Camborde Architectes",
+    "ville": "Bizanos",
+    "cp": "64320",
+    "departement": "64",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@camborde-architectes.com",
+    "site": "https://www.camborde-architectes.com/",
+    "source": "https://www.camborde-architectes.com/contact/",
+    "fait": "votre agence réunit architectes, économiste et un pôle travaux dédié au suivi des chantiers",
+    "factSource": "https://www.camborde-architectes.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Camborde Architectes\"",
+        "list_qme domain=prospects query=\"camborde-architectes\""
+      ],
+      "gmail": "in:anywhere camborde-architectes.com"
+    }
+  },
+  {
+    "id": "mano-architecture-aubervilliers",
+    "nom": "MANO Architecture",
+    "ville": "Aubervilliers",
+    "cp": "93300",
+    "departement": "93",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "bonjour@manoarchitecture.com",
+    "site": "https://manoarchitecture.com/",
+    "source": "https://manoarchitecture.com/",
+    "fait": "vous exercez à la fois comme architecte et comme contractant général, en logement social et construction bois",
+    "factSource": "https://manoarchitecture.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"MANO Architecture\"",
+        "list_qme domain=prospects query=\"manoarchitecture\""
+      ],
+      "gmail": "in:anywhere manoarchitecture.com"
+    }
+  },
+  {
+    "id": "kaizen-architecture-guerande",
+    "nom": "Kaizen Architecture",
+    "ville": "Guérande",
+    "cp": "44350",
+    "departement": "44",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "agence@kaizenarchitecture.fr",
+    "site": "https://www.kaizenarchitecture.fr/",
+    "source": "https://www.kaizenarchitecture.fr/contact/",
+    "fait": "vous intervenez en marchés publics et privés, de la conception jusqu'au suivi des travaux et à leur réception",
+    "factSource": "https://www.kaizenarchitecture.fr/connaitre-le-metier-d-architecte/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Kaizen Architecture\"",
+        "list_qme domain=prospects query=\"kaizenarchitecture\""
+      ],
+      "gmail": "in:anywhere kaizenarchitecture.fr"
+    }
+  },
+  {
+    "id": "ph-ingenierie-marcq-en-barul",
+    "nom": "PH Ingénierie",
+    "ville": "Marcq-en-Barœul",
+    "cp": "59700",
+    "departement": "59",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@ph-ingenierie.com",
+    "site": "https://ph-ingenierie.com/",
+    "source": "https://ph-ingenierie.com/",
+    "fait": "vous assurez suivi de chantier et OPC, notamment sur des logements collectifs pour Vilogia et Loginor",
+    "factSource": "https://ph-ingenierie.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"PH Ingénierie\"",
+        "list_qme domain=prospects query=\"ph-ingenierie\""
+      ],
+      "gmail": "in:anywhere ph-ingenierie.com"
+    }
+  },
+  {
+    "id": "jc-consulting-marseille",
+    "nom": "JC Consulting",
+    "ville": "Marseille",
+    "cp": "13001",
+    "departement": "13",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "secretariat@jc-consulting.fr",
+    "site": "https://jc-consulting.fr/",
+    "source": "https://jc-consulting.fr/",
+    "fait": "vous accompagnez depuis 2005 vos projets en maîtrise d'œuvre tous corps d'état, en neuf comme en rénovation",
+    "factSource": "https://jc-consulting.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"JC Consulting\"",
+        "list_qme domain=prospects query=\"jc-consulting\""
+      ],
+      "gmail": "in:anywhere jc-consulting.fr"
+    }
+  },
+  {
+    "id": "realbati-ruelisheim",
+    "nom": "Réalbati",
+    "ville": "Ruelisheim",
+    "cp": "68270",
+    "departement": "68",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@realbati.com",
+    "site": "https://www.realbati.com/",
+    "source": "https://www.realbati.com/contact",
+    "fait": "vous réalisez depuis plus de 25 ans des missions de maîtrise d'œuvre, coordination et pilotage, y compris pour des collectivités",
+    "factSource": "https://www.realbati.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Réalbati\"",
+        "list_qme domain=prospects query=\"realbati\""
+      ],
+      "gmail": "in:anywhere realbati.com"
+    }
+  },
+  {
+    "id": "seturec-dijon",
+    "nom": "Seturec",
+    "ville": "Dijon",
+    "cp": "21000",
+    "departement": "21",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@seturec.fr",
+    "site": "https://seturec.fr/",
+    "source": "http://seturec.fr/contact/",
+    "fait": "votre équipe d'ingénieurs et d'architectes prend la direction et la gestion des projets en maîtrise d'œuvre depuis Dijon",
+    "factSource": "https://seturec.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Seturec\"",
+        "list_qme domain=prospects query=\"seturec\""
+      ],
+      "gmail": "in:anywhere seturec.fr"
+    }
+  },
+  {
+    "id": "ms-ingenierie-gap",
+    "nom": "MS Ingénierie",
+    "ville": "Gap",
+    "cp": "05000",
+    "departement": "05",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@msingenierie.fr",
+    "site": "https://msingenierie.fr/",
+    "source": "https://msingenierie.fr/",
+    "fait": "vous accompagnez syndics et maîtres d'ouvrage de l'étude au suivi du chantier jusqu'à la réception des travaux",
+    "factSource": "https://msingenierie.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"MS Ingénierie\"",
+        "list_qme domain=prospects query=\"msingenierie\""
+      ],
+      "gmail": "in:anywhere msingenierie.fr"
+    }
+  },
+  {
+    "id": "spm-construction-noisiel",
+    "nom": "SPM Construction",
+    "ville": "Noisiel",
+    "cp": "77186",
+    "departement": "77",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "secretariat@spm-construction.fr",
+    "site": "https://www.spm-construction.fr/",
+    "source": "https://www.spm-construction.fr/contact.html",
+    "fait": "votre entreprise du bâtiment réalise depuis 2012 immeubles de bureaux et habitations en Seine-et-Marne",
+    "factSource": "https://www.spm-construction.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"SPM Construction\"",
+        "list_qme domain=prospects query=\"spm-construction\""
+      ],
+      "gmail": "in:anywhere spm-construction.fr"
+    }
+  },
+  {
+    "id": "egso-vitrolles",
+    "nom": "EGSO",
+    "ville": "Vitrolles",
+    "cp": "13127",
+    "departement": "13",
+    "profil": "eg",
+    "segment": "Entreprise générale",
+    "email": "contact@egso.fr",
+    "site": "https://www.egso.fr/",
+    "source": "https://www.egso.fr/contact.html",
+    "fait": "vous intervenez en contractant et entreprise générale pour réhabiliter bureaux, espaces tertiaires et établissements de santé",
+    "factSource": "https://www.egso.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"EGSO\"",
+        "list_qme domain=prospects query=\"egso\""
+      ],
+      "gmail": "in:anywhere egso.fr"
+    }
+  },
+  {
+    "id": "arc6-ingenierie-angers",
+    "nom": "ARC6 Ingénierie",
+    "ville": "Angers",
+    "cp": "49100",
+    "departement": "49",
+    "profil": "moe",
+    "segment": "Économiste de la construction",
+    "email": "contact@arc6.fr",
+    "site": "https://www.arc6.fr/",
+    "source": "https://www.arc6.fr/",
+    "fait": "vous assurez l'économie de la construction partout en France et le suivi de chantier en Pays de la Loire",
+    "factSource": "https://www.arc6.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"ARC6 Ingénierie\"",
+        "list_qme domain=prospects query=\"arc6\""
+      ],
+      "gmail": "in:anywhere arc6.fr"
+    }
+  },
+  {
+    "id": "atelier-quatre-limoges",
+    "nom": "Atelier Quatre",
+    "ville": "Limoges",
+    "cp": "87000",
+    "departement": "87",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "accueil@atelier-4.fr",
+    "site": "https://ateliers4.fr/",
+    "source": "https://ateliers4.fr/contact/",
+    "fait": "vous êtes architecte maître d'œuvre d'opérations comme le centre de loisirs d'Uzurat pour la Ville de Limoges",
+    "factSource": "https://ateliers4.fr/projets/centre-uzurat/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Atelier Quatre\"",
+        "list_qme domain=prospects query=\"atelier-4\""
+      ],
+      "gmail": "in:anywhere atelier-4.fr"
+    }
+  },
+  {
+    "id": "bet-ace-bressuire",
+    "nom": "BET ACE",
+    "ville": "Bressuire",
+    "cp": "79302",
+    "departement": "79",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "ace@betace.fr",
+    "site": "https://bet-ace.fr/",
+    "source": "https://bet-ace.fr/l-entreprise/",
+    "fait": "vous assurez maîtrise d'œuvre et suivi de chantier pour des groupes scolaires, équipements sportifs et bâtiments tertiaires",
+    "factSource": "https://bet-ace.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"BET ACE\"",
+        "list_qme domain=prospects query=\"betace\""
+      ],
+      "gmail": "in:anywhere betace.fr"
+    }
+  },
+  {
+    "id": "smi-antilles-baie-mahault",
+    "nom": "SMI Antilles",
+    "ville": "Baie-Mahault",
+    "cp": "97122",
+    "departement": "971",
+    "profil": "moe",
+    "segment": "OPC",
+    "email": "contact@smi-antilles.fr",
+    "site": "https://smi-antilles.fr/",
+    "source": "https://smi-antilles.fr/contact/",
+    "fait": "vous assurez assistance à maîtrise d'ouvrage, économie de la construction, maîtrise d'œuvre complète et OPC en Guadeloupe",
+    "factSource": "https://smi-antilles.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"SMI Antilles\"",
+        "list_qme domain=prospects query=\"smi-antilles\""
+      ],
+      "gmail": "in:anywhere smi-antilles.fr"
+    }
+  },
+  {
+    "id": "archi-concept-locmine",
+    "nom": "Archi Concept",
+    "ville": "Locminé",
+    "cp": "56500",
+    "departement": "56",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@archiconcept.fr",
+    "site": "https://www.archiconcept.fr/",
+    "source": "https://www.archiconcept.fr/contact",
+    "fait": "vous intervenez en habitat collectif, tertiaire, santé et commerces, des esquisses jusqu'à la direction des travaux",
+    "factSource": "https://www.archiconcept.fr/agences",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Archi Concept\"",
+        "list_qme domain=prospects query=\"archiconcept\""
+      ],
+      "gmail": "in:anywhere archiconcept.fr"
+    }
+  },
+  {
+    "id": "cabinet-adelie-parat-lorient",
+    "nom": "Cabinet Adélie Parat",
+    "ville": "Lorient",
+    "cp": "56100",
+    "departement": "56",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "architecture@cabinetadelieparat.com",
+    "site": "https://www.cabinetadelieparat.com/",
+    "source": "https://www.cabinetadelieparat.com/",
+    "fait": "vous accompagnez particuliers et professionnels, des autorisations de travaux jusqu'au suivi de chantier",
+    "factSource": "https://www.cabinetadelieparat.com/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Cabinet Adélie Parat\"",
+        "list_qme domain=prospects query=\"cabinetadelieparat\""
+      ],
+      "gmail": "in:anywhere cabinetadelieparat.com"
+    }
+  },
+  {
+    "id": "sebastien-ganeo-architecte-lannemezan",
+    "nom": "Sébastien Ganéo Architecte",
+    "ville": "Lannemezan",
+    "cp": "65300",
+    "departement": "65",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@sebastien-ganeo.fr",
+    "site": "https://www.sebastien-ganeo.fr/",
+    "source": "https://www.sebastien-ganeo.fr/mentions-legales",
+    "fait": "vous intervenez en marchés publics comme privés, de la conception à l'appel d'offres, au suivi de chantier et à la réception",
+    "factSource": "https://www.sebastien-ganeo.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Sébastien Ganéo Architecte\"",
+        "list_qme domain=prospects query=\"sebastien-ganeo\""
+      ],
+      "gmail": "in:anywhere sebastien-ganeo.fr"
+    }
+  },
+  {
+    "id": "oslo-architectes-strasbourg",
+    "nom": "Oslo Architectes",
+    "ville": "Strasbourg",
+    "cp": "67100",
+    "departement": "67",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@oslo-architectes.fr",
+    "site": "https://oslo-architectes.fr/",
+    "source": "https://oslo-architectes.fr/contact/",
+    "fait": "votre équipe compte un ingénieur travaux responsable de chantier, sur des projets comme le collège Alice Milliat",
+    "factSource": "https://oslo-architectes.fr/lequipe/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Oslo Architectes\"",
+        "list_qme domain=prospects query=\"oslo-architectes\""
+      ],
+      "gmail": "in:anywhere oslo-architectes.fr"
+    }
+  },
+  {
+    "id": "perie-architecte-albi",
+    "nom": "Périé Architecte",
+    "ville": "Albi",
+    "cp": "81000",
+    "departement": "81",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "contact@perie-archi.fr",
+    "site": "https://perie-archi.fr/",
+    "source": "https://perie-archi.fr/contact/",
+    "fait": "vous accompagnez depuis 2016 particuliers et entreprises en maîtrise d'œuvre, de la conception au suivi des travaux",
+    "factSource": "https://perie-archi.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Périé Architecte\"",
+        "list_qme domain=prospects query=\"perie-archi\""
+      ],
+      "gmail": "in:anywhere perie-archi.fr"
+    }
+  },
+  {
+    "id": "genius-ingenierie-chalons-en-champagne",
+    "nom": "Genius Ingénierie",
+    "ville": "Châlons-en-Champagne",
+    "cp": "51000",
+    "departement": "51",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@genius-batiment.fr",
+    "site": "https://www.genius-batiment.fr/",
+    "source": "https://www.genius-batiment.fr/",
+    "fait": "vous accompagnez professionnels et particuliers en maîtrise d'œuvre et direction de travaux, de la conception au suivi",
+    "factSource": "https://www.genius-batiment.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Genius Ingénierie\"",
+        "list_qme domain=prospects query=\"genius-batiment\""
+      ],
+      "gmail": "in:anywhere genius-batiment.fr"
+    }
+  },
+  {
+    "id": "daniel-barbier-architecte-saint-marcel",
+    "nom": "Daniel Barbier Architecte",
+    "ville": "Saint-Marcel",
+    "cp": "71380",
+    "departement": "71",
+    "profil": "moe",
+    "segment": "Architecte (direction de travaux)",
+    "email": "secretariat@barbierarchitecte.fr",
+    "site": "https://www.barbier-architecte.fr/",
+    "source": "https://www.barbier-architecte.fr/contact-architecte-chalon-saone-loire-71/",
+    "fait": "vous travaillez surtout pour des clients privés et professionnels, dont beaucoup d'industriels, jusqu'au suivi de chantier",
+    "factSource": "https://www.barbier-architecte.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"Daniel Barbier Architecte\"",
+        "list_qme domain=prospects query=\"barbierarchitecte\""
+      ],
+      "gmail": "in:anywhere barbierarchitecte.fr"
+    }
+  },
+  {
+    "id": "etg-etudes-techniques-generales-dembeni",
+    "nom": "ETG Études Techniques Générales",
+    "ville": "Dembéni",
+    "cp": "97660",
+    "departement": "976",
+    "profil": "moe",
+    "segment": "Maître d'œuvre d'exécution",
+    "email": "contact@etg976.fr",
+    "site": "https://www.etg976.fr/",
+    "source": "https://www.etg976.fr/contact/",
+    "fait": "votre bureau d'études indépendant, implanté à Mayotte depuis 1998, est qualifié en direction de l'exécution des travaux",
+    "factSource": "https://www.etg976.fr/",
+    "verifie": "2026-11-28",
+    "aVerifier": {
+      "nexora": [
+        "list_qme domain=prospects query=\"ETG Études Techniques Générales\"",
+        "list_qme domain=prospects query=\"etg976\""
+      ],
+      "gmail": "in:anywhere etg976.fr"
+    }
+  }
+]
