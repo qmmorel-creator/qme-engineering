@@ -65,3 +65,9 @@ Sous-campagne lancée le 27/11/2026 depuis la session « Audit campagnes ciblée
 - Avant mise en file : `doublons --campagne coworking` (outil de main) 0 écarté ; opposition par l'API 0 ; prix relu
   sur la page (223 € au lieu de 298 €). Modèle : pas d'élision devant h ou y (« de Happy Hours »), 3 faits sans ville
   répétée.
+
+## Pilotage
+
+| Date | Partis | En file | Réponses | Oppositions | Erreurs | Notes |
+|---|---|---|---|---|---|---|
+| 28/11 (sam.) | 13 (premiers mails, 13 h 00–16 h 42) | 69 | 0 | 0 | 0 | Nexora : 13 fiches `contacte`, relance 05/12. Copies cachées du jour absentes de Gmail pour coworking (et pour l'auto-école de 12 h 54) : à surveiller. Lot 2 de sourcing lancé (file sous 150). |
