@@ -50,3 +50,7 @@ Lancée le 27/11/2026 (sous-campagne de la session « Audit campagnes ciblées �
   (domaine inventé : 0 ; `qm-engineering.fr` : environ 4 265 ; `chambery-escalade.fr`, doublon connu : 1 fil, relancé en fin de passe) :
   0 écarté. **Prêts : 118 adresses (A 29, B 46, C 43)**, rien en file. À relancer juste avant la mise en file :
   `doublons --campagne clubs-competition` et opposition.
+- 28/11/2026 : feu vert de Quentin (« go 8 campagnes », session Audit). PR #335 fusionnée (78fd2e4), page en production
+  (200, noindex), concept « en-ligne ». Passe finale : 0 écarté (doublons --campagne, opposition). 118 en file, 118 fiches
+  Nexora. Pause levée à 13:10 par la session Audit. Pilotage 18:49 : 13 partis, 0 erreur, 105 en file ; fiches des
+  partis à « contacte », relance 05/12 ; 0 réponse dans Gmail ; 0 opposition.
