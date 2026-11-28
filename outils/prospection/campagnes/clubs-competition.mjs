@@ -33,6 +33,7 @@ const de = (p) => {
   if (/^Les\s/.test(n)) return `des ${n.slice(4)}`;
   if (/^La\s/.test(n)) return `de ${n}`;
   if (/^L'/.test(n)) return `de ${n}`;
+  if (/^(HAC|Havre)\b/.test(n)) return `du ${n}`; // h aspiré : « du HAC »
   if (/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)) return `de l'${n}`;
   if (MASC.test(n)) return `du ${n}`;
   if (FEM.test(n)) return `de la ${n}`;
