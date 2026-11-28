@@ -70,6 +70,13 @@ test('application : secours branché sur « indisponible » (films et séries), 
   const conf = lire('confidentialite/index.html');
   assert.match(conf, /id="suivi-culturel"/);
   assert.match(conf, /Wikimedia Foundation, Inc\.<\/strong> \(États-Unis\)/);
+  // Textes publics exacts : en secours, l'adresse IP part chez Wikimedia (FAQ visible et données structurées du
+  // catalogue, carte anglaise, fiche Gumroad du dépôt, À propos de l'application).
+  const cat = lire('catalogue/lecture/index.html');
+  assert.equal((cat.match(/Wikidata \(Wikimedia\), qui reçoit alors votre adresse IP/g) || []).length, 2, 'FAQ visible et JSON-LD');
+  assert.match(lire('en/templates/index.html'), /straight from your browser to Wikidata \(Wikimedia\), which then sees your IP address/);
+  assert.match(JSON.parse(lire('docs/templates/communication/lecture/gumroad.json')).description, /directement de ton navigateur vers Wikidata \(Wikimedia\), avec ton adresse IP/);
+  assert.match(app, /directement de ton appareil vers Wikidata, avec ton adresse IP/);
   // Aucune CSP ne bloque l'appel (si une CSP est ajoutée un jour, connect-src doit autoriser query.wikidata.org).
   const toml = lire('netlify.toml');
   if (/content-security-policy/i.test(toml)) assert.match(toml, /connect-src[^"]*query\.wikidata\.org/);
