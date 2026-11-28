@@ -82,6 +82,42 @@ test('films : « Intouchables » trouvé sur Wikidata (titre français, année, 
   assert.match(appels[0].requete, /hint:optimizer "None"/, 'recherche avant filtre (sinon plus de 10 s)');
 });
 
+test('films : classement par notoriété et titre exact, libellé « mul » lu (Avatar 2009, Titanic 1997, Le Parrain 1972)', async () => {
+  // Anomalie du 28/11/2026, données réelles de Wikidata : Avatar (2009) et Titanic (1997) n'ont plus qu'un libellé
+  // « mul » (aucun fr ni en) et n'apparaissent que par la recherche par libellé (rang 100 et plus) ; ils étaient écartés,
+  // et le film de 1916 sortait premier. « Le Parrain » : un documentaire peu cité arrivait avant le film.
+  const CAS = {
+    Avatar: [
+      { o: `${ENTITE}Q2069547`, titreFr: 'Avatar', annee: 1916, createurs: 'Carmine Gallone', liens: 12, ordre: 1 },
+      { o: `${ENTITE}Q24871`, titreMul: 'Avatar', annee: 2009, createurs: 'James Cameron', liens: 122, ordre: 101 },
+    ],
+    Titanic: [
+      { o: `${ENTITE}Q1194486`, titreFr: 'Titanic', annee: 1953, liens: 28, ordre: 1 },
+      { o: `${ENTITE}Q44578`, titreMul: 'Titanic', annee: 1997, createurs: 'James Cameron', liens: 138, ordre: 102 },
+    ],
+    'Le Parrain': [
+      { o: `${ENTITE}Q99999901`, titreEn: 'Corleone: A History of La Cosa Nostra', annee: 2019, liens: 1, ordre: 1 },
+      { o: `${ENTITE}Q47703`, titreFr: 'Le Parrain', titreMul: 'The Godfather', annee: 1972, createurs: 'Francis Ford Coppola', liens: 133, ordre: 2 },
+    ],
+  };
+  const requetes = [];
+  const f = async (url, init = {}) => {
+    const requete = new URLSearchParams(init.body).get('query');
+    requetes.push(requete);
+    const terme = (requete.match(/mwapi:srsearch "([^"]*)"/) || [])[1] || '';
+    return sparqlRep(CAS[terme] || []);
+  };
+  for (const [q, annee] of [['Avatar', 2009], ['Titanic', 1997], ['Le Parrain', 1972]]) {
+    const r = await appeler(req(`recherche?media=film&q=${encodeURIComponent(q)}`), { stockage: memoire(), fetchImpl: f });
+    assert.equal(r.corps.resultats[0]?.annee, annee, `« ${q} » : le film de ${annee} d'abord`);
+  }
+  // Candidats aussi par la recherche par libellé, et titre « mul » demandé.
+  assert.match(requetes[0], /wikibase:api "EntitySearch"/);
+  assert.match(requetes[0], /LANG\(\?tm\) = "mul"/);
+  assert.match(requetes[0], /wikibase:sitelinks/);
+  assert.match(requetes[0], /LANG\(\?ncm\) = "mul"/, 'réalisateur : libellé « mul » à défaut du français (James Cameron, Christopher Nolan)');
+});
+
 test('films et séries : une seule page de recherche Wikidata (sinon « Inception » prend 9 s et dépasse le délai)', () => {
   // Anomalie du 28/11/2026 : srlimit ne fixe que la taille d'une page ; sans wikibase:limit "once", le service mwapi
   // enchaîne toutes les pages (1 509 résultats pour « Inception »), la requête dépasse 5 s et la recherche répond

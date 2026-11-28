@@ -30,6 +30,10 @@ export const pauseRetry = (valeur) => { const n = Number(valeur); return Math.mi
 // Version du format du cache (recherches, fiches vues, index) : à incrémenter quand la lecture des sources change ;
 // les anciennes entrées sont alors ignorées. Le store est commun aux aperçus et à la production.
 export const VERSION_CACHE = 3; // 3 : films et séries par Wikidata (28/11/2026)
+// Version des recherches de films et séries gardées en cache (clé q…), à monter quand leur classement change, sans
+// toucher à l'index partagé ni aux fiches lues (VERSION_CACHE). 2 : libellés « mul », recherche par libellé, tri par
+// notoriété (28/11/2026).
+export const VERSION_RECHERCHE_WD = 2;
 export const MAX_INDEX = 5000; // fiches gardées par média dans l'index partagé
 export const LIMITE_DEMO = 60; // appels par jour et par IP sans jeton
 // User-Agent de toutes les sources, conforme à la politique User-Agent de Wikimedia (nom/version, contact, « bot ») :
@@ -113,19 +117,39 @@ export function requeteWikidata(media, q) {
   // hint:optimizer "None" : la recherche passe avant le filtre de classe ; sans lui, la requête prenait plus de 10 s.
   // wikibase:limit "once" : une seule page de résultats (50). Sans lui, le service enchaîne toutes les pages
   // (« Inception » : 1 509 résultats, 9 s), dépasse le délai de 5 s et rend la recherche indisponible (28/11/2026).
-  return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?te) AS ?titreEn) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
+  // Candidats : recherche plein texte (« Search », mots dans le désordre, article initial facultatif) + recherche par
+  // libellé (« EntitySearch », classée par Wikidata, qui trouve les titres très courants : « Avatar » 2009 et « Titanic »
+  // 1997 n'étaient pas dans les 50 premiers résultats plein texte). Titre : fr, sinon « mul » (libellé commun à toutes les
+  // langues, seul libellé d'Avatar ou de Titanic depuis 2025), sinon en. Classement : trierWikidata().
+  const terme = termeWikidata(q);
+  return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?tm) AS ?titreMul) (SAMPLE(?te) AS ?titreEn) (MAX(?sl) AS ?liens) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
   hint:Query hint:optimizer "None" .
-  SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "Search"; wikibase:endpoint "www.wikidata.org"; mwapi:srsearch "${termeWikidata(q)}"; mwapi:srlimit "50"; wikibase:limit "once". ?titre wikibase:apiOutput mwapi:title. ?rang wikibase:apiOrdinal true. }
-  BIND(IRI(CONCAT(STR(wd:), ?titre)) AS ?o)
+  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "Search"; wikibase:endpoint "www.wikidata.org"; mwapi:srsearch "${terme}"; mwapi:srlimit "50"; wikibase:limit "once". ?titre wikibase:apiOutput mwapi:title. ?rang wikibase:apiOrdinal true. }
+    BIND(IRI(CONCAT(STR(wd:), ?titre)) AS ?o) }
+  UNION
+  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "fr"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelle wikibase:apiOrdinal true. }
+    BIND(?rangLibelle + 100 AS ?rang) }
   ?o wdt:P31/wdt:P279* wd:${classe} .
   OPTIONAL { ?o rdfs:label ?tf FILTER(LANG(?tf) = "fr") }
+  OPTIONAL { ?o rdfs:label ?tm FILTER(LANG(?tm) = "mul") }
   OPTIONAL { ?o rdfs:label ?te FILTER(LANG(?te) = "en") }
+  OPTIONAL { ?o wikibase:sitelinks ?sl }
   OPTIONAL { ?o wdt:P577|wdt:P580 ?d BIND(YEAR(?d) AS ?a) }
-  OPTIONAL { ?o ${createur} ?c . ?c rdfs:label ?nc FILTER(LANG(?nc) = "fr") }
+  OPTIONAL { ?o ${createur} ?c . OPTIONAL { ?c rdfs:label ?ncf FILTER(LANG(?ncf) = "fr") } OPTIONAL { ?c rdfs:label ?ncm FILTER(LANG(?ncm) = "mul") } BIND(COALESCE(?ncf, ?ncm) AS ?nc) }
   OPTIONAL { ?o p:P2047/psn:P2047/wikibase:quantityAmount ?sec }
   OPTIONAL { ?o wdt:P2437 ?s }
   OPTIONAL { ?o wdt:P1113 ?e }
-} GROUP BY ?o ORDER BY ?ordre LIMIT 10`;
+} GROUP BY ?o ORDER BY ?ordre LIMIT 60`;
+}
+// Classement des candidats Wikidata : notoriété (nombre de liens de site, + 1), doublée si un titre (fr, mul ou en)
+// correspond exactement à la saisie, puis ordre de la recherche. Ex. : « Avatar » → film de 2009 (122 liens) avant celui
+// de 1916 (12) ; « Le Parrain » → film de 1972 avant le documentaire « Corleone » ; « le seigneur des anneaux » → La
+// Communauté de l'anneau (97) avant le film d'animation de 1978 (40 × 2).
+export function trierWikidata(q, lignes) {
+  const cible = mots(q).join(' ');
+  const exact = (x) => [x.titreFr, x.titreMul, x.titreEn].some((t) => t && mots(t).join(' ') === cible);
+  const poids = (x) => ((Number(x.liens) || 0) + 1) * (exact(x) ? 2 : 1);
+  return [...lignes].sort((a, b) => poids(b) - poids(a) || (Number(a.ordre) || 0) - (Number(b.ordre) || 0));
 }
 // Saisons d'une série : épisodes de chaque saison (items « saison » rattachés par P179, rang P1545).
 export function requeteSaisons(id) {
@@ -150,7 +174,7 @@ async function sparql(fetchImpl, requete) {
 const qid = (uri) => (String(uri).match(/(Q\d{1,12})$/) || [])[1] || '';
 function ficheWikidata(media, x) {
   const id = qid(x.o);
-  const titre = x.titreFr || x.titreEn;
+  const titre = x.titreFr || x.titreMul || x.titreEn;
   if (!id || !titre) return null;
   const f = fiche(media, 'wd', id, { titre, auteur: x.createurs, annee: annee(x.annee) });
   if (!f) return null;
@@ -196,7 +220,7 @@ export async function chercherSource(media, q, { fetchImpl }) {
     return (d.results || []).map((x) => fiche(media, 'itunes', x.collectionId, { titre: x.collectionName, auteur: x.artistName, annee: media === 'podcast' ? 0 : annee(x.releaseDate) })).filter(Boolean);
   }
   if (media === 'film' || media === 'serie') {
-    return (await sparql(fetchImpl, requeteWikidata(media, q))).map((x) => ficheWikidata(media, x)).filter(Boolean);
+    return trierWikidata(q, await sparql(fetchImpl, requeteWikidata(media, q))).map((x) => ficheWikidata(media, x)).filter(Boolean).slice(0, 10);
   }
   return [];
 }
@@ -266,7 +290,7 @@ export async function traiterOeuvres(requete, { secret, revoques = [], stockage,
       if (q.length < 2) return json(400, { erreur: 'Tape au moins 2 caractères.' });
       const locaux = await chercherIndex(stockage, media, q);
       const wikidata = media === 'film' || media === 'serie';
-      const cleQ = `q${VERSION_CACHE}/${media}/${hache(mots(q).join(' '))}`;
+      const cleQ = `q${VERSION_CACHE}/${media}/${wikidata ? `wd${VERSION_RECHERCHE_WD}/` : ''}${hache(mots(q).join(' '))}`;
       const c = await stockage.get(cleQ);
       let distants;
       if (c && maintenant() - c.t < dureeCache(media)) distants = c.r;
