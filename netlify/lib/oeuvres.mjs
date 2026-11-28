@@ -32,7 +32,7 @@ export const pauseRetry = (valeur) => { const n = Number(valeur); return Math.mi
 export const VERSION_CACHE = 3; // 3 : films et séries par Wikidata (28/11/2026)
 // Version des recherches de films et séries gardées en cache (clé q…), à monter quand leur classement change, sans
 // toucher à l'index partagé ni aux fiches lues (VERSION_CACHE). 2 : libellés « mul », recherche par libellé, tri par
-// notoriété (28/11/2026). 3 : recherche par libellé en anglais aussi (« Heat », « Seven » ; 28/11/2026).
+// notoriété (28/11/2026). 3 : recherche par libellé en anglais (« Heat », « Seven » ; 28/11/2026).
 export const VERSION_RECHERCHE_WD = 3;
 export const MAX_INDEX = 5000; // fiches gardées par média dans l'index partagé
 export const LIMITE_DEMO = 60; // appels par jour et par IP sans jeton
@@ -126,8 +126,10 @@ export function requeteWikidata(media, q, { libelleSeul = false } = {}) {
   // (« Inception » : 1 509 résultats, 9 s), dépasse le délai de 5 s et rend la recherche indisponible (28/11/2026).
   // Candidats : recherche plein texte (« Search », mots dans le désordre, article initial facultatif) + recherche par
   // libellé (« EntitySearch », classée par Wikidata, qui trouve les titres très courants : « Avatar » 2009 et « Titanic »
-  // 1997 n'étaient pas dans les 50 premiers résultats plein texte), en français puis en anglais (« Heat » 1995 et
-  // « Seven » 1995, au libellé « mul » seulement, n'arrivent que par la recherche en anglais, rangs 38 et 28). Titre : fr, sinon « mul » (libellé commun à toutes les
+  // 1997 n'étaient pas dans les 50 premiers résultats plein texte), en anglais (elle lit aussi les libellés « mul » :
+  // « Heat » 1995 et « Seven » 1995 n'arrivent que par elle, rangs 38 et 28). Une recherche par libellé en français en plus
+  // ne changeait aucun premier résultat sur 19 titres et alourdissait la requête (+15 %) : elle ne sert qu'au secours,
+  // avec l'anglais, sans recherche plein texte (titres français comme « La Haine »).. Titre : fr, sinon « mul » (libellé commun à toutes les
   // langues, seul libellé d'Avatar ou de Titanic depuis 2025), sinon en. Classement : trierWikidata().
   const terme = termeWikidata(q);
   return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?tm) AS ?titreMul) (SAMPLE(?te) AS ?titreEn) (MAX(?sl) AS ?liens) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
@@ -135,10 +137,10 @@ export function requeteWikidata(media, q, { libelleSeul = false } = {}) {
 ${libelleSeul ? '' : `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "Search"; wikibase:endpoint "www.wikidata.org"; mwapi:srsearch "${terme}"; mwapi:srlimit "50"; wikibase:limit "once". ?titre wikibase:apiOutput mwapi:title. ?rang wikibase:apiOrdinal true. }
     BIND(IRI(CONCAT(STR(wd:), ?titre)) AS ?o) }
   UNION
-`}  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "fr"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelle wikibase:apiOrdinal true. }
+`}${libelleSeul ? `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "fr"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelle wikibase:apiOrdinal true. }
     BIND(?rangLibelle + 100 AS ?rang) }
   UNION
-  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "en"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelleEn wikibase:apiOrdinal true. }
+` : ''}  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "en"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelleEn wikibase:apiOrdinal true. }
     BIND(?rangLibelleEn + 200 AS ?rang) }
   ?o wdt:P31/wdt:P279* wd:${classe} .
   OPTIONAL { ?o rdfs:label ?tf FILTER(LANG(?tf) = "fr") }
@@ -228,8 +230,14 @@ export function chercherWikidata(media, q, { fetchImpl, relais = RELAIS_WIKIDATA
   return new Promise((resoudre, rejeter) => {
     let fini = false, lance = false, echecs = 0, minuteur = null;
     const finir = () => { fini = true; clearTimeout(minuteur); annulation.abort(); };
-    const ok = (lignes, partiel) => { if (fini) return; finir(); const r = trierWikidata(q, lignes); if (partiel) r.partiel = true; resoudre(r); };
-    const ko = (x) => { if (fini) return; echecs += 1; if (x?.pause || !lance || echecs >= 2) { finir(); rejeter(x); } };
+    let secoursVide = null;
+    const ok = (lignes, partiel) => {
+      if (fini) return;
+      // Secours sans résultat (« bureau des legendes » : libellé en « Le ») : on attend la requête complète.
+      if (partiel && !lignes.length) { secoursVide = lignes; echecs += 1; if (echecs >= 2) { finir(); resoudre(Object.assign([], { partiel: true })); } return; }
+      finir(); const r = trierWikidata(q, lignes); if (partiel) r.partiel = true; resoudre(r);
+    };
+    const ko = (x) => { if (fini) return; echecs += 1; if (x?.pause || !lance || (echecs >= 2 && !secoursVide)) { finir(); rejeter(x); } else if (echecs >= 2) { finir(); resoudre(Object.assign([], { partiel: true })); } };
     sparql(fetchImpl, requeteWikidata(media, q), DELAI_WIKIDATA, annulation.signal).then((l) => ok(l, false), ko);
     minuteur = setTimeout(() => {
       lance = true;

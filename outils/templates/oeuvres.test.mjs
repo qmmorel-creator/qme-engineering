@@ -128,6 +128,26 @@ test('films et séries : requête de secours si Wikidata tarde, résultat partie
   assert.equal(differees.length, 1);
 });
 
+test('séries : un secours sans résultat ne l\'emporte pas sur la requête complète (« bureau des legendes »)', async () => {
+  // Mesure du 28/11/2026 sur l'aperçu : le secours (libellé seul) répondait vide pour « bureau des legendes » (libellé
+  // en « Le ») avant la requête complète, et la recherche rendait 0 résultat en 6,6 s.
+  const st = memoire();
+  const appels = [];
+  const f = (url, init = {}) => {
+    const requete = new URLSearchParams(init.body).get('query');
+    const complete = requete.includes('wikibase:api "Search"');
+    appels.push(complete ? 'complete' : 'secours');
+    if (!complete) return Promise.resolve(sparqlRep([]));
+    return new Promise((resoudre) => setTimeout(() => resoudre(sparqlRep([SERIE])), 150));
+  };
+  const x = await traiterOeuvres(req('recherche?media=serie&q=bureau des legendes'), { secret: SECRET, stockage: st, fetchImpl: f, relaisWikidata: 20 });
+  const corps = await x.json();
+  assert.equal(corps.resultats[0]?.titre, 'Le Bureau des légendes');
+  assert.deepEqual(appels, ['complete', 'secours']);
+  assert.doesNotMatch(x.headers.get('server-timing') || '', /partiel/);
+  assert.ok([...st.m.keys()].some((k) => k.startsWith(`q${VERSION_CACHE}/serie/`)), 'résultat complet gardé en cache');
+});
+
 test('films : candidats aussi par la recherche par libellé en anglais (« Heat » 1995, « Seven » 1995)', async () => {
   // Anomalie du 28/11/2026, données réelles : Heat (Q42198, Michael Mann) et Seven (Q190908, David Fincher) n'ont qu'un
   // libellé « mul » ; ni la recherche plein texte ni la recherche par libellé en français ne les trouvent, la recherche
