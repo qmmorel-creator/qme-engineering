@@ -43,6 +43,12 @@ s'écrit dans `templates/lecture/donnees.js` (`nom`), `netlify/lib/templates-acc
   y entrent (pas d'empoisonnement possible depuis un navigateur).
 - Accès : code PGS ou code d'essai PGS ; démo limitée à 60 appels par jour et par IP (IP hachée, jamais stockée en clair).
 - Ce qui part vers les sources : les mots tapés seulement. Aucune image téléchargée.
+- **Secours depuis le navigateur** (validé par Quentin le 28/11/2026, PR #381) : quand le proxy répond « indisponible »
+  pour un film ou une série, l'application interroge directement `query.wikidata.org` (module unique
+  `templates/lecture/wikidata.js`, même requête et même tri que le proxy ; en-tête `Api-User-Agent` QME ; délai 8 s).
+  L'adresse IP de l'utilisateur et les mots tapés partent alors chez Wikimedia : message dans l'application, Réglages ›
+  Sources et Données personnelles, FAQ du catalogue, carte anglaise, fiche Gumroad du dépôt et politique du site
+  (`/confidentialite/#suivi-culturel`, prestataire Wikimedia). Aucune CSP sur le site.
 - Serveur local : `/api/oeuvres` répond avec des sources simulées (titres inventés) ; `QME_OEUVRES_RESEAU=1` pour
   interroger les vraies sources.
 
@@ -96,7 +102,9 @@ Aucune clé, aucune variable Netlify (`TMDB_JETON` et `TMDB_API_KEY` ne sont plu
   au jour près et tes statistiques. »
 - Description, ajouts à la fiche actuelle (`docs/templates/communication/lecture/gumroad.json`) : remplacer « Tout se
   saisit à la main : aucun livre n'est cherché en ligne… » par « Recherche des titres (Open Library, Wikidata, Apple) : seuls
-  les mots tapés sont envoyés, jamais ta bibliothèque ; saisie à la main toujours possible. » ; ajouter les puces films
+  les mots tapés sont envoyés, jamais ta bibliothèque, par le serveur de QME ; en secours, une recherche de film ou de
+  série part directement de ton navigateur vers Wikidata (Wikimedia), avec ton adresse IP. Saisie à la main toujours
+  possible. » (texte du dépôt mis à jour le 28/11/2026, à reporter sur Gumroad par l'agent Gumroad) ; ajouter les puces films
   (minutes, « Vu en entier »), séries (saison et épisode, « 1 épisode »), podcasts (épisodes), objectifs par média ;
   phrase « Tu as acheté le Suivi de lecture ? Cette version est incluse, ta clé l'ouvre. »
 - Bouton du reçu : « Ouvrir mon suivi culturel ».

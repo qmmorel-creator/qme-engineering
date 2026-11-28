@@ -17,6 +17,9 @@
 // Aucune clé, aucune variable Netlify. Wikidata : User-Agent identifiable (politique Wikimedia : nom, version, page de
 // contact, « bot »), requête SPARQL unique par recherche, délai court, réponses gardées 30 jours ; un refus (429)
 // répond { indisponible: true } et suspend les appels à Wikidata pendant la durée indiquée par Retry-After.
+import { termeWikidata, requeteWikidata, trierWikidata, ficheWikidata, requeteRepli, CLASSES, UA } from '../../templates/lecture/wikidata.js';
+// Requête, tri et lecture des fiches Wikidata : module partagé avec l'application (secours depuis le navigateur).
+export { termeWikidata, requeteWikidata, trierWikidata, requeteRepli, CLASSES };
 import { createHash } from 'node:crypto';
 import { verifierCode, verifierCodeEssai } from './templates-acces.mjs';
 
@@ -38,7 +41,7 @@ export const MAX_INDEX = 5000; // fiches gardées par média dans l'index partag
 export const LIMITE_DEMO = 60; // appels par jour et par IP sans jeton
 // User-Agent de toutes les sources, conforme à la politique User-Agent de Wikimedia (nom/version, contact, « bot ») :
 // contact choisi par Quentin le 28/11/2026 (site et adresse professionnelle).
-export const UA = 'QME-SuiviCulturel/1.0 (https://qm-engineering.fr; quentin.morel@qm-engineering.fr)';
+export { UA };
 const DELAI = 5000;
 // Wikidata : délai propre, plus long (le point SPARQL répond plus lentement aux IP partagées de Netlify qu'ailleurs :
 // « Alien », « Dark » dépassaient 5 s le 28/11/2026). Sous la limite de 10 s d'une fonction Netlify synchrone.
@@ -113,57 +116,7 @@ async function lireJson(fetchImpl, url, entetes = {}) {
 // à défaut), année la plus ancienne (sortie P577 ou début P580), réalisation P57 (film) ou création P170 (série), durée
 // P2047 normalisée en secondes (film), nombre de saisons P2437 et d'épisodes P1113 (série).
 export const WIKIDATA = 'https://query.wikidata.org/sparql';
-export const CLASSES = { film: 'Q11424', serie: 'Q5398426' };
 const SAISON = 'Q3464665'; // saison de série télévisée
-// Mots cherchés, sans guillemets ni syntaxe de recherche (« haswbstatement: », etc.) : lettres, chiffres, apostrophes,
-// tirets, espaces et joker final « * » seulement.
-export const termeWikidata = (q) => String(q).replace(/[^\p{L}\p{N}'’* -]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-export function requeteWikidata(media, q, { libelleSeul = false } = {}) {
-  const classe = CLASSES[media];
-  const createur = media === 'film' ? 'wdt:P57' : 'wdt:P170';
-  // hint:optimizer "None" : la recherche passe avant le filtre de classe ; sans lui, la requête prenait plus de 10 s.
-  // wikibase:limit "once" : une seule page de résultats (50). Sans lui, le service enchaîne toutes les pages
-  // (« Inception » : 1 509 résultats, 9 s), dépasse le délai de 5 s et rend la recherche indisponible (28/11/2026).
-  // Candidats : recherche plein texte (« Search », mots dans le désordre, article initial facultatif) + recherche par
-  // libellé (« EntitySearch », classée par Wikidata, qui trouve les titres très courants : « Avatar » 2009 et « Titanic »
-  // 1997 n'étaient pas dans les 50 premiers résultats plein texte), en anglais (elle lit aussi les libellés « mul » :
-  // « Heat » 1995 et « Seven » 1995 n'arrivent que par elle, rangs 38 et 28). Une recherche par libellé en français en plus
-  // ne changeait aucun premier résultat sur 19 titres et alourdissait la requête (+15 %) : elle ne sert qu'au secours,
-  // avec l'anglais, sans recherche plein texte (titres français comme « La Haine »).. Titre : fr, sinon « mul » (libellé commun à toutes les
-  // langues, seul libellé d'Avatar ou de Titanic depuis 2025), sinon en. Classement : trierWikidata().
-  const terme = termeWikidata(q);
-  return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?tm) AS ?titreMul) (SAMPLE(?te) AS ?titreEn) (MAX(?sl) AS ?liens) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
-  hint:Query hint:optimizer "None" .
-${libelleSeul ? '' : `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "Search"; wikibase:endpoint "www.wikidata.org"; mwapi:srsearch "${terme}"; mwapi:srlimit "50"; wikibase:limit "once". ?titre wikibase:apiOutput mwapi:title. ?rang wikibase:apiOrdinal true. }
-    BIND(IRI(CONCAT(STR(wd:), ?titre)) AS ?o) }
-  UNION
-`}${libelleSeul ? `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "fr"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelle wikibase:apiOrdinal true. }
-    BIND(?rangLibelle + 100 AS ?rang) }
-  UNION
-` : ''}  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${terme.replace(/\*/g, '')}"; mwapi:language "en"; mwapi:limit "50"; wikibase:limit "once". ?o wikibase:apiOutputItem mwapi:item. ?rangLibelleEn wikibase:apiOrdinal true. }
-    BIND(?rangLibelleEn + 200 AS ?rang) }
-  ?o wdt:P31/wdt:P279* wd:${classe} .
-  OPTIONAL { ?o rdfs:label ?tf FILTER(LANG(?tf) = "fr") }
-  OPTIONAL { ?o rdfs:label ?tm FILTER(LANG(?tm) = "mul") }
-  OPTIONAL { ?o rdfs:label ?te FILTER(LANG(?te) = "en") }
-  OPTIONAL { ?o wikibase:sitelinks ?sl }
-  OPTIONAL { ?o wdt:P577|wdt:P580 ?d BIND(YEAR(?d) AS ?a) }
-  OPTIONAL { ?o ${createur} ?c . OPTIONAL { ?c rdfs:label ?ncf FILTER(LANG(?ncf) = "fr") } OPTIONAL { ?c rdfs:label ?ncm FILTER(LANG(?ncm) = "mul") } BIND(COALESCE(?ncf, ?ncm) AS ?nc) }
-  OPTIONAL { ?o p:P2047/psn:P2047/wikibase:quantityAmount ?sec }
-  OPTIONAL { ?o wdt:P2437 ?s }
-  OPTIONAL { ?o wdt:P1113 ?e }
-} GROUP BY ?o ORDER BY ?ordre LIMIT 60`;
-}
-// Classement des candidats Wikidata : notoriété (nombre de liens de site, + 1), doublée si un titre (fr, mul ou en)
-// correspond exactement à la saisie, puis ordre de la recherche. Ex. : « Avatar » → film de 2009 (122 liens) avant celui
-// de 1916 (12) ; « Le Parrain » → film de 1972 avant le documentaire « Corleone » ; « le seigneur des anneaux » → La
-// Communauté de l'anneau (97) avant le film d'animation de 1978 (40 × 2).
-export function trierWikidata(q, lignes) {
-  const cible = mots(q).join(' ');
-  const exact = (x) => [x.titreFr, x.titreMul, x.titreEn].some((t) => t && mots(t).join(' ') === cible);
-  const poids = (x) => ((Number(x.liens) || 0) + 1) * (exact(x) ? 2 : 1);
-  return [...lignes].sort((a, b) => poids(b) - poids(a) || (Number(a.ordre) || 0) - (Number(b.ordre) || 0));
-}
 // Saisons d'une série : épisodes de chaque saison (items « saison » rattachés par P179, rang P1545).
 export function requeteSaisons(id) {
   return `SELECT ?n (MAX(?e) AS ?episodes) WHERE {
@@ -184,17 +137,6 @@ async function sparql(fetchImpl, requete, delai = DELAI_WIKIDATA, annulation = n
   if (!r.ok) throw new Error(`source ${r.status}`);
   return ((await r.json()).results?.bindings || []).map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
 }
-const qid = (uri) => (String(uri).match(/(Q\d{1,12})$/) || [])[1] || '';
-function ficheWikidata(media, x) {
-  const id = qid(x.o);
-  const titre = x.titreFr || x.titreMul || x.titreEn;
-  if (!id || !titre) return null;
-  const f = fiche(media, 'wd', id, { titre, auteur: x.createurs, annee: annee(x.annee) });
-  if (!f) return null;
-  if (media === 'film') { const min = Math.round(Number(x.secondes) / 60); if (min > 0 && min < 2000) f.total = min; }
-  else { const e = entier(x.episodes, 100000); if (e) f.total = e; const n = entier(x.saisons, 500); if (n) f.nbSaisons = n; }
-  return f;
-}
 
 function itunes(fetchImpl, q, media) {
   const u = new URL('https://itunes.apple.com/search');
@@ -202,15 +144,6 @@ function itunes(fetchImpl, q, media) {
   return lireJson(fetchImpl, u);
 }
 
-// Requête de repli quand la source ne trouve rien (faute de frappe : les sources ne tolèrent pas les fautes). Chaque mot
-// de 5 lettres ou plus est tronqué aux 60 % de sa longueur (4 lettres au moins), suivi d'un joker pour Open Library
-// (Solr) et Wikidata (CirrusSearch) ; iTunes, sans joker, cherche déjà par début de mot. Ex. : « les miserabls » →
-// « les misera* ».
-export function requeteRepli(q, joker) {
-  const m = mots(q);
-  const r = m.map((w) => (w.length >= 5 ? `${w.slice(0, Math.max(4, Math.ceil(w.length * 0.6)))}${joker ? '*' : ''}` : w)).join(' ');
-  return r !== m.join(' ') ? r : '';
-}
 // Recherche chez la source ; sans résultat, repli tolérant aux fautes, puis tri par ressemblance avec la saisie d'origine.
 export async function chercherTolerant(media, q, dep) {
   const directs = await chercherSource(media, q, dep);
