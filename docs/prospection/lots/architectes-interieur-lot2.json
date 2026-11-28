@@ -1,0 +1,1484 @@
+[
+ {
+  "id": "le-decor-de-jules-lille",
+  "nom": "Le Décor de Jules",
+  "ville": "Lille",
+  "cp": "",
+  "departement": "59",
+  "email": "ledecordejules@outlook.fr",
+  "site": "https://ledecordejules.com/",
+  "source": "https://ledecordejules.com/",
+  "fait": "vous concevez aussi des meubles sur mesure adaptés à chaque intérieur",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://ledecordejules.com/ ; page d'accueil (en-tête et pied de page) ; une seule professionnelle (« je ») ; décoration, architecture intérieure et rénovation ; cas limite du lot 1 : adresse Outlook qui reprend exactement le nom de l'établissement",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Le Décor de Jules\"",
+    "list_qme domain=prospects query=\"ledecordejules\""
+   ],
+   "gmail": "in:anywhere ledecordejules.com"
+  }
+ },
+ {
+  "id": "studio-giberot-montpellier",
+  "nom": "Studio Giberot",
+  "ville": "Montpellier",
+  "cp": "",
+  "departement": "34",
+  "email": "studiogiberot@gmail.com",
+  "site": "https://studiogiberot.fr/",
+  "source": "https://studiogiberot.fr/",
+  "fait": "vous accompagnez particuliers, professionnels et propriétaires de biens locatifs, de la conception au suivi des travaux",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://studiogiberot.fr/ ; bandeau de la page d'accueil ; studio fondé par une architecte d'intérieur, taille d'équipe non affichée ; architecture intérieure et rénovation ; cas limite du lot 1 : Gmail qui reprend exactement le nom du studio",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Studio Giberot\"",
+    "list_qme domain=prospects query=\"studiogiberot\""
+   ],
+   "gmail": "in:anywhere studiogiberot.fr"
+  }
+ },
+ {
+  "id": "atelier-tassot-strasbourg",
+  "nom": "Atelier Tassot",
+  "ville": "Strasbourg",
+  "cp": "",
+  "departement": "67",
+  "email": "atelier.tassot@gmail.com",
+  "site": "https://www.atelier-tassot.com/",
+  "source": "https://www.atelier-tassot.com/",
+  "fait": "vous intervenez à Strasbourg et dans toute l'Eurométropole, de la conception au suivi de chantier",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.atelier-tassot.com/ ; pied de page (lien mailto), site Wix lu par rendu ; taille d'équipe non affichée ; architecture intérieure et rénovation ; cas limite du lot 1 : Gmail « atelier.tassot » = nom exact de l'atelier",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Atelier Tassot\"",
+    "list_qme domain=prospects query=\"atelier-tassot\""
+   ],
+   "gmail": "in:anywhere atelier-tassot.com"
+  }
+ },
+ {
+  "id": "maison-marine-lille",
+  "nom": "Maison Marine",
+  "ville": "Lille",
+  "cp": "",
+  "departement": "59",
+  "email": "maisonmarine.contact@gmail.com",
+  "site": "https://www.maison-marine.com/",
+  "source": "https://www.maison-marine.com/",
+  "fait": "vous proposez une visite conseil, la co-conception et un accompagnement sur mesure dans la métropole lilloise",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maison-marine.com/ ; pied de page « Pour toute question », site Wix lu par rendu ; studio « près de Lille », effectif non affiché ; décoration et architecture d'intérieur (home staging en prestation annexe) ; cas limite du lot 1 : nom exact + « .contact » (même forme que luziennecontact@ du lot 1), à confirmer",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maison Marine\"",
+    "list_qme domain=prospects query=\"maison-marine\""
+   ],
+   "gmail": "in:anywhere maison-marine.com"
+  }
+ },
+ {
+  "id": "kellydee-tours",
+  "nom": "KellYdée",
+  "ville": "Tours",
+  "cp": "",
+  "departement": "37",
+  "email": "kellydee.contact@gmail.com",
+  "site": "https://xn--kellyde-gya.com/",
+  "source": "https://xn--kellyde-gya.com/contact",
+  "fait": "vous proposez aussi un accompagnement avant achat pour choisir éléments de design, meubles et matériaux",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://xn--kellyde-gya.com/contact ; page Contact ; effectif non affiché ; coaching déco, aménagement et design d'intérieur, home staging parmi d'autres prestations ; cas limite du lot 1 : nom exact + « .contact » ; Tours hors de la liste de villes visée",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"KellYdée\"",
+    "list_qme domain=prospects query=\"xn--kellyde-gya\""
+   ],
+   "gmail": "in:anywhere xn--kellyde-gya.com"
+  }
+ },
+ {
+  "id": "silia-studio-schiltigheim",
+  "nom": "Silia Studio",
+  "ville": "Schiltigheim",
+  "cp": "67300",
+  "departement": "67",
+  "email": "siliastudiocontact@gmail.com",
+  "site": "https://www.siliastudio.com/",
+  "source": "https://www.siliastudio.com/",
+  "fait": "vous concevez et réalisez des espaces pour les particuliers et les professionnels, de la décoration à l'agencement",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.siliastudio.com/ ; page d'accueil ; une décoratrice et architecte d'intérieur citée dans les avis, effectif non affiché ; décoration, conception, agencement ; Gmail = nom du studio + « contact »",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Silia Studio\"",
+    "list_qme domain=prospects query=\"siliastudio\""
+   ],
+   "gmail": "in:anywhere siliastudio.com"
+  }
+ },
+ {
+  "id": "evelyne-seltz-strasbourg",
+  "nom": "Evelyne Seltz Architecture d'intérieur",
+  "ville": "Strasbourg",
+  "cp": "",
+  "departement": "67",
+  "email": "contact@evelyne-seltz.com",
+  "site": "https://www.evelyne-seltz.com/",
+  "source": "https://www.evelyne-seltz.com/contact",
+  "fait": "vous accompagnez aussi des projets de rénovation énergétique et d'agencement PMR",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.evelyne-seltz.com/contact ; page Contact (affiche aussi contact@evelyne-seltz.fr) ; entreprise individuelle créée en 2016, effectif non affiché ; architecture intérieure et maîtrise d'œuvre",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Evelyne Seltz Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"evelyne-seltz\""
+   ],
+   "gmail": "in:anywhere evelyne-seltz.com"
+  }
+ },
+ {
+  "id": "atelier-vert-menthe-molsheim",
+  "nom": "Atelier Vert Menthe",
+  "ville": "Molsheim",
+  "cp": "67120",
+  "departement": "67",
+  "email": "contact@ateliervertmenthe.com",
+  "site": "https://www.ateliervertmenthe.com/",
+  "source": "https://www.ateliervertmenthe.com/",
+  "fait": "vous intervenez à Strasbourg, Molsheim, Obernai et dans tout le Bas-Rhin",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.ateliervertmenthe.com/ ; en-tête de la page d'accueil ; une seule professionnelle ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Atelier Vert Menthe\"",
+    "list_qme domain=prospects query=\"ateliervertmenthe\""
+   ],
+   "gmail": "in:anywhere ateliervertmenthe.com"
+  }
+ },
+ {
+  "id": "adi-home-strasbourg",
+  "nom": "ADI-HOME",
+  "ville": "Strasbourg",
+  "cp": "67000",
+  "departement": "67",
+  "email": "contact@adi-home.com",
+  "site": "https://www.adi-home.com/",
+  "source": "https://www.adi-home.com/",
+  "fait": "vous associez architecture d'intérieur et décoration, de l'étude de faisabilité au suivi de chantier",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.adi-home.com/ ; page d'accueil ; deux personnes présentées (un architecte d'intérieur, une décoratrice) ; architecture d'intérieur et maîtrise d'œuvre ; code postal lu dans le texte de la page",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"ADI-HOME\"",
+    "list_qme domain=prospects query=\"adi-home\""
+   ],
+   "gmail": "in:anywhere adi-home.com"
+  }
+ },
+ {
+  "id": "neo-design-montpellier",
+  "nom": "Neo Design d'espaces",
+  "ville": "Montpellier",
+  "cp": "34070",
+  "departement": "34",
+  "email": "contact@neo-designdespaces.fr",
+  "site": "https://neo-designdespaces.fr/",
+  "source": "https://neo-designdespaces.fr/",
+  "fait": "vous concevez des commerces, des lieux collectifs et des habitats privés",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://neo-designdespaces.fr/ ; en-tête de la page d'accueil (« Courriel ») ; une seule professionnelle (« je ») ; architecture d'intérieur et design d'espace ; une adresse Gmail nominative existe aussi sur le site, non retenue",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Neo Design d'espaces\"",
+    "list_qme domain=prospects query=\"neo-designdespaces\""
+   ],
+   "gmail": "in:anywhere neo-designdespaces.fr"
+  }
+ },
+ {
+  "id": "lovelldeco-toulouse",
+  "nom": "Lovelldeco",
+  "ville": "Toulouse",
+  "cp": "31000",
+  "departement": "31",
+  "email": "contact.lovelldeco@gmail.com",
+  "site": "https://www.lovelldeco.fr/",
+  "source": "https://www.lovelldeco.fr/",
+  "fait": "vous intervenez à Toulouse et dans sa région jusqu'à Montpellier, en mission partielle ou complète",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.lovelldeco.fr/ ; page d'accueil ; une seule interlocutrice annoncée ; architecture d'intérieur et décoration (home staging en prestation annexe) ; Gmail = « contact » + nom de l'établissement",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Lovelldeco\"",
+    "list_qme domain=prospects query=\"lovelldeco\""
+   ],
+   "gmail": "in:anywhere lovelldeco.fr"
+  }
+ },
+ {
+  "id": "duo-design-toulouse",
+  "nom": "Duo Design",
+  "ville": "Toulouse",
+  "cp": "",
+  "departement": "31",
+  "email": "contact@agence-duo-design.com",
+  "site": "https://www.agence-duo-design.com/",
+  "source": "https://www.agence-duo-design.com/",
+  "fait": "vous proposez des formules pour les particuliers et pour les professionnels, ainsi que des cartes cadeaux",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.agence-duo-design.com/ ; page d'accueil ; effectif non affiché (une architecte d'intérieur citée dans les avis) ; architecture d'intérieur et décoration",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Duo Design\"",
+    "list_qme domain=prospects query=\"agence-duo-design\""
+   ],
+   "gmail": "in:anywhere agence-duo-design.com"
+  }
+ },
+ {
+  "id": "decodart-design-toulouse",
+  "nom": "Decod'Art Design",
+  "ville": "Toulouse",
+  "cp": "",
+  "departement": "31",
+  "email": "decodartdesign1@gmail.com",
+  "site": "https://www.decodart-design.com/",
+  "source": "https://www.decodart-design.com/contact/",
+  "fait": "vous présentez vos honoraires directement sur votre site",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.decodart-design.com/contact/ ; page Contact ; petite équipe, effectif non chiffré ; architecture d'intérieur et décoration ; doute léger : Gmail = nom de l'agence suivi du chiffre 1",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Decod'Art Design\"",
+    "list_qme domain=prospects query=\"decodart-design\""
+   ],
+   "gmail": "in:anywhere decodart-design.com"
+  }
+ },
+ {
+  "id": "amenageons-votre-interieur-saint-bauzely",
+  "nom": "Aménageons Votre Intérieur",
+  "ville": "Saint-Bauzély",
+  "cp": "30730",
+  "departement": "30",
+  "email": "contact@amenageonsvotreinterieur.com",
+  "site": "https://www.amenageonsvotreinterieur.com/",
+  "source": "https://www.amenageonsvotreinterieur.com/",
+  "fait": "vous proposez décoration et agencement sur mesure autour de Nîmes",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.amenageonsvotreinterieur.com/ ; page d'accueil (affiche aussi amenageonsvotreinterieur@gmail.com) ; une seule professionnelle ; design et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Aménageons Votre Intérieur\"",
+    "list_qme domain=prospects query=\"amenageonsvotreinterieur\""
+   ],
+   "gmail": "in:anywhere amenageonsvotreinterieur.com"
+  }
+ },
+ {
+  "id": "sandrine-gauquier-nimes",
+  "nom": "Sandrine Gauquier Architecture d'intérieur",
+  "ville": "Nîmes",
+  "cp": "",
+  "departement": "30",
+  "email": "contact@sandrinegauquier.fr",
+  "site": "https://sandrinegauquier.fr/",
+  "source": "https://sandrinegauquier.fr/",
+  "fait": "vous travaillez aussi l'acoustique et le design de mobilier dans vos projets",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://sandrinegauquier.fr/ ; page d'accueil ; une seule professionnelle ; architecture et décoration d'intérieur haut de gamme",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Sandrine Gauquier Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"sandrinegauquier\""
+   ],
+   "gmail": "in:anywhere sandrinegauquier.fr"
+  }
+ },
+ {
+  "id": "maison-toa-nimes",
+  "nom": "Maison TOA",
+  "ville": "Nîmes",
+  "cp": "",
+  "departement": "30",
+  "email": "contact@maisontoa.fr",
+  "site": "https://www.maisontoa.fr/",
+  "source": "https://www.maisontoa.fr/",
+  "fait": "vous associez aménagement, rangement et décoration d'intérieur, sur place ou à distance",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maisontoa.fr/ ; page d'accueil ; effectif non affiché ; architecture d'intérieur, décoration et organisation (home organiser) ; zone : Nîmes, Arles, Avignon, siège exact non lu sur le site",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maison TOA\"",
+    "list_qme domain=prospects query=\"maisontoa\""
+   ],
+   "gmail": "in:anywhere maisontoa.fr"
+  }
+ },
+ {
+  "id": "anais-anselmo-perpignan",
+  "nom": "Anaïs Anselmo",
+  "ville": "Perpignan",
+  "cp": "66300",
+  "departement": "66",
+  "email": "contact@anaisanselmo.fr",
+  "site": "https://www.anaisanselmo.fr/",
+  "source": "https://www.anaisanselmo.fr/",
+  "fait": "vous proposez sur votre site un test pour définir son style déco",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.anaisanselmo.fr/ ; en-tête de la page d'accueil ; une seule professionnelle ; aménagement, rénovation intérieure et décoration (home staging parmi les prestations)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Anaïs Anselmo\"",
+    "list_qme domain=prospects query=\"anaisanselmo\""
+   ],
+   "gmail": "in:anywhere anaisanselmo.fr"
+  }
+ },
+ {
+  "id": "am-home-decoration-argeles-sur-mer",
+  "nom": "AM Home Décoration",
+  "ville": "Argelès-sur-Mer",
+  "cp": "66700",
+  "departement": "66",
+  "email": "contact@amhomedecoration.com",
+  "site": "https://www.amhomedecoration.com/",
+  "source": "https://www.amhomedecoration.com/",
+  "fait": "vous proposez un quiz de 8 questions qui donne un diagnostic personnalisé",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.amhomedecoration.com/ ; page d'accueil ; une seule professionnelle ; architecture d'intérieur dans les Pyrénées-Orientales",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"AM Home Décoration\"",
+    "list_qme domain=prospects query=\"amhomedecoration\""
+   ],
+   "gmail": "in:anywhere amhomedecoration.com"
+  }
+ },
+ {
+  "id": "maison-vermeille-banyuls-sur-mer",
+  "nom": "Maison Vermeille",
+  "ville": "Banyuls-sur-Mer",
+  "cp": "66650",
+  "departement": "66",
+  "email": "contact@maisonvermeille.com",
+  "site": "https://www.maisonvermeille.com/",
+  "source": "https://www.maisonvermeille.com/",
+  "fait": "vous intervenez de Perpignan à Banyuls-sur-Mer et proposez un appel découverte gratuit",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maisonvermeille.com/ ; en-tête de la page d'accueil ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maison Vermeille\"",
+    "list_qme domain=prospects query=\"maisonvermeille\""
+   ],
+   "gmail": "in:anywhere maisonvermeille.com"
+  }
+ },
+ {
+  "id": "atelier-soho-perpignan",
+  "nom": "Atelier Soho",
+  "ville": "Perpignan",
+  "cp": "66000",
+  "departement": "66",
+  "email": "ateliersoho66@gmail.com",
+  "site": "https://www.ateliersoho66.com/",
+  "source": "https://www.ateliersoho66.com/",
+  "fait": "vous recevez sur rendez-vous dans votre showroom de Perpignan",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.ateliersoho66.com/ ; en-tête de la page d'accueil ; une seule professionnelle ; architecture intérieure et décoration ; doute : un showroom est présenté (pas de vente en ligne vue)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Atelier Soho\"",
+    "list_qme domain=prospects query=\"ateliersoho66\""
+   ],
+   "gmail": "in:anywhere ateliersoho66.com"
+  }
+ },
+ {
+  "id": "sd-deco-pau",
+  "nom": "SD Déco",
+  "ville": "Pau",
+  "cp": "",
+  "departement": "64",
+  "email": "contact@sd-deco.com",
+  "site": "https://www.sd-deco.fr/",
+  "source": "https://www.sd-deco.fr/",
+  "fait": "vous accompagnez particuliers et professionnels en Béarn et au Pays basque",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.sd-deco.fr/ ; page d'accueil ; une seule professionnelle ; décoration et design d'intérieur ; doute : adresse en .com alors que le site est en .fr (même nom)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"SD Déco\"",
+    "list_qme domain=prospects query=\"sd-deco\""
+   ],
+   "gmail": "in:anywhere sd-deco.com"
+  }
+ },
+ {
+  "id": "arc-cocoon-pau",
+  "nom": "ARC Cocoon",
+  "ville": "Pau",
+  "cp": "64000",
+  "departement": "64",
+  "email": "arc.cocoon@gmail.com",
+  "site": "https://www.arc-cocoon.fr/",
+  "source": "https://www.arc-cocoon.fr/contact.html",
+  "fait": "vous proposez en ligne un simulateur du montant d'une prestation",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.arc-cocoon.fr/contact.html ; page Contact ; une seule professionnelle ; décoration et aménagement d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"ARC Cocoon\"",
+    "list_qme domain=prospects query=\"arc-cocoon\""
+   ],
+   "gmail": "in:anywhere arc-cocoon.fr"
+  }
+ },
+ {
+  "id": "studio-juno-pau",
+  "nom": "Studio Juno",
+  "ville": "Pau",
+  "cp": "64000",
+  "departement": "64",
+  "email": "studio.juno.64@gmail.com",
+  "site": "https://studiojunodesign.com/",
+  "source": "https://studiojunodesign.com/",
+  "fait": "vous associez architecture d'intérieur, design, décoration, scénographie et graphisme",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://studiojunodesign.com/ ; page d'accueil ; une seule professionnelle (« j'ai créé ce studio ») ; architecture d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Studio Juno\"",
+    "list_qme domain=prospects query=\"studiojunodesign\""
+   ],
+   "gmail": "in:anywhere studiojunodesign.com"
+  }
+ },
+ {
+  "id": "archimia-anglet",
+  "nom": "Archimia",
+  "ville": "Anglet",
+  "cp": "",
+  "departement": "64",
+  "email": "contact@archimia.fr",
+  "site": "https://www.archimia.fr/",
+  "source": "https://www.archimia.fr/architecte-interieur-contact",
+  "fait": "vous aidez aussi vos clients lors de l'acquisition d'un bien",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.archimia.fr/architecte-interieur-contact ; page Contact ; « notre équipe », effectif non chiffré ; architecture d'intérieur, décoration et maîtrise d'œuvre au Pays basque",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Archimia\"",
+    "list_qme domain=prospects query=\"archimia\""
+   ],
+   "gmail": "in:anywhere archimia.fr"
+  }
+ },
+ {
+  "id": "julie-h-saint-malo",
+  "nom": "Julie H",
+  "ville": "Saint-Malo",
+  "cp": "",
+  "departement": "35",
+  "email": "hello@julieh.fr",
+  "site": "https://julieh.fr/",
+  "source": "https://julieh.fr/",
+  "fait": "vous réalisez des rénovations complètes sur toute la Côte d'Émeraude",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://julieh.fr/ ; page d'accueil ; une seule professionnelle ; décoration et architecture d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Julie H\"",
+    "list_qme domain=prospects query=\"julieh\""
+   ],
+   "gmail": "in:anywhere julieh.fr"
+  }
+ },
+ {
+  "id": "aamzer-lourmais",
+  "nom": "Aamzer Architecture",
+  "ville": "Lourmais",
+  "cp": "35270",
+  "departement": "35",
+  "email": "contact@aamzer.com",
+  "site": "https://aamzer.com/",
+  "source": "https://aamzer.com/legal-mentions",
+  "fait": "vous prenez en charge la maîtrise d'œuvre et les permis de construire",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://aamzer.com/legal-mentions ; mentions légales ; une seule professionnelle ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Aamzer Architecture\"",
+    "list_qme domain=prospects query=\"aamzer\""
+   ],
+   "gmail": "in:anywhere aamzer.com"
+  }
+ },
+ {
+  "id": "sanaka-design-ploemeur",
+  "nom": "SANAKA Design",
+  "ville": "Ploemeur",
+  "cp": "56270",
+  "departement": "56",
+  "email": "contact@sanaka-design.com",
+  "site": "https://sanaka-design.com/",
+  "source": "https://sanaka-design.com/",
+  "fait": "vous proposez un diagnostic avant achat immobilier ou sur plan",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://sanaka-design.com/ ; page d'accueil ; effectif non affiché ; architecture d'intérieur, décoration et design de mobilier (home staging parmi les prestations)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"SANAKA Design\"",
+    "list_qme domain=prospects query=\"sanaka-design\""
+   ],
+   "gmail": "in:anywhere sanaka-design.com"
+  }
+ },
+ {
+  "id": "usueldesign-vannes",
+  "nom": "Usueldesign",
+  "ville": "Vannes",
+  "cp": "",
+  "departement": "56",
+  "email": "usueldesign.56@gmail.com",
+  "site": "https://www.usueldesign.com/",
+  "source": "https://www.usueldesign.com/mentions-l-gales",
+  "fait": "vous concevez des lieux d'hôtellerie, de commerce et de restauration ainsi que des logements",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.usueldesign.com/mentions-l-gales ; mentions légales ; effectif non affiché ; architecture d'intérieur ; Gmail = nom du studio + 56",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Usueldesign\"",
+    "list_qme domain=prospects query=\"usueldesign\""
+   ],
+   "gmail": "in:anywhere usueldesign.com"
+  }
+ },
+ {
+  "id": "indiza-architecture-lorient",
+  "nom": "Indiza Architecture",
+  "ville": "Lorient",
+  "cp": "",
+  "departement": "56",
+  "email": "indiza.archi@outlook.fr",
+  "site": "https://indizaarchitecture.com/",
+  "source": "https://indizaarchitecture.com/",
+  "fait": "vous intervenez sur Lorient ainsi qu'à Vannes, Quimper et Pontivy",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://indizaarchitecture.com/ ; page d'accueil ; une seule professionnelle ; architecture d'intérieur ; doute léger : « archi » abrège le nom de l'établissement",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Indiza Architecture\"",
+    "list_qme domain=prospects query=\"indizaarchitecture\""
+   ],
+   "gmail": "in:anywhere indizaarchitecture.com"
+  }
+ },
+ {
+  "id": "les-ti-de-marie-quimper",
+  "nom": "Les Ti de Marie",
+  "ville": "Quimper",
+  "cp": "29700",
+  "departement": "29",
+  "email": "contact@lestidemarie.fr",
+  "site": "https://www.les-ti-de-marie.fr/",
+  "source": "https://www.les-ti-de-marie.fr/architecte-interieur-quimper-mentions.html",
+  "fait": "vous assurez aussi la maîtrise d'œuvre de vos chantiers dans le Finistère sud",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.les-ti-de-marie.fr/architecte-interieur-quimper-mentions.html ; mentions légales ; une seule professionnelle ; architecture d'intérieur, maîtrise d'œuvre et décoration ; doute léger : domaine sans tirets",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Les Ti de Marie\"",
+    "list_qme domain=prospects query=\"lestidemarie\""
+   ],
+   "gmail": "in:anywhere lestidemarie.fr"
+  }
+ },
+ {
+  "id": "muda-creations-quimper",
+  "nom": "Muda Créations",
+  "ville": "Quimper",
+  "cp": "",
+  "departement": "29",
+  "email": "mudacreations@gmail.com",
+  "site": "https://www.mudacreations.fr/",
+  "source": "https://www.mudacreations.fr/",
+  "fait": "vous intervenez dans le Finistère, le Morbihan et le reste de la France",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.mudacreations.fr/ ; page d'accueil ; une seule professionnelle ; décoration et design d'espace (home staging parmi trois prestations)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Muda Créations\"",
+    "list_qme domain=prospects query=\"mudacreations\""
+   ],
+   "gmail": "in:anywhere mudacreations.fr"
+  }
+ },
+ {
+  "id": "decoandyou-quimper",
+  "nom": "Décoandyou",
+  "ville": "Quimper",
+  "cp": "",
+  "departement": "29",
+  "email": "dcoandyou@gmail.com",
+  "site": "https://www.deco-and-you.com/",
+  "source": "https://www.deco-and-you.com/about/",
+  "fait": "vous intégrez des solutions durables et biosourcées lorsque le projet s'y prête",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.deco-and-you.com/about/ ; page À propos ; une seule professionnelle ; design, architecture intérieure et agencement ; doute léger : « dcoandyou » (nom sans le e accentué)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Décoandyou\"",
+    "list_qme domain=prospects query=\"deco-and-you\""
+   ],
+   "gmail": "in:anywhere deco-and-you.com"
+  }
+ },
+ {
+  "id": "berenice-alandi-quimper",
+  "nom": "Agence Bérénice Alandi",
+  "ville": "Quimper",
+  "cp": "",
+  "departement": "29",
+  "email": "contact@berenicealandi.fr",
+  "site": "https://agence.berenicealandi.fr/",
+  "source": "https://agence.berenicealandi.fr/mentions-legales-berenice-alandi/",
+  "fait": "vous proposez vos prestations aux particuliers comme aux professionnels en Bretagne sud",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://agence.berenicealandi.fr/mentions-legales-berenice-alandi/ ; mentions légales ; une seule professionnelle ; architecture intérieure et design",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Agence Bérénice Alandi\"",
+    "list_qme domain=prospects query=\"berenicealandi\""
+   ],
+   "gmail": "in:anywhere berenicealandi.fr"
+  }
+ },
+ {
+  "id": "la-ruche-decoration-quimper",
+  "nom": "La Ruche Décoration",
+  "ville": "Quimper",
+  "cp": "",
+  "departement": "29",
+  "email": "laruchedecoration@gmail.com",
+  "site": "https://www.laruchedecoration.com/",
+  "source": "https://www.laruchedecoration.com/",
+  "fait": "vous intervenez sur le secteur Quimper-Lorient et dans tout le Finistère",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.laruchedecoration.com/ ; page d'accueil ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"La Ruche Décoration\"",
+    "list_qme domain=prospects query=\"laruchedecoration\""
+   ],
+   "gmail": "in:anywhere laruchedecoration.com"
+  }
+ },
+ {
+  "id": "valerie-allaire-saint-brieuc",
+  "nom": "Valérie Allaire Architecture d'intérieur",
+  "ville": "Saint-Brieuc",
+  "cp": "22940",
+  "departement": "22",
+  "email": "contact@valerieallaire.com",
+  "site": "https://www.valerieallaire.com/",
+  "source": "https://www.valerieallaire.com/",
+  "fait": "vous accompagnez particuliers et professionnels dans la rénovation, l'aménagement et l'optimisation d'espaces",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.valerieallaire.com/ ; page d'accueil ; une seule professionnelle ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Valérie Allaire Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"valerieallaire\""
+   ],
+   "gmail": "in:anywhere valerieallaire.com"
+  }
+ },
+ {
+  "id": "maggy-durand-moreau-clisson",
+  "nom": "Maggy Durand-Moreau Architecture d'intérieur",
+  "ville": "Clisson",
+  "cp": "",
+  "departement": "44",
+  "email": "contact@maggydurandmoreau.fr",
+  "site": "https://www.maggydurandmoreau.fr/",
+  "source": "https://www.maggydurandmoreau.fr/mentions-legales/",
+  "fait": "vous travaillez aussi l'adaptabilité PMR et les meubles sur mesure",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maggydurandmoreau.fr/mentions-legales/ ; mentions légales ; une seule professionnelle ; architecture d'intérieur et décoration",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maggy Durand-Moreau Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"maggydurandmoreau\""
+   ],
+   "gmail": "in:anywhere maggydurandmoreau.fr"
+  }
+ },
+ {
+  "id": "bien-renove-saint-fiacre-sur-maine",
+  "nom": "Bien Rénové",
+  "ville": "Saint-Fiacre-sur-Maine",
+  "cp": "",
+  "departement": "44",
+  "email": "contact@bien-renove.fr",
+  "site": "https://www.bien-renove.fr/",
+  "source": "https://www.bien-renove.fr/mentions-legales",
+  "fait": "vous proposez la correction de plan, le coaching aménagement et l'estimation de travaux",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.bien-renove.fr/mentions-legales ; mentions légales ; une seule professionnelle ; architecture d'intérieur et pilotage de travaux (courtage en travaux en complément)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Bien Rénové\"",
+    "list_qme domain=prospects query=\"bien-renove\""
+   ],
+   "gmail": "in:anywhere bien-renove.fr"
+  }
+ },
+ {
+  "id": "sonia-homedesigner-cholet",
+  "nom": "Sonia Home Designer",
+  "ville": "Cholet",
+  "cp": "",
+  "departement": "49",
+  "email": "contact@sonia-homedesigner.fr",
+  "site": "https://sonia-homedesigner.fr/",
+  "source": "https://sonia-homedesigner.fr/",
+  "fait": "vous partez d'un croquis dessiné que vous adaptez avec vos clients",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://sonia-homedesigner.fr/ ; page d'accueil ; une seule professionnelle ; architecture d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Sonia Home Designer\"",
+    "list_qme domain=prospects query=\"sonia-homedesigner\""
+   ],
+   "gmail": "in:anywhere sonia-homedesigner.fr"
+  }
+ },
+ {
+  "id": "sb-ome-cholet",
+  "nom": "SB-ÔME",
+  "ville": "Cholet",
+  "cp": "",
+  "departement": "49",
+  "email": "contact@sb-ome.fr",
+  "site": "https://sb-ome.fr/",
+  "source": "https://sb-ome.fr/mentions-legales/",
+  "fait": "vous intervenez aussi dans l'agencement d'espaces professionnels",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://sb-ome.fr/mentions-legales/ ; mentions légales ; une seule professionnelle ; architecture d'intérieur et conseil en décoration",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"SB-ÔME\"",
+    "list_qme domain=prospects query=\"sb-ome\""
+   ],
+   "gmail": "in:anywhere sb-ome.fr"
+  }
+ },
+ {
+  "id": "la-villa-josepha-la-roche-sur-yon",
+  "nom": "La Villa Josépha",
+  "ville": "La Roche-sur-Yon",
+  "cp": "85000",
+  "departement": "85",
+  "email": "contact@lavillajosepha.fr",
+  "site": "https://lavillajosepha.fr/",
+  "source": "https://lavillajosepha.fr/mentions-legales/",
+  "fait": "vous réunissez architecture d'intérieur, décoration et maîtrise d'œuvre en Vendée",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://lavillajosepha.fr/mentions-legales/ ; mentions légales ; une seule professionnelle ; architecture d'intérieur ; une autre adresse Gmail sans rapport figure aussi aux mentions, non retenue",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"La Villa Josépha\"",
+    "list_qme domain=prospects query=\"lavillajosepha\""
+   ],
+   "gmail": "in:anywhere lavillajosepha.fr"
+  }
+ },
+ {
+  "id": "clemence-prioux-niort",
+  "nom": "Clémence Prioux Décoration",
+  "ville": "Niort",
+  "cp": "",
+  "departement": "79",
+  "email": "hello@clemenceprioux.fr",
+  "site": "https://clemenceprioux.fr/",
+  "source": "https://clemenceprioux.fr/",
+  "fait": "vous intervenez sur l'agencement, les couleurs et le mobilier, sans modification structurelle",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://clemenceprioux.fr/ ; page d'accueil (la page À propos affiche hello@clemence-prioux.fr) ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Clémence Prioux Décoration\"",
+    "list_qme domain=prospects query=\"clemenceprioux\""
+   ],
+   "gmail": "in:anywhere clemenceprioux.fr"
+  }
+ },
+ {
+  "id": "luciole-amenagement-niort",
+  "nom": "Luciole Aménagement",
+  "ville": "Niort",
+  "cp": "",
+  "departement": "79",
+  "email": "contact@lucioleamenagement.com",
+  "site": "https://lucioleamenagement.com/",
+  "source": "https://lucioleamenagement.com/",
+  "fait": "vous proposez des rendez-vous sur place ou à distance et des carnets d'aménagement",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://lucioleamenagement.com/ ; page d'accueil ; une seule professionnelle ; design en architecture d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Luciole Aménagement\"",
+    "list_qme domain=prospects query=\"lucioleamenagement\""
+   ],
+   "gmail": "in:anywhere lucioleamenagement.com"
+  }
+ },
+ {
+  "id": "himawari-designer-perigueux",
+  "nom": "Himawari Designer",
+  "ville": "Périgueux",
+  "cp": "24000",
+  "departement": "24",
+  "email": "contact@himawari-designer.fr",
+  "site": "https://himawari-designer.fr/",
+  "source": "https://himawari-designer.fr/",
+  "fait": "vous associez décoration d'intérieur et scénographie événementielle",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://himawari-designer.fr/ ; page d'accueil ; une seule professionnelle ; décoration d'intérieur, avec un volet mariage et événementiel (doute sur la part de chaque activité)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Himawari Designer\"",
+    "list_qme domain=prospects query=\"himawari-designer\""
+   ],
+   "gmail": "in:anywhere himawari-designer.fr"
+  }
+ },
+ {
+  "id": "nathalie-manicot-angouleme",
+  "nom": "Nathalie Manicot Architecte d'intérieur",
+  "ville": "Angoulême",
+  "cp": "",
+  "departement": "16",
+  "email": "agence@nathalie-manicot.com",
+  "site": "https://www.nathalie-manicot.com/",
+  "source": "https://www.nathalie-manicot.com/etablissons-le-contact/",
+  "fait": "vous concevez des projets en Charente et en Charente-Maritime, des maisons aux bureaux",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.nathalie-manicot.com/etablissons-le-contact/ ; page Contact ; effectif non affiché ; architecture d'intérieur CFAI",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Nathalie Manicot Architecte d'intérieur\"",
+    "list_qme domain=prospects query=\"nathalie-manicot\""
+   ],
+   "gmail": "in:anywhere nathalie-manicot.com"
+  }
+ },
+ {
+  "id": "art-home-decoration-bourges",
+  "nom": "Art Home Décoration",
+  "ville": "Bourges",
+  "cp": "",
+  "departement": "18",
+  "email": "contact@arthomedecoration.fr",
+  "site": "https://arthomedecoration.fr/",
+  "source": "https://arthomedecoration.fr/",
+  "fait": "vous proposez des projections 3D aux particuliers, aux professionnels et aux investisseurs",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://arthomedecoration.fr/ ; en-tête de la page d'accueil ; une seule professionnelle ; décoration et design d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Art Home Décoration\"",
+    "list_qme domain=prospects query=\"arthomedecoration\""
+   ],
+   "gmail": "in:anywhere arthomedecoration.fr"
+  }
+ },
+ {
+  "id": "amelie-c-bourges",
+  "nom": "Amélie C",
+  "ville": "Bourges",
+  "cp": "",
+  "departement": "18",
+  "email": "contact@amelie-c.com",
+  "site": "https://www.amelie-c.com/",
+  "source": "https://www.amelie-c.com/",
+  "fait": "vous proposez une visite conseil et la décoration de biens immobiliers",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.amelie-c.com/ ; page d'accueil (contact@amelie-c.fr aux mentions légales) ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Amélie C\"",
+    "list_qme domain=prospects query=\"amelie-c\""
+   ],
+   "gmail": "in:anywhere amelie-c.com"
+  }
+ },
+ {
+  "id": "atl-officina-bourges",
+  "nom": "at.l'officina",
+  "ville": "Bourges",
+  "cp": "",
+  "departement": "18",
+  "email": "atlofficina@gmail.com",
+  "site": "https://www.atlofficina.com/",
+  "source": "https://www.atlofficina.com/",
+  "fait": "vous présentez vos formules et vos tarifs directement sur votre site",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.atlofficina.com/ ; page d'accueil ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"at.l'officina\"",
+    "list_qme domain=prospects query=\"atlofficina\""
+   ],
+   "gmail": "in:anywhere atlofficina.com"
+  }
+ },
+ {
+  "id": "quitterie-chailley-chartres",
+  "nom": "Quitterie Chailley Architecture d'intérieur",
+  "ville": "Chartres",
+  "cp": "",
+  "departement": "28",
+  "email": "contact@quitteriechailley.com",
+  "site": "https://quitteriechailley.com/",
+  "source": "https://quitteriechailley.com/contact-architecte-chartres-28/",
+  "fait": "vous concevez aussi du mobilier sur mesure, du dressing au meuble TV",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://quitteriechailley.com/contact-architecte-chartres-28/ ; page Contact ; effectif non affiché ; architecture intérieure et décoration (home staging parmi les missions)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Quitterie Chailley Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"quitteriechailley\""
+   ],
+   "gmail": "in:anywhere quitteriechailley.com"
+  }
+ },
+ {
+  "id": "sandra-estournet-chartres",
+  "nom": "Sandra Estournet Architecte d'intérieur",
+  "ville": "Chartres",
+  "cp": "28000",
+  "departement": "28",
+  "email": "archi@sandra-estournet.fr",
+  "site": "https://sandra-estournet.fr/",
+  "source": "https://sandra-estournet.fr/",
+  "fait": "vous réalisez l'étude comparative des devis et le suivi de chantier jusqu'à la réception",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://sandra-estournet.fr/ ; en-tête de la page d'accueil ; une seule professionnelle ; architecture d'intérieur ; adresse « archi@ » générique",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Sandra Estournet Architecte d'intérieur\"",
+    "list_qme domain=prospects query=\"sandra-estournet\""
+   ],
+   "gmail": "in:anywhere sandra-estournet.fr"
+  }
+ },
+ {
+  "id": "atelier-lachaume-blois",
+  "nom": "Atelier Lachaume",
+  "ville": "Blois",
+  "cp": "41150",
+  "departement": "41",
+  "email": "contact@atelierlachaume.com",
+  "site": "https://atelierlachaume.com/",
+  "source": "https://atelierlachaume.com/",
+  "fait": "vous publiez un guide, « Ma Maison me Parle », pour accompagner la réflexion sur son lieu",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://atelierlachaume.com/ ; page d'accueil ; une seule professionnelle (« je ») ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Atelier Lachaume\"",
+    "list_qme domain=prospects query=\"atelierlachaume\""
+   ],
+   "gmail": "in:anywhere atelierlachaume.com"
+  }
+ },
+ {
+  "id": "atelier-whi-besancon",
+  "nom": "Atelier WelcHome in",
+  "ville": "Besançon",
+  "cp": "",
+  "departement": "25",
+  "email": "contact@atelier-whi.fr",
+  "site": "https://www.atelier-whi.fr/",
+  "source": "https://www.atelier-whi.fr/",
+  "fait": "vous organisez des ateliers de co-création et proposez un cahier d'exercices à télécharger",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.atelier-whi.fr/ ; page d'accueil (affiche aussi parlons-nous@atelier-whi.fr) ; effectif non affiché ; décoration et coaching en aménagement",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Atelier WelcHome in\"",
+    "list_qme domain=prospects query=\"atelier-whi\""
+   ],
+   "gmail": "in:anywhere atelier-whi.fr"
+  }
+ },
+ {
+  "id": "maison-payette-troyes",
+  "nom": "Maison Payette",
+  "ville": "Troyes",
+  "cp": "",
+  "departement": "10",
+  "email": "contact@maison-payette.fr",
+  "site": "https://www.maison-payette.fr/",
+  "source": "https://www.maison-payette.fr/",
+  "fait": "vous rénovez des maisons de caractère, des gîtes, des chambres d'hôtes et des espaces viticoles",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maison-payette.fr/ ; page d'accueil ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maison Payette\"",
+    "list_qme domain=prospects query=\"maison-payette\""
+   ],
+   "gmail": "in:anywhere maison-payette.fr"
+  }
+ },
+ {
+  "id": "nh-decoration-troyes",
+  "nom": "NH Décoration",
+  "ville": "Troyes",
+  "cp": "10000",
+  "departement": "10",
+  "email": "contact@nhdecoration.fr",
+  "site": "https://nhdecoration.fr/",
+  "source": "https://nhdecoration.fr/",
+  "fait": "vous intervenez dans tout le département de l'Aube ainsi qu'à Sens et Châlons-en-Champagne",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://nhdecoration.fr/ ; page d'accueil ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"NH Décoration\"",
+    "list_qme domain=prospects query=\"nhdecoration\""
+   ],
+   "gmail": "in:anywhere nhdecoration.fr"
+  }
+ },
+ {
+  "id": "skiss-decoration-mulhouse",
+  "nom": "S'KISS Décoration",
+  "ville": "Mulhouse",
+  "cp": "68120",
+  "departement": "68",
+  "email": "contact@skiss-decoration.fr",
+  "site": "https://www.skiss-decoration.fr/",
+  "source": "https://www.skiss-decoration.fr/",
+  "fait": "vous proposez du simple conseil jusqu'à la remise clé en main",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.skiss-decoration.fr/ ; page d'accueil ; une architecte d'intérieur présentée ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"S'KISS Décoration\"",
+    "list_qme domain=prospects query=\"skiss-decoration\""
+   ],
+   "gmail": "in:anywhere skiss-decoration.fr"
+  }
+ },
+ {
+  "id": "soraya-deffar-mulhouse",
+  "nom": "Soraya Deffar Studio",
+  "ville": "Mulhouse",
+  "cp": "",
+  "departement": "68",
+  "email": "hello@sorayadeffar.com",
+  "site": "https://www.sorayadeffar.com/",
+  "source": "https://www.sorayadeffar.com/contact.html",
+  "fait": "vous proposez du mobilier et des agencements sur mesure, de la cuisine à l'entrée",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.sorayadeffar.com/contact.html ; page Contact ; studio, effectif non affiché ; architecture d'intérieur et design ; doute : conçoit aussi des cuisines sur mesure (pas un cuisiniste au vu du site)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Soraya Deffar Studio\"",
+    "list_qme domain=prospects query=\"sorayadeffar\""
+   ],
+   "gmail": "in:anywhere sorayadeffar.com"
+  }
+ },
+ {
+  "id": "sonia-ayer-colmar",
+  "nom": "Sonia Ayer Architecture d'intérieur",
+  "ville": "Colmar",
+  "cp": "",
+  "departement": "68",
+  "email": "contact@sonia-ayer.com",
+  "site": "https://www.sonia-ayer.com/",
+  "source": "https://www.sonia-ayer.com/mentions-legales/",
+  "fait": "vous participez à l'émission Mission Travaux diffusée sur M6",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.sonia-ayer.com/mentions-legales/ ; mentions légales ; une seule professionnelle ; architecture d'intérieur et décoration",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Sonia Ayer Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"sonia-ayer\""
+   ],
+   "gmail": "in:anywhere sonia-ayer.com"
+  }
+ },
+ {
+  "id": "maison-caroline-fischer-colmar",
+  "nom": "Maison Caroline Fischer",
+  "ville": "Colmar",
+  "cp": "68000",
+  "departement": "68",
+  "email": "contact@maisoncarolinefischer.fr",
+  "site": "https://www.maisoncarolinefischer.fr/",
+  "source": "https://www.maisoncarolinefischer.fr/",
+  "fait": "vous privilégiez les matières brutes et naturelles et les couleurs minérales",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maisoncarolinefischer.fr/ ; page d'accueil ; une seule professionnelle ; décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maison Caroline Fischer\"",
+    "list_qme domain=prospects query=\"maisoncarolinefischer\""
+   ],
+   "gmail": "in:anywhere maisoncarolinefischer.fr"
+  }
+ },
+ {
+  "id": "emilie-fustier-valence",
+  "nom": "Emilie Fustier Architecture d'intérieur",
+  "ville": "Valence",
+  "cp": "",
+  "departement": "26",
+  "email": "contact@emilie-fustier.fr",
+  "site": "https://www.emilie-fustier.fr/",
+  "source": "https://www.emilie-fustier.fr/",
+  "fait": "vous assurez le suivi de chantier et l'agencement sur mesure autour de Valence",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.emilie-fustier.fr/ ; page d'accueil ; une seule professionnelle ; architecture et décoration d'intérieur ; le code postal 07130 apparaît sur la page, commune exacte non confirmée",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Emilie Fustier Architecture d'intérieur\"",
+    "list_qme domain=prospects query=\"emilie-fustier\""
+   ],
+   "gmail": "in:anywhere emilie-fustier.fr"
+  }
+ },
+ {
+  "id": "maison-238-aix-les-bains",
+  "nom": "Maison 238",
+  "ville": "Aix-les-Bains",
+  "cp": "",
+  "departement": "73",
+  "email": "contact@maison238.fr",
+  "site": "https://www.maison238.fr/",
+  "source": "https://www.maison238.fr/mentions-legales/",
+  "fait": "vous intervenez entre Annecy, Aix-les-Bains et Chambéry, pour des résidences comme pour des hôtels",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.maison238.fr/mentions-legales/ ; mentions légales (la page d'accueil n'affiche qu'une adresse nominative) ; une seule professionnelle (« mes services ») ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Maison 238\"",
+    "list_qme domain=prospects query=\"maison238\""
+   ],
+   "gmail": "in:anywhere maison238.fr"
+  }
+ },
+ {
+  "id": "le-decorateur-des-alpes-chambery",
+  "nom": "Le Décorateur des Alpes",
+  "ville": "Chambéry",
+  "cp": "73000",
+  "departement": "73",
+  "email": "contact@ledecorateurdesalpes.fr",
+  "site": "https://www.ledecorateurdesalpes.fr/",
+  "source": "https://www.ledecorateurdesalpes.fr/mentions-legales/",
+  "fait": "vous proposez l'architecture d'intérieur clé en main, de la conception à la réalisation",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.ledecorateurdesalpes.fr/mentions-legales/ ; mentions légales ; « notre équipe d'experts », effectif non chiffré (doute taille) ; architecture d'intérieur haut de gamme",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Le Décorateur des Alpes\"",
+    "list_qme domain=prospects query=\"ledecorateurdesalpes\""
+   ],
+   "gmail": "in:anywhere ledecorateurdesalpes.fr"
+  }
+ },
+ {
+  "id": "la-griffe-de-claire-chambery",
+  "nom": "La Griffe de Claire",
+  "ville": "Chambéry",
+  "cp": "",
+  "departement": "73",
+  "email": "contact@lagriffedeclaire.fr",
+  "site": "https://lagriffedeclaire.fr/",
+  "source": "https://lagriffedeclaire.fr/",
+  "fait": "vous vous déplacez en Savoie et en Haute-Savoie pour l'agencement, la décoration et le suivi des travaux",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://lagriffedeclaire.fr/ ; page d'accueil ; une seule professionnelle ; architecture d'intérieur et décoration",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"La Griffe de Claire\"",
+    "list_qme domain=prospects query=\"lagriffedeclaire\""
+   ],
+   "gmail": "in:anywhere lagriffedeclaire.fr"
+  }
+ },
+ {
+  "id": "tout-en-nuances-chambery",
+  "nom": "Tout en nuances",
+  "ville": "Chambéry",
+  "cp": "73000",
+  "departement": "73",
+  "email": "toutennuances@orange.fr",
+  "site": "https://www.toutennuances.fr/",
+  "source": "https://www.toutennuances.fr/",
+  "fait": "vous proposez une initiation à la décoration en plus de vos prestations",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.toutennuances.fr/ ; en-tête de la page d'accueil ; effectif non affiché ; décoration et conception d'espace ; adresse Orange = nom exact de l'agence ; copyright ancien signalé par la recherche, site en ligne",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Tout en nuances\"",
+    "list_qme domain=prospects query=\"toutennuances\""
+   ],
+   "gmail": "in:anywhere toutennuances.fr"
+  }
+ },
+ {
+  "id": "isabelle-vionnet-valence",
+  "nom": "Isabelle Vionnet Intérieurs",
+  "ville": "Valence",
+  "cp": "26800",
+  "departement": "26",
+  "email": "contact@isabellevionnet-interieurs.fr",
+  "site": "https://www.isabellevionnet-interieurs.fr/",
+  "source": "https://www.isabellevionnet-interieurs.fr/",
+  "fait": "vous êtes membre de l'UFDI et intervenez à Valence",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.isabellevionnet-interieurs.fr/ ; page d'accueil ; une seule professionnelle ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Isabelle Vionnet Intérieurs\"",
+    "list_qme domain=prospects query=\"isabellevionnet-interieurs\""
+   ],
+   "gmail": "in:anywhere isabellevionnet-interieurs.fr"
+  }
+ },
+ {
+  "id": "laura-ettorre-arras",
+  "nom": "Laura Ettorre Architecte d'intérieur",
+  "ville": "Arras",
+  "cp": "",
+  "departement": "62",
+  "email": "contact@lauraettorre.com",
+  "site": "https://lauraettorre.com/",
+  "source": "https://lauraettorre.com/",
+  "fait": "vous intervenez sur Arras, Béthune, Lens, Lille, Amiens et Douai",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://lauraettorre.com/ ; page d'accueil ; une seule professionnelle ; architecture d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Laura Ettorre Architecte d'intérieur\"",
+    "list_qme domain=prospects query=\"lauraettorre\""
+   ],
+   "gmail": "in:anywhere lauraettorre.com"
+  }
+ },
+ {
+  "id": "angelisa-design-amiens",
+  "nom": "Angelisa Design",
+  "ville": "Amiens",
+  "cp": "",
+  "departement": "80",
+  "email": "contact@angelisa-design.fr",
+  "site": "https://angelisa-design.fr/",
+  "source": "https://angelisa-design.fr/",
+  "fait": "vous aménagez notamment des lieux du paramédical et de la petite enfance",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://angelisa-design.fr/ ; page d'accueil ; une seule professionnelle ; décoration et aménagement intérieur (home staging parmi les prestations)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Angelisa Design\"",
+    "list_qme domain=prospects query=\"angelisa-design\""
+   ],
+   "gmail": "in:anywhere angelisa-design.fr"
+  }
+ },
+ {
+  "id": "blush-interieur-arras",
+  "nom": "BLUSH Intérieur",
+  "ville": "Arras",
+  "cp": "",
+  "departement": "62",
+  "email": "hello@blush-interieur.com",
+  "site": "https://blush-interieur.com/",
+  "source": "https://blush-interieur.com/",
+  "fait": "vous créez une charte décorative pour les bureaux et locaux professionnels",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://blush-interieur.com/ ; page d'accueil ; deux personnes (duo architecte d'intérieur et décoratrice) ; architecture et décoration d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"BLUSH Intérieur\"",
+    "list_qme domain=prospects query=\"blush-interieur\""
+   ],
+   "gmail": "in:anywhere blush-interieur.com"
+  }
+ },
+ {
+  "id": "studio-ah-interior-paris",
+  "nom": "Studio Ah. Interior",
+  "ville": "Paris",
+  "cp": "",
+  "departement": "75",
+  "email": "bonjour@aureliehouette.com",
+  "site": "https://www.aureliehouette.com/",
+  "source": "https://www.aureliehouette.com/",
+  "fait": "vous concevez des logements, des bureaux et des lieux d'hospitalité, à Paris et dans les Hauts-de-Seine",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.aureliehouette.com/ ; page d'accueil ; studio, effectif non affiché ; architecture d'intérieur ; zones citées : Neuilly-sur-Seine, Boulogne-Billancourt, Saint-Cloud",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Studio Ah. Interior\"",
+    "list_qme domain=prospects query=\"aureliehouette\""
+   ],
+   "gmail": "in:anywhere aureliehouette.com"
+  }
+ },
+ {
+  "id": "gamaya-toulouse",
+  "nom": "Gamaya",
+  "ville": "Toulouse",
+  "cp": "",
+  "departement": "31",
+  "email": "gamayadesign@gmail.com",
+  "site": "https://www.gamayadesigndinterieur.fr/",
+  "source": "https://www.gamayadesigndinterieur.fr/",
+  "fait": "vous rénovez des intérieurs anciens toulousains en préservant parquets, moulures et briques",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.gamayadesigndinterieur.fr/ ; page d'accueil ; une seule professionnelle ; architecture d'intérieur et décoration ; Gmail = nom de l'agence + design",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Gamaya\"",
+    "list_qme domain=prospects query=\"gamayadesigndinterieur\""
+   ],
+   "gmail": "in:anywhere gamayadesigndinterieur.fr"
+  }
+ },
+ {
+  "id": "studio-kassic-toulouse",
+  "nom": "Studio Kassic",
+  "ville": "Toulouse",
+  "cp": "",
+  "departement": "31",
+  "email": "contact@kassic.fr",
+  "site": "https://www.kassic.fr/",
+  "source": "https://www.kassic.fr/",
+  "fait": "vous privilégiez les matériaux durables et biosourcés",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.kassic.fr/ ; page d'accueil ; « notre équipe », effectif non chiffré ; architecture d'intérieur pour commerces, restaurants et logements",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Studio Kassic\"",
+    "list_qme domain=prospects query=\"kassic\""
+   ],
+   "gmail": "in:anywhere kassic.fr"
+  }
+ },
+ {
+  "id": "deco-e-sens-traenheim",
+  "nom": "Déco ê Sens",
+  "ville": "Traenheim",
+  "cp": "67310",
+  "departement": "67",
+  "email": "contact@decoesens.fr",
+  "site": "https://www.decoesens.fr/",
+  "source": "https://www.decoesens.fr/fr/a-propos",
+  "fait": "vous proposez aussi de la scénographie pour l'événementiel, les bureaux et le coworking",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.decoesens.fr/fr/a-propos ; page À propos ; une seule professionnelle ; décoration et aménagement d'intérieur (petite boutique en ligne sur le site)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Déco ê Sens\"",
+    "list_qme domain=prospects query=\"decoesens\""
+   ],
+   "gmail": "in:anywhere decoesens.fr"
+  }
+ },
+ {
+  "id": "quatre-murs-et-un-toi-la-grande-motte",
+  "nom": "Quatre Murs & Un Toi",
+  "ville": "La Grande-Motte",
+  "cp": "34280",
+  "departement": "34",
+  "email": "quatremursetuntoi@gmail.com",
+  "site": "https://www.quatremursetuntoi.com/",
+  "source": "https://www.quatremursetuntoi.com/",
+  "fait": "vous accompagnez vos clients de la proposition de plan jusqu'à l'installation du mobilier et de la décoration",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.quatremursetuntoi.com/ ; page d'accueil, site Wix lu par rendu ; effectif non affiché ; aménagement intérieur et décoration",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Quatre Murs & Un Toi\"",
+    "list_qme domain=prospects query=\"quatremursetuntoi\""
+   ],
+   "gmail": "in:anywhere quatremursetuntoi.com"
+  }
+ },
+ {
+  "id": "inspir-interieur-cerdagne",
+  "nom": "Inspir & Intérieur",
+  "ville": "Font-Romeu",
+  "cp": "",
+  "departement": "66",
+  "email": "inspir.interieur@gmail.com",
+  "site": "https://www.inspir-interieur.com/",
+  "source": "https://www.inspir-interieur.com/",
+  "fait": "vous créez aussi du mobilier sur mesure",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.inspir-interieur.com/ ; page d'accueil, site Wix lu par rendu ; une décoratrice et designer ; aménagement et décoration ; commune du siège non confirmée (Font-Romeu, La Cabanasse cités)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Inspir & Intérieur\"",
+    "list_qme domain=prospects query=\"inspir-interieur\""
+   ],
+   "gmail": "in:anywhere inspir-interieur.com"
+  }
+ },
+ {
+  "id": "alma-studio-toulouse",
+  "nom": "ALMÂ Studio",
+  "ville": "Toulouse",
+  "cp": "31200",
+  "departement": "31",
+  "email": "almastudio.pro@gmail.com",
+  "site": "https://www.almastudio.fr/",
+  "source": "https://www.almastudio.fr/",
+  "fait": "vous constituez et déposez les dossiers de déclaration préalable et de permis de construire",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.almastudio.fr/ ; page d'accueil, site Wix lu par rendu ; effectif non affiché ; architecture d'intérieur et décoration, clientèle surtout professionnelle",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"ALMÂ Studio\"",
+    "list_qme domain=prospects query=\"almastudio\""
+   ],
+   "gmail": "in:anywhere almastudio.fr"
+  }
+ },
+ {
+  "id": "bureau-anthracite-bayonne",
+  "nom": "Bureau Anthracite",
+  "ville": "Bayonne",
+  "cp": "",
+  "departement": "64",
+  "email": "contact@bureauanthracite.com",
+  "site": "https://www.bureauanthracite.com/",
+  "source": "https://www.bureauanthracite.com/",
+  "fait": "vous concevez vos lieux avec une méthode qui associe feng shui et psychologie des couleurs",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.bureauanthracite.com/ ; page d'accueil, site Wix lu par rendu ; effectif non affiché ; architecture d'intérieur",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Bureau Anthracite\"",
+    "list_qme domain=prospects query=\"bureauanthracite\""
+   ],
+   "gmail": "in:anywhere bureauanthracite.com"
+  }
+ },
+ {
+  "id": "elterio-limoges",
+  "nom": "Elterio",
+  "ville": "Limoges",
+  "cp": "",
+  "departement": "87",
+  "email": "contact@elterio.fr",
+  "site": "https://elterio.fr/",
+  "source": "https://elterio.fr/",
+  "fait": "vous accompagnez vos clients depuis le centre historique de Limoges",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://elterio.fr/ ; page d'accueil ; une seule professionnelle ; architecture et design d'intérieur (projets surtout professionnels et publics)",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Elterio\"",
+    "list_qme domain=prospects query=\"elterio\""
+   ],
+   "gmail": "in:anywhere elterio.fr"
+  }
+ },
+ {
+  "id": "hadecoville-le-havre",
+  "nom": "Hadecoville",
+  "ville": "Le Havre",
+  "cp": "76600",
+  "departement": "76",
+  "email": "contact@hadecoville.fr",
+  "site": "https://www.hadecoville.fr/",
+  "source": "https://www.hadecoville.fr/",
+  "fait": "vous montrez vos projets en modélisation 3D puis en résultat final",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.hadecoville.fr/ ; page d'accueil ; page « L'équipe », effectif non chiffré ; décoration intérieure",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Hadecoville\"",
+    "list_qme domain=prospects query=\"hadecoville\""
+   ],
+   "gmail": "in:anywhere hadecoville.fr"
+  }
+ },
+ {
+  "id": "gisele-et-colette-le-havre",
+  "nom": "Gisèle & Colette",
+  "ville": "Le Havre",
+  "cp": "",
+  "departement": "76",
+  "email": "agence.gisele.colette@gmail.com",
+  "site": "https://giseleetcolette.fr/",
+  "source": "https://giseleetcolette.fr/mentions-legales/",
+  "fait": "vous proposez un coaching déco d'une heure en visio ou de deux heures sur place",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://giseleetcolette.fr/mentions-legales/ ; mentions légales ; une seule professionnelle, « près du Havre » ; décoration d'intérieur ; Gmail = nom exact de l'agence",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"Gisèle & Colette\"",
+    "list_qme domain=prospects query=\"giseleetcolette\""
+   ],
+   "gmail": "in:anywhere giseleetcolette.fr"
+  }
+ },
+ {
+  "id": "pepite-interieur-montreuil",
+  "nom": "PéPITE Intérieur",
+  "ville": "Montreuil",
+  "cp": "93100",
+  "departement": "93",
+  "email": "contact@pepite-interieur.fr",
+  "site": "https://www.pepite-interieur.fr/",
+  "source": "https://www.pepite-interieur.fr/",
+  "fait": "vous proposez un conseil avant achat immobilier, y compris sur plan",
+  "verifie": "Adresse constatée le 28/11/2026 sur https://www.pepite-interieur.fr/ ; page d'accueil ; une seule professionnelle ; architecture et décoration d'intérieur ; secteur Vincennes et Est parisien",
+  "aVerifier": {
+   "nexora": [
+    "list_qme domain=prospects query=\"PéPITE Intérieur\"",
+    "list_qme domain=prospects query=\"pepite-interieur\""
+   ],
+   "gmail": "in:anywhere pepite-interieur.fr"
+  }
+ }
+]
