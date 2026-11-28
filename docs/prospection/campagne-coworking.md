@@ -82,3 +82,6 @@ Sous-campagne lancée le 27/11/2026 depuis la session « Audit campagnes ciblée
 - Contrôles : `doublons --campagne coworking` 0 (relancé juste avant `file`) ; Nexora 117 recherches nom + radical,
   recherche par adresse et domaine, 0 ; Gmail 75 clés, une par requête, témoins valides, 0 ; opposition 0 ; prix relu
   (223 € au lieu de 298 €). **66 mis en file le 28/11** (135 en file au total).
+- Relecture avant `file` (règle commune du 28/11) : lot 1, les 82 phrases personnalisées relues le 28/11 avant mise
+  en file (élision devant h ou y corrigée dans le modèle, 3 faits sans ville répétée) ; lot 2, les 66 phrases relues
+  avant mise en file, aucune correction nécessaire.
