@@ -80,3 +80,7 @@ structure du mail : `docs/prospection/mail-type-packs-niches.md`.
   la main (domaines privés, aucune mention de régie ; La Citadelle exploitée par une SAS).
 - **88 mis en file** (0 refusé) : 153 en file au total. 88 fiches Nexora `a-contacter`, lot 2.
 - À noter : `cmp-camping-du-golf-dives-sur-mer` est un homonyme de `cmp-camping-du-golf-pornic` (deux établissements).
+- Relecture avant `file` (règle commune du 28/11) : faite pour les deux lots. Lot 1 : 78 phrases personnalisées relues,
+  corrigées avant la file (« du Domaine… », « du Château… », prénoms d'exploitants retirés de 3 faits). Lot 2 : 88 phrases
+  relues avant la file, aucune faute d'article ou d'élision ; deux maladresses mineures parties telles quelles
+  (« mobilhomes » sans tiret chez Camping des Nières ; « du Camping de Contrexéville, à Contrexéville »).
