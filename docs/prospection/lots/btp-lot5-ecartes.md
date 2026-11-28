@@ -97,4 +97,4 @@ Source principale des pistes : recherche web et annuaire public des qualifiés O
 ## Départements prioritaires sans résultat retenu
 - 02 (Aisne), 23 (Creuse), 32 (Gers), 36 (Indre), 37 (Indre-et-Loire), 39 (Jura), 46 (Lot), 47 (Lot-et-Garonne), 48 (Lozère), 52 (Haute-Marne), 55 (Meuse), 61 (Orne) : pistes trouvées, mais adresse nominative, formulaire seul, entreprise déjà présente dans les lots 1 à 4 ou mission de suivi non lue.
 
-- EGP Bat et Sinequanon : écartés au contrôle du 27/11/2026, déjà contactés par Quentin (Gmail).
+- EGP Bat (info@egpbat.fr, egpbat.fr) et Sinequanon (contact@sinequanon4.fr, sinequanon4.fr) : écartés au contrôle du 27/11/2026, déjà contactés par Quentin (Gmail).

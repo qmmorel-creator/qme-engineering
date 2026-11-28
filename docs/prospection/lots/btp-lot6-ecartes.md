@@ -68,3 +68,9 @@ Sources des pistes : annuaire OPQIBI (codes 0301, 0302, 0331, 1222, 1223, 2201, 
 - Thierry Lebaron Économiste (thierry-lebaron-economiste.fr, 14) : retiré au profit de Déelles Ingénierie (profil entreprise générale).
 - Cabinet C2L (c2l-net.com, 75) : site en travaux ; 75 servi par Planète Management et GV Ingénierie.
 - Filham (filham.fr, 12), Atelier FGA (atelierfga.com, 33), Amodev (amodev.eu, 33), Kami Architecture (kamiarchitecture.fr, 69), HM Architecture (hmarchitecture.fr, 14), Alabiso Ingénierie (alabiso-ingenierie.fr, 34), MCG Exploitation (34), Modus Agencement (modus-agencement.fr, 13), IMO Eco (imoeco.fr, 90), Technisphère (technisphere.fr, 31).
+
+## Retirés au contrôle du 28/11/2026 (déjà contactés)
+
+- EGP Bat (Annecy, 74) : info@egpbat.fr, egpbat.fr ; déjà contacté (Nexora vague 9, Gmail), déjà écarté au lot 5.
+- Sinequanon' (Échirolles, 38) : contact@sinequanon4.fr, sinequanon4.fr ; déjà contacté (Gmail), déjà écarté au lot 5.
+- ECIB Project (Clermont-Ferrand, 63) : ecib.project@ecib-project.com, ecib-project.com ; déjà contacté (Gmail, Nexora vague 9), déjà écarté au lot 2.

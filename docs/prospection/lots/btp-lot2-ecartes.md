@@ -140,4 +140,4 @@
 - Aucun domaine de site, aucun domaine d'adresse (hors webmails génériques orange.fr / gmail.com) ni aucun nom du lot 1 n'est repris.
 - Départements surreprésentés au lot 1 (13, 29, 33, 34, 35, 38, 56, 69, 87) : au plus une entreprise de plus chacun.
 
-- ECIB Project (Clermont-Ferrand) : écarté au contrôle du 25/11/2026, déjà contacté par Quentin (Gmail, Nexora vague 9).
+- ECIB Project (Clermont-Ferrand, ecib.project@ecib-project.com, ecib-project.com) : écarté au contrôle du 25/11/2026, déjà contacté par Quentin (Gmail, Nexora vague 9).
