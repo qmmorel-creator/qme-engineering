@@ -35,6 +35,7 @@ qui fait aussi de l'intérieur et figure déjà quelque part est écarté. Trois
 | 27/11/2026 | Préparation | Page, captures (appel découverte, options d'une proposition, plaquette, pipeline, missions), modèle de mail, journal. PR #337 sans fusion ; concept `cpt-architectes-interieur` dans Nexora (brouillon). |
 | 27/11/2026 | Lot 1 | Sourcing : 96 retenus, 142 écartés (59 nominatives, 29 sans adresse visible, 27 sites inaccessibles, 9 plusieurs bureaux, 3 franchises, autres : `lots/architectes-interieur-lot1-ecartes.md`). Contrôles : `doublons` 0 écarté sur 96 (relancé avec l'outil à jour et `--campagne architectes-interieur` : 0 sur 95) ; Nexora 0 (2 567 fiches comparées par nom, puis `list_qme` par radical de domaine pour les 95) ; Gmail 1 (Marion Lanoë, fil existant ; contrôle refait le 27/11 avec une requête `in:anywhere "<domaine>"` par domaine pour les 95 retenus : 0 fil, témoin lanoemarion.com retrouvé en requête isolée) ; opposition 0. **95 adresses prêtes** : `lots/architectes-interieur-lot1.json`. |
 | 27/11/2026 | Validation | Brouillon Gmail « [À valider · campagne architectes-interieur] » à Quentin (exemple réel : Studio BLAD, Lyon). Campagne créée sur le site, **en pause**, sans `parJour`, 0 en file. |
+| 28/11/2026 | Lancement | Feu vert de Quentin (« go 8 campagnes », 28/11 12:55). PR #337 fusionnée en squash (22a992d), page en production (200, noindex), concept `en-ligne`. Prix relus (inchangés). Contrôles avant file : doublons 0/95, opposition 0/95, Nexora 0, Gmail 0 (une requête par domaine). 95 mails en file, 95 fiches Nexora (a-contacter). Pause levée à 13:14 par la session Audit. Tâche « Pilotage campagne architectes d'intérieur » (trig_01YTXmDytnG2d2ySSjqBSPZm), lun–sam 19:13. |
 
 ## Points ouverts (lot 1)
 
@@ -43,3 +44,6 @@ qui fait aussi de l'intérieur et figure déjà quelque part est écarté. Trois
 - Domaine au nom de la fondatrice ou du fondateur avec une adresse générique (contact@, interieur@) : gardés.
 - 25 fiches sans code postal sur le site (`cp` vide).
 - Contrôle Gmail : les copies des envois OVH de la campagne `btp` (témoin atelier618.bzh) ne ressortent pas dans la boîte interrogée ; les envois OVH restent couverts par `campagne.mjs doublons` (file du site). À relancer juste avant `file`.
+
+- Lot 2 : 6 cas limites dont l'adresse webmail porte le nom de l'établissement (Maison Marine, Le Décor de Jules, Studio Giberot, Atelier Tassot, KellYdée, Les Ateliers de Cécile), à vérifier sur leur site.
+- Envois : la file du site (statut envoye) fait foi ; les copies cachées OVH ne ressortent pas dans Gmail, les réponses se cherchent par domaine expéditeur.
