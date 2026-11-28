@@ -140,8 +140,7 @@ Version envoyée : testeur, **option b** retenue par Quentin (paragraphe d'achat
 « L'acheter » remplacés par « Les nouveautés sont déjà dans votre essai : ouvrez-le simplement, comme d'habitude. »).
 Envoi suspendu une première fois à la demande de Quentin (message retiré de la file avant son tour, campagne
 `info-maj-suivi-culturel-2026-11`, statut « écarté »), puis attente du correctif de la recherche des films (#375,
-vérifié en ligne par le GOD). Adresse : **celle rattachée à son essai**, sur consigne explicite de Quentin pour cet
-envoi, par dérogation à CLAUDE.md. Opposition relue (adresse et domaine). **Envoyé le 28/11/2026 à 15 h 48 (Paris),
+vérifié en ligne par le GOD). Adresse : **celle rattachée à son essai** (adresse d'inscription, règle désormais générale, § 8). Opposition relue (adresse et domaine). **Envoyé le 28/11/2026 à 15 h 48 (Paris),
 campagne `info-suivi-culturel-floriane-2026-11`, 1 envoi, 0 échec**, copie cachée vers Quentin ; campagne remise en
 pause.
 
@@ -157,8 +156,10 @@ d'envoi hebdomadaire automatique, pas de développement de `/api/compte/annonce`
    statuts), registre des préférences, codes gratuits actifs (`codes-gratuits.md`), et, si l'accès administrateur est
    disponible, les utilisateurs du serveur de données ; une personne interne qui utilise le template est une
    destinataire ;
-3. dédoublonne (acheteur et testeur : la version acheteur), relit l'opposition (adresse et domaine) et prend l'adresse
-   professionnelle des personnes de QME (CLAUDE.md) ;
+3. dédoublonne (acheteur et testeur : la version acheteur), relit l'opposition (adresse et domaine) et écrit
+   **toujours à l'adresse d'inscription** (règle de Quentin du 28/11, CLAUDE.md, PR #376) : adresse de l'achat Gumroad
+   pour un acheteur, de l'essai pour un testeur, du code pour un code gratuit ; jamais une autre adresse connue de la
+   personne, même interne ;
 4. envoie par OVH via le site : file `/api/prospection` (campagne dédiée `info-maj-<produit>-<date>`, un message par
    personne) ; le serveur ajoute la signature « Bandeau », la mention « Ne plus recevoir les informations » et la
    copie cachée vers Quentin, et relit l'opposition avant chaque envoi ;
