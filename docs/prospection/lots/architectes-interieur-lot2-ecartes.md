@@ -3,9 +3,9 @@
 ## Aux contrôles
 
 - Écartés par la session (lecture stricte) : Sarah Archi'In (adresse avec un prénom), In Tempo (intempo.cl@, initiales probables), Nouvel Angle (mailto pointant vers une adresse de gabarit), Chiffon & Médaillon (ville non confirmée sur le site).
--  : 0 sur 79 puis 0 sur 78.
+- `campagne.mjs doublons --campagne architectes-interieur` : 0 sur 79 puis 0 sur 78.
 - Nexora, par nom puis par radical du domaine (témoin quiplusest trouvé) : 0.
-- Gmail, une requête  par domaine (témoins lanoemarion.com trouvé, domaine inventé absent) : 0.
+- Gmail, une requête `in:anywhere "<domaine>"` par domaine (témoins lanoemarion.com trouvé, domaine inventé absent) : 0.
 - Opposition (API) : 0 sur 78.
 
 ## Au sourcing (118)
