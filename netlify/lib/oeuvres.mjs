@@ -32,8 +32,8 @@ export const pauseRetry = (valeur) => { const n = Number(valeur); return Math.mi
 export const VERSION_CACHE = 3; // 3 : films et séries par Wikidata (28/11/2026)
 // Version des recherches de films et séries gardées en cache (clé q…), à monter quand leur classement change, sans
 // toucher à l'index partagé ni aux fiches lues (VERSION_CACHE). 2 : libellés « mul », recherche par libellé, tri par
-// notoriété (28/11/2026).
-export const VERSION_RECHERCHE_WD = 2;
+// notoriété (28/11/2026). 3 : recherche par libellé en anglais aussi (« Heat », « Seven » ; 28/11/2026).
+export const VERSION_RECHERCHE_WD = 3;
 export const MAX_INDEX = 5000; // fiches gardées par média dans l'index partagé
 export const LIMITE_DEMO = 60; // appels par jour et par IP sans jeton
 // User-Agent de toutes les sources, conforme à la politique User-Agent de Wikimedia (nom/version, contact, « bot ») :
