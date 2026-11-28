@@ -71,7 +71,17 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   influenceur ou partenaire, relance individuelle) met `floriane.jolliot@qm-engineering.fr` en **copie (Cc), jamais
   en copie cachée**. **Jamais dans les mails de masse** (campagnes de prospection, file OVH `/api/prospection`,
   premiers mails et relances de campagne, vagues d'affiliation, mails automatiques du site). Son adresse personnelle
-  (Gmail) n'est plus utilisée nulle part.
+  (Gmail) n'est plus utilisée nulle part, sauf comme adresse d'inscription (section suivante).
+
+## Adresse des mails d'information et des séquences automatiques (décision du 28/11/2026)
+
+- **Tout mail d'information** (annonce de mise à jour, nouveauté d'un template) **et tout mail de séquence automatique**
+  (essai, achat, accompagnement) part **toujours à l'adresse e-mail d'inscription** de la personne : l'adresse de son
+  achat Gumroad pour un acheteur, l'adresse saisie à l'ouverture de l'essai pour un testeur, l'adresse du code pour un
+  code gratuit. Jamais à une autre adresse connue de la personne (adresse pro, personnelle ou interne), y compris pour
+  Floriane ou Quentin.
+- Les annonces de mise à jour ne partent que sur ordre de Quentin, au cas par cas (procédure :
+  `docs/production/licences.md` § 8).
 
 ## Copie cachée des e-mails automatiques (décision du 24/11/2026)
 
