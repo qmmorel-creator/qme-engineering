@@ -68,3 +68,15 @@ structure du mail : `docs/prospection/mail-type-packs-niches.md`.
 | 2026-11-27 | 0 | 0 | 0 | Page, captures, modèle de mail, journal ; concept Nexora (brouillon) ; brouillon Gmail de validation ; lot 1 : 78 adresses contrôlées ; en attente du feu vert de Quentin |
 | 2026-11-28 | 0 | 0 | 0 | Feu vert de Quentin (« go 8 campagnes », session Audit, vérifié à la source) : PR #331 fusionnée (dced831), page en production (200, noindex), concept `en-ligne` ; campagne `campings` créée puis active (sans parJour) ; `doublons` relancé avant la file (0 écarté sur 78, référence 1 764 adresses) ; opposition 0 ; **78 mails en file** ; 78 fiches Nexora `a-contacter` (ids `cmp-<id>`) ; tâche planifiée de pilotage lun–sam 19 h 07 |
 | 2026-11-28 (pilotage 19 h 07) | 13 | 0 | 0 | 13 premiers mails partis par OVH entre 13 h 06 et 16 h 44, aucune erreur ; 65 en file. Fiches Nexora des 13 : `contacte`, relance 2026-12-05. Gmail : aucune réponse (recherche par domaine expéditeur et recherche large). Aucune relance due. Lot 2 en sourcing (90 visés, hors 07 et 74) |
+
+## Lot 2 (28/11/2026)
+
+- 90 campings sourcés dans 39 départements absents du lot 1 (hors 07 et 74 ; 4 au plus par département), adresse vue sur
+  le site officiel, fait revérifié (aucun prénom). 2 écartés par prudence avant contrôle : Le Robinson (exploitant SA,
+  petit groupe possible) et Domaine d'Haulmé (ancien camping public possible).
+- Contrôles sur les 88 : `doublons --campagne campings` 0 écarté (référence 3 027 adresses), relancé juste avant la
+  file ; Nexora 0 (176 recherches nom puis radical, 8 homonymes vérifiés, plus un contrôle par adresse : 0) ; Gmail 0
+  (88 requêtes, une par domaine, témoins au début et à la fin) ; opposition 0. Cinq campings au nom de ville vérifiés à
+  la main (domaines privés, aucune mention de régie ; La Citadelle exploitée par une SAS).
+- **88 mis en file** (0 refusé) : 153 en file au total. 88 fiches Nexora `a-contacter`, lot 2.
+- À noter : `cmp-camping-du-golf-dives-sur-mer` est un homonyme de `cmp-camping-du-golf-pornic` (deux établissements).
