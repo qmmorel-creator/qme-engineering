@@ -71,3 +71,14 @@ Sous-campagne lancée le 27/11/2026 depuis la session « Audit campagnes ciblée
 | Date | Partis | En file | Réponses | Oppositions | Erreurs | Notes |
 |---|---|---|---|---|---|---|
 | 28/11 (sam.) | 13 (premiers mails, 13 h 00–16 h 42) | 69 | 0 | 0 | 0 | Nexora : 13 fiches `contacte`, relance 05/12. Copies cachées du jour absentes de Gmail pour coworking (et pour l'auto-école de 12 h 54) : à surveiller. Lot 2 de sourcing lancé (file sous 150). |
+
+### Lot 2 (28/11/2026) · toutes régions, villes moyennes
+
+- 74 lieux sourcés, 114 écartés au sourcing (coworking secondaire ou hors cible 21, public 12, réseau ou plus de 3
+  sites 9, nominative ou adresse d'un tiers 17, pas d'adresse 26, anti-robot ou site injoignable 22, site détourné 6,
+  hors France 1, pas ouvert 1, prudence 3).
+- 8 écartés au tri : adresse non lue sur la page brute (3), café ou bien-être (3), activité ambiguë (1), exploitant non
+  identifié (1). **66 retenus.**
+- Contrôles : `doublons --campagne coworking` 0 (relancé juste avant `file`) ; Nexora 117 recherches nom + radical,
+  recherche par adresse et domaine, 0 ; Gmail 75 clés, une par requête, témoins valides, 0 ; opposition 0 ; prix relu
+  (223 € au lieu de 298 €). **66 mis en file le 28/11** (135 en file au total).
