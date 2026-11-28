@@ -84,6 +84,22 @@ Fichiers de lot hors dépôt (adresses ; un lot versé dans `docs/` serait ensui
   (Guerlédan, L'Accroche-Cuir, Miyadori-do) sont gardés.
 - Gmail, témoins : `"mariage-a-soie.fr"` et `cipec.com` sortent, `"brasserie-inventee-zq7.fr"` ne renvoie rien.
 
+### Lot 2 (28/11/2026, soir)
+
+- 212 candidats examinés (hors entreprises du lot 1), 116 écartés au sourcing : 23 sites inaccessibles, 21 sans adresse
+  lisible, 21 sans point de vente physique, 18 adresses nominatives, 9 domaines au nom d'une personne, 6 sites vides,
+  18 hors cible ; puis 2 retirés par la session (Graines de Céramique : surtout des pièces d'autres artisans et un café ;
+  Ekoboutic : boutique non attestée).
+- **94 retenus** (34 fleuristes, 34 brasseries, 26 ateliers ; 49 départements). Contrôles : `doublons --campagne` 0
+  (relancé juste avant `file`) ; Nexora nom puis radical, une requête chacun (189 appels dont une relance après 502) : 0 ;
+  Gmail une requête par domaine entre guillemets (137 appels, journal vérifié : aucune requête groupée, aucune manquante) :
+  0 ; témoins conformes avant et après ; opposition 0. Mis en file : 94, 0 refusé ; 94 fiches Nexora `a-contacter` (lot2).
+- Codes postaux non lus sur le site : laissés vides (7 fiches). Modèle corrigé avant génération : « de la Microbrasserie »,
+  « de la boutique A Fleur de Pot ».
+- Deux maladresses vues après la mise en file, non corrigeables (une adresse retirée ne peut pas revenir dans la
+  campagne) : Arts et Meubles (« votre maître artisan ébéniste vous reçoit »), Joyeux Quotidien (« les engobes… sont
+  créées »). Notées dans les fiches Nexora.
+
 ### Méthode Gmail (constat du 27/11/2026)
 
 - Une recherche groupée (`in:anywhere (a OR b OR …)`, 9 à 11 termes) a renvoyé 0 fil pour `pois-de-senteur.fr` alors
@@ -99,3 +115,4 @@ Fichiers de lot hors dépôt (adresses ; un lot versé dans `docs/` serait ensui
 | 2026-11-27 | 0 | 0 | 0 | Page, captures, modèle de mail (PR #336), concept Nexora `brouillon`, campagne créée en pause ; lot 1 : 117 adresses contrôlées (40 fleuristes, 41 brasseries, 36 ateliers ; 0 écarté par les contrôles) ; brouillon de validation dans Gmail ; en attente du feu vert de Quentin |
 | 2026-11-28 | 0 | 0 | 0 | Feu vert de Quentin (« go 8 campagnes », vérifié dans la session Audit). PR #336 fusionnée (de2d99a), page en production (200, noindex), concept `en-ligne`. Lot 1 : 117 mis en file (0 refusé), 117 fiches Nexora `a-contacter`, pause levée vers 14 h 07. Tâche planifiée de pilotage lun–sam 19:17 (trig_01WVqfQjFLKcC2UfcsUpFuoX) |
 | 2026-11-28 (soir) | 13 | 0 | 0 | Aucune erreur d'envoi, aucun rejet ni réponse automatique dans Gmail. 104 en file. Fiches Nexora des 13 partis `contacte`, relance 2026-12-05 ; concept `envoye`. File sous 150 : sourcing du lot 2 lancé |
+| 2026-11-28 (nuit) | — | — | — | Lot 2 : 94 adresses contrôlées et mises en file (198 en file), fiches Nexora `a-contacter` (lot2) |
