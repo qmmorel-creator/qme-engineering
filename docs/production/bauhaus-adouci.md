@@ -14,11 +14,11 @@ réveil quotidien à 11:17 (tâche `trig_01Hhp92WDvEQkzqaGPgPdWuS`). Modèle : `
 
 | # | Template | Lot | PR | État |
 |---|---|---|---|---|
-| 1 | abonnements | 2026-11-29 | à venir | PR ouverte (captures refusées, non fusionnée) |
-| 2 | achats | 2026-11-29 | à venir | PR ouverte (captures refusées, non fusionnée) |
-| 3 | animal | 2026-11-29 | à venir | PR ouverte (captures refusées, non fusionnée) |
-| 4 | appel-decouverte | 2026-11-29 | à venir | PR ouverte (captures refusées, non fusionnée) |
-| 5 | assemblee-generale | 2026-11-29 | à venir | PR ouverte (captures refusées, non fusionnée) |
+| 1 | abonnements | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
+| 2 | achats | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
+| 3 | animal | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
+| 4 | appel-decouverte | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
+| 5 | assemblee-generale | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
 | 6 | auto-ecole | | | à faire |
 | 7 | bascule | | | à faire |
 | 8 | bebe | | | à faire |
