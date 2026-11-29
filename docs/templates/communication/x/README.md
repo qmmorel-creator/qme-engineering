@@ -347,6 +347,16 @@ Hydropower, nurseries, gyms, building trades: one tool per trade.
 qm-engineering.fr/en/custom/#references
 ```
 
+### X-19 · 06/12 · Post · idée à contre-courant · rôles et droits d'accès
+
+```
+Unpopular opinion: the problem with your shared spreadsheet isn't the formulas. It's that everyone can edit everything.
+
+A custom tool gives each role its own view: the manager sees the margins, the team sees its tasks, and nobody breaks the totals.
+
+qm-engineering.fr/x
+```
+
 ### X-15 · 20/11 · Image · coulisses · associations et clubs
 
 ```
