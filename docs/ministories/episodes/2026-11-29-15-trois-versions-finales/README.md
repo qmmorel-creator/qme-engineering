@@ -32,7 +32,7 @@ Grillon : module officiel `carreau.js`, sans accessoire (écran, fichiers et cal
 | 3 | AAC 48 kHz stéréo ; durée audio = vidéo | ffprobe | OK : 19,200 s (final, Drive), 16,700 s (TikTok) |
 | 4 | Sonie, crête ≤ -1,5 dB | ebur128=peak=true | Mix -16,0 LUFS (final, Drive), -15,6 (TikTok) ; crête -3,8 à -4,3 dBFS ; voix seule -15,4 LUFS |
 | 5 | Voix présente, dominante | corrélation voix / mix | Non fait ce jour (voix placée d'un seul tenant, sonie voix mesurée) |
-| 6 | Intelligibilité | Vosk | Non fait ce jour ; répliques relevées par silencedetect (11 phrases = 10 silences internes) |
+| 6 | Intelligibilité | Vosk (small-fr 0.22) sur le final | Les 40 mots au bon moment ; écarts du modèle : « deux » → « de », « finales » → « finale » |
 | 7 | Visionnage complet | images toutes les 0,5 s (planche 10 × 4) | Examiné ; aperçu corrigé avant rendu (Grillon remonté hors des sous-titres, calendrier hors des zones non sûres) |
 | 8 | Continuité Grillon / accessoires | planches | OK : écran, icônes de fichiers, calendrier « J−30 » identiques |
 | 9 | Zones sûres, lisibilité mobile | planches | OK ; capture du téléphone à l'échelle 0,92, ligne encadrée lisible |

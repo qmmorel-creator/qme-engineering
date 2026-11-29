@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La moyenne au centième · Mini-story QME</title>
+<!-- Projet d'animation de l'épisode. Rendu : node docs/videos/rendu.mjs <ce fichier> 21 --muet --taille-max 14
+     Toute l'image est fonction du temps : window.placer(ms) dessine l'image exacte de l'instant ms (rendu déterministe).
+     Données : timeline.js (généré depuis timeline.json, voix réelles mesurées). -->
+<style>
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212;}
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4;}
+:root{--creme:#F1EEE6;--noir:#141414;--jaune:#FFBE00;--jaune-pale:#FBEBC2;--bleu:#23528B;--rouge:#DE2D27;--moutarde:#EDB43A;--vert:#2E7D50}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--creme);font-family:'Outfit',sans-serif;color:var(--noir)}
+#scene{position:absolute;inset:0}
+#st{position:absolute;left:60px;right:130px;top:1350px;display:flex;justify-content:center;text-align:center}
+#st span{display:inline;background:var(--jaune-pale);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:6px 22px;border-radius:18px;font-weight:800;font-size:56px;line-height:1.45;letter-spacing:-.5px}
+#carton{position:absolute;inset:0;background:#141414;display:none}
+#carton img{position:absolute;left:0;width:1080px;top:50%;transform:translateY(-50%)}
+.pre{position:absolute;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="st"></div>
+<div id="carton"><img src="../assets/qme-carton-final-9x16-official.png" alt=""></div>
+<img class="pre" src="../assets/templates-notes-tel.webp" alt="">
+<script src="timeline.js"></script>
+<script src="carreau.js"></script>
+<script>
+const C = {creme:'#F1EEE6', noir:'#141414', jaune:'#FFBE00', pale:'#FBEBC2', bleu:'#23528B', rouge:'#DE2D27', moutarde:'#EDB43A', vert:'#2E7D50', blanc:'#FFFFFF'};
+const PAS_POSE = 1000 / 12;              // poses tenues 2 images à 24 i/s : rendu « stop-motion » de la charte MiniStories
+const pose = (ms) => Math.floor(ms / PAS_POSE) * PAS_POSE;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const sortie = (x) => 1 - Math.pow(1 - x, 3);
+const rebond = (x) => { const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const euros = (v) => v.toLocaleString('fr-FR').replace(/\u202f|\s/g, '\u2009') + '\u00a0€';
+const T = window.TL;
+// Temps vidéo -> temps du montage de référence (scènes recalées sur la voix réelle), interpolation linéaire par morceaux.
+const recaler = (t) => { const M = T.montage; if (!M) return t; for (let i = 1; i < M.length; i++) if (t <= M[i][0]) return M[i - 1][1] + (t - M[i - 1][0]) * (M[i][1] - M[i - 1][1]) / (M[i][0] - M[i - 1][0]); return M[M.length - 1][1] + t - M[M.length - 1][0]; };
+
+// ---------- Grillon (module officiel carreau.js), mascotte QME : une seule fonction pour tout l'épisode ----------
+function mascotte({x, y, s = 1, expr = 'neutre', bras = 'bas', rot = 0, ecrase = 1}) {
+  // Module officiel docs/templates/communication/formats-test/mascotte/carreau.js (copié sans « export » dans carreau.js)
+  const expression = {joie: 'soulage', blase: 'neutre', inquiet: 'inquiet', choc: 'inquiet', panique: 'panique', fier: 'fier', neutre: 'neutre'}[expr];
+  const p = {montrer: 'montre', pouce: 'montre', haut: 'court', tete: 'court', court: 'court'}[bras] || 'debout';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s} ${s * ecrase}) translate(-160 -350)">${carreau({expression, pose: p, taille: 320})}</g>`;
+}
+
+// ---------- Accessoires (forme et couleur fixes dans tout l'épisode) ----------
+const etiquette = (x, y, txt, fond = C.noir, coul = '#fff', taille = 40) => { const w = txt.length * taille * .62 + 44; return `<g transform="translate(${x} ${y})"><rect x="${-w / 2 + 10}" y="${-taille * .8 + 10}" width="${w}" height="${taille * 1.3}" fill="${C.noir}"/><rect x="${-w / 2}" y="${-taille * .8}" width="${w}" height="${taille * 1.3}" fill="${fond}" stroke="${C.noir}" stroke-width="6"/><text y="${taille * .3}" font-size="${taille}" font-weight="800" letter-spacing="2" text-anchor="middle" fill="${coul}">${txt}</text></g>`; };
+const sol = (y = 1330) => `<rect x="0" y="${y}" width="1080" height="12" fill="${C.noir}"/>`;
+// Feuille de brouillon : blanche, lignes bleu pâle, marge rouge, encre bleue ; forme fixe
+function feuille(x, y, w, h, lignes = [], rot = 0, fond = '#fff') {
+  let g = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="12" y="12" width="${w}" height="${h}" fill="${C.noir}"/><rect width="${w}" height="${h}" fill="${fond}" stroke="${C.noir}" stroke-width="7"/>`;
+  for (let yy = 90; yy < h - 20; yy += 90) g += `<path d="M10 ${yy} H${w - 10}" stroke="#C9D8EA" stroke-width="3"/>`;
+  g += `<path d="M70 8 V${h - 8}" stroke="${C.rouge}" stroke-width="3" opacity=".7"/>`;
+  lignes.forEach((l) => { g += `<text x="${l.x ?? 95}" y="${l.y}" font-size="${l.t ?? 58}" font-weight="700" fill="${l.c ?? C.bleu}" ${l.barre ? 'text-decoration="line-through"' : ''}>${l.s}</text>`; if (l.barre) g += `<path d="M${(l.x ?? 95) - 8} ${l.y - 18} h${l.s.length * (l.t ?? 58) * .55 + 16}" stroke="${C.rouge}" stroke-width="8" stroke-linecap="round"/>`; });
+  return g + '</g>';
+}
+// Calendrier « PARTIEL DEMAIN » (feuillet rouge), forme fixe
+const calendrier = (x, y) => `<g transform="translate(${x} ${y}) scale(.8)"><rect x="-82" y="-82" width="176" height="176" fill="${C.noir}" transform="translate(12 12)"/><rect x="-88" y="-88" width="176" height="176" fill="#fff" stroke="${C.noir}" stroke-width="7"/><rect x="-88" y="-88" width="176" height="50" fill="${C.rouge}" stroke="${C.noir}" stroke-width="7"/><text y="-52" font-size="24" font-weight="800" text-anchor="middle" fill="#fff" letter-spacing="2">PARTIEL</text><text y="24" font-size="40" font-weight="800" text-anchor="middle" fill="${C.noir}">DEMAIN</text><text y="70" font-size="26" font-weight="700" text-anchor="middle" fill="#555">8 h</text></g>`;
+const decor = () => `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="90" cy="560" r="130" fill="${C.jaune}"/><rect x="900" y="1180" width="180" height="150" fill="${C.bleu}"/>` + sol();
+const grillon = (o) => mascotte(Object.assign({x: 150, y: 1330, s: .72}, o));
+// Lignes du calcul à la main (s'ajoutent au fil des scènes)
+const L1 = {y: 160, s: 'Partiel : ? × 2'}, L2 = {y: 250, s: '+ TP : 9'}, L3 = {y: 340, s: '÷ … ?'}, L4 = {y: 430, s: '+ contrôle : 8'};
+
+// ---------- Scènes ----------
+const S = {};
+S.S1 = (t, l) => {                       // Partiel demain. Il lui faut combien pour valider ?
+  let g = decor() + feuille(230, 560, 680, 640, []) + calendrier(880, 520);
+  if (t >= 1.3) { const p = rebond(prog(pose(l), 1300, 1600)); g += `<g transform="translate(330 1000) scale(${p})"><circle cx="-60" cy="120" r="14" fill="#fff" stroke="${C.noir}" stroke-width="6"/><rect x="-80" y="-80" width="160" height="160" rx="70" fill="#fff" stroke="${C.noir}" stroke-width="8"/><text y="42" font-size="120" font-weight="800" text-anchor="middle" fill="${C.rouge}">?</text></g>`; }
+  g += grillon({expr: t >= 1.3 ? 'inquiet' : 'neutre', bras: t >= 1.3 ? 'tete' : 'bas'});
+  return g;
+};
+S.S2 = (t, l) => {                       // Coefficient deux…
+  let g = decor() + feuille(230, 560, 680, 640, [L1]) + calendrier(880, 520);
+  const p = rebond(prog(pose(l), 100, 400)); g += `<g transform="translate(700 880) scale(${p})">${etiquette(0, 0, 'COEF 2', C.jaune, C.noir, 44)}</g>`;
+  g += grillon({expr: 'inquiet', bras: 'montrer'});
+  return g;
+};
+S.S3 = (t, l) => {                       // Plus le TP, divisé par…
+  const lignes = [L1, L2]; if (t >= 5.8) lignes.push(L3);
+  let g = decor() + feuille(230, 560, 680, 640, lignes) + calendrier(880, 520);
+  if (t >= 5.8) { for (let i = 0; i < 4; i++) { const k = sortie(prog(pose(l), 1600 + i * 120, 2300 + i * 120)); g += `<text x="${700 + i * 50}" y="${900 - k * 260 + i * 30}" font-size="54" font-weight="800" fill="${C.rouge}" opacity="${1 - k * .4}" transform="rotate(${(hash(i) - .5) * 40} ${700 + i * 50} ${900 - k * 260})">${['×3', '÷2', '×1,5', '÷4'][i]}</text>`; } }
+  const tremble = t >= 5.8 ? (hash(pose(l)) - .5) * 10 : 0;
+  g += grillon({x: 150 + tremble, expr: t >= 5.8 ? 'choc' : 'inquiet', bras: 'tete'});
+  return g;
+};
+S.S4 = (t, l) => {                       // Le contrôle comptait ? Non. Si.
+  const non = t >= 7.86 && t < 8.31;
+  let g = decor() + feuille(230, 560, 680, 640, [L1, L2, L3, Object.assign({}, L4, {barre: non})]) + calendrier(880, 520);
+  if (t >= 7.86) g += `<g transform="translate(760 1100)">${etiquette(0, 0, non ? 'NON' : 'SI', non ? C.rouge : C.vert, '#fff', 56)}</g>`;
+  const tremble = (hash(pose(l)) - .5) * 14;
+  g += grillon({x: 150 + tremble, expr: 'panique', bras: 'tete', rot: non ? -8 : 8});
+  return g;
+};
+S.S5 = (t, l) => {                       // Trois brouillons. Trois moyennes différentes.
+  let g = `<rect width="1080" height="1920" fill="${t >= 9.65 && Math.floor(l / 330) % 2 ? '#F6D7D0' : C.creme}"/>` + sol();
+  const notes = ['11,82', '10,94', '12,31'];
+  for (let i = 0; i < 3; i++) { const p = rebond(prog(pose(l), i * 200, i * 200 + 300)); if (p <= 0) continue;
+    g += `<g transform="translate(${70 + i * 320} ${560 + (i % 2) * 70}) scale(${p})">${feuille(0, 0, 300, 420, [{y: 110, s: '? × 2', t: 44}, {y: 190, s: '+ 9 …', t: 44}], (i - 1) * 6)}</g>`;
+    if (t >= 9.65) g += `<g transform="translate(${220 + i * 320} ${1080 + (i % 2) * 40})">${etiquette(0, 0, notes[i], C.rouge, '#fff', 54)}</g>`; }
+  const tremble = t >= 9.65 ? (hash(pose(l)) - .5) * 22 : 0;
+  g += mascotte({x: 540 + tremble, y: 1330, s: .5, expr: 'panique', bras: 'tete'});
+  return g;
+};
+// Téléphone avec la vraie capture de Notes et moyennes (assets/templates-notes-tel.webp, 780 × 1328)
+function telephone(x, y, s, contenu) {
+  const W = 700, H = 1300;
+  return `<g transform="translate(${x} ${y}) scale(${s}) translate(${-W / 2} ${-H / 2})"><rect x="16" y="16" width="${W}" height="${H}" rx="60" fill="${C.noir}"/><rect width="${W}" height="${H}" rx="60" fill="${C.noir}"/><rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="40" fill="#FAF7F0"/>${contenu}</g>`;
+}
+S.S6 = (t, l) => {                       // 11,47. Il manque 0,53.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="1000" cy="300" r="220" fill="${C.jaune}"/><rect x="0" y="1150" width="220" height="220" fill="${C.bleu}"/>`;
+  const ap = rebond(prog(pose(l), 0, 400)), k = 652 / 780;
+  const r1 = prog(pose(l), 250, 550), r2 = prog(pose(l), 1350, 1650);
+  let sur = '';
+  if (r1 > 0) sur += `<rect x="20" y="458" width="364" height="282" rx="24" fill="none" stroke="${C.rouge}" stroke-width="${10 * r1}"/>`;
+  if (r2 > 0) sur += `<rect x="396" y="458" width="364" height="282" rx="24" fill="none" stroke="${C.rouge}" stroke-width="${10 * r2}"/>`;
+  const capt = `<clipPath id="ecr"><rect x="24" y="24" width="652" height="1252" rx="40"/></clipPath><g clip-path="url(#ecr)"><g transform="translate(24 24) scale(${k})"><image href="../assets/templates-notes-tel.webp" width="780" height="1328"/>${sur}</g></g>`;
+  g += telephone(590, 700, .92 * ap, capt);
+  if (t >= 12.6) { const p = rebond(prog(pose(l), 1700, 2000)); g += `<g transform="translate(590 1236) scale(${p})">${etiquette(0, 0, 'IL MANQUE 0,53', C.noir, '#fff', 46)}</g>`; }
+  g += mascotte({x: 120, y: 1320, s: .5, expr: t < 12.6 ? 'joie' : 'fier', bras: 'montrer'});
+  return g;
+};
+S.S7 = (t, l) => {                       // Boucle : même bureau, il sait
+  let g = decor() + feuille(230, 560, 680, 640, [{y: 160, s: 'Moyenne : 11,47', c: C.noir}, {y: 250, s: 'Il manque 0,53', c: C.vert}]) + calendrier(880, 520);
+  g += grillon({expr: 'fier', bras: t >= 15.4 ? 'pouce' : 'bas'});
+  return g;
+};
+
+const scene = document.getElementById('scene'), st = document.getElementById('st'), carton = document.getElementById('carton');
+// Sous-titres : une réplique = un sous-titre, calé sur la voix réelle (début, fin + 0,12 s), deux lignes au plus.
+const COUPES = { v01: 'Partiel demain. Il lui faut<br>combien pour valider ?', v03: 'Plus le TP,<br>divisé par…', v04: 'Le contrôle comptait ?<br>Non. Si.', v05: 'Trois brouillons.<br>Trois moyennes différentes.', v06: '11,47.<br>Il manque 0,53.', v07: 'Partiel demain. Il sait<br>combien il lui faut.' };
+// Accroche v2 : texte à l'écran dès la première image, lisible sans le son
+const ACCROCHE = (tv) => tv < 2.6 ? `<g><rect x="60" y="132" width="960" height="300" fill="${C.noir}" transform="translate(14 14)"/><rect x="60" y="132" width="960" height="300" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><text x="540" y="258" font-size="62" font-weight="800" text-anchor="middle" fill="${C.noir}">POV : il te faut combien</text><text x="540" y="370" font-size="62" font-weight="800" text-anchor="middle" fill="${C.rouge}">au partiel pour valider ?</text></g>` : '';
+window.placer = (ms) => {
+  const tv = ms / 1000; const t = recaler(tv); ms = t * 1000; window.__t = ms;
+  const fin = tv >= T.carton.debut;
+  carton.style.display = fin ? 'block' : 'none';
+  if (fin) { scene.innerHTML = ''; st.innerHTML = ''; return; }
+  const sc = T.scenes.find((s) => t >= s.debut && t < s.fin) || T.scenes[0];
+  scene.innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${S[sc.id](t, ms - sc.debut * 1000)}${ACCROCHE(tv)}</svg>`;
+  const v = T.voix.find((r) => tv >= r.t - .05 && tv < Math.min(r.fin + .12, T.carton.debut));
+  const cp = v && COUPES[v.id]; st.innerHTML = v ? `<span>${typeof cp === 'function' ? cp(tv) : cp || v.texte.replace(/'/g, '’')}</span>` : '';
+};
+window.placer(0);
+</script>
+</body>
+</html>
