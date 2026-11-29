@@ -638,6 +638,75 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .bloc.fonctionnement h2{font-size:22px;margin:2px 0 4px}
 .bloc.fonctionnement p{color:var(--texte-2);max-width:640px}
 .bloc.fonctionnement .actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Vue annuelle : toutes les colonnes tiennent dans le conteneur sur grand écran. */
+.tableau-annuel-defile{width:100%;max-width:100%;overflow-x:visible;}
+.tableau-annuel{width:100%;min-width:0;table-layout:fixed;font-size:13px;}
+.tableau-annuel th:first-child,.tableau-annuel td:first-child{width:16%;}
+.tableau-annuel th:not(:first-child),.tableau-annuel td:not(:first-child){width:6.46%;}
+.tableau-annuel th,.tableau-annuel td{padding:8px 5px;}
+.tableau-annuel thead th{font-size:11px;letter-spacing:.035em;}
+.tableau-annuel tbody th{color:var(--encre);background:var(--surface);font-size:13px;letter-spacing:0;text-transform:none;}
+.tableau-annuel td input,.tableau-annuel tbody th input{min-width:0;min-height:40px;padding:6px 5px;font-size:12px;letter-spacing:-.025em;}
+.tableau-annuel tbody th input{font-size:13px;letter-spacing:0;}
+.ligne-categorie-annuelle th{display:table-cell;}
+.ligne-categorie-annuelle th i{display:inline-block;vertical-align:middle;margin-right:8px;}
+.tableau-annuel td.nb{font-size:12px;letter-spacing:-.035em;}
+.tableau-annuel caption{padding-bottom:10px;}
+
+@media (min-width:721px) and (max-width:1020px){
+  .tableau-annuel-defile{overflow:visible;}
+  .tableau-annuel,.tableau-annuel tbody{display:block;width:100%;min-width:0;border:0;background:transparent;}
+  .tableau-annuel thead{display:none;}
+  .tableau-annuel tbody{display:grid;gap:10px;}
+  .tableau-annuel tbody tr:not(.ajout-prevision-annuelle){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid var(--trait);background:var(--trait);}
+  .tableau-annuel tbody th,.tableau-annuel tbody td{display:flex;position:static;left:auto;z-index:auto;width:auto;min-width:0;align-items:stretch;justify-content:flex-start;padding:9px 10px;border:0;background:var(--surface);text-align:left;color:var(--encre);}
+  .tableau-annuel tbody th{grid-column:1/-1;min-height:44px;align-items:center;font-size:14px;font-weight:700;}
+  .tableau-annuel tbody td{flex-direction:column;gap:4px;font-size:13px;}
+  .tableau-annuel tbody td::before{content:attr(data-label);color:var(--discret);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+  .tableau-annuel td input,.tableau-annuel tbody th input{width:100%;min-width:0;min-height:42px;font-size:15px;letter-spacing:0;}
+  .tableau-annuel td.nb{white-space:normal;text-align:left;font-size:14px;letter-spacing:0;}
+  .ligne-categorie-annuelle th,.ligne-categorie-annuelle td{background:color-mix(in srgb,var(--c) 12%,var(--surface));}
+  .ligne-categorie-annuelle th{display:flex;}
+  .ajout-prevision-annuelle{display:block;}
+  .ajout-prevision-annuelle td{display:block;padding:0 0 2px;border:0;background:transparent;}
+  .ajout-prevision-annuelle td::before{display:none;}
+}
+
+/* Téléphone : les 12 mois deviennent des cases étiquetées, deux par ligne. */
+@media (max-width:720px){
+  .vue{min-width:0;overflow-x:clip;padding:22px 14px calc(88px + var(--safe-b));}
+  .vue-tete{align-items:flex-start;gap:14px;margin-bottom:18px;}
+  .vue-tete h1{font-size:clamp(28px,8vw,36px);}
+  .vue-tete p{font-size:14px;line-height:1.45;}
+  .vue-tete .actions{flex:none;align-items:center;gap:5px;}
+  .vue-tete .actions h2{font-size:20px;}
+  .vue-tete .btn-icone{width:38px;height:42px;}
+  .choix-periode{justify-content:flex-start;}
+  .tableau-annuel-defile{overflow:visible;margin:14px 0 12px;}
+  .tableau-annuel,.tableau-annuel tbody{display:block;width:100%;min-width:0;border:0;background:transparent;}
+  .tableau-annuel thead{display:none;}
+  .tableau-annuel caption{display:block;font-size:18px;line-height:1.25;padding:0 0 10px;}
+  .tableau-annuel caption small{font-size:13px;line-height:1.4;margin-top:4px;}
+  .tableau-annuel tbody{display:grid;gap:10px;}
+  .tableau-annuel tbody tr:not(.ajout-prevision-annuelle){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid var(--trait);background:var(--trait);}
+  .tableau-annuel tbody th,.tableau-annuel tbody td{display:flex;position:static;left:auto;z-index:auto;width:auto;min-width:0;align-items:stretch;justify-content:flex-start;padding:8px 9px;border:0;background:var(--surface);text-align:left;color:var(--encre);}
+  .tableau-annuel tbody th{grid-column:1/-1;min-height:44px;align-items:center;font-size:14px;font-weight:700;}
+  .tableau-annuel tbody td{flex-direction:column;gap:4px;font-size:13px;}
+  .tableau-annuel tbody td::before{content:attr(data-label);color:var(--discret);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+  .tableau-annuel td input,.tableau-annuel tbody th input{width:100%;min-width:0;min-height:42px;font-size:15px;letter-spacing:0;}
+  .tableau-annuel tbody th input{text-align:left;}
+  .tableau-annuel td.nb{white-space:normal;text-align:left;font-size:14px;letter-spacing:0;}
+  .ligne-categorie-annuelle th,.ligne-categorie-annuelle td{background:color-mix(in srgb,var(--c) 12%,var(--surface));}
+  .ligne-categorie-annuelle th{display:flex;}
+  .ligne-categorie-annuelle td{font-weight:700;}
+  .total-annuel{border-top:0;}
+  .total-annuel th,.total-annuel td{font-size:14px;}
+  .ajout-prevision-annuelle{display:block;}
+  .ajout-prevision-annuelle td{display:block;padding:0 0 2px;border:0;background:transparent;}
+  .ajout-prevision-annuelle td::before{display:none;}
+  .ajout-prevision-annuelle .btn.lien{justify-content:flex-start;white-space:normal;text-align:left;}
+}
 @media (max-width:720px){
   .calcul-ligne{grid-template-columns:minmax(0,1fr) 120px}
   .calcul-ligne.total>b{font-size:20px}
