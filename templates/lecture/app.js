@@ -1,5 +1,5 @@
 // Suivi culturel QME (code PGS, anciennement « Suivi de lecture », renommé le 28/11/2026) : livres, livres audio, films, séries (saisons et
-// épisodes) et podcasts ; statuts, sessions qui donnent la progression, le rythme et la date de fin estimée, note,
+// épisodes), podcasts et jeux vidéo ; progression manuelle des jeux, durées de sessions par œuvre, note,
 // avis et citations, objectifs annuels par média avec l'avance ou le retard au jour près, statistiques (mois, médias,
 // genres, créateurs, séries de jours) et liste « à découvrir » par priorité.
 // Données synchronisées par clé de licence ou code d'accès. La recherche en ligne passe par /api/oeuvres (proxy du
@@ -66,7 +66,7 @@
   const dansMedia = (l) => !filtre.media || l.media === filtre.media;
   // Longueur d'une œuvre : « 320 pages », « 1 h 52 », « 2 saisons, 18 épisodes ».
   // Une série sans répartition par saison (Wikidata ne la donne pas toujours) : « 50 épisodes au total ».
-  const longueurTexte = (l) => (l.media === 'serie' && l.saisons?.length ? `${pluriel(l.saisons.length, 'saison')}, ${pluriel(l.total, 'épisode')}` : l.media === 'serie' && l.total ? `${pluriel(l.total, 'épisode')} au total` : l.total ? qte(l.total, R.unite(l)) : '');
+  const longueurTexte = (l) => (l.media === 'jeu' ? `${l.console || 'Console à préciser'} · ${l.avancement || 0} %` : l.media === 'serie' && l.saisons?.length ? `${pluriel(l.saisons.length, 'saison')}, ${pluriel(l.total, 'épisode')}` : l.media === 'serie' && l.total ? `${pluriel(l.total, 'épisode')} au total` : l.total ? qte(l.total, R.unite(l)) : '');
   // Position dans une œuvre après `n` pages, minutes ou épisodes : « la page 152 », « 1 h 05 », « S2 · É3 ».
   function positionTexte(l, n) {
     const u = R.unite(l);
@@ -376,7 +376,7 @@
         <div class="accroche">
           <p class="surtitre">${NOM}</p>
           <h1>Lis, regarde, écoute : on compte.</h1>
-          <p>Tes livres, livres audio, films, séries et podcasts : où tu en es, ton rythme, la date où tu finiras, tes objectifs de l'année au jour près et tes statistiques.</p>
+          <p>Tes livres, livres audio, films, séries, podcasts et jeux vidéo : progression, temps passé, objectifs et statistiques.</p>
         </div>
       </section>
       <section class="formulaire-acces">
@@ -431,7 +431,7 @@
       corps = `
         <p class="surtitre">Bienvenue</p>
         <h1>Tes livres, tes films, tes séries, ton rythme.</h1>
-        <p class="intro">Tu ajoutes tes œuvres et, après chaque lecture, film ou épisode, tu notes où tu en es. Le suivi calcule ta progression, ton rythme, la date à laquelle tu finiras, ton avance ou ton retard sur tes objectifs de l'année et tes statistiques. La recherche en ligne ne fait que préremplir les fiches : rien de ta bibliothèque n'est partagé.</p>
+        <p class="intro">Tu ajoutes tes livres, films, séries, podcasts et jeux vidéo ; note tes pages, épisodes ou minutes passées à chaque session, puis mets à jour manuellement le pourcentage des jeux. Le suivi calcule le temps consacré à chaque œuvre et tes statistiques. La recherche en ligne ne fait que préremplir les fiches : rien de ta bibliothèque n'est partagé.</p>
         <ol class="conseils" style="margin-top:28px">${B.conseils.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
         <div class="accueil-pied"><span></span><button class="btn primaire" data-action="accueil-suivant">Continuer</button></div>`;
     } else {
@@ -487,7 +487,7 @@
     vue = E.livres.length ? 'lecture' : 'bibliotheque';
     sauver();
     demarrer();
-    toast(E.livres.length ? 'Ton suivi est prêt : ajoute tes autres œuvres dans la Bibliothèque.' : 'Ton suivi est prêt : ajoute tes livres, films, séries et podcasts.');
+    toast(E.livres.length ? 'Ton suivi est prêt : ajoute tes autres œuvres dans la Bibliothèque.' : 'Ton suivi est prêt : ajoute tes livres, films, séries, podcasts et jeux vidéo.');
   }
 
   // ---------- Rendu : application ----------
@@ -510,7 +510,7 @@
   const etiquetteMedia = (l) => `<span class="etiquette media m-${l.media}">${MED[l.media].nom}</span>`;
   const etoiles = (n) => (n ? `<span class="etoiles" role="img" aria-label="${n} sur 5">${'★'.repeat(n)}<span>${'★'.repeat(5 - n)}</span></span>` : '');
   const pastilleGenre = (g) => { const c = couleurGenre(g); return `<span class="pastille-genre" style="--f:${c.fond};--b:${c.bord};--t:${c.texte}">${esc(g || 'Sans genre')}</span>`; };
-  const auteurFormat = (l) => [l.auteur, l.media === 'livre' ? R.FORMATS[l.format].nom : MED[l.media].nom, l.annee ? String(l.annee) : '', longueurTexte(l)].filter(Boolean).map(esc).join(' · ');
+  const auteurFormat = (l) => [l.auteur, l.media === 'livre' ? R.FORMATS[l.format].nom : MED[l.media].nom, l.annee ? String(l.annee) : '', longueurTexte(l), R.tempsPasse(E, l.id) ? `${R.dureeTexte(R.tempsPasse(E, l.id))} passées` : ''].filter(Boolean).map(esc).join(' · ');
   // Puces de filtre par média (avec le nombre d'œuvres), communes à plusieurs vues.
   function choixMedia() {
     const nb = (m) => E.livres.filter((l) => !m || l.media === m).length;
@@ -578,6 +578,23 @@
       <div class="sr-only"><table><caption>${esc(titre)}</caption><tbody>${points.map((p, i) => `<tr><th>${info(p).match(/<b>(.*?)<\/b>/)?.[1] || etiquette(p, i)}</th><td>${N(vals[i])}</td></tr>`).join('')}</tbody></table></div>
     </figure>`;
   }
+  const COULEURS_TEMPS = { livre: '#2E5A88', livreaudio: '#4F8765', film: '#B84A34', serie: '#6A4C93', podcast: '#B8901F', jeu: '#85519A' };
+  function histogrammeTemps(points, titre) {
+    const medias = Object.keys(MED).filter((m) => points.some((p) => p.tempsParMedia[m] > 0));
+    const max = Math.max(1, ...points.map((p) => p.temps || 0));
+    const legende = medias.map((m) => `<span><i style="--tc:${COULEURS_TEMPS[m]}" aria-hidden="true"></i>${esc(MED[m].nom)}</span>`).join('');
+    return `<figure class="graphique temps-graphique" role="img" aria-label="${esc(titre)}. ${points.map((p) => `${p.nom} : ${R.dureeTexte(p.temps || 0)}`).join('; ')}">
+      <div class="temps-histogramme">${points.map((p) => `<div class="temps-colonne" title="${esc(p.nom)} · ${esc(R.dureeTexte(p.temps || 0))}"><b>${p.temps ? esc(R.dureeTexte(p.temps)) : ''}</b><div class="temps-pile">${medias.map((m) => p.tempsParMedia[m] ? `<i style="height:${Math.max(1, (p.tempsParMedia[m] / max) * 100)}%;--tc:${COULEURS_TEMPS[m]}" title="${esc(MED[m].nom)} · ${esc(R.dureeTexte(p.tempsParMedia[m]))}"></i>` : '').join('')}</div><span>${esc(p.nom)}</span></div>`).join('')}</div>
+      <figcaption>${legende}</figcaption><p class="sr-only">${esc(titre)}</p></figure>`;
+  }
+  function camembertTemps(repartition, an) {
+    const lignes = Object.entries(repartition).filter(([, n]) => n > 0);
+    const total = lignes.reduce((s, [, n]) => s + n, 0);
+    if (!total) return '<p class="mention">Aucune durée n’a encore été notée pour cette année.</p>';
+    let cumul = 0;
+    const arcs = lignes.map(([m, n]) => { const debut = cumul / total * 100; cumul += n; return `${COULEURS_TEMPS[m]} ${debut}% ${cumul / total * 100}%`; });
+    return `<div class="repartition-temps"><div class="camembert-temps" role="img" aria-label="Répartition du temps passé en ${an}" style="background:conic-gradient(${arcs.join(',')})"><span>${esc(R.dureeTexte(total))}</span></div><ul>${lignes.map(([m, n]) => `<li><i style="--tc:${COULEURS_TEMPS[m]}" aria-hidden="true"></i><span>${esc(MED[m].pluriel)}</span><b>${N(n / total * 100)} %</b><small>${esc(R.dureeTexte(n))}</small></li>`).join('')}</ul></div>`;
+  }
   // Barres horizontales à une série : une ligne par catégorie (genre, format).
   function barres(lignes, { titre, valeur, texte, info, nom }) {
     const max = Math.max(1, ...lignes.map(valeur));
@@ -622,6 +639,7 @@
     return o.joursAvance > 0 ? `${pluriel(o.joursAvance, 'jour')} d'avance` : `${pluriel(-o.joursAvance, 'jour')} de retard`;
   }
   function rythmeTexte(l) {
+    if (l.media === 'jeu') return `Progression mise à jour manuellement · ${R.dureeTexte(R.tempsPasse(E, l.id))} jouées au total.`;
     const t = auj();
     const p = R.progression(E, l);
     const u = { minutes: 'min', pages: 'p.', episodes: 'ép.' }[p.unite];
@@ -639,6 +657,7 @@
     return `<div class="progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.part === null ? 0 : Math.round(p.part * 100)}" aria-label="Progression"><span style="width:${p.part === null ? 0 : Math.round(p.part * 1000) / 10}%"></span></div>`;
   }
   function progresTexte(p, l) {
+    if (l.media === 'jeu') return `${p.fait} % terminé${l.console ? ` · ${esc(l.console)}` : ''}`;
     const pct = p.total ? ` · <b>${Math.floor(p.part * 100)} %</b>` : '';
     if (p.unite === 'episodes') {
       const pos = l?.saisons?.length && p.fait ? R.positionEpisode(l.saisons, p.fait) : null;
@@ -651,8 +670,9 @@
   }
   // Boutons rapides d'une œuvre en cours : un épisode de plus, film vu en entier, ou session libre.
   function boutonsRapides(l) {
+    if (l.media === 'jeu') return `<button class="btn petit primaire" data-action="livre" data-id="${l.id}">Mettre à jour</button><button class="btn petit" data-action="session" data-livre="${l.id}">Noter du temps</button>`;
     if (l.media === 'serie' || l.media === 'podcast') return `<button class="btn petit primaire" data-action="episode-suivant" data-livre="${l.id}">${ICONES.plus}1 épisode</button><button class="btn petit" data-action="session" data-livre="${l.id}">Session</button>`;
-    if (l.media === 'film') return `<button class="btn petit primaire" data-action="vu" data-id="${l.id}">Vu en entier</button><button class="btn petit" data-action="session" data-livre="${l.id}">Session</button>`;
+    if (l.media === 'film') return `<button class="btn petit primaire" data-action="session" data-livre="${l.id}">Noter le visionnage</button>`;
     return `<button class="btn petit primaire" data-action="session" data-livre="${l.id}">${ICONES.plus}Session</button>`;
   }
   function carteLivre(l) {
@@ -669,11 +689,12 @@
   const partsJour = (j) => [j.pages ? `${N(j.pages)} p.` : '', j.minutes ? `${R.dureeTexte(j.minutes)} d'écoute` : '', j.minutesFilms ? `${R.dureeTexte(j.minutesFilms)} de film` : '', j.episodes ? pluriel(j.episodes, 'épisode') : ''].filter(Boolean);
   // Unité du graphique des 14 jours : celle du média filtré, sinon la plus présente sur la période.
   function uniteGraphe(j14) {
+    if (filtre.media === 'jeu') return 'temps';
     if (filtre.media) return { pages: 'pages', minutes: filtre.media === 'film' ? 'minutesFilms' : 'minutes', episodes: 'episodes' }[MED[filtre.media].unite];
     const tot = (k) => j14.reduce((x, j) => x + j[k], 0);
     return ['pages', 'episodes', 'minutes', 'minutesFilms'].find((k) => tot(k) > 0) || 'pages';
   }
-  const LIB_GRAPHE = { pages: ['Pages lues par jour'], minutes: ['Minutes d\'écoute par jour (livres audio)'], minutesFilms: ['Minutes de film par jour'], episodes: ['Épisodes vus ou écoutés par jour'] };
+  const LIB_GRAPHE = { pages: ['Pages lues par jour'], minutes: ['Minutes d\'écoute par jour (livres audio)'], minutesFilms: ['Minutes de film par jour'], episodes: ['Épisodes vus ou écoutés par jour'], temps: ['Temps passé par jour'] };
   // Premier objectif fixé pour l'année (livres d'abord, comme en v1).
   const NOMS_OBJ = { livres: ['livre', 'Livres'], pages: ['page', 'Pages'], films: ['film', 'Films'], series: ['série', 'Séries'], podcasts: ['podcast', 'Podcasts'], episodes: ['épisode', 'Épisodes'] };
 
@@ -710,7 +731,7 @@
       <p style="margin-top:10px"><button class="btn lien" data-action="filtre-statut" data-f="alire">Voir toute la liste</button></p>` : '';
     const k = uniteGraphe(j14);
     const [libG] = LIB_GRAPHE[k];
-    const graph = colonnes(j14, {
+    const graph = k === 'temps' ? histogrammeTemps(j14.map((j) => ({ ...j, nom: String(R.versDate(j.date).getDate()), temps: j.temps, tempsParMedia: j.tempsParMedia })), 'Temps passé par média sur les 14 derniers jours') : colonnes(j14, {
       titre: `${libG} sur les 14 derniers jours`, valeur: (j) => j[k],
       info: (j) => `<b>${esc(dateCourte(j.date))}</b>${partsJour(j).join('<br>') || 'Rien noté'}`,
       etiquette: (j, i) => (i % 2 === 1 || !estTel() ? String(R.versDate(j.date).getDate()) : ''), actif: 13,
@@ -781,7 +802,7 @@
   function vueJournal() {
     const t = auj();
     const tete = `<div class="vue-tete"><div><p class="surtitre">Sessions</p><h1>Journal</h1></div><div class="actions"><button class="btn" data-action="csv-sessions">Exporter (CSV)</button><button class="btn primaire" data-action="session">${ICONES.plus}Session</button></div></div>`;
-    if (!E.sessions.length) return `${tete}${videEtat('Aucune session', 'Après chaque lecture, film ou épisode, note où tu en es : page atteinte, minutes, épisode vu. Le journal, ton rythme et tes séries se remplissent tout seuls.', E.livres.length ? '<button class="btn primaire" data-action="session">Noter une session</button>' : '<button class="btn primaire" data-action="livre" data-statut="encours">Ajouter une œuvre</button>')}${AVERTISSEMENT}`;
+    if (!E.sessions.length) return `${tete}${videEtat('Aucune session', 'Note les pages, minutes ou épisodes réalisés, et le temps passé. Pour les jeux vidéo, la progression reste manuelle.', E.livres.length ? '<button class="btn primaire" data-action="session">Noter une session</button>' : '<button class="btn primaire" data-action="livre" data-statut="encours">Ajouter une œuvre</button>')}${AVERTISSEMENT}`;
     const s = R.series(E, t);
     const tri = E.sessions.slice().sort((a, b) => b.date.localeCompare(a.date));
     const jours = [...new Set(tri.map((x) => x.date))];
@@ -793,7 +814,7 @@
     const blocs = visibles.map((d) => {
       const ses = tri.filter((x) => x.date === d);
       return `<section class="jour-journal"><h2 class="titre-cat">${esc(R.dateFrLongue(d).replace(/^./, (c) => c.toUpperCase()))}${d === t ? ' <span>aujourd\'hui</span>' : ''}</h2>
-        <ul class="mini-liste">${ses.map((x) => { const l = livre(x.livre); return `<li><span><b>${esc(l?.titre || 'Œuvre supprimée')}</b><span class="mention">${esc([l ? MED[l.media].nom : '', l?.auteur || ''].filter(Boolean).join(' · '))}</span></span><span class="nb">${qte(x.quantite, R.unite(l))}</span><button class="btn petit" data-action="session-modif" data-id="${x.id}" aria-label="Modifier la session">Modifier</button></li>`; }).join('')}</ul></section>`;
+      <ul class="mini-liste">${ses.map((x) => { const l = livre(x.livre); return `<li><span><b>${esc(l?.titre || 'Œuvre supprimée')}</b><span class="mention">${esc([l ? MED[l.media].nom : '', l?.auteur || ''].filter(Boolean).join(' · '))}</span></span><span class="nb">${l?.media === 'jeu' ? 'Temps joué' : qte(x.quantite, R.unite(l))}${x.duree ? ` · ${R.dureeTexte(x.duree)}` : ''}</span><button class="btn petit" data-action="session-modif" data-id="${x.id}" aria-label="Modifier la session">Modifier</button></li>`; }).join('')}</ul></section>`;
     }).join('');
     const plus = jours.length > visibles.length ? `<p style="margin-top:16px"><button class="btn" data-action="journal-plus">Voir les jours précédents (${N(jours.length - visibles.length)})</button></p>` : '';
     return `${tete}${tuiles}<h2 class="titre-section">Par jour <span>${pluriel(jours.length, 'jour')} notés</span></h2><div class="journal">${blocs}</div>${plus}${AVERTISSEMENT}`;
@@ -866,19 +887,35 @@
     const b = R.bilanAnnee(E, an, t);
     const s = R.series(E, t);
     const tete = `<div class="vue-tete"><div><p class="surtitre">Statistiques</p><h1>Ton année ${an}</h1></div><div class="actions">${choixAnnee()}</div></div>`;
-    if (!b.nbOeuvres && !b.pages && !b.minutes && !b.minutesFilms && !b.episodes) return `${tete}${videEtat(`Rien de noté en ${an}`, 'Les statistiques se remplissent avec tes sessions et les œuvres que tu termines.', '<button class="btn primaire" data-action="session">Noter une session</button>')}${AVERTISSEMENT}`;
+    const totalTemps = Object.values(b.tempsParMedia).reduce((x, y) => x + y, 0);
+    if (!b.nbOeuvres && !b.pages && !b.minutes && !b.minutesFilms && !b.episodes && !totalTemps) return `${tete}${videEtat(`Rien de noté en ${an}`, 'Les statistiques se remplissent avec tes sessions et les œuvres que tu termines.', '<button class="btn primaire" data-action="session">Noter une session</button>')}${AVERTISSEMENT}`;
     const parMediaTexte = b.parMedia.filter((m) => m.termines).map((m) => `${N(m.termines)} ${(m.termines > 1 ? MED[m.media].pluriel : MED[m.media].nom).toLowerCase()}`).join(' · ');
     const tuiles = `<div class="tuiles">
       <div class="tuile" style="--c:var(--rouge)"><p class="surtitre">Œuvres terminées</p><b>${N(b.nbOeuvres)}</b><span>${parMediaTexte || 'aucune'}${b.abandons ? ` · ${pluriel(b.abandons, 'abandon')}` : ''}</span></div>
       <div class="tuile rond" style="--c:var(--bleu)"><p class="surtitre">Pages lues</p><b>${N(b.pages)}</b><span>${N(b.pagesParJour, b.pagesParJour < 10 ? 1 : 0)} par jour en moyenne</span></div>
       <div class="tuile" style="--c:var(--jaune)"><p class="surtitre">Écoute et films</p><b>${R.dureeTexte(b.minutes + b.minutesFilms)}</b><span>${R.dureeTexte(b.minutes)} de livres audio · ${R.dureeTexte(b.minutesFilms)} de films</span></div>
       <div class="tuile rond" style="--c:var(--encre)"><p class="surtitre">Épisodes</p><b>${N(b.episodes)}</b><span>séries et podcasts</span></div>
+      <div class="tuile" style="--c:var(--vert)"><p class="surtitre">Temps noté</p><b>${R.dureeTexte(totalTemps)}</b><span>tous médias confondus</span></div>
     </div>`;
     const moisEt = (m) => (estTel() ? MOIS_C[m.mois - 1].slice(0, 1).toUpperCase() : MOIS_C[m.mois - 1]);
     const nomMois = (m) => `${R.MOIS[m.mois - 1].replace(/^./, (c) => c.toUpperCase())} ${an}`;
     const actif = an === anneeCourante() ? Number(t.slice(5, 7)) - 1 : -1;
     const gOeuvres = colonnes(b.parMois, { titre: `Œuvres terminées par mois, ${an}`, valeur: (m) => m.oeuvres, info: (m) => `<b>${nomMois(m)}</b>${pluriel(m.oeuvres, 'œuvre terminée', 'œuvres terminées')}${m.livres ? `<br>dont ${pluriel(m.livres, 'livre')}` : ''}`, etiquette: moisEt, actif });
     const gPages = colonnes(b.parMois, { titre: `Pages lues par mois, ${an}`, valeur: (m) => m.pages, info: (m) => `<b>${nomMois(m)}</b>${partsJour(m).join('<br>') || 'Rien noté'}`, etiquette: moisEt, actif });
+    const finTemps = an === anneeCourante() ? t : `${an}-12-31`;
+    const joursTemps = R.derniersJours(E, finTemps, 84);
+    const semainesTemps = Array.from({ length: 12 }, (_, i) => {
+      const jours = joursTemps.slice(i * 7, i * 7 + 7);
+      const tempsParMedia = Object.fromEntries(Object.keys(MED).map((m) => [m, jours.reduce((s, j) => s + j.tempsParMedia[m], 0)]));
+      const debut = jours[0]?.date || finTemps;
+      return { nom: `sem. ${dateMoy(debut)}`, tempsParMedia, temps: Object.values(tempsParMedia).reduce((s, n) => s + n, 0) };
+    });
+    const jours14 = joursTemps.slice(-14).map((j) => ({ ...j, nom: dateMoy(j.date) }));
+    const moisTemps = b.parMois.map((m) => ({ nom: MOIS_C[m.mois - 1], temps: m.temps, tempsParMedia: m.tempsParMedia }));
+    const tempsJour = histogrammeTemps(jours14, 'Temps passé par jour (14 derniers jours)');
+    const tempsSemaine = histogrammeTemps(semainesTemps, 'Temps passé par semaine (12 dernières semaines)');
+    const tempsMois = histogrammeTemps(moisTemps, `Temps passé par mois en ${an}`);
+    const repartitionTemps = camembertTemps(b.tempsParMedia, an);
     const gMedias = barres(b.parMedia.filter((m) => m.termines || m.quantite), { titre: `Par média, ${an}`, valeur: (x) => x.termines, texte: (x) => N(x.termines), nom: (x) => esc(MED[x.media].pluriel), info: (x) => `<b>${esc(MED[x.media].pluriel)}</b>${pluriel(x.termines, 'œuvre terminée', 'œuvres terminées')}<br>${qte(x.quantite, x.unite)} en ${an}` });
     const genres = b.parGenre.slice(0, 10);
     const gGenres = genres.length ? barres(genres, { titre: `Œuvres terminées par genre, ${an}`, valeur: (x) => x.oeuvres, texte: (x) => N(x.oeuvres), nom: (x) => pastilleGenre(x.nom), info: (x) => `<b>${esc(x.nom || 'Sans genre')}</b>${Object.entries(x.medias).map(([m, k]) => `${N(k)} ${(k > 1 ? MED[m].pluriel : MED[m].nom).toLowerCase()}`).join(' · ')}${x.note ? `<br>Note moyenne ${N(x.note, 1)} / 5` : ''}` }) : '';
@@ -893,6 +930,8 @@
     ].filter(Boolean);
     return `${tete}${tuiles}<ul class="faits">${faits.map((x) => `<li>${x}</li>`).join('')}</ul>
       <div class="colonnes-stats">
+        <section class="stats-temps"><h2 class="titre-section">Temps passé par média <span>durées saisies à chaque session</span></h2>${tempsJour}<h3>Par semaine · 12 dernières semaines</h3>${tempsSemaine}<h3>Par mois · ${an}</h3>${tempsMois}</section>
+        <section><h2 class="titre-section">Part du temps par média <span>${an}</span></h2>${repartitionTemps}</section>
         <section><h2 class="titre-section">Œuvres terminées par mois</h2>${gOeuvres}</section>
         <section><h2 class="titre-section">Pages lues par mois <span>papier et numérique</span></h2>${gPages}</section>
         <section><h2 class="titre-section">Par média <span>œuvres terminées</span></h2>${gMedias}${gFormats ? `<h2 class="titre-section">Livres par format</h2>${gFormats}` : ''}</section>
@@ -944,6 +983,7 @@
     film: ['Durée', 'par exemple 1h52 ou 112 (minutes)', 'text'],
     serie: ['Épisodes par saison', 'par exemple 8, 10, 6 pour trois saisons, ou le nombre total d\'épisodes', 'text'],
     podcast: ['Nombre d\'épisodes', 'facultatif : un podcast continue souvent', 'numeric'],
+    jeu: ['Avancement (%)', 'progression manuelle, de 0 à 100', 'numeric'],
   };
   const valeurTotal = (l) => (l.media === 'serie' ? saisonsTexte(l.saisons) || (l.total ? String(l.total) : '') : !l.total ? '' : R.unite(l) === 'minutes' ? dureeSaisie(l.total) : String(l.total));
   function modaleLivre(id, prerempli = {}) {
@@ -952,7 +992,7 @@
     const genres = [...new Set(E.reglages.genres.concat(l.genre ? [l.genre] : []))];
     const pre = !!prerempli.fiche;
     const corps = `
-      <fieldset class="champ"><legend>Média</legend><div class="choix-statut cinq">${Object.entries(MED).map(([c, m]) => `<label><input type="radio" name="media" value="${c}" ${c === l.media ? 'checked' : ''}><span>${m.nom}</span></label>`).join('')}</div></fieldset>
+      <fieldset class="champ"><legend>Média</legend><div class="choix-statut six">${Object.entries(MED).map(([c, m]) => `<label><input type="radio" name="media" value="${c}" ${c === l.media ? 'checked' : ''}><span>${m.nom}</span></label>`).join('')}</div></fieldset>
       ${l0 ? '' : '<div class="recherche-oeuvre" data-zone="recherche"></div>'}
       <label class="champ">Titre<input name="titre" value="${l0 || pre ? esc(l.titre) : ''}" maxlength="140" required autocomplete="off"></label>
       <div class="rang-champs">
@@ -963,14 +1003,17 @@
       <datalist id="auteurs-connus">${[...new Set(E.livres.map((x) => x.auteur).filter(Boolean))].sort().map((a) => `<option value="${esc(a)}">`).join('')}</datalist>
       <fieldset class="champ" data-m="livre"><legend>Format</legend><div class="choix-statut deux">${['papier', 'numerique'].map((c) => `<label><input type="radio" name="format" value="${c}" ${c === (l.format || 'papier') ? 'checked' : ''}><span>${R.FORMATS[c].nom}</span></label>`).join('')}</div></fieldset>
       <label class="champ"><span class="lib-total"></span> <small class="aide-total"></small><input name="total" value="${esc(valeurTotal(l))}" maxlength="80" autocomplete="off"></label>
+      <label class="champ" data-m="jeu">Console <small>modifiable, même si la base n’en connaît pas</small><input name="console" value="${esc(l.console || '')}" maxlength="60" list="consoles-connues" placeholder="Par exemple : PC, PS5, Switch"><datalist id="consoles-connues">${['PC', 'Nintendo Switch', 'Nintendo Switch 2', 'PlayStation 5', 'PlayStation 4', 'Xbox Series X|S', 'Xbox One', 'Steam Deck', 'Mobile'].map((x) => `<option value="${x}">`).join('')}</datalist></label>
+      <label class="champ" data-m="jeu">Avancement manuel (%)<input name="avancement" inputmode="numeric" min="0" max="100" value="${l.avancement || 0}" maxlength="3"></label>
       <fieldset class="champ"><legend>Statut</legend><div class="choix-statut quatre">${['alire', 'encours', 'lu', 'abandonne'].map((st) => `<label><input type="radio" name="statut" value="${st}" ${st === l.statut ? 'checked' : ''}><span data-st="${st}">${R.statutTexte(st, l.media)}</span></label>`).join('')}</div></fieldset>
       <label class="champ" data-si="alire">Priorité<select name="priorite">${Object.entries(R.PRIORITES).map(([v, n]) => `<option value="${v}" ${Number(v) === l.priorite ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="rang-champs" data-si="encours lu abandonne">
         <label class="champ">Commencé le<input type="date" name="debut" value="${l.debut}"></label>
         <label class="champ" data-si="lu abandonne"><span class="lib-fin">Fini le</span><input type="date" name="fin" value="${l.fin}"></label>
       </div>
-      <fieldset class="champ" data-si="lu abandonne encours"><legend>Ta note</legend><div class="choix-note">${[0, 1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="note" value="${n}" ${n === l.note ? 'checked' : ''}><span>${n ? `${'★'.repeat(n)}<span class="sr-only"> ${n} sur 5</span>` : 'Aucune'}</span></label>`).join('')}</div></fieldset>
-      <label class="champ" data-si="lu abandonne encours">Ton avis <small>pour toi seul</small><textarea name="avis" maxlength="4000">${esc(l.avis || '')}</textarea></label>
+      <fieldset class="champ" data-avis><legend>Note</legend><div class="choix-note">${[0, 1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="note" value="${n}" ${n === l.note ? 'checked' : ''}><span>${n ? `${'★'.repeat(n)}<span class="sr-only"> ${n} sur 5</span>` : 'Aucune'}</span></label>`).join('')}</div></fieldset>
+      <label class="champ" data-avis>Avis <small>pour toi seul</small><textarea name="avis" maxlength="4000">${esc(l.avis || '')}</textarea></label>
+      <label class="champ" data-m="jeu">Avis du <input type="date" name="avisDate" value="${l.avisDate || ''}"></label>
       <input type="hidden" name="source" value="${l.source ? esc(`${l.source.s}:${l.source.id}`) : ''}">
       <p class="erreur" role="alert"></p>`;
     ouvrirModale(l0 ? 'Modifier l\'œuvre' : 'Nouvelle œuvre', corps, PIED(!!l0), (fd, choix) => {
@@ -986,7 +1029,9 @@
       const u = MED[media].unite;
       const brut = fd.get('total');
       let total, saisons = [];
-      if (media === 'serie') {
+      if (media === 'jeu') {
+        total = 100;
+      } else if (media === 'serie') {
         saisons = lireSaisons(brut);
         if (saisons === null) return 'Écris le nombre d\'épisodes de chaque saison, séparés par des virgules (par exemple 8, 10, 6), ou le nombre total d\'épisodes.';
         // Un seul nombre : le total d'épisodes, sans détail des saisons (cas des séries dont Wikidata ne donne que le total).
@@ -997,10 +1042,15 @@
       const annee = entier(fd.get('annee'));
       if (annee === null || (annee && (annee < 1000 || annee > anneeCourante() + 5))) return 'L\'année doit compter 4 chiffres, par exemple 2019.';
       const statut = fd.get('statut');
+      const avancement = entier(fd.get('avancement'));
+      if (media === 'jeu' && (avancement === null || avancement > 100)) return 'L’avancement doit être compris entre 0 et 100 %.';
       const debut = String(fd.get('debut') || ''), fin = String(fd.get('fin') || '');
       if ((statut === 'lu' || statut === 'abandonne') && debut && fin && fin < debut) return 'La date de fin précède le début.';
       const [ss, sid] = String(fd.get('source') || '').split(/:(.*)/s);
+      const avisDate = String(fd.get('avisDate') || '');
+      if (media === 'jeu' && avisDate && !R.estDate(avisDate)) return 'Choisis une date valide pour ton avis.';
       const n = R.normaliserLivre({ ...l, media, titre, auteur: fd.get('auteur'), genre: fd.get('genre'), format: media === 'livre' ? fd.get('format') : '', total, saisons, annee,
+        console: media === 'jeu' ? fd.get('console') : '', avancement: media === 'jeu' ? (statut === 'lu' ? 100 : avancement) : 0, avisDate: media === 'jeu' ? (avisDate || (fd.get('avis') || Number(fd.get('note')) > 0 ? auj() : '')) : '',
         source: ss ? { s: ss, id: sid } : null, statut, priorite: fd.get('priorite'),
         debut: statut === 'alire' ? l.debut : (debut || (statut !== l.statut ? auj() : '')),
         fin: statut === 'lu' || statut === 'abandonne' ? (fin || auj()) : '',
@@ -1022,6 +1072,8 @@
       d.querySelector('.lib-total').textContent = lib;
       d.querySelector('.aide-total').textContent = aide;
       d.querySelector('[name=total]').inputMode = mode;
+      d.querySelector('[name=total]').closest('.champ').hidden = m === 'jeu';
+      d.querySelectorAll('[data-avis]').forEach((x) => { x.hidden = m !== 'jeu' && !['lu', 'abandonne', 'encours'].includes(st); });
       d.querySelector('.lib-createur').textContent = MED[m].createur;
       d.querySelectorAll('[data-st]').forEach((x) => { x.textContent = R.statutTexte(x.dataset.st, m); });
       d.querySelector('.lib-fin').textContent = st === 'abandonne' ? 'Arrêté le' : 'Fini le';
@@ -1036,7 +1088,7 @@
   // proxy du site /api/oeuvres. Les œuvres déjà dans la bibliothèque qui ressemblent sont signalées (tolérance aux
   // fautes, règles locales). Hors ligne, source saturée ou limite de la démo atteinte : un message, et la saisie à la main.
   const SOURCES_NOMS = { ol: 'Open Library', wd: 'Wikidata', itunes: 'Apple Podcasts et Livres' };
-  const MENTION_WIKIDATA = 'Films et séries : Wikidata (CC0)';
+  const MENTION_WIKIDATA = 'Films, séries et jeux vidéo : Wikidata (CC0)';
   // Secours (validé par Quentin le 28/11/2026) : quand le proxy répond « indisponible » pour un film ou une série,
   // l'application interroge directement Wikidata depuis le navigateur (wikidata.js, même requête et même tri). L'adresse
   // IP de l'appareil est alors transmise à Wikimedia pour cette recherche.
@@ -1055,7 +1107,7 @@
     const champ = zone.querySelector('[name=q-oeuvre]'), liste = zone.querySelector('.resultats-oeuvres'), etat = zone.querySelector('.etat-recherche');
     let minuterie = null, ctrl = null, resultats = [];
     const media = () => d.querySelector('[name=media]:checked').value;
-    const ligne = (f, i, deja) => `<li><button type="button" class="resultat-oeuvre" data-i="${i}" ${deja ? 'disabled' : ''}><b>${esc(f.titre)}</b><span>${esc([f.auteur, f.annee, f.saisons ? pluriel(f.saisons.length, 'saison') : f.nbSaisons ? pluriel(f.nbSaisons, 'saison') : '', f.total ? qte(f.total, MED[f.media].unite) : '', deja ? 'déjà dans ta bibliothèque' : ''].filter(Boolean).join(' · '))}</span></button></li>`;
+    const ligne = (f, i, deja) => `<li><button type="button" class="resultat-oeuvre" data-i="${i}" ${deja ? 'disabled' : ''}><b>${esc(f.titre)}</b><span>${esc([f.auteur, f.annee, f.console, f.saisons ? pluriel(f.saisons.length, 'saison') : f.nbSaisons ? pluriel(f.nbSaisons, 'saison') : '', f.total ? qte(f.total, MED[f.media].unite) : '', deja ? 'déjà dans ta bibliothèque' : ''].filter(Boolean).join(' · '))}</span></button></li>`;
     const lancer = async () => {
       const q = champ.value.trim(), m = media();
       ctrl?.abort();
@@ -1112,6 +1164,7 @@
       val('titre', f.titre);
       val('auteur', f.auteur);
       val('annee', f.annee || '');
+      val('console', f.console || '');
       val('total', f.saisons ? saisonsTexte(f.saisons) : !f.total ? '' : MED[f.media].unite === 'minutes' ? dureeSaisie(f.total) : f.total);
       val('source', `${f.source.s}:${f.source.id}`);
       liste.innerHTML = '';
@@ -1132,7 +1185,7 @@
   async function afficherSources() {
     const z = modale().querySelector('[data-zone=sources]');
     if (!z) return;
-    z.innerHTML = `<p class="mention">Livres : Open Library (Internet Archive). ${MENTION_WIKIDATA}. Livres audio et podcasts : recherche iTunes d'Apple (noms et années). Seuls les mots tapés sont envoyés, par le serveur de QME ; tu peux toujours remplir une fiche à la main.</p><p class="mention">Secours : si la recherche de films et séries est saturée côté serveur, l'application interroge directement Wikidata depuis ton appareil. Ton adresse IP et les mots tapés sont alors transmis à Wikimedia (fondation qui héberge Wikidata) pour cette seule recherche, et un message te le signale.</p>`;
+    z.innerHTML = `<p class="mention">Livres : Open Library (Internet Archive). ${MENTION_WIKIDATA}. Livres audio et podcasts : recherche iTunes d'Apple (noms et années). Les mots tapés sont envoyés au serveur de QME, qui interroge ces sources ; ta bibliothèque ne part jamais avec la recherche. Tu peux toujours saisir une fiche à la main.</p><p class="mention">Secours : si la recherche de films et séries est saturée côté serveur, l'application interroge directement Wikidata depuis ton appareil. Ton adresse IP et les mots tapés sont alors transmis à Wikimedia (fondation qui héberge Wikidata) pour cette seule recherche, et un message te le signale.</p>`;
   }
 
   // Fiche d'une œuvre : progression, rythme, dates, note, avis, citations, sessions.
@@ -1141,17 +1194,17 @@
     if (!l) return;
     const p = R.progression(E, l);
     const ses = R.sessionsDe(E, l.id).reverse();
-    const dates = [l.ajoute ? `Ajoutée le ${dateMoy(l.ajoute)}` : '', l.debut ? `commencé le ${dateMoy(l.debut)}` : '', l.fin ? `${l.statut === 'abandonne' ? 'arrêté' : 'fini'} le ${dateMoy(l.fin)}` : '', l.debut && l.fin ? `en ${pluriel(R.ecart(l.debut, l.fin) + 1, 'jour')}` : ''].filter(Boolean).join(' · ');
+    const dates = [l.ajoute ? `Ajoutée le ${dateMoy(l.ajoute)}` : '', l.debut ? `commencé le ${dateMoy(l.debut)}` : '', l.fin ? `${l.statut === 'abandonne' ? 'arrêté' : 'fini'} le ${dateMoy(l.fin)}` : '', l.debut && l.fin ? `en ${pluriel(R.ecart(l.debut, l.fin) + 1, 'jour')}` : '', l.avisDate ? `avis du ${dateMoy(l.avisDate)}` : ''].filter(Boolean).join(' · ');
     const corps = `
       <div class="fiche-tete"><div class="ligne-etiquettes">${etiquetteMedia(l)}${etiquetteStatut(l)}${pastilleGenre(l.genre)}${l.statut === 'alire' ? `<span class="etiquette sable">${R.PRIORITES[l.priorite]}</span>` : ''}</div>
-        <h3>${esc(l.titre)}</h3><p>${auteurFormat(l)}</p>${dates ? `<p class="mention">${esc(dates.replace(/^./, (c) => c.toUpperCase()))}</p>` : ''}</div>
+        <h3>${esc(l.titre)}</h3><p>${auteurFormat(l)}</p>${l.media === 'jeu' ? `<p>Console : <b>${esc(l.console || 'à préciser')}</b> · Avancement : <b>${l.avancement || 0} %</b></p>` : ''}${dates ? `<p class="mention">${esc(dates.replace(/^./, (c) => c.toUpperCase()))}</p>` : ''}</div>
       ${l.statut !== 'alire' || p.fait ? `<div class="bloc-detail">${barreProgres(p)}<p>${progresTexte(p, l)}</p>${l.statut === 'encours' ? `<p class="mention">${rythmeTexte(l)}</p>` : ''}</div>` : ''}
       ${l.note || l.avis ? `<div class="bloc-detail"><h3>Ton avis ${etoiles(l.note)}</h3>${l.avis ? `<p class="avis">${esc(l.avis).replace(/\n/g, '<br>')}</p>` : ''}</div>` : ''}
       <div class="bloc-detail"><h3>Citations <button type="button" class="btn petit" data-action="citation" data-livre="${l.id}">${ICONES.plus}Citation</button></h3>
         ${l.citations?.length ? `<ul class="citations">${l.citations.map((c) => `<li><blockquote>${esc(c.texte).replace(/\n/g, '<br>')}</blockquote><span>${c.page && l.media === 'livre' ? `p. ${N(c.page)}` : ''}<button type="button" class="btn-suppr" data-action="citation-suppr" data-livre="${l.id}" data-id="${c.id}" aria-label="Supprimer la citation">×</button></span></li>`).join('')}</ul>` : '<p class="mention">Aucune citation notée.</p>'}</div>
       <div class="bloc-detail"><h3>Sessions <span>${pluriel(ses.length, 'session')}</span></h3>
-        ${ses.length ? `<ul class="mini-liste">${ses.slice(0, 12).map((s) => `<li><span>${esc(dateCourte(s.date))}</span><span class="nb">${qte(s.quantite, p.unite)}</span><button type="button" class="btn petit" data-action="session-modif" data-id="${s.id}">Modifier</button></li>`).join('')}</ul>${ses.length > 12 ? `<p class="mention">Et ${pluriel(ses.length - 12, 'session')} plus ancienne${ses.length - 12 > 1 ? 's' : ''} (voir le Journal).</p>` : ''}` : '<p class="mention">Aucune session notée.</p>'}</div>`;
-    const pied = `${l.statut === 'lu' ? '' : l.statut === 'encours' && l.media === 'film' ? `<button type="button" class="btn primaire" data-action="vu" data-id="${l.id}">Vu en entier</button>` : l.statut === 'encours' && (l.media === 'serie' || l.media === 'podcast') ? `<button type="button" class="btn primaire" data-action="episode-suivant" data-livre="${l.id}">${ICONES.plus}1 épisode</button>` : `<button type="button" class="btn primaire" data-action="${l.statut === 'alire' ? 'commencer' : 'session'}" data-livre="${l.id}" data-id="${l.id}">${l.statut === 'alire' ? 'Commencer' : 'Noter une session'}</button>`}<button type="button" class="btn" data-action="livre" data-id="${l.id}">Modifier</button>${l.statut === 'encours' ? `<button type="button" class="btn gauche" data-action="abandonner" data-id="${l.id}">Abandonner</button>` : ''}`;
+        ${ses.length ? `<ul class="mini-liste">${ses.slice(0, 12).map((s) => `<li><span>${esc(dateCourte(s.date))}</span><span class="nb">${l.media === 'jeu' ? 'Temps joué' : qte(s.quantite, p.unite)}${s.duree ? ` · ${R.dureeTexte(s.duree)}` : ''}</span><button type="button" class="btn petit" data-action="session-modif" data-id="${s.id}">Modifier</button></li>`).join('')}</ul>${ses.length > 12 ? `<p class="mention">Et ${pluriel(ses.length - 12, 'session')} plus ancienne${ses.length > 12 ? 's' : ''} (voir le Journal).</p>` : ''}` : '<p class="mention">Aucune session notée.</p>'}</div>`;
+    const pied = `${l.media === 'jeu' ? `<button type="button" class="btn primaire" data-action="session" data-livre="${l.id}">Noter du temps joué</button>` : l.statut === 'lu' ? '' : l.statut === 'encours' && l.media === 'film' ? `<button type="button" class="btn primaire" data-action="session" data-livre="${l.id}">Noter le visionnage</button>` : l.statut === 'encours' && (l.media === 'serie' || l.media === 'podcast') ? `<button type="button" class="btn primaire" data-action="episode-suivant" data-livre="${l.id}">${ICONES.plus}1 épisode</button>` : `<button type="button" class="btn primaire" data-action="${l.statut === 'alire' ? 'commencer' : 'session'}" data-livre="${l.id}" data-id="${l.id}">${l.statut === 'alire' ? 'Commencer' : 'Noter une session'}</button>`}<button type="button" class="btn" data-action="livre" data-id="${l.id}">Modifier</button>${l.statut === 'encours' ? `<button type="button" class="btn gauche" data-action="abandonner" data-id="${l.id}">Abandonner</button>` : ''}`;
     ouvrirModale(esc(l.titre.length > 40 ? `${l.titre.slice(0, 38)}…` : l.titre), corps, pied, () => undefined);
   }
 
@@ -1165,7 +1218,7 @@
   }
   function modaleSession(id, livreId) {
     const s0 = id ? E.sessions.find((x) => x.id === id) : null;
-    const choix = E.livres.filter((l) => l.statut !== 'lu' || l.id === s0?.livre || l.id === livreId);
+    const choix = E.livres.filter((l) => l.media === 'jeu' || l.statut !== 'lu' || l.id === s0?.livre || l.id === livreId);
     if (!choix.length) { toast('Ajoute d\'abord une œuvre.'); modaleLivre(null, { statut: 'encours' }); return; }
     const ordre = { encours: 0, alire: 1, abandonne: 2, lu: 3 };
     choix.sort((a, b) => ordre[a.statut] - ordre[b.statut] || (a.statut === 'alire' ? R.aLire(E).indexOf(a) - R.aLire(E).indexOf(b) : a.titre.localeCompare(b.titre, 'fr')));
@@ -1174,7 +1227,8 @@
     const corps = `
       <label class="champ">Œuvre<select name="livre" ${s0 ? 'disabled' : ''}>${groupes}</select></label>
       <label class="champ">Date<input type="date" name="date" value="${s0?.date || auj()}" max="${R.ajout(auj(), 1)}"></label>
-      ${s0 ? '' : '<fieldset class="champ"><legend>Je note</legend><div class="choix-statut deux"><label><input type="radio" name="mode" value="position" checked><span class="lib-position"></span></label><label><input type="radio" name="mode" value="quantite"><span class="lib-quantite"></span></label></div></fieldset>'}
+      <label class="champ">Temps passé <small>obligatoire pour une nouvelle session · ex. 45 min ou 1h15</small><input name="duree" inputmode="text" value="${s0?.duree ? dureeSaisie(s0.duree) : ''}" maxlength="8" placeholder="45 min"></label>
+      ${s0 ? '' : '<fieldset class="champ" data-mode><legend>Je note</legend><div class="choix-statut deux"><label><input type="radio" name="mode" value="position" checked><span class="lib-position"></span></label><label><input type="radio" name="mode" value="quantite"><span class="lib-quantite"></span></label></div></fieldset>'}
       <div class="rang-champs champ-se" hidden><label class="champ">Saison<input name="saison" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="champ">Épisode<input name="episode" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>
       <label class="champ champ-valeur"><span class="lib-valeur"></span><input name="valeur" inputmode="numeric" value="${s0 ? (R.unite(livre(s0.livre)) === 'minutes' ? dureeSaisie(s0.quantite) : s0.quantite) : ''}" maxlength="8" autocomplete="off"></label>
       <label class="champ champ-repartition" hidden><span class="lib-repartition">Épisodes par saison</span><input name="repartition" inputmode="text" placeholder="par exemple 10, 10, 10" maxlength="200" autocomplete="off"></label>
@@ -1184,9 +1238,11 @@
       if (v === 'supprimer') { modifier((e) => ({ ...e, sessions: e.sessions.filter((x) => x.id !== s0.id) }), 'Session supprimée.'); return undefined; }
       const r = calculSession();
       if (typeof r === 'string') return r;
+      const duree = lireDuree(fd.get('duree'));
+      if (duree === null || duree > 1440 || (!duree && !s0)) return 'Indique le temps passé, par exemple 45 min ou 1h15 (24 h maximum).';
       // « S2E8 » sur une série sans détail des saisons : la répartition saisie est gardée dans sa fiche.
       if (r.saisons) E = { ...E, livres: E.livres.map((x) => (x.id === r.livre.id ? R.normaliserLivre({ ...x, saisons: r.saisons }) : x)) };
-      enregistrerSession(livre(r.livre.id), r.date, r.quantite, s0);
+      enregistrerSession(livre(r.livre.id), r.date, r.quantite, duree, s0);
       return undefined;
     });
     const d = modale();
@@ -1203,6 +1259,7 @@
       const date = d.querySelector('[name=date]').value;
       if (!R.estDate(date)) return 'Choisis une date.';
       if (date > R.ajout(auj(), 1)) return 'La date est dans le futur.';
+      if (l.media === 'jeu') return { livre: l, date, quantite: 0, fait: 0 };
       const u = R.unite(l);
       const mode = s0 ? 'quantite' : d.querySelector('[name=mode]:checked').value;
       let val, saisonsSaisies = null;
@@ -1240,6 +1297,15 @@
     const maj = () => {
       const l = livre(s0?.livre || d.querySelector('[name=livre]').value);
       const u = R.unite(l), lib = libelles(l);
+      if (l.media === 'jeu') {
+        d.querySelector('[data-mode]')?.setAttribute('hidden', '');
+        d.querySelector('.champ-valeur').hidden = true;
+        d.querySelector('.champ-se').hidden = true;
+        d.querySelector('.champ-repartition').hidden = true;
+        d.querySelector('.apercu-session').textContent = `Temps de jeu cumulé : ${R.dureeTexte(R.tempsPasse(E, l.id))}.`;
+        return;
+      }
+      d.querySelector('[data-mode]')?.removeAttribute('hidden');
       const mode = s0 ? 'quantite' : d.querySelector('[name=mode]:checked').value;
       if (!s0) { d.querySelector('.lib-position').textContent = lib.position; d.querySelector('.lib-quantite').textContent = lib.quantite; }
       const se = parSaison(l, mode);
@@ -1269,19 +1335,19 @@
     d.querySelector('[name=livre]').addEventListener('change', proposerEpisode);
     proposerEpisode();
     maj();
-    if (!estTel()) (d.querySelector('.champ-valeur').hidden ? d.querySelector('[name=episode]') : d.querySelector('[name=valeur]')).focus();
+    if (!estTel()) (livre(lid).media === 'jeu' ? d.querySelector('[name=duree]') : d.querySelector('.champ-valeur').hidden ? d.querySelector('[name=episode]') : d.querySelector('[name=valeur]')).focus();
   }
   // Enregistre une session (nouvelle ou modifiée), avec annulation ; à la fin de l'œuvre, propose de la noter.
-  function enregistrerSession(l, date, quantite, s0 = null) {
+  function enregistrerSession(l, date, quantite, duree = 0, s0 = null) {
     retenir();
     const base = s0 ? { ...E, sessions: E.sessions.filter((x) => x.id !== s0.id) } : E;
-    const res = R.appliquerSession(base, { id: s0?.id || uid(), livre: l.id, date, quantite });
+    const res = R.appliquerSession(base, { id: s0?.id || uid(), livre: l.id, date, quantite, duree });
     if (res.refus) { annulation = null; return; }
     E = res.etat;
     sauver(); rendre();
     const apres = R.progression(E, livre(l.id)).fait;
     const ou = R.unite(l) === 'episodes' ? ` (${positionTexte(l, apres)})` : '';
-    toast(res.termine ? `Bravo, « ${l.titre} » est terminé${MED[l.media].fem ? 'e' : ''} ! Pense à lui donner une note.` : s0 ? 'Session modifiée.' : `Session notée : ${qte(quantite, R.unite(l))}${ou}.`, { libelle: 'Annuler', faire: annuler });
+    toast(res.termine ? `Bravo, « ${l.titre} » est terminé${MED[l.media].fem ? 'e' : ''} ! Pense à lui donner une note.` : s0 ? 'Session modifiée.' : l.media === 'jeu' ? `${R.dureeTexte(duree)} de jeu notées.` : `Session notée : ${qte(quantite, R.unite(l))}${ou}.`, { libelle: 'Annuler', faire: annuler });
     if (res.termine) setTimeout(() => modaleLivre(l.id), 50);
   }
 
@@ -1351,7 +1417,7 @@
         <div class="rang"><button class="btn petit" type="button" data-action="ecran-accueil">Voir comment faire</button></div></div>
       <div class="groupe"><h3>Données personnelles</h3><p class="mention">Ta bibliothèque est enregistrée en ligne, liée à ta clé, et n'est ni lue ni partagée par QME. Tes avis et citations restent privés : il n'y a ni profil public ni partage. La recherche de titres passe par le serveur de QME ; en secours pour les films et séries, elle part directement de ton appareil vers Wikidata (Wikimedia), qui reçoit alors ton adresse IP et les mots tapés.</p></div>
       <div class="groupe"><h3>Sources de la recherche</h3><div data-zone="sources"></div></div>
-      <div class="groupe"><h3>À propos</h3><p class="mention">${esc(NOM)}${NOM === 'Suivi de lecture' ? '' : ' (anciennement Suivi de lecture)'}, version ${B.version}. Genres proposés modifiables. La recherche n'envoie que les mots tapés, jamais ta bibliothèque, par le serveur de QME (en secours pour les films et séries, directement de ton appareil vers Wikidata, avec ton adresse IP) ; pas de couverture téléchargée, aucun lien avec une liseuse, une plateforme ou une librairie. Calculs faits sur cet appareil : rythme sur les 14 derniers jours, objectifs répartis uniformément sur les jours de l'année. ${MENTION_WIKIDATA}. Livres : Open Library. Livres audio et podcasts : recherche iTunes d'Apple.</p></div>`;
+      <div class="groupe"><h3>À propos</h3><p class="mention">${esc(NOM)}${NOM === 'Suivi de lecture' ? '' : ' (anciennement Suivi de lecture)'}, version ${B.version}. Genres proposés modifiables. La recherche n'envoie que les mots tapés, jamais ta bibliothèque, par le serveur de QME (en secours pour les films et séries, directement de ton appareil vers Wikidata, avec ton adresse IP) ; pas de couverture téléchargée, aucun lien avec une liseuse, une plateforme ou une librairie. Calculs faits sur cet appareil : durées ajoutées à chaque session, histogrammes jour/semaine/mois et part de temps par média. ${MENTION_WIKIDATA}. Livres : Open Library. Livres audio et podcasts : recherche iTunes d'Apple.</p></div>`;
     ouvrirModale('Réglages', corps, '<button class="btn primaire" value="ok">Enregistrer</button><button class="btn" value="annuler">Annuler</button>', (fd) => {
       const champs = [...modale().querySelectorAll('.liste-genres input')];
       const vus = new Set();
@@ -1413,14 +1479,14 @@
     const cibles = o ? R.OBJECTIFS.filter((k) => o[k]).map((k) => pluriel(o[k], NOMS_OBJ[k][0])) : [];
     const cible = cibles.length ? ` Tes objectifs ${an}&nbsp;: ${cibles.join(', ')}.` : '';
     const blocs = [
-      ['rose', 'Ta bibliothèque', `Livres papier ou numériques, livres audio, films, séries et podcasts. Cherche le titre : le créateur, l'année et la longueur se remplissent (ou saisis tout à la main). Une œuvre est <b>${S.encours}</b>, <b>à découvrir</b> (à lire, à voir, à écouter), <b>terminée</b> ou <b>${S.abandonne.toLowerCase()}</b>. Ta liste se range par priorité&nbsp;: ${P[1].toLowerCase()}, ${P[2].toLowerCase()}, ${P[3].toLowerCase()}.`],
-      ['beurre', 'Note où tu en es', `Touche <b>Session</b> et note la page atteinte, les minutes écoutées ou regardées, l'épisode vu (saison et épisode pour une série). <b>1 épisode</b> et <b>Vu en entier</b> le font d'un geste. Une œuvre passe en cours à sa première session, et terminée à la dernière page, minute ou épisode.`],
+      ['rose', 'Ta bibliothèque', `Livres papier ou numériques, livres audio, films, séries, podcasts et jeux vidéo. Cherche un titre ; renseigne la console et l'avancement manuel d'un jeu vidéo. Une œuvre est <b>${S.encours}</b>, <b>à découvrir</b>, <b>terminée</b> ou <b>${S.abandonne.toLowerCase()}</b>.`],
+      ['beurre', 'Note tes sessions', `Touche <b>Session</b>, note la page, les minutes ou l'épisode, puis indique le temps passé. Pour un jeu vidéo, note le temps joué ; ajuste séparément son pourcentage d'avancement. Les statistiques regroupent le temps par jour, semaine, mois et média.`],
       ['ciel', 'Ton rythme et ta date de fin', `Ton rythme, c'est ce que tu as fait d'une œuvre ces 14 derniers jours, ramené à une moyenne par jour. À ce rythme, l'outil estime la date à laquelle tu la finiras. Sans session depuis 14 jours, il n'estime rien.`],
       ['sable', 'Tes objectifs de l\'année', `Fixe des livres, des pages, des films, des séries, des podcasts ou des épisodes. <b>Objectifs</b> compare ce que tu as fait à ce qui est attendu au rythme régulier&nbsp;: ton avance ou ton retard au jour près, et ce qu'il faut par jour pour finir à temps.${cible}`],
       ['rose', 'Ta série et tes statistiques', `Chaque jour avec au moins une session allonge ta série&nbsp;; elle n'est pas perdue tant que la journée n'est pas finie. <b>Statistiques</b> résume ton année&nbsp;: œuvres par mois et par média, pages, écoute, films, épisodes, genres, créateurs.`],
     ];
     const corps = `
-      <p>Le suivi calcule ta progression, ton rythme et la date à laquelle tu finiras chaque œuvre, et te dit où tu en es de tes objectifs. Ton rôle&nbsp;: ajouter tes œuvres, puis noter tes sessions.</p>
+      <p>Le suivi calcule ta progression, le temps passé sur chaque œuvre et tes statistiques. Note tes sessions ; pour les jeux vidéo, règle manuellement l’avancement.</p>
       <ol class="tuto">${blocs.map(([t, titre, texte]) => `<li style="--f:var(--${t});--t:var(--${t === 'sable' ? 'encre' : `${t}-texte`})"><b>${titre}</b><span>${texte}</span></li>`).join('')}</ol>
       <p class="aide"><b>Journal</b> liste tes sessions jour par jour&nbsp;: touche-en une pour la corriger. La recherche ne fait que préremplir une fiche&nbsp;; ta bibliothèque n'est envoyée à aucun service. ${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Ton suivi est enregistré en ligne avec ta clé&nbsp;: tu le retrouves sur tous tes appareils.'} Ce guide reste accessible avec le bouton&nbsp;<b>?</b> en haut de l'écran et dans les réglages.</p>`;
     const premier = auto && !E.livres.length;
@@ -1549,7 +1615,7 @@
         const l = livre(el.dataset.livre);
         if (!l) break;
         if (modale().open) modale().close();
-        enregistrerSession(l, auj(), 1);
+        modaleSession(null, l.id);
         break;
       }
       case 'vu': {
