@@ -20,7 +20,15 @@ const CSS = readFileSync(new URL('./bauhaus-adouci.css', import.meta.url), 'utf8
 for (const slug of process.argv.slice(2)) {
   const d = `templates/${slug}`;
   let css = readFileSync(`${d}/app.css`, 'utf8');
-  if (css.includes(MARQ)) { console.log(`${slug} : déjà traité`); continue; }
+  const deja = css.includes(MARQ);
+  if (deja) css = css.slice(0, css.indexOf(MARQ));
+  // Arrondis Pastel propres au template (pilules, grands rayons) ramenés à 4 px ; les ronds (50 %) restent.
+  const sels = new Set();
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*border-radius:\s*(?:999px|[1-9]\d+px)[^{}]*)\}/g)) {
+    for (const sel of m[1].split(',').map((x) => x.trim())) if (sel && !sel.startsWith('@') && !/\.onglet|::?(before|after|backdrop)/.test(sel)) sels.add(sel);
+  }
+  const propre = sels.size ? `/* Arrondis propres à ce template */\n${[...sels].join(',\n')}{border-radius:var(--r-doux)}\n` : '';
+  if (deja) { writeFileSync(`${d}/app.css`, css.replace(/\n*$/, '\n\n') + CSS + propre); console.log(`${slug} : bloc régénéré, ${sels.size} sélecteurs arrondis`); continue; }
   let js = readFileSync(`${d}/app.js`, 'utf8');
   const ong = js.match(/const ONGLETS = \[(.*?)\];/s);
   if (!ong) throw new Error(`${slug} : ONGLETS introuvable`);
@@ -35,6 +43,6 @@ for (const slug of process.argv.slice(2)) {
   });
   const manquants = ids.filter((id) => !vus.includes(id));
   writeFileSync(`${d}/app.js`, js);
-  writeFileSync(`${d}/app.css`, css.replace(/\n*$/, '\n\n') + CSS);
+  writeFileSync(`${d}/app.css`, css.replace(/\n*$/, '\n\n') + CSS + propre);
   console.log(`${slug} : ${vus.length} icônes remplacées${manquants.length ? ` ; sans icône : ${manquants.join(', ')}` : ''}`);
 }

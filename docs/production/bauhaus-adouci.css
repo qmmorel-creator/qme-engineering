@@ -29,10 +29,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 #racine::after{width:260px;height:260px;background:var(--bleu);left:-90px;bottom:-90px;border-top-right-radius:100%}
 @media print{#racine::before,#racine::after{display:none}}
 /* Tablette : les marqueurs seuls ne suffisent pas, le libellé reste visible */
-@media (max-width:1020px){.barre .titre-produit{display:none}.onglet span{display:inline}.onglet{padding:0 8px;gap:6px;font-size:14px}}
+@media (max-width:1020px){.barre .titre-produit{display:none}.onglet span{display:inline}.onglet{padding:0 8px;gap:6px;font-size:14px}
+  .onglet span.long{display:none}.onglet span.court,.onglet span.long:only-of-type{display:inline}}
 /* Téléphone : barre d'onglets en bas, filet haut pour l'onglet actif */
 @media (max-width:720px){
-  .onglet span{display:block}.onglet{font-size:11px;gap:5px;border-bottom:0;border-top:2px solid transparent}
+  .onglet span{display:block}.onglet span.long{display:none}.onglet span.court,.onglet span.long:only-of-type{display:block}
+  .onglet{font-size:11px;gap:5px;border-bottom:0;border-top:2px solid transparent}
   .onglet[aria-current="page"]{border-top-color:var(--encre)}
   .onglet .marqueur{width:12px;height:12px}
   .modale{border-radius:var(--r-doux) var(--r-doux) 0 0}
