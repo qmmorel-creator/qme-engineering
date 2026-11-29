@@ -3,7 +3,7 @@
 // Aucune donnée datée, aucune œuvre réelle. La recherche en ligne (Open Library, Wikidata, iTunes) ne fait que
 // préremplir une fiche ; tout reste saisissable à la main.
 window.BASE = {
-  version: '2026-11-27',
+  version: '2026-11-29',
   // Nom du produit, affiché partout dans l'application (un seul endroit à changer). Nom retenu par Quentin le
   // 28/11/2026 (docs/production/suivi-culturel.md).
   nom: 'Suivi culturel',
@@ -51,8 +51,8 @@ window.BASE = {
   ],
 
   conseils: [
-    ['Ajoute tes œuvres', 'Livres, livres audio, films, séries et podcasts : cherche le titre (ou saisis-le à la main), la longueur se remplit. Ce que tu veux découvrir va dans ta liste, classé par priorité.'],
-    ['Note où tu en es', 'La page atteinte, les minutes écoutées, l\'épisode vu : la progression, ton rythme et la date de fin estimée se calculent seuls.'],
+    ['Ajoute tes œuvres', 'Livres, livres audio, films, séries, podcasts et jeux vidéo : cherche le titre (ou saisis-le à la main), les informations disponibles se remplissent. Ce que tu veux découvrir va dans ta liste, classé par priorité.'],
+    ['Note où tu en es', 'La page atteinte, les minutes écoutées, l\'épisode vu et le temps passé par session ; l\'avancement des jeux vidéo se règle manuellement.'],
     ['Fixe tes objectifs', 'Des livres, des pages, des films, des séries ou des épisodes pour l\'année : tu vois au jour près si tu es en avance ou en retard.'],
     ['Garde une trace', 'Une note sur 5, ton avis et les citations qui t\'ont marqué. Les statistiques font le reste, média par média.'],
   ],

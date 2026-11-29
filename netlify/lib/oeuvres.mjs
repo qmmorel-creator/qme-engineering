@@ -23,16 +23,16 @@ export { termeWikidata, requeteWikidata, trierWikidata, requeteRepli, CLASSES };
 import { createHash } from 'node:crypto';
 import { verifierCode, verifierCodeEssai } from './templates-acces.mjs';
 
-export const MEDIAS = ['livre', 'livreaudio', 'film', 'serie', 'podcast'];
+export const MEDIAS = ['livre', 'livreaudio', 'film', 'serie', 'podcast', 'jeu'];
 export const DUREE_CACHE = 7 * 86400000; // réponses d'une recherche : 7 jours (Open Library, iTunes)
 export const DUREE_CACHE_WIKIDATA = 30 * 86400000; // Wikidata : 30 jours (ménager la limite de débit)
-const dureeCache = (media) => (media === 'film' || media === 'serie' ? DUREE_CACHE_WIKIDATA : DUREE_CACHE);
+const dureeCache = (media) => (media === 'film' || media === 'serie' || media === 'jeu' ? DUREE_CACHE_WIKIDATA : DUREE_CACHE);
 // Pause après un 429 de Wikidata : Retry-After en secondes (60 s si absent, 1 h au plus), commune à toutes les instances.
 export const CLE_PAUSE = 'pause/wikidata';
 export const pauseRetry = (valeur) => { const n = Number(valeur); return Math.min(3600, Math.max(5, Number.isFinite(n) && n > 0 ? n : 60)) * 1000; };
 // Version du format du cache (recherches, fiches vues, index) : à incrémenter quand la lecture des sources change ;
 // les anciennes entrées sont alors ignorées. Le store est commun aux aperçus et à la production.
-export const VERSION_CACHE = 3; // 3 : films et séries par Wikidata (28/11/2026)
+export const VERSION_CACHE = 4; // 4 : ajout des jeux vidéo par Wikidata
 // Version des recherches de films et séries gardées en cache (clé q…), à monter quand leur classement change, sans
 // toucher à l'index partagé ni aux fiches lues (VERSION_CACHE). 2 : libellés « mul », recherche par libellé, tri par
 // notoriété (28/11/2026). 3 : recherche par libellé en anglais (« Heat », « Seven » ; 28/11/2026).
@@ -148,7 +148,7 @@ function itunes(fetchImpl, q, media) {
 export async function chercherTolerant(media, q, dep) {
   const directs = await chercherSource(media, q, dep);
   if (directs.length) return directs;
-  const repli = requeteRepli(q, media === 'livre' || media === 'film' || media === 'serie');
+  const repli = requeteRepli(q, media === 'livre' || media === 'film' || media === 'serie' || media === 'jeu');
   if (!repli) return directs;
   const larges = await chercherSource(media, repli, dep);
   const tries = larges.map((f) => ({ f, sc: scoreRecherche(q, `${f.titre} ${f.auteur}`) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).map((x) => x.f);
@@ -191,7 +191,7 @@ export async function chercherSource(media, q, dep) {
     // Podcast : releaseDate est la date du dernier épisode, pas l'année de création ; elle n'est donc pas reprise.
     return (d.results || []).map((x) => fiche(media, 'itunes', x.collectionId, { titre: x.collectionName, auteur: x.artistName, annee: media === 'podcast' ? 0 : annee(x.releaseDate) })).filter(Boolean);
   }
-  if (media === 'film' || media === 'serie') {
+  if (media === 'film' || media === 'serie' || media === 'jeu') {
     const lignes = await chercherWikidata(media, q, dep);
     const r = lignes.map((x) => ficheWikidata(media, x)).filter(Boolean).slice(0, 10);
     if (lignes.partiel) r.partiel = true;
@@ -244,7 +244,7 @@ async function quotaDemo(requete, stockage, maintenant) {
 
 export const SOURCES_INFO = [
   { media: ['livre'], nom: 'Open Library', licence: 'données ouvertes (Internet Archive)' },
-  { media: ['film', 'serie'], nom: 'Wikidata', licence: 'CC0' },
+  { media: ['film', 'serie', 'jeu'], nom: 'Wikidata', licence: 'CC0' },
   { media: ['livreaudio', 'podcast'], nom: 'Recherche iTunes (Apple)', licence: 'noms et années seulement' },
 ];
 // differer(promesse) : écritures du cache faites après la réponse (context.waitUntil de Netlify) ; à défaut, attendues.
@@ -266,7 +266,7 @@ export async function traiterOeuvres(requete, { secret, revoques = [], stockage,
       if (!MEDIAS.includes(media)) return json(400, { erreur: 'Média inconnu.' });
       const q = txt(url.searchParams.get('q'), 80);
       if (q.length < 2) return json(400, { erreur: 'Tape au moins 2 caractères.' });
-      const wikidata = media === 'film' || media === 'serie';
+      const wikidata = media === 'film' || media === 'serie' || media === 'jeu';
       const cleQ = `q${VERSION_CACHE}/${media}/${wikidata ? `wd${VERSION_RECHERCHE_WD}/` : ''}${hache(mots(q).join(' '))}`;
       // Temps de chaque étape, rendus dans l'en-tête Server-Timing (mesure en production sans journal).
       const temps = {};
