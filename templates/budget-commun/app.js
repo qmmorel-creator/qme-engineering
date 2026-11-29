@@ -971,18 +971,42 @@
     const m = moisVue || moisCourant();
     const b = R.bilanMois(E.depenses, m, E.membres);
     const cats = Object.entries(b.parCategorie).sort((x, y) => y[1] - x[1]);
+    const alimentation = modeCompte() ? alim(m) : null;
+    const sourcePrevues = Array.isArray(alimentation?.depensesPrevues) ? alimentation.depensesPrevues : [];
+    const prevues = sourcePrevues.filter((x) => Number.isInteger(x.montant) && x.montant > 0);
+    if (!sourcePrevues.length && Number.isInteger(alimentation?.courantes) && alimentation.courantes > 0) {
+      prevues.push({ libelle: 'Budget courant', categorie: categoriePrevision({}), montant: alimentation.courantes });
+    }
+    const totalPrevu = prevues.reduce((s, x) => s + x.montant, 0);
+    const categoriesPrevues = Object.entries(prevues.reduce((totaux, x) => {
+      const cat = categoriePrevision(x);
+      totaux[cat] = (totaux[cat] || 0) + x.montant;
+      return totaux;
+    }, {})).sort((x, y) => y[1] - x[1]);
+    const maxCatPrevue = Math.max(1, ...categoriesPrevues.map(([, montant]) => montant));
     const verseMois = E.versements.filter((v) => (v.mois || R.moisDe(v.date)) === m);
     const deja = R.verses(E.versements, m, E.membres);
     const maxCat = Math.max(1, ...cats.map(([, v]) => v));
     const nav = `<div class="nav-mois"><button class="btn-icone" data-action="mois-prec" aria-label="Mois précédent">‹</button><h2>${nomMois(m)}</h2><button class="btn-icone" data-action="mois-suiv" aria-label="Mois suivant" ${m >= moisCourant() ? 'disabled' : ''}>›</button></div>`;
     const basculePeriode = '<div class="actions choix-periode" role="group" aria-label="Période du bilan"><button class="btn primaire" data-action="periode-mois" aria-pressed="true">Mois</button><button class="btn" data-action="periode-annee">Année</button></div>';
+    const virementsMois = E.virements.filter((v) => R.moisDe(v.date) === m);
     const tuiles = [
-      ['Dépensé ensemble', eur(b.total), `${pluriel(b.nb, 'dépense')}`, 'var(--rouge)', 'rond'],
-      ['Première catégorie', cats[0] ? esc(nomCat(cats[0][0])) : '–', cats[0] ? `${eur(cats[0][1])} · ${Math.round((cats[0][1] / b.total) * 100)} %` : 'Aucune dépense', 'var(--jaune)', ''],
+      [modeCompte() ? 'Dépenses payées' : 'Dépensé ensemble', eur(b.total), pluriel(b.nb, 'dépense'), 'var(--rouge)', 'rond'],
+      modeCompte()
+        ? ['Budget prévu', eur(totalPrevu), pluriel(prevues.length, 'poste prévu'), 'var(--jaune)', '']
+        : ['Première catégorie', cats[0] ? esc(nomCat(cats[0][0])) : '–', cats[0] ? `${eur(cats[0][1])} · ${Math.round((cats[0][1] / b.total) * 100)} %` : 'Aucune dépense', 'var(--jaune)', ''],
       modeCompte()
         ? ['Versements du mois', eur(verseMois.reduce((s, v) => s + v.montant, 0)), pluriel(verseMois.length, 'versement'), 'var(--bleu)', '']
-        : ['Virements du mois', eur(E.virements.filter((v) => R.moisDe(v.date) === m).reduce((s, v) => s + v.montant, 0)), pluriel(E.virements.filter((v) => R.moisDe(v.date) === m).length, 'virement'), 'var(--bleu)', ''],
+        : ['Virements du mois', eur(virementsMois.reduce((s, v) => s + v.montant, 0)), pluriel(virementsMois.length, 'virement'), 'var(--bleu)', ''],
     ].map(([lib, v, d, c, f]) => `<div class="tuile ${f}" style="--c:${c}"><p class="surtitre">${lib}</p><b>${v}</b><span>${d}</span></div>`).join('');
+    const synthesePrevue = modeCompte() ? `
+      <section class="bloc prevision-mois" aria-labelledby="titre-previsions-mois">
+        <div class="prevision-mois-entete"><div><h2 class="bloc-titre" id="titre-previsions-mois">Prévisions du compte commun</h2><p class="petit-texte">${nomMois(m)} · séparées des dépenses déjà payées</p></div><strong class="prevision-mois-total">${eur(totalPrevu)}</strong></div>
+        ${prevues.length ? `<div class="deux-colonnes prevision-mois-detail">
+          <section><h3 class="sous-titre">Par catégorie</h3><ul class="barres-cat">${categoriesPrevues.map(([id, montant]) => `<li><span class="cat-nom">${esc(nomCat(id))}</span><span class="cat-barre" aria-hidden="true"><i style="width:${(montant / maxCatPrevue) * 100}%"></i></span><b>${eur(montant)}</b></li>`).join('')}</ul></section>
+          <section><h3 class="sous-titre">Postes prévus</h3><ul class="liste-previsions-mois">${prevues.map((x) => `<li><span>${esc(x.libelle || 'Dépense sans libellé')}<small>${esc(nomCat(categoriePrevision(x)))}</small></span><b>${eur(x.montant)}</b></li>`).join('')}</ul></section>
+        </div>` : `<p class="petit-texte">Aucune prévision détaillée pour ce mois. Tu peux les saisir dans l’onglet Compte.</p>`}
+      </section>` : '';
     const parPersonne = E.membres.map((mb) => {
       const p = b.parMembre[mb.id] || { paye: 0, part: 0 };
       const apporte = modeCompte() ? deja[mb.id] : p.paye;
@@ -999,12 +1023,13 @@
           <ul class="barres-cat">${cats.map(([id, v]) => `<li><span class="cat-nom">${esc(nomCat(id))}</span><span class="cat-barre" aria-hidden="true"><i style="width:${(v / maxCat) * 100}%"></i></span><b>${eur(v)}</b></li>`).join('')}</ul>
         </section>
       </div>`
-      : `<div class="vide-etat">${FORME_VIDE}<div><h3>Aucune dépense en ${nomMois(m)}</h3><p>Rien n'a été noté ce mois-là. Les dépenses récurrentes apparaissent d'elles-mêmes à leur date.</p><div class="actions"><button class="btn primaire" data-action="depense-nouvelle">${ICONES.plus}Ajouter une dépense</button></div></div></div>`;
+      : `<div class="vide-etat">${FORME_VIDE}<div><h3>${modeCompte() ? `Aucun paiement saisi en ${nomMois(m)}` : `Aucune dépense en ${nomMois(m)}`}</h3><p>${modeCompte() ? 'Les prévisions sont affichées séparément au-dessus. Les dépenses récurrentes apparaissent dans Dépenses à leur date de paiement.' : 'Rien n\'a été noté ce mois-là. Les dépenses récurrentes apparaissent d\'elles-mêmes à leur date.'}</p><div class="actions"><button class="btn primaire" data-action="depense-nouvelle">${ICONES.plus}Ajouter une dépense</button></div></div></div>`;
     return `
-      <div class="vue-tete"><div><h1>Bilan du mois</h1><p>Combien le foyer a dépensé, qui a payé quoi et où va l'argent.</p></div></div>
+      <div class="vue-tete"><div><h1>Bilan du mois</h1><p>${modeCompte() ? 'Dépenses payées et prévisions du compte commun, présentées séparément.' : 'Combien le foyer a dépensé, qui a payé quoi et où va l\'argent.'}</p></div></div>
       ${basculePeriode}
       ${nav}
       <div class="tuiles trois">${tuiles}</div>
+      ${synthesePrevue}
       ${corps}
       <h2 class="titre-section">6 derniers mois <span>${modeCompte() ? 'Dépenses payées par le compte commun' : 'Dépenses communes, par personne qui a payé'}</span></h2>
       ${graphique(m)}`;

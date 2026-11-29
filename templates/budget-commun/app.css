@@ -713,6 +713,19 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
   .segments.fonctionnements label{flex-basis:100%}
   .fonctionnements label:first-child span{border-right:0;border-bottom:1px solid var(--trait)}
 }
+.prevision-mois{margin-top:20px;border-top:5px solid var(--bleu);}
+.prevision-mois-entete{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}
+.prevision-mois-entete .bloc-titre{margin-bottom:4px;}
+.prevision-mois-entete .petit-texte{margin-top:0;}
+.prevision-mois-total{flex:none;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.03em;}
+.prevision-mois-detail{margin-top:8px;}
+.prevision-mois-detail>section{min-width:0;}
+.liste-previsions-mois{display:grid;gap:0;border-top:1px solid var(--trait);}
+.liste-previsions-mois li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--trait);}
+.liste-previsions-mois li>span{min-width:0;overflow-wrap:anywhere;font-weight:600;}
+.liste-previsions-mois li small{display:block;color:var(--discret);font-size:12px;font-weight:500;}
+.liste-previsions-mois li>b{flex:none;white-space:nowrap;}
+@media (max-width:720px){.prevision-mois{padding:12px}.prevision-mois-detail{margin-top:0}.prevision-mois-total{font-size:24px}}
 .segments.fonctionnements input:checked+span small{color:var(--papier);opacity:1}
 
 /* Cibles tactiles d'au moins 44 px sur téléphone (audit étudiants du 22/11/2026). */
