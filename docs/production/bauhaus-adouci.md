@@ -12,7 +12,7 @@ réveil quotidien à 11:17 (tâche `trig_01Hhp92WDvEQkzqaGPgPdWuS`). Modèle : `
 
 États : `à faire`, `PR ouverte` (non fusionnée), `en ligne`.
 
-- 29/11/2026 — À la demande directe de Quentin, application séquentielle de la variante D aux 86 templates restants, en un lot complet. Voir le journal de routine `docs/pilotage/etat/bauhaus.md`. La nouvelle PR reste non fusionnée tant que les captures 390/1280 px et les contrôles du dépôt ne sont pas validés.
+- 29/11/2026 — À la demande directe de Quentin, application séquentielle de la variante D aux 86 templates restants, en un lot complet (PR brouillon #388). Voir le journal de routine `docs/pilotage/etat/bauhaus.md`. La nouvelle PR reste non fusionnée tant que les captures 390/1280 px et les contrôles du dépôt ne sont pas validés.
 
 | # | Template | Lot | PR | État |
 |---|---|---|---|---|
