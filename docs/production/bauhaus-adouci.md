@@ -12,96 +12,98 @@ réveil quotidien à 11:17 (tâche `trig_01Hhp92WDvEQkzqaGPgPdWuS`). Modèle : `
 
 États : `à faire`, `PR ouverte` (non fusionnée), `en ligne`.
 
+- 29/11/2026 — À la demande directe de Quentin, application séquentielle de la variante D aux 86 templates restants, en un lot complet. Voir le journal de routine `docs/pilotage/etat/bauhaus.md`. La nouvelle PR reste non fusionnée tant que les captures 390/1280 px et les contrôles du dépôt ne sont pas validés.
+
 | # | Template | Lot | PR | État |
 |---|---|---|---|---|
-| 1 | abonnements | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
-| 2 | achats | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
-| 3 | animal | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
-| 4 | appel-decouverte | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
-| 5 | assemblee-generale | 2026-11-29 | #385 | PR ouverte (captures refusées, non fusionnée) |
-| 6 | auto-ecole | | | à faire |
-| 7 | bascule | | | à faire |
-| 8 | bebe | | | à faire |
-| 9 | benevoles | | | à faire |
-| 10 | budget-commun | | | à faire |
-| 11 | budget | | | à faire |
-| 12 | calendrier-editorial | | | à faire |
-| 13 | candidatures | | | à faire |
-| 14 | competences | | | à faire |
-| 15 | competition | | | à faire |
-| 16 | compte-rendu | | | à faire |
-| 17 | conges | | | à faire |
-| 18 | contrats | | | à faire |
-| 19 | copropriete | | | à faire |
-| 20 | course-a-pied | | | à faire |
-| 21 | cout-revient | | | à faire |
-| 22 | crm | | | à faire |
-| 23 | demenagement | | | à faire |
-| 24 | dettes | | | à faire |
-| 25 | devis | | | à faire |
-| 26 | document-unique | | | à faire |
-| 27 | doe | | | à faire |
-| 28 | emploi-du-temps | | | à faire |
-| 29 | emprunt | | | à faire |
-| 30 | entretien | | | à faire |
-| 31 | entretiens-annuels | | | à faire |
-| 32 | epargne | | | à faire |
-| 33 | etat-des-lieux | | | à faire |
-| 34 | evenementiel | | | à faire |
-| 35 | flotte | | | à faire |
-| 36 | gantt | | | à faire |
-| 37 | garde-manger | | | à faire |
-| 38 | gestion-classe | | | à faire |
-| 39 | gestion-locative | | | à faire |
-| 40 | impayes | | | à faire |
-| 41 | inscriptions | | | à faire |
-| 42 | investissement-locatif | | | à faire |
-| 43 | leasing | | | à faire |
-| 44 | lecture | | | à faire |
-| 45 | location-saisonniere | | | à faire |
-| 46 | maintenance | | | à faire |
-| 47 | memoire | | | à faire |
-| 48 | micro-entreprise | | | à faire |
-| 49 | musculation | | | à faire |
-| 50 | non-conformites | | | à faire |
-| 51 | notes-de-frais | | | à faire |
-| 52 | notes | | | à faire |
-| 53 | nutrition | | | à faire |
-| 54 | onboarding | | | à faire |
-| 55 | papiers | | | à faire |
-| 56 | parc-informatique | | | à faire |
-| 57 | patrimoine | | | à faire |
-| 58 | pilotage-pme | | | à faire |
-| 59 | planner | | | à faire |
-| 60 | planning-equipe | | | à faire |
-| 61 | potager | | | à faire |
-| 62 | progression | | | à faire |
-| 63 | propositions | | | à faire |
-| 64 | quiz | | | à faire |
-| 65 | references-plaquette | | | à faire |
-| 66 | remboursements-sante | | | à faire |
-| 67 | remerciements | | | à faire |
-| 68 | repas | | | à faire |
-| 69 | reserves | | | à faire |
-| 70 | revision | | | à faire |
-| 71 | revue-hebdo | | | à faire |
-| 72 | salles | | | à faire |
-| 73 | sans-voiture | | | à faire |
-| 74 | secret-santa | | | à faire |
-| 75 | sinistre | | | à faire |
-| 76 | sous-traitants | | | à faire |
-| 77 | stocks | | | à faire |
-| 78 | subventions | | | à faire |
-| 79 | suivi-chantier | | | à faire |
-| 80 | suivi-temps | | | à faire |
-| 81 | tableau-annuel | | | à faire |
-| 82 | taches | | | à faire |
-| 83 | temps-de-vie | | | à faire |
-| 84 | tjm | | | à faire |
-| 85 | travaux | | | à faire |
-| 86 | tresorerie | | | à faire |
-| 87 | tva | | | à faire |
-| 88 | verifications | | | à faire |
-| 89 | visa | | | à faire |
-| 90 | voiture | | | à faire |
-| 91 | voyage | | | à faire |
+| 1 | abonnements | 2026-11-29 | #385 | en ligne |
+| 2 | achats | 2026-11-29 | #385 | en ligne |
+| 3 | animal | 2026-11-29 | #385 | en ligne |
+| 4 | appel-decouverte | 2026-11-29 | #385 | en ligne |
+| 5 | assemblee-generale | 2026-11-29 | #385 | en ligne |
+| 6 | auto-ecole | 2026-11-29 | | PR ouverte |
+| 7 | bascule | 2026-11-29 | | PR ouverte |
+| 8 | bebe | 2026-11-29 | | PR ouverte |
+| 9 | benevoles | 2026-11-29 | | PR ouverte |
+| 10 | budget-commun | 2026-11-29 | | PR ouverte |
+| 11 | budget | 2026-11-29 | | PR ouverte |
+| 12 | calendrier-editorial | 2026-11-29 | | PR ouverte |
+| 13 | candidatures | 2026-11-29 | | PR ouverte |
+| 14 | competences | 2026-11-29 | | PR ouverte |
+| 15 | competition | 2026-11-29 | | PR ouverte |
+| 16 | compte-rendu | 2026-11-29 | | PR ouverte |
+| 17 | conges | 2026-11-29 | | PR ouverte |
+| 18 | contrats | 2026-11-29 | | PR ouverte |
+| 19 | copropriete | 2026-11-29 | | PR ouverte |
+| 20 | course-a-pied | 2026-11-29 | | PR ouverte |
+| 21 | cout-revient | 2026-11-29 | | PR ouverte |
+| 22 | crm | 2026-11-29 | | PR ouverte |
+| 23 | demenagement | 2026-11-29 | | PR ouverte |
+| 24 | dettes | 2026-11-29 | | PR ouverte |
+| 25 | devis | 2026-11-29 | | PR ouverte |
+| 26 | document-unique | 2026-11-29 | | PR ouverte |
+| 27 | doe | 2026-11-29 | | PR ouverte |
+| 28 | emploi-du-temps | 2026-11-29 | | PR ouverte |
+| 29 | emprunt | 2026-11-29 | | PR ouverte |
+| 30 | entretien | 2026-11-29 | | PR ouverte |
+| 31 | entretiens-annuels | 2026-11-29 | | PR ouverte |
+| 32 | epargne | 2026-11-29 | | PR ouverte |
+| 33 | etat-des-lieux | 2026-11-29 | | PR ouverte |
+| 34 | evenementiel | 2026-11-29 | | PR ouverte |
+| 35 | flotte | 2026-11-29 | | PR ouverte |
+| 36 | gantt | 2026-11-29 | | PR ouverte |
+| 37 | garde-manger | 2026-11-29 | | PR ouverte |
+| 38 | gestion-classe | 2026-11-29 | | PR ouverte |
+| 39 | gestion-locative | 2026-11-29 | | PR ouverte |
+| 40 | impayes | 2026-11-29 | | PR ouverte |
+| 41 | inscriptions | 2026-11-29 | | PR ouverte |
+| 42 | investissement-locatif | 2026-11-29 | | PR ouverte |
+| 43 | leasing | 2026-11-29 | | PR ouverte |
+| 44 | lecture | 2026-11-29 | | PR ouverte |
+| 45 | location-saisonniere | 2026-11-29 | | PR ouverte |
+| 46 | maintenance | 2026-11-29 | | PR ouverte |
+| 47 | memoire | 2026-11-29 | | PR ouverte |
+| 48 | micro-entreprise | 2026-11-29 | | PR ouverte |
+| 49 | musculation | 2026-11-29 | | PR ouverte |
+| 50 | non-conformites | 2026-11-29 | | PR ouverte |
+| 51 | notes-de-frais | 2026-11-29 | | PR ouverte |
+| 52 | notes | 2026-11-29 | | PR ouverte |
+| 53 | nutrition | 2026-11-29 | | PR ouverte |
+| 54 | onboarding | 2026-11-29 | | PR ouverte |
+| 55 | papiers | 2026-11-29 | | PR ouverte |
+| 56 | parc-informatique | 2026-11-29 | | PR ouverte |
+| 57 | patrimoine | 2026-11-29 | | PR ouverte |
+| 58 | pilotage-pme | 2026-11-29 | | PR ouverte |
+| 59 | planner | 2026-11-29 | | PR ouverte |
+| 60 | planning-equipe | 2026-11-29 | | PR ouverte |
+| 61 | potager | 2026-11-29 | | PR ouverte |
+| 62 | progression | 2026-11-29 | | PR ouverte |
+| 63 | propositions | 2026-11-29 | | PR ouverte |
+| 64 | quiz | 2026-11-29 | | PR ouverte |
+| 65 | references-plaquette | 2026-11-29 | | PR ouverte |
+| 66 | remboursements-sante | 2026-11-29 | | PR ouverte |
+| 67 | remerciements | 2026-11-29 | | PR ouverte |
+| 68 | repas | 2026-11-29 | | PR ouverte |
+| 69 | reserves | 2026-11-29 | | PR ouverte |
+| 70 | revision | 2026-11-29 | | PR ouverte |
+| 71 | revue-hebdo | 2026-11-29 | | PR ouverte |
+| 72 | salles | 2026-11-29 | | PR ouverte |
+| 73 | sans-voiture | 2026-11-29 | | PR ouverte |
+| 74 | secret-santa | 2026-11-29 | | PR ouverte |
+| 75 | sinistre | 2026-11-29 | | PR ouverte |
+| 76 | sous-traitants | 2026-11-29 | | PR ouverte |
+| 77 | stocks | 2026-11-29 | | PR ouverte |
+| 78 | subventions | 2026-11-29 | | PR ouverte |
+| 79 | suivi-chantier | 2026-11-29 | | PR ouverte |
+| 80 | suivi-temps | 2026-11-29 | | PR ouverte |
+| 81 | tableau-annuel | 2026-11-29 | | PR ouverte |
+| 82 | taches | 2026-11-29 | | PR ouverte |
+| 83 | temps-de-vie | 2026-11-29 | | PR ouverte |
+| 84 | tjm | 2026-11-29 | | PR ouverte |
+| 85 | travaux | 2026-11-29 | | PR ouverte |
+| 86 | tresorerie | 2026-11-29 | | PR ouverte |
+| 87 | tva | 2026-11-29 | | PR ouverte |
+| 88 | verifications | 2026-11-29 | | PR ouverte |
+| 89 | visa | 2026-11-29 | | PR ouverte |
+| 90 | voiture | 2026-11-29 | | PR ouverte |
+| 91 | voyage | 2026-11-29 | | PR ouverte |
