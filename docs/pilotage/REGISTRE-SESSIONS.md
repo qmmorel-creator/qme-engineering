@@ -170,3 +170,30 @@ d'usage du compte.
   chacune avec sa tâche de pilotage du lundi au samedi (18:43 à 19:17), compte rendu au master Audit. Mission
   « Bauhaus adouci » confirmée par Quentin (via le GOD) : fusion autorisée si vérifications vertes, aucun nouvel échec
   de test et captures regardées. Annonce Habitudes : aucun acheteur ni testeur au 28/11, rien envoyé.
+
+## Routines dédiées (économie de tokens, 29/11/2026)
+
+Les routines ne réveillent plus les masters : chacune a sa session `[Routine] …` légère et rend compte dans
+`docs/pilotage/etat/`. Les anciennes tâches sont désactivées (non supprimées).
+
+| Routine | Session | Tâche | Cadence (Paris) | Modèle |
+|---|---|---|---|---|
+| Campagnes ciblées · pilotage groupé (remplace 11 pilotages) | `session_0183EW52pE2miT1o4M8xtHM1` | `trig_01W3htMxuRk8QrtGmNWmV8b8` | lun, mer, ven 18:23 | Sonnet |
+| Affiliation · envoi et surveillance | `session_0183EW53aHuXT9hbDtCk73XT` | `trig_01VDDyWReQGCkLyVfuFS273G` | lun–ven 9:07 et 14:07 (15 + 15) | Sonnet |
+| Prospection | `session_0183EW545AENKCXJb4YG9FEx` | `trig_014hMnEvYPaRtQwTCxrqUM29` | lun, mer, ven 18:41 | Opus |
+| Tunnel de vente | `session_0183EW55wF3UX4YTXVEi7YeP` | `trig_0113GpRrPxcpFDoRhimopinV` | lun–ven 19:17 | Opus |
+| Relances des actions de Quentin | `session_0183EW51sg7sXg9k5pEYMmVe` | `trig_01FoDTDbvY61F68xBHr3FFGJ` | lun–ven 8:43 | Sonnet |
+| Concept métier (pas de nouveau métier avant le 07/12) | `session_0183EW54v16zvctHcgCQUHgF` | `trig_015NDnxA7cEf8iGTwbwcGZa6` | lun, mer, ven 13:47 | Opus |
+| Gumroad | `session_0183EW51hf7bBujqsBhYVpju` | `trig_01CZcLHd9Bu1wb7iXKfRxemi` | lun, jeu 8:55 | Sonnet |
+| Agent contenu (réserve J+9) | `session_0183EW53kNsyWy2FCUuFuszi` | `trig_01X2wLUYiVHVjmP3GWxDRNjo` | lun, mer, ven 10:07 | Opus |
+| Bilan hebdo + DMARC 07/12 | `session_0183EW55S6bhRbA1EVEH953S` | `trig_01SXSUFRSdJMSMQUZdrR6skQ`, `trig_012Z6tT4pas9gjXLyQJSVeeW` | lun 8:37 | Opus |
+| Bauhaus adouci (reprise le 04/12) | `session_0183EW55tGTNUetQUASFadWX` | `trig_01J3S8K6E48usP2vktRzteNu` | tous les jours 11:17 | Sonnet |
+| Mini-story (session neuve) | — | `trig_012wLpA4j8LMYHB74ZS9qyTb` | lun, mer, ven 8:40 | Opus |
+
+Tâches personnelles allégées : tri Gmail 12:21 et 18:21, rangement Drive 13:13 et 21:13, contrôle bancaire 18:14,
+toutes en Sonnet, comme Bankin, Whoop, Polo, Index Drive et le compteur Gumroad.
+Désactivée par erreur de création (sans connecteur) : `trig_01A2KtxZvyqLt1xn3TPFyxHD`.
+Les routines en « session neuve à chaque passage » ne sont pas possibles depuis une session : elles n'y reçoivent aucun
+connecteur ; elles doivent être créées depuis l'interface des routines de claude.ai.
+- 29/11/2026 : plan d'économie de tokens (62 % du forfait hebdomadaire consommé dimanche). Routines déplacées dans
+  des sessions dédiées légères, cadences réduites, Sonnet pour le mécanique, comptes rendus par fichiers d'état.
