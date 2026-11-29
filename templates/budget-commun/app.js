@@ -54,6 +54,8 @@
   const session = { code: null, jeton: null, demo: false, base: null, memoriser: true };
   let vue = 'soldes';
   let moisVue = null;
+  let modeBilan = 'mois';
+  let anneeVue = Number(moisCourant().slice(0, 4));
   let filtres = { mois: null, payeur: '', categorie: '' };
   let annulation = null;
 
@@ -92,6 +94,8 @@
   const pourQui = (x) => (x.pour && x.pour !== 'foyer' ? `pour ${nom(x.pour)}` : 'pour le foyer');
   const categorie = (id) => E.categories.find((c) => c.id === id);
   const nomCat = (id) => categorie(id)?.nom || 'Sans catégorie';
+  const categoriePrevision = (x) => (categorie(x?.categorie) ? x.categorie : (categorie('divers') ? 'divers' : E.categories[0]?.id));
+  const clePrevision = (x) => x.budgetId || `${categoriePrevision(x) || ''}::${String(x.libelle || '').trim().toLocaleLowerCase('fr-FR')}`;
   const toucher = (x) => { x.modifLe = maintenant(); return x; };
   function supprimer(cle, id) {
     E[cle] = E[cle].filter((x) => x.id !== id);
@@ -112,8 +116,23 @@
   // ---------- Compte commun : calcul d'un mois ----------
   const idAlim = (m) => `a-${m}`;
   const alim = (m) => E.alimentations.find((x) => x.id === idAlim(m)) || null;
+  function assurerAlimentation(m) {
+    let a = alim(m);
+    if (!a) {
+      const b = R.besoinCompte(E, m);
+      a = { id: idAlim(m), mois: m, courantes: b.courantes, autres: b.autres, solde: null, modifLe: maintenant() };
+      E.alimentations.push(a);
+    }
+    return a;
+  }
   function calculCompte(m) {
-    const { ch, courantes, autres, solde, ...res } = R.besoinCompte(E, m);
+    const aMois = alim(m);
+    const membres = E.membres.map((mb) => ({ ...mb, revenu: Number.isInteger(aMois?.revenus?.[mb.id]) ? aMois.revenus[mb.id] : mb.revenu }));
+    const recurrentesMois = Object.entries(aMois?.chargesPerso || {}).filter(([, montant]) => Number.isInteger(montant) && montant > 0).map(([id, montant]) => ({
+      id: `perso-${m}-${id}`, libelle: 'Charge personnelle prévue', montant, payeur: COMPTE, pour: id, categorie: 'divers', jour: 1, debut: m, fin: m, actif: true,
+    }));
+    const etatMois = { ...E, membres, recurrentes: [...E.recurrentes, ...recurrentesMois] };
+    const { ch, courantes, autres, solde, ...res } = R.besoinCompte(etatMois, m);
     const deja = R.verses(E.versements, m, E.membres);
     const reste = Object.fromEntries(E.membres.map((mb) => [mb.id, Math.max(0, res.versements[mb.id] - deja[mb.id])]));
     // Estimation de fin du mois précédent, proposée comme solde de départ.
@@ -719,7 +738,7 @@
     const v = (x) => (Number.isInteger(x) ? versSaisie(x) : '');
     const depensesPrevues = Array.isArray(alim(m)?.depensesPrevues) ? alim(m).depensesPrevues : [];
     const precedent = alim(R.ajoutMois(m, -1));
-    const lignesPrevues = depensesPrevues.map((x) => `<div class="depense-prevue"><label class="champ"><span class="sr-only">Libellé de la dépense prévue</span><input name="libelle-${esc(x.id)}" value="${esc(x.libelle)}" maxlength="80" placeholder="Ex. Courses" aria-label="Libellé de la dépense prévue"></label><label class="champ"><span class="sr-only">Montant en euros</span><input name="montant-${esc(x.id)}" inputmode="decimal" value="${v(x.montant)}" placeholder="0,00" aria-label="Montant de ${esc(x.libelle || 'la dépense prévue')}"></label><button class="btn lien" type="button" data-action="prevision-supprimer" data-id="${esc(x.id)}" aria-label="Supprimer cette prévision">Supprimer</button></div>`).join('');
+    const lignesPrevues = depensesPrevues.map((x) => `<div class="depense-prevue"><label class="champ"><span class="sr-only">Libellé de la dépense prévue</span><input name="libelle-${esc(x.id)}" value="${esc(x.libelle)}" maxlength="80" placeholder="Ex. Courses" aria-label="Libellé de la dépense prévue"></label><label class="champ"><span class="sr-only">Montant en euros</span><input name="montant-${esc(x.id)}" inputmode="decimal" value="${v(x.montant)}" placeholder="0,00" aria-label="Montant de ${esc(x.libelle || 'la dépense prévue')}"></label><label class="champ"><span class="sr-only">Catégorie</span><select name="categorie-${esc(x.id)}" aria-label="Catégorie de ${esc(x.libelle || 'la dépense prévue')}">${E.categories.map((cat) => `<option value="${esc(cat.id)}" ${categoriePrevision(x) === cat.id ? 'selected' : ''}>${esc(cat.nom)}</option>`).join('')}</select></label><button class="btn lien" type="button" data-action="prevision-supprimer" data-id="${esc(x.id)}" aria-label="Supprimer cette prévision">Supprimer</button></div>`).join('');
     const versementsMois = E.versements.filter((x) => (x.mois || R.moisDe(x.date)) === m).sort((a, b) => b.date.localeCompare(a.date));
     return `
       <section class="jour">
@@ -782,7 +801,10 @@
     const lire = (n) => { const s = String(form.elements[n].value || '').trim(); return s ? R.versCentimes(s) : null; };
     const lignes = [...form.querySelectorAll('.depense-prevue')].map((row) => {
       const montantTexte = row.querySelector('[name^="montant-"]').value.trim();
-      return { id: row.querySelector('[name^="libelle-"]').name.slice(8), libelle: row.querySelector('[name^="libelle-"]').value.trim().slice(0, 80), montant: montantTexte ? R.versCentimes(montantTexte) : 0 };
+      const id = row.querySelector('[name^="libelle-"]').name.slice(8);
+      const libelle = row.querySelector('[name^="libelle-"]').value.trim().slice(0, 80);
+      const categorie = row.querySelector('[name^="categorie-"]').value;
+      return { id, budgetId: clePrevision({ ...depensesPrevues.find((x) => x.id === id), libelle, categorie }), libelle, categorie, montant: montantTexte ? R.versCentimes(montantTexte) : 0 };
     });
     if ([...form.querySelectorAll('[name^="montant-"]')].some((x) => x.value.trim() && R.versCentimes(x.value) === null)) { err.textContent = 'Montant illisible dans une dépense prévue : écris par exemple 45,90.'; return; }
     if (lignes.some((x) => x.montant < 0)) { err.textContent = 'Les dépenses prévues ne peuvent pas être négatives.'; return; }
@@ -897,8 +919,55 @@
       ${liste.length ? `<div class="liste">${lignes}</div>` : `<div class="vide-etat">${FORME_VIDE}<div><h3>Aucune dépense ici</h3><p>${filtres.mois !== 'tout' && filtres.mois ? `Rien n'est noté pour ${nomMois(filtres.mois)} avec ces filtres.` : 'Rien ne correspond à ces filtres.'}</p><div class="actions"><button class="btn primaire" data-action="depense-nouvelle">${ICONES.plus}Ajouter une dépense</button></div></div></div>`}`;
   }
 
+  function previsionsAnnee(annee) {
+    const rows = new Map();
+    for (let n = 1; n <= 12; n++) {
+      const mois = `${annee}-${deux(n)}`, a = alim(mois);
+      let lignes = Array.isArray(a?.depensesPrevues) ? a.depensesPrevues : [];
+      if (!lignes.length && Number.isInteger(a?.courantes) && a.courantes > 0) {
+        lignes = [{ id: `ancien-${mois}`, budgetId: `ancien-${mois}`, libelle: 'Budget courant', categorie: categoriePrevision({}), montant: a.courantes }];
+      }
+      for (const x of lignes) {
+        const cat = categoriePrevision(x), libelle = String(x.libelle || '').trim();
+        const cle = clePrevision({ ...x, categorie: cat, libelle });
+        let row = rows.get(cle);
+        if (!row) { row = { cle, budgetId: x.budgetId || '', categorie: cat, libelle, montants: {} }; rows.set(cle, row); }
+        row.montants[mois] = (row.montants[mois] || 0) + (Number.isInteger(x.montant) ? x.montant : 0);
+      }
+    }
+    return [...rows.values()].sort((a, b) => E.categories.findIndex((x) => x.id === a.categorie) - E.categories.findIndex((x) => x.id === b.categorie) || a.libelle.localeCompare(b.libelle, 'fr'));
+  }
+
+  function vueAnnee(annee) {
+    const mois = Array.from({ length: 12 }, (_, i) => `${annee}-${deux(i + 1)}`);
+    const lignes = previsionsAnnee(annee);
+    const totalMois = Object.fromEntries(mois.map((m) => [m, 0]));
+    lignes.forEach((x) => mois.forEach((m) => { totalMois[m] += x.montants[m] || 0; }));
+    const totalAn = (x) => mois.reduce((s, m) => s + (x[m] || 0), 0);
+    const catRows = E.categories.map((cat, i) => {
+      const groupe = lignes.filter((x) => x.categorie === cat.id);
+      const parMois = Object.fromEntries(mois.map((m) => [m, groupe.reduce((s, x) => s + (x.montants[m] || 0), 0)]));
+      const bande = `<tr class="ligne-categorie-annuelle" style="--c:${B.couleurs[i % B.couleurs.length].hex}"><th scope="row"><i></i>${esc(cat.nom)}</th>${mois.map((m) => `<td class="nb">${eur(parMois[m])}</td>`).join('')}<td class="nb">${eur(totalAn(parMois))}</td></tr>`;
+      const detail = groupe.map((x) => `<tr class="ligne-prevision-annuelle"><th scope="row"><input name="libelle-${esc(x.cle)}" data-prevision-libelle data-prevision-cle="${esc(x.cle)}" data-prevision-budgetid="${esc(x.budgetId)}" data-prevision-categorie="${esc(cat.id)}" value="${esc(x.libelle)}" maxlength="80" placeholder="Nouvelle dépense" aria-label="Libellé, ${esc(cat.nom)}"></th>${mois.map((m) => `<td><input name="montant-${esc(x.cle)}-${m}" data-prevision-montant data-prevision-cle="${esc(x.cle)}" data-prevision-budgetid="${esc(x.budgetId)}" data-prevision-categorie="${esc(cat.id)}" data-prevision-libelle-val="${esc(x.libelle)}" data-mois="${m}" inputmode="decimal" value="${Number.isInteger(x.montants[m]) && x.montants[m] !== 0 ? esc(versSaisie(x.montants[m])) : ''}" placeholder="–" aria-label="${esc(cat.nom)} · ${esc(x.libelle || 'Nouvelle dépense')} · ${nomMois(m)}"></td>`).join('')}<td class="nb">${eur(totalAn(x.montants))}</td></tr>`).join('');
+      const ajouter = `<tr class="ajout-prevision-annuelle"><td colspan="14"><button class="btn lien" type="button" data-action="annee-ajouter" data-id="${esc(cat.id)}">+ Ajouter une dépense ${esc(cat.nom.toLowerCase())}</button></td></tr>`;
+      return `${bande}${detail}${ajouter}`;
+    }).join('');
+    const entete = `<thead><tr><th scope="col">Poste</th>${mois.map((m) => `<th scope="col"><button type="button" data-action="mois-selectionner" data-mois="${m}" aria-label="Ouvrir ${nomMois(m)}">${nomMois(m, true).replace('.', '')}</button></th>`).join('')}<th scope="col" class="nb">Total</th></tr></thead>`;
+    const lignesPerso = (champ, titre, aide) => `<table class="tableau tableau-annuel tableau-revenus"><caption>${titre}<small>${aide}</small></caption>${entete}<tbody>${E.membres.map((mb) => `<tr><th scope="row">${esc(mb.nom)}</th>${mois.map((m) => {
+      const a = alim(m), valeur = champ === 'revenus' ? (Number.isInteger(a?.revenus?.[mb.id]) ? a.revenus[mb.id] : mb.revenu) : (a?.chargesPerso?.[mb.id] || 0);
+      return `<td><input name="${champ}-${esc(mb.id)}-${m}" data-annuel-${champ} data-membre="${esc(mb.id)}" data-mois="${m}" inputmode="decimal" value="${Number.isInteger(valeur) && (champ === 'revenus' || valeur) ? esc(versSaisie(valeur)) : ''}" placeholder="–" aria-label="${titre} · ${esc(mb.nom)} · ${nomMois(m)}"></td>`;
+    }).join('')}<td class="nb">${eur(mois.reduce((s, m) => s + (champ === 'revenus' ? (Number.isInteger(alim(m)?.revenus?.[mb.id]) ? alim(m).revenus[mb.id] : (Number.isInteger(mb.revenu) ? mb.revenu : 0)) : (alim(m)?.chargesPerso?.[mb.id] || 0)), 0))}</td></tr>`).join('')}</tbody></table>`;
+    return `<div class="vue-tete"><div><h1>Budget annuel</h1><p>Prévisions mensuelles par catégorie. Les dépenses réellement payées restent dans l’onglet Dépenses.</p></div><div class="actions"><button class="btn-icone" data-action="annee-prec" aria-label="Année précédente">‹</button><h2>${annee}</h2><button class="btn-icone" data-action="annee-suiv" aria-label="Année suivante">›</button></div></div>
+      <div class="actions choix-periode" role="group" aria-label="Période du bilan"><button class="btn" data-action="periode-mois">Mois</button><button class="btn primaire" data-action="periode-annee" aria-pressed="true">Année</button></div>
+      ${lignesPerso('revenus', 'Salaires réels par mois', 'Le prorata des versements est recalculé pour chaque mois. Une case vide reprend le revenu de base du foyer.')}
+      ${lignesPerso('charges', 'Charges personnelles ajoutées au versement', 'Ces montants s’ajoutent à la part commune de chaque personne, sans créer de dépense payée.')}
+      <div class="defile tableau-annuel-defile" tabindex="0" role="region" aria-label="Prévisions annuelles des dépenses communes"><table class="tableau tableau-annuel">${entete}<tbody>${catRows}<tr class="total-annuel"><th scope="row">Total commun prévu</th>${mois.map((m) => `<td class="nb">${eur(totalMois[m])}</td>`).join('')}<td class="nb">${eur(totalAn(totalMois))}</td></tr></tbody></table></div>
+      <div class="actions"><button class="btn" data-action="reglages">Gérer les catégories dans Réglages</button></div><p class="erreur" id="erreur-annuelle" role="alert"></p>`;
+  }
+
   // Mois
   function vueMois() {
+    if (modeBilan === 'annee') return vueAnnee(anneeVue);
     const m = moisVue || moisCourant();
     const b = R.bilanMois(E.depenses, m, E.membres);
     const cats = Object.entries(b.parCategorie).sort((x, y) => y[1] - x[1]);
@@ -906,6 +975,7 @@
     const deja = R.verses(E.versements, m, E.membres);
     const maxCat = Math.max(1, ...cats.map(([, v]) => v));
     const nav = `<div class="nav-mois"><button class="btn-icone" data-action="mois-prec" aria-label="Mois précédent">‹</button><h2>${nomMois(m)}</h2><button class="btn-icone" data-action="mois-suiv" aria-label="Mois suivant" ${m >= moisCourant() ? 'disabled' : ''}>›</button></div>`;
+    const basculePeriode = '<div class="actions choix-periode" role="group" aria-label="Période du bilan"><button class="btn primaire" data-action="periode-mois" aria-pressed="true">Mois</button><button class="btn" data-action="periode-annee">Année</button></div>';
     const tuiles = [
       ['Dépensé ensemble', eur(b.total), `${pluriel(b.nb, 'dépense')}`, 'var(--rouge)', 'rond'],
       ['Première catégorie', cats[0] ? esc(nomCat(cats[0][0])) : '–', cats[0] ? `${eur(cats[0][1])} · ${Math.round((cats[0][1] / b.total) * 100)} %` : 'Aucune dépense', 'var(--jaune)', ''],
@@ -932,6 +1002,7 @@
       : `<div class="vide-etat">${FORME_VIDE}<div><h3>Aucune dépense en ${nomMois(m)}</h3><p>Rien n'a été noté ce mois-là. Les dépenses récurrentes apparaissent d'elles-mêmes à leur date.</p><div class="actions"><button class="btn primaire" data-action="depense-nouvelle">${ICONES.plus}Ajouter une dépense</button></div></div></div>`;
     return `
       <div class="vue-tete"><div><h1>Bilan du mois</h1><p>Combien le foyer a dépensé, qui a payé quoi et où va l'argent.</p></div></div>
+      ${basculePeriode}
       ${nav}
       <div class="tuiles trois">${tuiles}</div>
       ${corps}
@@ -1369,6 +1440,7 @@
         <small class="avis-fonctionnement">${avisFonctionnement(E.reglages.fonctionnement)}</small>
       </fieldset>
       <label class="champ">Répartition par défaut<small>Mode avances : pour chaque nouvelle dépense.</small><select name="modeDefaut">${B.modes.filter((x) => x.id !== 'montants').map((x) => `<option value="${x.id}" ${E.reglages.modeDefaut === x.id ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>
+      <div class="groupe"><h3>Catégories des dépenses communes</h3><p class="aide">Ces catégories apparaissent dans les dépenses et le budget annuel. Tu peux les renommer, en ajouter ou en supprimer.</p><div class="puces">${E.categories.map((c) => `<button class="puce" type="button" data-action="categorie-modifier" data-id="${esc(c.id)}">${esc(c.nom)}</button>`).join('')}<button class="puce ajout" type="button" data-action="categorie-nouvelle">+ Catégorie</button></div></div>
       <p class="erreur" role="alert"></p>
       <div class="groupe"><h3>Sauvegarde</h3><p class="aide">${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Les données du foyer sont enregistrées en ligne avec ta clé. Tu peux aussi garder une copie sur ton ordinateur.'}</p>
         <div class="rang"><button class="btn petit" type="button" data-action="exporter">Télécharger une copie</button><label class="btn petit" style="cursor:pointer">Restaurer une copie<input type="file" accept="application/json,.json" id="import" hidden></label></div></div>
@@ -1595,6 +1667,20 @@
       case 'categorie-nouvelle': modaleCategorie(); break;
       case 'categorie-modifier': modaleCategorie(id); break;
       case 'mois-prec': moisVue = R.ajoutMois(moisVue || moisCourant(), -1); rendre(); break;
+      case 'periode-annee': modeBilan = 'annee'; anneeVue = Number((moisVue || moisCourant()).slice(0, 4)); rendre(); break;
+      case 'periode-mois': modeBilan = 'mois'; rendre(); break;
+      case 'annee-prec': anneeVue--; rendre(); break;
+      case 'annee-suiv': anneeVue++; rendre(); break;
+      case 'mois-selectionner': moisVue = el.dataset.mois; modeBilan = 'mois'; rendre(); break;
+      case 'annee-ajouter': {
+        const m = `${anneeVue}-01`, a = assurerAlimentation(m);
+        const lignes = [...(a.depensesPrevues || [])];
+        if (!lignes.length && a.courantes > 0) lignes.push({ id: uid(), budgetId: uid(), libelle: 'Budget courant', categorie: categoriePrevision({}), montant: a.courantes });
+        const idLigne = uid();
+        lignes.push({ id: idLigne, budgetId: idLigne, libelle: '', categorie: id, montant: 0 });
+        a.depensesPrevues = lignes; a.courantes = lignes.reduce((s, x) => s + (Number.isInteger(x.montant) ? x.montant : 0), 0); a.modifLe = maintenant();
+        sauver(); rendre(); break;
+      }
       case 'mois-suiv': {
         // L'onglet Compte peut préparer le mois prochain ; le bilan s'arrête au mois en cours.
         const limite = vue === 'compte' ? R.ajoutMois(moisCourant(), 1) : moisCourant();
@@ -1618,8 +1704,9 @@
         let a = alim(m);
         if (!a) { a = { id: idAlim(m), mois: m, courantes: 0, autres: 0, solde: null, depensesPrevues: [], modifLe: maintenant() }; E.alimentations.push(a); }
         const lignes = [...(a.depensesPrevues || [])];
-        if (!lignes.length && a.courantes > 0) lignes.push({ id: uid(), libelle: 'Budget courant', montant: a.courantes });
-        a.depensesPrevues = [...lignes, { id: uid(), libelle: '', montant: 0 }];
+        if (!lignes.length && a.courantes > 0) lignes.push({ id: uid(), budgetId: uid(), libelle: 'Budget courant', categorie: categoriePrevision({}), montant: a.courantes });
+        const idLigne = uid();
+        a.depensesPrevues = [...lignes, { id: idLigne, budgetId: idLigne, libelle: '', categorie: E.categories[0]?.id || 'divers', montant: 0 }];
         sauver(); rendre(); break;
       }
       case 'prevision-supprimer': {
@@ -1631,8 +1718,8 @@
       case 'prevision-copier': {
         const m = moisVue || moisCourant(), p = alim(R.ajoutMois(m, -1)); if (!p) break;
         const source = Array.isArray(p.depensesPrevues) && p.depensesPrevues.length
-          ? p.depensesPrevues.map((x) => ({ id: uid(), libelle: x.libelle, montant: x.montant }))
-          : p.courantes ? [{ id: uid(), libelle: 'Budget courant', montant: p.courantes }] : [];
+          ? p.depensesPrevues.map((x) => ({ id: uid(), budgetId: x.budgetId || clePrevision(x), libelle: x.libelle, categorie: categoriePrevision(x), montant: x.montant }))
+          : p.courantes ? [{ id: uid(), budgetId: uid(), libelle: 'Budget courant', categorie: categoriePrevision({}), montant: p.courantes }] : [];
         if (!source.length) { toast('Aucune prévision à récupérer du mois précédent.'); break; }
         const a = alim(m);
         if ((a?.depensesPrevues?.length || a?.courantes > 0) && !confirm('Remplacer les prévisions de ce mois par celles du mois précédent ?')) break;
@@ -1646,6 +1733,51 @@
   });
 
   document.addEventListener('change', (e) => {
+    const champAnnuel = e.target.closest('[data-annuel-revenus], [data-annuel-charges], [data-prevision-libelle], [data-prevision-montant]');
+    if (champAnnuel) {
+      const input = champAnnuel, m = input.dataset.mois || `${anneeVue}-01`, erreur = $('#erreur-annuelle');
+      let a = alim(m);
+      const focusName = input.name;
+      if (erreur) erreur.textContent = '';
+      if (input.hasAttribute('data-annuel-revenus') || input.hasAttribute('data-annuel-charges')) {
+        const texte = input.value.trim(), valeur = texte ? R.versCentimes(texte) : null;
+        if (texte && valeur === null) { if (erreur) erreur.textContent = 'Montant illisible : écris par exemple 2 450,00.'; return; }
+        if (valeur !== null && valeur < 0) { if (erreur) erreur.textContent = 'Le salaire ou la charge ne peut pas être négatif.'; return; }
+        a ||= assurerAlimentation(m);
+        const cible = input.hasAttribute('data-annuel-revenus') ? 'revenus' : 'chargesPerso';
+        a[cible] ||= {};
+        if (valeur === null) delete a[cible][input.dataset.membre]; else a[cible][input.dataset.membre] = valeur;
+      } else {
+        const categorie = input.dataset.previsionCategorie, cle = input.dataset.previsionCle;
+        const budgetId = input.dataset.previsionBudgetid || cle;
+        const libelle = input.hasAttribute('data-prevision-libelle') ? input.value.trim().slice(0, 80) : input.dataset.previsionLibelleVal;
+        if (input.hasAttribute('data-prevision-libelle') && !libelle) { if (erreur) erreur.textContent = 'Indique le libellé de la dépense avant de saisir ses montants.'; return; }
+        const moisAnnee = Array.from({ length: 12 }, (_, i) => `${anneeVue}-${deux(i + 1)}`);
+        if (input.hasAttribute('data-prevision-libelle')) {
+          for (const mois of moisAnnee) {
+            const moisAlim = alim(mois); if (!moisAlim?.depensesPrevues) continue;
+            for (const x of moisAlim.depensesPrevues) if (x.budgetId === budgetId || clePrevision(x) === cle) { x.budgetId = budgetId; x.libelle = libelle; x.categorie = categorie; x.modifLe = maintenant(); }
+          }
+        } else {
+          const texte = input.value.trim(), montant = texte ? R.versCentimes(texte) : null;
+          if (texte && montant === null) { if (erreur) erreur.textContent = 'Montant illisible : écris par exemple 45,90.'; return; }
+          if (texte && !String(libelle || '').trim()) { if (erreur) erreur.textContent = 'Indique le libellé de la dépense avant de saisir ses montants.'; return; }
+          if (montant !== null && montant < 0) { if (erreur) erreur.textContent = 'Une prévision ne peut pas être négative.'; return; }
+          const moisAlim = assurerAlimentation(m); a = moisAlim;
+          let lignes = Array.isArray(moisAlim.depensesPrevues) ? moisAlim.depensesPrevues : [];
+          if (!lignes.length && moisAlim.courantes > 0) lignes = [{ id: uid(), budgetId: `ancien-${m}`, libelle: 'Budget courant', categorie: categoriePrevision({}), montant: moisAlim.courantes }];
+          const index = lignes.findIndex((x) => x.budgetId === budgetId || clePrevision(x) === cle);
+          if (montant === null) { if (index >= 0) lignes.splice(index, 1); }
+          else if (index >= 0) Object.assign(lignes[index], { budgetId, categorie, libelle, montant });
+          else lignes.push({ id: uid(), budgetId, categorie, libelle, montant });
+          moisAlim.depensesPrevues = lignes;
+          moisAlim.courantes = lignes.reduce((s, x) => s + (Number.isInteger(x.montant) ? x.montant : 0), 0);
+        }
+      }
+      if (a) a.modifLe = maintenant(); sauver(); rendre();
+      const champ = [...document.querySelectorAll('[name]')].find((x) => x.name === focusName); champ?.focus({ preventScroll: true });
+      return;
+    }
     if (e.target.closest('#form-alim')) { majAlimentation(e.target.closest('#form-alim'), !e.target.name.startsWith('libelle-')); return; }
     if (e.target.closest('#filtres')) {
       const f = new FormData($('#filtres'));
