@@ -18,6 +18,28 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 - **Supprimer une tâche planifiée supprime les sessions qu'elle a lancées** : on désactive (`enabled: false`), on ne
   supprime que si sa session n'existe plus.
 
+## Silence par défaut : Quentin n'est sollicité que si c'est nécessaire (règle absolue, décision du 29/11/2026)
+
+- **Toutes les sessions** (GOD, masters, sous-masters, sous-sessions `[Tunnel]`, `[Affiliation]`, `[Prod]`, routines)
+  sont **muettes par défaut** envers Quentin : aucune PushNotification, aucun message, aucun compte rendu spontané quand
+  tout se passe normalement. Le suivi courant s'écrit dans les fichiers d'état (`docs/pilotage/etat/`), Nexora et le
+  registre, que Quentin consulte quand il le veut.
+- **On ne sollicite Quentin que dans quatre cas** :
+  1. **validation ou décision qui lui revient** (envoi d'un mail ou d'un brouillon important, devis, prix, nouveau métier
+     ou nouvelle campagne, fusion hors feu vert permanent, publication Gumroad hors règles, dépense) ;
+  2. **action qu'il est seul à pouvoir faire** (connexion d'un compte, clé, paiement, appel, rendez-vous) ;
+  3. **blocage ou erreur** qui arrête un travail et que la session ne peut pas résoudre seule ;
+  4. **fait important et urgent** : réponse intéressée d'un prospect, d'un client ou d'un créateur, vente sur mesure,
+     plainte, risque juridique ou de réputation, échéance sous 48 h.
+- **Forme** : une seule PushNotification courte (< 200 caractères) qui dit **ce qu'il doit faire**, regroupant tout ce
+  qui attend dans la session ; jamais de notification « RAS », « terminé », « tout va bien » ou de simple bilan
+  intermédiaire. Pas de relance de la même demande avant 48 h, sauf urgence.
+- **Remontées** : une sous-session rend compte à son master seulement pour un des quatre cas ou une fin de dossier ;
+  un master ne remonte au GOD que ce qui demande une décision de Quentin ou un arbitrage. Le GOD regroupe et ne
+  transmet à Quentin que ce qui relève des quatre cas.
+- **Seule exception** : le bilan hebdomadaire du lundi (une notification), et toute réponse directe à une question de
+  Quentin.
+
 ## Économie de tokens (règle absolue, décision de Quentin du 29/11/2026)
 
 - **Le coût vient surtout de la relecture de l'historique** : chaque appel d'outil relit toute la conversation. Une
