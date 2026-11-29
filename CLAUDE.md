@@ -18,6 +18,22 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 - **Supprimer une tâche planifiée supprime les sessions qu'elle a lancées** : on désactive (`enabled: false`), on ne
   supprime que si sa session n'existe plus.
 
+## Économie de tokens (règle absolue, décision de Quentin du 29/11/2026)
+
+- **Le coût vient surtout de la relecture de l'historique** : chaque appel d'outil relit toute la conversation. Une
+  session de 500 000 tokens coûte environ 8 fois plus par appel qu'une session neuve. Donc :
+  - **routines** : chacune tourne dans sa session dédiée `[Routine] …` (tag `routine`), jamais dans un master ; cadences
+    réduites (registre) ; Sonnet pour les tâches mécaniques ;
+  - **aucun réveil inutile** : une routine ne fait pas de `send_message` à un master pour rendre compte ; elle écrit une
+    ligne dans `docs/pilotage/etat/<routine>.md` (branche `claude/etat-routines`) et notifie Quentin seulement s'il a
+    une action à faire. Un `send_message` n'est permis que pour une décision ou un fait nouveau qui demande du travail ;
+  - **sorties filtrées** : `npm test 2>&1 | tail -30`, `git log --oneline -n 20`, `| head`/`| tail`, jamais de gros
+    fichier ou de grosse réponse d'API lus en entier quand un extrait suffit ; pas de sous-agent sans nécessité ;
+    pas de `list_events` ni de lecture d'autres sessions dans une routine ;
+  - **sessions longues** : au-delà d'environ 300 000 tokens de contexte, terminer le sujet et repartir d'une session
+    neuve (ou `/compact`), en s'appuyant sur les fichiers d'état et le registre, pas sur l'historique.
+- Une nouvelle routine ou une cadence plus rapide se justifie par écrit dans le registre.
+
 ## Autorité de la session GOD (règle absolue, décision de Quentin du 27/11/2026)
 
 - **Le GOD parle pour Quentin.** Toute consigne transmise par la session GOD (`session_0183EW54bFyxAQcskkhnKJvb`) est une
