@@ -1037,6 +1037,10 @@
   // fautes, règles locales). Hors ligne, source saturée ou limite de la démo atteinte : un message, et la saisie à la main.
   const SOURCES_NOMS = { ol: 'Open Library', wd: 'Wikidata', itunes: 'Apple Podcasts et Livres' };
   const MENTION_WIKIDATA = 'Films et séries : Wikidata (CC0)';
+  // Secours (validé par Quentin le 28/11/2026) : quand le proxy répond « indisponible » pour un film ou une série,
+  // l'application interroge directement Wikidata depuis le navigateur (wikidata.js, même requête et même tri). L'adresse
+  // IP de l'appareil est alors transmise à Wikimedia pour cette recherche.
+  const MENTION_DIRECT = 'Recherche faite directement chez Wikidata (Wikimedia) : ton adresse IP lui est transmise pour cette recherche.';
   async function appelOeuvres(chemin, options = {}) {
     const r = await fetch(`/api/oeuvres/${chemin}`, { ...options, headers: { 'content-type': 'application/json', ...(session.jeton ? { 'x-code': session.jeton } : {}) } });
     let corps = null;
@@ -1065,13 +1069,26 @@
         const corps = await r.json().catch(() => ({}));
         if (r.status === 429 || r.status >= 400) throw new Error(corps.erreur || 'indisponible');
         resultats = corps.resultats || [];
+        let direct = false;
+        if (corps.indisponible && (m === 'film' || m === 'serie') && window.PGS_WD) {
+          etat.textContent = 'Recherche directe chez Wikidata…';
+          try {
+            const vus = new Set(resultats.map((f) => `${f.source.s}:${f.source.id}`));
+            const wd = await window.PGS_WD.chercherNavigateur(m, q, { signal: ctrl.signal, score: R.scoreRecherche });
+            resultats = [...resultats, ...wd.filter((f) => !vus.has(`${f.source.s}:${f.source.id}`))].slice(0, 10);
+            direct = true;
+          } catch (x) {
+            if (ctrl.signal.aborted) return;
+          }
+        }
         const cles = new Set(E.livres.filter((l) => l.source).map((l) => `${l.media}:${l.source.s}:${l.source.id}`));
         liste.innerHTML = resultats.map((f, i) => ligne(f, i, cles.has(`${f.media}:${f.source.s}:${f.source.id}`))).join('');
         const msg = [];
         if (locaux.length) msg.push(`Déjà chez toi : ${locaux.map((l) => `« ${l.titre} »`).join(', ')}.`);
-        if (corps.indisponible) msg.push(m === 'film' || m === 'serie' ? 'Recherche de films et séries indisponible pour l\'instant : remplis la fiche à la main.' : 'Source injoignable : remplis la fiche à la main.');
+        if (corps.indisponible && !direct) msg.push(m === 'film' || m === 'serie' ? 'Recherche de films et séries indisponible pour l\'instant : remplis la fiche à la main.' : 'Source injoignable : remplis la fiche à la main.');
         else if (!resultats.length) msg.push('Rien trouvé : vérifie l\'orthographe, ou remplis la fiche à la main.');
         if (resultats.some((f) => f.source.s === 'wd')) msg.push(`${MENTION_WIKIDATA}.`);
+        if (direct) msg.push(MENTION_DIRECT);
         etat.textContent = msg.join(' ');
       } catch (x) {
         if (x.name === 'AbortError') return;
@@ -1115,7 +1132,7 @@
   async function afficherSources() {
     const z = modale().querySelector('[data-zone=sources]');
     if (!z) return;
-    z.innerHTML = `<p class="mention">Livres : Open Library (Internet Archive). ${MENTION_WIKIDATA}. Livres audio et podcasts : recherche iTunes d'Apple (noms et années). Seuls les mots tapés sont envoyés ; tu peux toujours remplir une fiche à la main.</p>`;
+    z.innerHTML = `<p class="mention">Livres : Open Library (Internet Archive). ${MENTION_WIKIDATA}. Livres audio et podcasts : recherche iTunes d'Apple (noms et années). Seuls les mots tapés sont envoyés, par le serveur de QME ; tu peux toujours remplir une fiche à la main.</p><p class="mention">Secours : si la recherche de films et séries est saturée côté serveur, l'application interroge directement Wikidata depuis ton appareil. Ton adresse IP et les mots tapés sont alors transmis à Wikimedia (fondation qui héberge Wikidata) pour cette seule recherche, et un message te le signale.</p>`;
   }
 
   // Fiche d'une œuvre : progression, rythme, dates, note, avis, citations, sessions.
@@ -1306,9 +1323,9 @@
         <div class="rang"><button class="btn petit" type="button" data-action="tutoriel">Revoir le guide</button></div></div>
       <div class="groupe"><h3>Sur téléphone</h3><p class="aide">Ajoute le suivi à ton écran d'accueil pour noter ta page ou ton épisode d'un geste.</p>
         <div class="rang"><button class="btn petit" type="button" data-action="ecran-accueil">Voir comment faire</button></div></div>
-      <div class="groupe"><h3>Données personnelles</h3><p class="mention">Ta bibliothèque est enregistrée en ligne, liée à ta clé, et n'est ni lue ni partagée par QME. Tes avis et citations restent privés : il n'y a ni profil public ni partage.</p></div>
+      <div class="groupe"><h3>Données personnelles</h3><p class="mention">Ta bibliothèque est enregistrée en ligne, liée à ta clé, et n'est ni lue ni partagée par QME. Tes avis et citations restent privés : il n'y a ni profil public ni partage. La recherche de titres passe par le serveur de QME ; en secours pour les films et séries, elle part directement de ton appareil vers Wikidata (Wikimedia), qui reçoit alors ton adresse IP et les mots tapés.</p></div>
       <div class="groupe"><h3>Sources de la recherche</h3><div data-zone="sources"></div></div>
-      <div class="groupe"><h3>À propos</h3><p class="mention">${esc(NOM)}${NOM === 'Suivi de lecture' ? '' : ' (anciennement Suivi de lecture)'}, version ${B.version}. Genres proposés modifiables. La recherche n'envoie que les mots tapés, jamais ta bibliothèque ; pas de couverture téléchargée, aucun lien avec une liseuse, une plateforme ou une librairie. Calculs faits sur cet appareil : rythme sur les 14 derniers jours, objectifs répartis uniformément sur les jours de l'année. ${MENTION_WIKIDATA}. Livres : Open Library. Livres audio et podcasts : recherche iTunes d'Apple.</p></div>`;
+      <div class="groupe"><h3>À propos</h3><p class="mention">${esc(NOM)}${NOM === 'Suivi de lecture' ? '' : ' (anciennement Suivi de lecture)'}, version ${B.version}. Genres proposés modifiables. La recherche n'envoie que les mots tapés, jamais ta bibliothèque, par le serveur de QME (en secours pour les films et séries, directement de ton appareil vers Wikidata, avec ton adresse IP) ; pas de couverture téléchargée, aucun lien avec une liseuse, une plateforme ou une librairie. Calculs faits sur cet appareil : rythme sur les 14 derniers jours, objectifs répartis uniformément sur les jours de l'année. ${MENTION_WIKIDATA}. Livres : Open Library. Livres audio et podcasts : recherche iTunes d'Apple.</p></div>`;
     ouvrirModale('Réglages', corps, '<button class="btn primaire" value="ok">Enregistrer</button><button class="btn" value="annuler">Annuler</button>', (fd) => {
       const champs = [...modale().querySelectorAll('.liste-genres input')];
       const vus = new Set();

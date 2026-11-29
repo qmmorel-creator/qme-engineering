@@ -17,6 +17,9 @@
 // Aucune clé, aucune variable Netlify. Wikidata : User-Agent identifiable (politique Wikimedia : nom, version, page de
 // contact, « bot »), requête SPARQL unique par recherche, délai court, réponses gardées 30 jours ; un refus (429)
 // répond { indisponible: true } et suspend les appels à Wikidata pendant la durée indiquée par Retry-After.
+import { termeWikidata, requeteWikidata, trierWikidata, ficheWikidata, requeteRepli, CLASSES, UA } from '../../templates/lecture/wikidata.js';
+// Requête, tri et lecture des fiches Wikidata : module partagé avec l'application (secours depuis le navigateur).
+export { termeWikidata, requeteWikidata, trierWikidata, requeteRepli, CLASSES };
 import { createHash } from 'node:crypto';
 import { verifierCode, verifierCodeEssai } from './templates-acces.mjs';
 
@@ -30,12 +33,23 @@ export const pauseRetry = (valeur) => { const n = Number(valeur); return Math.mi
 // Version du format du cache (recherches, fiches vues, index) : à incrémenter quand la lecture des sources change ;
 // les anciennes entrées sont alors ignorées. Le store est commun aux aperçus et à la production.
 export const VERSION_CACHE = 3; // 3 : films et séries par Wikidata (28/11/2026)
+// Version des recherches de films et séries gardées en cache (clé q…), à monter quand leur classement change, sans
+// toucher à l'index partagé ni aux fiches lues (VERSION_CACHE). 2 : libellés « mul », recherche par libellé, tri par
+// notoriété (28/11/2026). 3 : recherche par libellé en anglais (« Heat », « Seven » ; 28/11/2026).
+export const VERSION_RECHERCHE_WD = 3;
 export const MAX_INDEX = 5000; // fiches gardées par média dans l'index partagé
 export const LIMITE_DEMO = 60; // appels par jour et par IP sans jeton
 // User-Agent de toutes les sources, conforme à la politique User-Agent de Wikimedia (nom/version, contact, « bot ») :
 // contact choisi par Quentin le 28/11/2026 (site et adresse professionnelle).
-export const UA = 'QME-SuiviCulturel/1.0 (https://qm-engineering.fr; quentin.morel@qm-engineering.fr)';
+export { UA };
 const DELAI = 5000;
+// Wikidata : délai propre, plus long (le point SPARQL répond plus lentement aux IP partagées de Netlify qu'ailleurs :
+// « Alien », « Dark » dépassaient 5 s le 28/11/2026). Sous la limite de 10 s d'une fonction Netlify synchrone.
+export const DELAI_WIKIDATA = 7000;
+// Sans réponse de la requête complète après ce délai, une requête de secours (recherche par libellé seule, plus
+// légère) part en parallèle ; la première réponse est rendue, l'autre requête est annulée. Résultat partiel non gardé
+// en cache (la recherche suivante retente la requête complète).
+export const RELAIS_WIKIDATA = 2500;
 
 const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const plat = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -102,30 +116,7 @@ async function lireJson(fetchImpl, url, entetes = {}) {
 // à défaut), année la plus ancienne (sortie P577 ou début P580), réalisation P57 (film) ou création P170 (série), durée
 // P2047 normalisée en secondes (film), nombre de saisons P2437 et d'épisodes P1113 (série).
 export const WIKIDATA = 'https://query.wikidata.org/sparql';
-export const CLASSES = { film: 'Q11424', serie: 'Q5398426' };
 const SAISON = 'Q3464665'; // saison de série télévisée
-// Mots cherchés, sans guillemets ni syntaxe de recherche (« haswbstatement: », etc.) : lettres, chiffres, apostrophes,
-// tirets, espaces et joker final « * » seulement.
-export const termeWikidata = (q) => String(q).replace(/[^\p{L}\p{N}'’* -]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-export function requeteWikidata(media, q) {
-  const classe = CLASSES[media];
-  const createur = media === 'film' ? 'wdt:P57' : 'wdt:P170';
-  // hint:optimizer "None" : la recherche (20 items au plus) passe avant le filtre de classe ; sans lui, la requête
-  // prenait plus de 10 s.
-  return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?te) AS ?titreEn) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
-  hint:Query hint:optimizer "None" .
-  SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "Search"; wikibase:endpoint "www.wikidata.org"; mwapi:srsearch "${termeWikidata(q)}"; mwapi:srlimit "20". ?titre wikibase:apiOutput mwapi:title. ?rang wikibase:apiOrdinal true. }
-  BIND(IRI(CONCAT(STR(wd:), ?titre)) AS ?o)
-  ?o wdt:P31/wdt:P279* wd:${classe} .
-  OPTIONAL { ?o rdfs:label ?tf FILTER(LANG(?tf) = "fr") }
-  OPTIONAL { ?o rdfs:label ?te FILTER(LANG(?te) = "en") }
-  OPTIONAL { ?o wdt:P577|wdt:P580 ?d BIND(YEAR(?d) AS ?a) }
-  OPTIONAL { ?o ${createur} ?c . ?c rdfs:label ?nc FILTER(LANG(?nc) = "fr") }
-  OPTIONAL { ?o p:P2047/psn:P2047/wikibase:quantityAmount ?sec }
-  OPTIONAL { ?o wdt:P2437 ?s }
-  OPTIONAL { ?o wdt:P1113 ?e }
-} GROUP BY ?o ORDER BY ?ordre LIMIT 10`;
-}
 // Saisons d'une série : épisodes de chaque saison (items « saison » rattachés par P179, rang P1545).
 export function requeteSaisons(id) {
   return `SELECT ?n (MAX(?e) AS ?episodes) WHERE {
@@ -135,27 +126,16 @@ export function requeteSaisons(id) {
   OPTIONAL { ?saison wdt:P1113 ?e }
 } GROUP BY ?n`;
 }
-async function sparql(fetchImpl, requete) {
+async function sparql(fetchImpl, requete, delai = DELAI_WIKIDATA, annulation = null) {
   const r = await fetchImpl(WIKIDATA, {
     method: 'POST',
     headers: { 'user-agent': UA, accept: 'application/sparql-results+json', 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ query: requete }).toString(),
-    signal: AbortSignal.timeout(DELAI),
+    signal: annulation ? AbortSignal.any([AbortSignal.timeout(delai), annulation]) : AbortSignal.timeout(delai),
   });
   if (r.status === 429) { const e = new Error('source 429'); e.pause = pauseRetry(r.headers.get('retry-after')); throw e; }
   if (!r.ok) throw new Error(`source ${r.status}`);
   return ((await r.json()).results?.bindings || []).map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
-}
-const qid = (uri) => (String(uri).match(/(Q\d{1,12})$/) || [])[1] || '';
-function ficheWikidata(media, x) {
-  const id = qid(x.o);
-  const titre = x.titreFr || x.titreEn;
-  if (!id || !titre) return null;
-  const f = fiche(media, 'wd', id, { titre, auteur: x.createurs, annee: annee(x.annee) });
-  if (!f) return null;
-  if (media === 'film') { const min = Math.round(Number(x.secondes) / 60); if (min > 0 && min < 2000) f.total = min; }
-  else { const e = entier(x.episodes, 100000); if (e) f.total = e; const n = entier(x.saisons, 500); if (n) f.nbSaisons = n; }
-  return f;
 }
 
 function itunes(fetchImpl, q, media) {
@@ -164,25 +144,42 @@ function itunes(fetchImpl, q, media) {
   return lireJson(fetchImpl, u);
 }
 
-// Requête de repli quand la source ne trouve rien (faute de frappe : les sources ne tolèrent pas les fautes). Chaque mot
-// de 5 lettres ou plus est tronqué aux 60 % de sa longueur (4 lettres au moins), suivi d'un joker pour Open Library
-// (Solr) et Wikidata (CirrusSearch) ; iTunes, sans joker, cherche déjà par début de mot. Ex. : « les miserabls » →
-// « les misera* ».
-export function requeteRepli(q, joker) {
-  const m = mots(q);
-  const r = m.map((w) => (w.length >= 5 ? `${w.slice(0, Math.max(4, Math.ceil(w.length * 0.6)))}${joker ? '*' : ''}` : w)).join(' ');
-  return r !== m.join(' ') ? r : '';
-}
 // Recherche chez la source ; sans résultat, repli tolérant aux fautes, puis tri par ressemblance avec la saisie d'origine.
 export async function chercherTolerant(media, q, dep) {
   const directs = await chercherSource(media, q, dep);
   if (directs.length) return directs;
   const repli = requeteRepli(q, media === 'livre' || media === 'film' || media === 'serie');
-  if (!repli) return [];
+  if (!repli) return directs;
   const larges = await chercherSource(media, repli, dep);
-  return larges.map((f) => ({ f, sc: scoreRecherche(q, `${f.titre} ${f.auteur}`) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).map((x) => x.f);
+  const tries = larges.map((f) => ({ f, sc: scoreRecherche(q, `${f.titre} ${f.auteur}`) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).map((x) => x.f);
+  if (directs.partiel || larges.partiel) tries.partiel = true;
+  return tries;
 }
-export async function chercherSource(media, q, { fetchImpl }) {
+// Films et séries : requête complète ; si elle n'a pas répondu après `relais` ms, requête de secours (recherche par
+// libellé seule) en parallèle. Première réponse rendue (marquée partielle si c'est le secours), l'autre annulée. Un 429
+// arrête tout (pause) ; un échec de la requête complète avant le relais aussi.
+export function chercherWikidata(media, q, { fetchImpl, relais = RELAIS_WIKIDATA }) {
+  const annulation = new AbortController();
+  return new Promise((resoudre, rejeter) => {
+    let fini = false, lance = false, echecs = 0, minuteur = null;
+    const finir = () => { fini = true; clearTimeout(minuteur); annulation.abort(); };
+    let secoursVide = null;
+    const ok = (lignes, partiel) => {
+      if (fini) return;
+      // Secours sans résultat (« bureau des legendes » : libellé en « Le ») : on attend la requête complète.
+      if (partiel && !lignes.length) { secoursVide = lignes; echecs += 1; if (echecs >= 2) { finir(); resoudre(Object.assign([], { partiel: true })); } return; }
+      finir(); const r = trierWikidata(q, lignes); if (partiel) r.partiel = true; resoudre(r);
+    };
+    const ko = (x) => { if (fini) return; echecs += 1; if (x?.pause || !lance || (echecs >= 2 && !secoursVide)) { finir(); rejeter(x); } else if (echecs >= 2) { finir(); resoudre(Object.assign([], { partiel: true })); } };
+    sparql(fetchImpl, requeteWikidata(media, q), DELAI_WIKIDATA, annulation.signal).then((l) => ok(l, false), ko);
+    minuteur = setTimeout(() => {
+      lance = true;
+      sparql(fetchImpl, requeteWikidata(media, q, { libelleSeul: true }), Math.max(1000, DELAI_WIKIDATA - relais), annulation.signal).then((l) => ok(l, true), ko);
+    }, relais);
+  });
+}
+export async function chercherSource(media, q, dep) {
+  const { fetchImpl } = dep;
   if (media === 'livre') {
     const u = new URL('https://openlibrary.org/search.json');
     for (const [k, v] of Object.entries({ q, fields: 'key,title,author_name,first_publish_year,number_of_pages_median', limit: '10' })) u.searchParams.set(k, v);
@@ -195,7 +192,10 @@ export async function chercherSource(media, q, { fetchImpl }) {
     return (d.results || []).map((x) => fiche(media, 'itunes', x.collectionId, { titre: x.collectionName, auteur: x.artistName, annee: media === 'podcast' ? 0 : annee(x.releaseDate) })).filter(Boolean);
   }
   if (media === 'film' || media === 'serie') {
-    return (await sparql(fetchImpl, requeteWikidata(media, q))).map((x) => ficheWikidata(media, x)).filter(Boolean);
+    const lignes = await chercherWikidata(media, q, dep);
+    const r = lignes.map((x) => ficheWikidata(media, x)).filter(Boolean).slice(0, 10);
+    if (lignes.partiel) r.partiel = true;
+    return r;
   }
   return [];
 }
@@ -247,7 +247,10 @@ export const SOURCES_INFO = [
   { media: ['film', 'serie'], nom: 'Wikidata', licence: 'CC0' },
   { media: ['livreaudio', 'podcast'], nom: 'Recherche iTunes (Apple)', licence: 'noms et années seulement' },
 ];
-export async function traiterOeuvres(requete, { secret, revoques = [], stockage, fetchImpl = fetch, maintenant = Date.now }) {
+// differer(promesse) : écritures du cache faites après la réponse (context.waitUntil de Netlify) ; à défaut, attendues.
+// relaisWikidata : délai avant la requête de secours (tests).
+export async function traiterOeuvres(requete, { secret, revoques = [], stockage, fetchImpl = fetch, maintenant = Date.now, differer = null, relaisWikidata = RELAIS_WIKIDATA }) {
+  const debut = Date.now();
   const url = new URL(requete.url);
   const route = url.pathname.replace(/^\/api\/oeuvres\/?/, '').replace(/\/$/, '');
   if (route === 'sources' && requete.method === 'GET') return json(200, { sources: SOURCES_INFO });
@@ -257,35 +260,51 @@ export async function traiterOeuvres(requete, { secret, revoques = [], stockage,
   if (acces === null && !(await quotaDemo(requete, stockage, maintenant))) return json(429, { erreur: 'Limite de recherches de la démo atteinte pour aujourd\'hui : saisis la fiche à la main.' });
 
   const media = url.searchParams.get('media') || '';
-  const dep = { fetchImpl };
+  const dep = { fetchImpl, relais: relaisWikidata };
   try {
     if (route === 'recherche' && requete.method === 'GET') {
       if (!MEDIAS.includes(media)) return json(400, { erreur: 'Média inconnu.' });
       const q = txt(url.searchParams.get('q'), 80);
       if (q.length < 2) return json(400, { erreur: 'Tape au moins 2 caractères.' });
-      const locaux = await chercherIndex(stockage, media, q);
       const wikidata = media === 'film' || media === 'serie';
-      const cleQ = `q${VERSION_CACHE}/${media}/${hache(mots(q).join(' '))}`;
-      const c = await stockage.get(cleQ);
+      const cleQ = `q${VERSION_CACHE}/${media}/${wikidata ? `wd${VERSION_RECHERCHE_WD}/` : ''}${hache(mots(q).join(' '))}`;
+      // Temps de chaque étape, rendus dans l'en-tête Server-Timing (mesure en production sans journal).
+      const temps = {};
+      const chrono = async (nom, p) => { const d = Date.now(); try { return await p; } finally { temps[nom] = (temps[nom] || 0) + Date.now() - d; } };
+      const reponse = (corps) => {
+        const r = json(200, corps);
+        temps.total = Date.now() - debut;
+        r.headers.set('server-timing', Object.entries(temps).map(([k, v]) => `${k};dur=${v}`).join(', '));
+        return r;
+      };
+      const ecrire = async (p) => { const sur = p.catch(() => {}); if (differer) differer(sur); else await chrono('ecriture', sur); };
+      // Lectures en parallèle : index partagé, cache de la recherche, pause Wikidata.
+      const [locaux, c, pause] = await chrono('lecture', Promise.all([
+        chercherIndex(stockage, media, q), stockage.get(cleQ), wikidata ? stockage.get(CLE_PAUSE) : null,
+      ]));
       let distants;
       if (c && maintenant() - c.t < dureeCache(media)) distants = c.r;
-      else if (wikidata && ((await stockage.get(CLE_PAUSE)) || 0) > maintenant()) return json(200, { resultats: locaux, indisponible: true });
+      else if (wikidata && (pause || 0) > maintenant()) return reponse({ resultats: locaux, indisponible: true });
       else {
         try {
-          distants = await chercherTolerant(media, q, dep);
-          // Une réponse vide n'est pas gardée : elle bloquerait 7 jours une œuvre que la source ajouterait entre-temps.
-          if (distants.length) await stockage.set(cleQ, { t: maintenant(), r: distants });
-          // Chaque fiche lue chez la source est mémorisée : c'est elle (jamais une fiche envoyée par un navigateur)
-          // qui entrera dans l'index si un utilisateur ajoute l'œuvre.
-          await Promise.all(distants.map((f) => stockage.set(cleVu(f.media, f.source.s, f.source.id), f)));
+          distants = await chrono('source', chercherTolerant(media, q, dep));
         } catch (x) {
           if (x?.pause) await stockage.set(CLE_PAUSE, maintenant() + x.pause);
-          return json(200, { resultats: locaux, indisponible: true });
+          return reponse({ resultats: locaux, indisponible: true });
         }
+        // Une réponse vide n'est pas gardée : elle bloquerait 7 jours une œuvre que la source ajouterait entre-temps ;
+        // une réponse partielle (secours Wikidata) non plus. Chaque fiche lue chez la source est mémorisée : c'est elle
+        // (jamais une fiche envoyée par un navigateur) qui entrera dans l'index si un utilisateur ajoute l'œuvre.
+        const lue = distants;
+        await ecrire(Promise.all([
+          lue.length && !lue.partiel ? stockage.set(cleQ, { t: maintenant(), r: lue }) : null,
+          ...lue.map((f) => stockage.set(cleVu(f.media, f.source.s, f.source.id), f)),
+        ]));
+        if (lue.partiel) temps.partiel = 1;
       }
       const vus = new Set();
       const resultats = [...locaux, ...distants].filter((f) => { const k = cleFiche(f); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 10);
-      return json(200, { resultats });
+      return reponse({ resultats });
     }
     if ((route === 'detail' && requete.method === 'GET') || (route === 'ajout' && requete.method === 'POST')) {
       let m = media, src = url.searchParams.get('s') || '', id = url.searchParams.get('id') || '';
