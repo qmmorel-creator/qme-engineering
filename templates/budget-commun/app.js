@@ -736,7 +736,12 @@
     }).join('');
     const lignesCh = c.ch.lignes.map((l) => `<li><span>${esc(l.libelle)}${l.pour !== 'foyer' ? ` <small>· ${esc(nom(l.pour))}</small>` : ''}</span><b>${eur(l.montant)}</b></li>`).join('');
     const v = (x) => (Number.isInteger(x) ? versSaisie(x) : '');
-    const depensesPrevues = Array.isArray(alim(m)?.depensesPrevues) ? alim(m).depensesPrevues : [];
+    const alimentation = alim(m);
+    const depensesPrevues = Array.isArray(alimentation?.depensesPrevues) ? alimentation.depensesPrevues : [];
+    const salairesMois = E.membres.map((mb) => {
+      const revenu = Number.isInteger(alimentation?.revenus?.[mb.id]) ? alimentation.revenus[mb.id] : mb.revenu;
+      return `<label class="champ">${esc(mb.nom)}<small>Salaire net de ${nomMois(m)}</small><input name="revenu-${esc(mb.id)}" data-revenu-mensuel data-membre="${esc(mb.id)}" inputmode="decimal" value="${v(revenu)}" placeholder="Revenu mensuel" aria-label="Salaire réel de ${esc(mb.nom)} en ${nomMois(m)}" autocomplete="off"></label>`;
+    }).join('');
     const precedent = alim(R.ajoutMois(m, -1));
     const lignesPrevues = depensesPrevues.map((x) => `<div class="depense-prevue"><label class="champ"><span class="sr-only">Libellé de la dépense prévue</span><input name="libelle-${esc(x.id)}" value="${esc(x.libelle)}" maxlength="80" placeholder="Ex. Courses" aria-label="Libellé de la dépense prévue"></label><label class="champ"><span class="sr-only">Montant en euros</span><input name="montant-${esc(x.id)}" inputmode="decimal" value="${v(x.montant)}" placeholder="0,00" aria-label="Montant de ${esc(x.libelle || 'la dépense prévue')}"></label><label class="champ"><span class="sr-only">Catégorie</span><select name="categorie-${esc(x.id)}" aria-label="Catégorie de ${esc(x.libelle || 'la dépense prévue')}">${E.categories.map((cat) => `<option value="${esc(cat.id)}" ${categoriePrevision(x) === cat.id ? 'selected' : ''}>${esc(cat.nom)}</option>`).join('')}</select></label><button class="btn lien" type="button" data-action="prevision-supprimer" data-id="${esc(x.id)}" aria-label="Supprimer cette prévision">Supprimer</button></div>`).join('');
     const versementsMois = E.versements.filter((x) => (x.mois || R.moisDe(x.date)) === m).sort((a, b) => b.date.localeCompare(a.date));
@@ -764,6 +769,7 @@
       <div class="deux-colonnes">
         <section class="bloc calcul"><h2 class="bloc-titre">Calcul du mois</h2>
           <form id="form-alim" data-mois="${m}" novalidate>
+            <section class="salaires-mois"><h3 class="sous-titre">Salaires réels du mois</h3><p class="petit-texte">Le prorata des versements est recalculé avec ces revenus. La valeur de base du foyer est reprise si un salaire reste vide.</p><div class="salaires-mois-champs">${salairesMois}</div></section>
             <div class="calcul-ligne"><span>Charges récurrentes communes<small>${c.ch.lignes.length ? `${pluriel(c.ch.lignes.filter((l) => l.pour === 'foyer').length, 'récurrente')} pour le foyer · détail ci-dessous` : 'À ajouter dans Récurrentes'}</small></span><b>${eur(c.ch.communes)}</b></div>
             <div class="calcul-ligne"><span>Dépenses courantes prévues<small>Prévisions détaillées du mois, distinctes des dépenses déjà payées</small></span><b>${eur(depensesPrevues.length ? depensesPrevues.reduce((s, x) => s + (Number.isInteger(x.montant) ? x.montant : 0), 0) : c.courantes)}</b></div>
             <div class="previsions-mois">${lignesPrevues || `<p class="vide-texte">Aucune dépense prévue détaillée pour ce mois.</p>`}<div class="actions"><button class="btn petit" type="button" data-action="prevision-ajouter">Ajouter une ligne</button><button class="btn petit" type="button" data-action="prevision-copier" ${precedent ? '' : 'disabled'}>Récupérer ${nomMois(R.ajoutMois(m, -1), true).replace('.', '')}</button></div></div>
@@ -799,13 +805,20 @@
     const m = form.dataset.mois;
     const err = form.querySelector('.erreur');
     const lire = (n) => { const s = String(form.elements[n].value || '').trim(); return s ? R.versCentimes(s) : null; };
+    const anciennesPrevues = Array.isArray(alim(m)?.depensesPrevues) ? alim(m).depensesPrevues : [];
     const lignes = [...form.querySelectorAll('.depense-prevue')].map((row) => {
       const montantTexte = row.querySelector('[name^="montant-"]').value.trim();
       const id = row.querySelector('[name^="libelle-"]').name.slice(8);
       const libelle = row.querySelector('[name^="libelle-"]').value.trim().slice(0, 80);
       const categorie = row.querySelector('[name^="categorie-"]').value;
-      return { id, budgetId: clePrevision({ ...depensesPrevues.find((x) => x.id === id), libelle, categorie }), libelle, categorie, montant: montantTexte ? R.versCentimes(montantTexte) : 0 };
+      return { id, budgetId: clePrevision({ ...anciennesPrevues.find((x) => x.id === id), libelle, categorie }), libelle, categorie, montant: montantTexte ? R.versCentimes(montantTexte) : 0 };
     });
+    const revenus = { ...(alim(m)?.revenus || {}) };
+    for (const input of form.querySelectorAll('[data-revenu-mensuel]')) {
+      const brut = input.value.trim(), revenu = brut ? R.versCentimes(brut) : null;
+      if (brut && (revenu === null || revenu < 0)) { err.textContent = `Salaire illisible pour ${nom(input.dataset.membre)} : écris par exemple 2 450,00.`; return; }
+      if (revenu === null) delete revenus[input.dataset.membre]; else revenus[input.dataset.membre] = revenu;
+    }
     if ([...form.querySelectorAll('[name^="montant-"]')].some((x) => x.value.trim() && R.versCentimes(x.value) === null)) { err.textContent = 'Montant illisible dans une dépense prévue : écris par exemple 45,90.'; return; }
     if (lignes.some((x) => x.montant < 0)) { err.textContent = 'Les dépenses prévues ne peuvent pas être négatives.'; return; }
     const courantes = lignes.length ? lignes.reduce((s, x) => s + x.montant, 0) : lire('courantes');
@@ -816,7 +829,7 @@
       if (k !== 'solde' && x !== null && x < 0) { err.textContent = 'Les charges prévues ne peuvent pas être négatives.'; return; }
     }
     const a = alim(m);
-    const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, depensesPrevues: lignes, modifLe: maintenant() };
+    const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, revenus, chargesPerso: alim(m)?.chargesPerso || {}, depensesPrevues: lignes, modifLe: maintenant() };
     if (a) Object.assign(a, rec); else E.alimentations.push(rec);
     delete E.supprimes[rec.id];
     sauver();
@@ -1031,7 +1044,7 @@
       <div class="tuiles trois">${tuiles}</div>
       ${synthesePrevue}
       ${corps}
-      <h2 class="titre-section">6 derniers mois <span>${modeCompte() ? 'Dépenses payées par le compte commun' : 'Dépenses communes, par personne qui a payé'}</span></h2>
+      <h2 class="titre-section">6 derniers mois <span>${modeCompte() ? 'Dépenses du compte commun : payé et prévu' : 'Dépenses communes, par personne qui a payé'}</span></h2>
       ${graphique(m)}`;
   }
 
@@ -1046,7 +1059,9 @@
       const parPayeur = {};
       payeursGraph().forEach((mb) => { parPayeur[mb.id] = 0; });
       E.depenses.filter((d) => R.moisDe(d.date) === m).forEach((d) => { parPayeur[d.payeur] = (parPayeur[d.payeur] || 0) + d.montant; });
-      return { m, parPayeur, total: Object.values(parPayeur).reduce((s, c) => s + c, 0) };
+      const besoin = modeCompte() ? R.besoinCompte(E, m) : null;
+      const prevu = besoin ? besoin.ch.lignes.reduce((s, x) => s + x.montant, 0) + besoin.courantes + besoin.autres : 0;
+      return { m, parPayeur, total: Object.values(parPayeur).reduce((s, c) => s + c, 0), prevu };
     });
   }
 
@@ -1055,8 +1070,9 @@
   // luminance : contours, légende et tableau compensent).
   function graphique(fin) {
     const serie = serieMois(fin);
+    const compte = modeCompte();
     const L = Math.round(Math.min(760, Math.max(300, window.innerWidth - 64))), H = L < 500 ? 210 : 240, g = L < 500 ? 46 : 60, b = 26, hz = H - b - 10;
-    const maxV = Math.max(10000, ...serie.map((x) => x.total));
+    const maxV = Math.max(10000, ...serie.map((x) => Math.max(x.total, x.prevu)));
     // Graduations rondes en euros.
     const brut = maxV / 4 / 100;
     const puiss = 10 ** Math.floor(Math.log10(brut));
@@ -1065,9 +1081,10 @@
     const y = (v) => 10 + hz - (v / haut) * hz;
     const grilles = [0, 1, 2, 3, 4].map((i) => `<line class="${i ? 'grille' : 'base'}" x1="${g}" x2="${L}" y1="${y(i * pas)}" y2="${y(i * pas)}"/><text class="axe" x="${g - 6}" y="${y(i * pas) + 4}" text-anchor="end">${Math.round((i * pas) / 100).toLocaleString('fr-FR')} €</text>`).join('');
     const larg = (L - g) / serie.length;
-    const w = Math.min(64, larg * 0.62);
     const cols = serie.map((s, i) => {
-      const x = g + i * larg + (larg - w) / 2;
+      const w = Math.min(compte ? 30 : 64, larg * (compte ? 0.34 : 0.62));
+      const centre = g + i * larg + larg / 2;
+      const x = compte ? centre - w - 4 : centre - w / 2;
       let cumul = 0;
       const rects = payeursGraph().map((mb) => {
         const v = s.parPayeur[mb.id];
@@ -1076,14 +1093,15 @@
         cumul += v;
         return `<rect x="${x}" y="${y1}" width="${w}" height="${Math.max(1, h)}" fill="${hex(mb.couleur)}" stroke="#141414" stroke-width="1.5"/>`;
       }).join('');
-      const vide = s.total ? '' : `<text class="axe" x="${x + w / 2}" y="${y(0) - 6}" text-anchor="middle">0</text>`;
-      return `<rect class="zone" data-i="${i}" x="${g + i * larg}" y="0" width="${larg}" height="${H - b}"/><g class="colonne ${s.m === fin ? 'courante' : ''}" data-i="${i}">${rects}</g>${vide}<text class="axe ${s.m === fin ? 'fort' : ''}" x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${nomMois(s.m, true).replace('.', '')}</text>`;
+      const plan = compte && s.prevu ? `<rect class="prevu" x="${centre + 4}" y="${y(s.prevu)}" width="${w}" height="${Math.max(1, y(0) - y(s.prevu))}" fill="#DCA94A" stroke="#24221F" stroke-width="1.5"/>` : '';
+      const vide = s.total || (compte && s.prevu) ? '' : `<text class="axe" x="${centre}" y="${y(0) - 6}" text-anchor="middle">0</text>`;
+      return `<rect class="zone" data-i="${i}" x="${g + i * larg}" y="0" width="${larg}" height="${H - b}"/><g class="colonne ${s.m === fin ? 'courante' : ''}" data-i="${i}">${rects}${plan}</g>${vide}<text class="axe ${s.m === fin ? 'fort' : ''}" x="${centre}" y="${H - 8}" text-anchor="middle">${nomMois(s.m, true).replace('.', '')}</text>`;
     }).join('');
     return `<figure class="graphique" id="graphique">
-      <div class="graphique-tete"><h2>Dépenses par mois</h2><div class="legende">${payeursGraph().map((mb) => `<span><i style="background:${hex(mb.couleur)}"></i>${mb.id === COMPTE ? 'Payé par le compte commun' : `Payé par ${esc(mb.nom)}`}</span>`).join('')}</div></div>
-      <svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Dépenses communes par mois sur 6 mois, détail dans le tableau ci-dessous">${grilles}${cols}</svg>
+      <div class="graphique-tete"><h2>${compte ? 'Dépenses payées et prévues par mois' : 'Dépenses par mois'}</h2><div class="legende">${payeursGraph().map((mb) => `<span><i style="background:${hex(mb.couleur)}"></i>${mb.id === COMPTE ? 'Payé par le compte commun' : `Payé par ${esc(mb.nom)}`}</span>`).join('')}${compte ? '<span><i class="legende-prevu"></i>Prévu</span>' : ''}</div></div>
+      <svg viewBox="0 0 ${L} ${H}" role="img" aria-label="${compte ? 'Dépenses payées et prévues du compte commun' : 'Dépenses communes'} par mois sur 6 mois, détail dans le tableau ci-dessous">${grilles}${cols}</svg>
       <div class="infobulle" hidden></div>
-      <table class="sr-only"><caption>Dépenses par mois et par personne qui a payé</caption><thead><tr><th>Mois</th>${payeursGraph().map((mb) => `<th>${esc(mb.nom)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${serie.map((s) => `<tr><td>${nomMois(s.m)}</td>${payeursGraph().map((mb) => `<td>${eur(s.parPayeur[mb.id] || 0)}</td>`).join('')}<td>${eur(s.total)}</td></tr>`).join('')}</tbody></table>
+      <table class="sr-only"><caption>Dépenses par mois et par personne qui a payé</caption><thead><tr><th>Mois</th>${payeursGraph().map((mb) => `<th>${esc(mb.nom)}</th>`).join('')}${compte ? '<th>Prévu</th>' : ''}<th>Total payé</th></tr></thead><tbody>${serie.map((s) => `<tr><td>${nomMois(s.m)}</td>${payeursGraph().map((mb) => `<td>${eur(s.parPayeur[mb.id] || 0)}</td>`).join('')}${compte ? `<td>${eur(s.prevu)}</td>` : ''}<td>${eur(s.total)}</td></tr>`).join('')}</tbody></table>
     </figure>`;
   }
 
@@ -1095,7 +1113,7 @@
     const montrer = (zone) => {
       const i = Number(zone.dataset.i), s = serie[i];
       fig.querySelectorAll('.colonne').forEach((g) => g.classList.toggle('active', g.dataset.i === String(i)));
-      bulle.innerHTML = `<b>${nomMois(s.m)} · ${eur(s.total)}</b>${s.total ? payeursGraph().map((mb) => `<div><i style="background:${hex(mb.couleur)}"></i>${esc(mb.nom)} : ${eur(s.parPayeur[mb.id] || 0)}</div>`).join('') : 'Aucune dépense'}`;
+      bulle.innerHTML = `<b>${nomMois(s.m)} · ${eur(s.total)} payé</b>${s.total ? payeursGraph().map((mb) => `<div><i style="background:${hex(mb.couleur)}"></i>${esc(mb.nom)} : ${eur(s.parPayeur[mb.id] || 0)}</div>`).join('') : '<div>Aucun paiement saisi</div>'}${modeCompte() ? `<div><i class="legende-prevu"></i>Prévu : ${eur(s.prevu)}</div>` : ''}`;
       bulle.hidden = false;
       const rz = zone.getBoundingClientRect(), rf = fig.getBoundingClientRect();
       let x = rz.left - rf.left + rz.width / 2 + 12;
