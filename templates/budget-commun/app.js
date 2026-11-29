@@ -717,6 +717,9 @@
     }).join('');
     const lignesCh = c.ch.lignes.map((l) => `<li><span>${esc(l.libelle)}${l.pour !== 'foyer' ? ` <small>· ${esc(nom(l.pour))}</small>` : ''}</span><b>${eur(l.montant)}</b></li>`).join('');
     const v = (x) => (Number.isInteger(x) ? versSaisie(x) : '');
+    const depensesPrevues = Array.isArray(alim(m)?.depensesPrevues) ? alim(m).depensesPrevues : [];
+    const precedent = alim(R.ajoutMois(m, -1));
+    const lignesPrevues = depensesPrevues.map((x) => `<div class="depense-prevue"><label class="champ"><span class="sr-only">Libellé de la dépense prévue</span><input name="libelle-${esc(x.id)}" value="${esc(x.libelle)}" maxlength="80" placeholder="Ex. Courses" aria-label="Libellé de la dépense prévue"></label><label class="champ"><span class="sr-only">Montant en euros</span><input name="montant-${esc(x.id)}" inputmode="decimal" value="${v(x.montant)}" placeholder="0,00" aria-label="Montant de ${esc(x.libelle || 'la dépense prévue')}"></label><button class="btn lien" type="button" data-action="prevision-supprimer" data-id="${esc(x.id)}" aria-label="Supprimer cette prévision">Supprimer</button></div>`).join('');
     const versementsMois = E.versements.filter((x) => (x.mois || R.moisDe(x.date)) === m).sort((a, b) => b.date.localeCompare(a.date));
     return `
       <section class="jour">
@@ -743,7 +746,9 @@
         <section class="bloc calcul"><h2 class="bloc-titre">Calcul du mois</h2>
           <form id="form-alim" data-mois="${m}" novalidate>
             <div class="calcul-ligne"><span>Charges récurrentes communes<small>${c.ch.lignes.length ? `${pluriel(c.ch.lignes.filter((l) => l.pour === 'foyer').length, 'récurrente')} pour le foyer · détail ci-dessous` : 'À ajouter dans Récurrentes'}</small></span><b>${eur(c.ch.communes)}</b></div>
-            <label class="calcul-ligne"><span>Dépenses courantes prévues<small>Courses, sorties… : un budget pour le mois</small></span><input name="courantes" inputmode="decimal" value="${v(c.courantes)}" placeholder="0,00" autocomplete="off"></label>
+            <div class="calcul-ligne"><span>Dépenses courantes prévues<small>Prévisions détaillées du mois, distinctes des dépenses déjà payées</small></span><b>${eur(depensesPrevues.length ? depensesPrevues.reduce((s, x) => s + (Number.isInteger(x.montant) ? x.montant : 0), 0) : c.courantes)}</b></div>
+            <div class="previsions-mois">${lignesPrevues || `<p class="vide-texte">Aucune dépense prévue détaillée pour ce mois.</p>`}<div class="actions"><button class="btn petit" type="button" data-action="prevision-ajouter">Ajouter une ligne</button><button class="btn petit" type="button" data-action="prevision-copier" ${precedent ? '' : 'disabled'}>Récupérer ${nomMois(R.ajoutMois(m, -1), true).replace('.', '')}</button></div></div>
+            <input type="hidden" name="courantes" value="${v(c.courantes)}">
             <label class="calcul-ligne"><span>Autres sorties à prévoir<small>Débit différé de carte, facture annuelle…</small></span><input name="autres" inputmode="decimal" value="${v(c.autres || null)}" placeholder="0,00" autocomplete="off"></label>
             <label class="calcul-ligne"><span>Solde du compte avant les versements<small>${c.estimePrec !== null && c.solde === null ? `Estimation de fin ${nomMois(R.ajoutMois(m, -1), true).replace('.', '')} : <button type="button" class="btn lien" data-action="solde-estime" data-montant="${c.estimePrec}">${eur(c.estimePrec)}</button>` : 'Lu sur l\'appli de la banque'}</small></span><input name="solde" inputmode="decimal" value="${v(c.solde)}" placeholder="0,00" autocomplete="off"></label>
             <div class="calcul-ligne total"><span>${c.aCouvrir >= 0 ? 'À couvrir par les versements' : 'Excédent sur le compte'}<small>Charges communes + courantes + autres − solde</small></span><b>${eur(Math.abs(c.aCouvrir))}</b></div>
@@ -774,14 +779,21 @@
     const m = form.dataset.mois;
     const err = form.querySelector('.erreur');
     const lire = (n) => { const s = String(form.elements[n].value || '').trim(); return s ? R.versCentimes(s) : null; };
-    const champs = { courantes: lire('courantes'), autres: lire('autres'), solde: lire('solde') };
+    const lignes = [...form.querySelectorAll('.depense-prevue')].map((row) => {
+      const montantTexte = row.querySelector('[name^="montant-"]').value.trim();
+      return { id: row.querySelector('[name^="libelle-"]').name.slice(8), libelle: row.querySelector('[name^="libelle-"]').value.trim().slice(0, 80), montant: montantTexte ? R.versCentimes(montantTexte) : 0 };
+    });
+    if ([...form.querySelectorAll('[name^="montant-"]')].some((x) => x.value.trim() && R.versCentimes(x.value) === null)) { err.textContent = 'Montant illisible dans une dépense prévue : écris par exemple 45,90.'; return; }
+    if (lignes.some((x) => x.montant < 0)) { err.textContent = 'Les dépenses prévues ne peuvent pas être négatives.'; return; }
+    const courantes = lignes.length ? lignes.reduce((s, x) => s + x.montant, 0) : lire('courantes');
+    const champs = { courantes, autres: lire('autres'), solde: lire('solde') };
     for (const [k, x] of Object.entries(champs)) {
-      const brut = String(form.elements[k].value || '').trim();
+      const brut = k === 'courantes' && lignes.length ? '' : String(form.elements[k].value || '').trim();
       if (brut && x === null) { err.textContent = 'Montant illisible : écris par exemple 1 250,00.'; return; }
       if (k !== 'solde' && x !== null && x < 0) { err.textContent = 'Les charges prévues ne peuvent pas être négatives.'; return; }
     }
     const a = alim(m);
-    const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, modifLe: maintenant() };
+    const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, depensesPrevues: lignes, modifLe: maintenant() };
     if (a) Object.assign(a, rec); else E.alimentations.push(rec);
     delete E.supprimes[rec.id];
     sauver(); rendre();
@@ -1595,6 +1607,33 @@
       case 'versement-suppr': { const v = E.versements.find((x) => x.id === id); if (!v) break; annulable(() => supprimer('versements', id)); sauver(); rendre(); toast(`Versement de ${eur(v.montant)} supprimé.`, { libelle: 'Annuler', faire: annuler }); break; }
       case 'cle-modifier': modaleCle(); break;
       case 'solde-estime': { const f = $('#form-alim'); if (!f) break; f.elements.solde.value = versSaisie(Number(el.dataset.montant)); majAlimentation(f); break; }
+      case 'prevision-ajouter': {
+        const m = moisVue || moisCourant();
+        let a = alim(m);
+        if (!a) { a = { id: idAlim(m), mois: m, courantes: 0, autres: 0, solde: null, depensesPrevues: [], modifLe: maintenant() }; E.alimentations.push(a); }
+        const lignes = [...(a.depensesPrevues || [])];
+        if (!lignes.length && a.courantes > 0) lignes.push({ id: uid(), libelle: 'Budget courant', montant: a.courantes });
+        a.depensesPrevues = [...lignes, { id: uid(), libelle: '', montant: 0 }];
+        sauver(); rendre(); break;
+      }
+      case 'prevision-supprimer': {
+        const m = moisVue || moisCourant(), a = alim(m); if (!a) break;
+        a.depensesPrevues = (a.depensesPrevues || []).filter((x) => x.id !== id);
+        a.courantes = a.depensesPrevues.reduce((s, x) => s + (Number.isInteger(x.montant) ? x.montant : 0), 0);
+        a.modifLe = maintenant(); sauver(); rendre(); break;
+      }
+      case 'prevision-copier': {
+        const m = moisVue || moisCourant(), p = alim(R.ajoutMois(m, -1)); if (!p) break;
+        const source = Array.isArray(p.depensesPrevues) && p.depensesPrevues.length
+          ? p.depensesPrevues.map((x) => ({ id: uid(), libelle: x.libelle, montant: x.montant }))
+          : p.courantes ? [{ id: uid(), libelle: 'Budget courant', montant: p.courantes }] : [];
+        if (!source.length) { toast('Aucune prévision à récupérer du mois précédent.'); break; }
+        const a = alim(m);
+        if ((a?.depensesPrevues?.length || a?.courantes > 0) && !confirm('Remplacer les prévisions de ce mois par celles du mois précédent ?')) break;
+        if (a) { a.depensesPrevues = source; a.courantes = source.reduce((s, x) => s + x.montant, 0); a.modifLe = maintenant(); }
+        else E.alimentations.push({ id: idAlim(m), mois: m, courantes: source.reduce((s, x) => s + x.montant, 0), autres: 0, solde: null, depensesPrevues: source, modifLe: maintenant() });
+        sauver(); rendre(); toast(`Prévisions de ${nomMois(R.ajoutMois(m, -1))} récupérées.`); break;
+      }
       case 'copier-cle': navigator.clipboard?.writeText(session.code || '').then(() => toast('Code copié : envoie-le seulement aux membres du foyer.'), () => toast(`Code de partage : ${session.code}`)); break;
       default: break;
     }
