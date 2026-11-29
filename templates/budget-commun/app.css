@@ -591,12 +591,33 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .calcul-ligne>b{text-align:right;font-size:18px;white-space:nowrap}
 .calcul-ligne input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--trait);background:var(--papier);text-align:right;font-size:16px;font-weight:700;border-radius:12px}
 .previsions-mois{padding:10px 0 14px;border-bottom:1px solid var(--trait)}
-.depense-prevue{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,130px) auto;gap:8px;align-items:center;padding:5px 0}
-.depense-prevue input{width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--trait);background:var(--papier);font:inherit;border-radius:10px}
+.depense-prevue{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,130px) minmax(125px,180px) auto;gap:8px;align-items:center;padding:5px 0}
+.depense-prevue input,.depense-prevue select{width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--trait);background:var(--papier);font:inherit;border-radius:10px}
 .depense-prevue input[name^="montant-"]{text-align:right;font-weight:700}
 .previsions-mois .actions{margin-top:8px;gap:8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:560px){.depense-prevue{grid-template-columns:minmax(0,1fr) minmax(82px,105px)}.depense-prevue button{grid-column:2;justify-self:end}}
+@media(max-width:700px){.depense-prevue{grid-template-columns:minmax(0,1fr) minmax(82px,105px)}.depense-prevue select{grid-column:1}.depense-prevue button{grid-column:2;grid-row:2;justify-self:end}}
+.choix-periode{justify-content:flex-end;margin:8px 0 16px}
+.tableau-annuel-defile{margin:18px 0 12px;overscroll-behavior-x:contain}
+.tableau-annuel{min-width:1420px;table-layout:fixed}
+.tableau-annuel th:first-child,.tableau-annuel td:first-child{width:220px}
+.tableau-annuel th:not(:first-child),.tableau-annuel td:not(:first-child){width:96px}
+.tableau-annuel thead th{position:sticky;top:0;z-index:1;text-align:right;white-space:nowrap}
+.tableau-annuel thead th:first-child{text-align:left;left:0;z-index:2}
+.tableau-annuel thead th button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.tableau-annuel thead th button:hover{text-decoration:underline}
+.tableau-annuel tbody th{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left}
+.tableau-annuel td input,.tableau-annuel tbody th input{width:100%;min-width:70px;min-height:38px;padding:6px 8px;border:1px solid var(--trait);background:var(--papier);font:inherit;text-align:right;border-radius:10px}
+.tableau-annuel tbody th input{text-align:left}
+.tableau-annuel td.nb{font-weight:700;text-align:right;white-space:nowrap}
+.tableau-annuel caption{text-align:left;font-size:19px;font-weight:800;padding:0 0 8px;color:var(--encre)}
+.tableau-annuel caption small{display:block;font-size:13px;font-weight:500;color:var(--discret)}
+.tableau-revenus{margin:18px 0 24px}
+.ligne-categorie-annuelle th,.ligne-categorie-annuelle td{background:color-mix(in srgb,var(--c) 12%,var(--surface));font-weight:800}
+.ligne-categorie-annuelle th{display:flex;align-items:center;gap:10px}
+.ligne-categorie-annuelle th i{width:10px;height:10px;background:var(--c);flex:none}
+.ajout-prevision-annuelle td{padding:5px 12px}
+.total-annuel th,.total-annuel td{border-top:2px solid var(--encre);font-size:16px;font-weight:800}
 .calcul-ligne input:focus-visible{outline:3px solid var(--bleu);outline-offset:1px}
 .calcul-ligne.total{border-bottom:2px solid var(--encre)}
 .calcul-ligne.total>b{font-size:24px;font-weight:800;letter-spacing:-.02em}
