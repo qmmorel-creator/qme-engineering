@@ -775,7 +775,8 @@
   }
 
   // Saisie du calcul du mois (enregistrée à chaque changement de champ).
-  function majAlimentation(form) {
+  function majAlimentation(form, actualiser = true) {
+    const focusName = form.contains(document.activeElement) ? document.activeElement.name : '';
     const m = form.dataset.mois;
     const err = form.querySelector('.erreur');
     const lire = (n) => { const s = String(form.elements[n].value || '').trim(); return s ? R.versCentimes(s) : null; };
@@ -796,7 +797,12 @@
     const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, depensesPrevues: lignes, modifLe: maintenant() };
     if (a) Object.assign(a, rec); else E.alimentations.push(rec);
     delete E.supprimes[rec.id];
-    sauver(); rendre();
+    sauver();
+    if (actualiser) rendre();
+    if (actualiser && focusName) {
+      const nouveau = $('#form-alim');
+      [...(nouveau?.elements || [])].find((x) => x.name === focusName)?.focus({ preventScroll: true });
+    }
   }
 
   function modaleVersement(de, montant) {
@@ -1640,7 +1646,7 @@
   });
 
   document.addEventListener('change', (e) => {
-    if (e.target.closest('#form-alim')) { majAlimentation(e.target.closest('#form-alim')); return; }
+    if (e.target.closest('#form-alim')) { majAlimentation(e.target.closest('#form-alim'), !e.target.name.startsWith('libelle-')); return; }
     if (e.target.closest('#filtres')) {
       const f = new FormData($('#filtres'));
       filtres = { mois: f.get('mois'), payeur: f.get('payeur'), categorie: f.get('categorie') };
