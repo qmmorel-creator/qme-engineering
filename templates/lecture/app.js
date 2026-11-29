@@ -1161,7 +1161,7 @@
     const u = R.unite(l), film = l.media === 'film', pod = l.media === 'podcast';
     if (u === 'pages') return { position: 'La page atteinte', quantite: 'Les pages lues', valPos: 'Page atteinte', valQ: 'Pages lues' };
     if (u === 'minutes') return { position: 'La position atteinte', quantite: film ? 'La durée regardée' : 'La durée écoutée', valPos: 'Position atteinte (par exemple 1h05)', valQ: `Durée ${film ? 'regardée' : 'écoutée'} (par exemple 45 ou 1h15)` };
-    return { position: 'L\'épisode atteint', quantite: pod ? 'Les épisodes écoutés' : 'Les épisodes vus', valPos: 'Numéro de l\'épisode atteint', valQ: pod ? 'Épisodes écoutés' : 'Épisodes vus' };
+    return { position: 'L\'épisode atteint', quantite: pod ? 'Les épisodes écoutés' : 'Les épisodes vus', valPos: l.media === 'serie' ? 'Épisode atteint (par exemple 18 ou S2E8)' : 'Numéro de l\'épisode atteint', valQ: pod ? 'Épisodes écoutés' : 'Épisodes vus' };
   }
   function modaleSession(id, livreId) {
     const s0 = id ? E.sessions.find((x) => x.id === id) : null;
@@ -1177,17 +1177,26 @@
       ${s0 ? '' : '<fieldset class="champ"><legend>Je note</legend><div class="choix-statut deux"><label><input type="radio" name="mode" value="position" checked><span class="lib-position"></span></label><label><input type="radio" name="mode" value="quantite"><span class="lib-quantite"></span></label></div></fieldset>'}
       <div class="rang-champs champ-se" hidden><label class="champ">Saison<input name="saison" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="champ">Épisode<input name="episode" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>
       <label class="champ champ-valeur"><span class="lib-valeur"></span><input name="valeur" inputmode="numeric" value="${s0 ? (R.unite(livre(s0.livre)) === 'minutes' ? dureeSaisie(s0.quantite) : s0.quantite) : ''}" maxlength="8" autocomplete="off"></label>
+      <label class="champ champ-repartition" hidden><span class="lib-repartition">Épisodes par saison</span><input name="repartition" inputmode="text" placeholder="par exemple 10, 10, 10" maxlength="200" autocomplete="off"></label>
       <p class="apercu-session" aria-live="polite"></p>
       <p class="erreur" role="alert"></p>`;
     ouvrirModale(s0 ? 'Modifier la session' : 'Noter une session', corps, PIED(!!s0), (fd, v) => {
       if (v === 'supprimer') { modifier((e) => ({ ...e, sessions: e.sessions.filter((x) => x.id !== s0.id) }), 'Session supprimée.'); return undefined; }
       const r = calculSession();
       if (typeof r === 'string') return r;
-      enregistrerSession(r.livre, r.date, r.quantite, s0);
+      // « S2E8 » sur une série sans détail des saisons : la répartition saisie est gardée dans sa fiche.
+      if (r.saisons) E = { ...E, livres: E.livres.map((x) => (x.id === r.livre.id ? R.normaliserLivre({ ...x, saisons: r.saisons }) : x)) };
+      enregistrerSession(livre(r.livre.id), r.date, r.quantite, s0);
       return undefined;
     });
     const d = modale();
     const sansS0 = () => (s0 ? { ...E, sessions: E.sessions.filter((x) => x.id !== s0.id) } : E);
+    // Saisie « saison et épisode » dans le champ unique d'une série : S2E8, s02e08, S2 E8, 2x08.
+    const lireSE = (l, mode, brut) => {
+      if (mode !== 'position' || l.media !== 'serie') return null;
+      const m = String(brut || '').trim().match(/^s?\s*(\d{1,3})\s*[ex×]\s*(\d{1,4})$/i);
+      return m && /[sex×]/i.test(brut) ? { sa: Number(m[1]), ep: Number(m[2]) } : null;
+    };
     const parSaison = (l, mode) => mode === 'position' && R.unite(l) === 'episodes' && l.saisons?.length;
     function calculSession() {
       const l = livre(s0?.livre || d.querySelector('[name=livre]').value);
@@ -1196,12 +1205,26 @@
       if (date > R.ajout(auj(), 1)) return 'La date est dans le futur.';
       const u = R.unite(l);
       const mode = s0 ? 'quantite' : d.querySelector('[name=mode]:checked').value;
-      let val;
+      let val, saisonsSaisies = null;
       if (parSaison(l, mode)) {
         const sa = entier(d.querySelector('[name=saison]').value), ep = entier(d.querySelector('[name=episode]').value);
         if (!sa || !ep) return 'Indique la saison et l\'épisode.';
         val = R.rangEpisode(l.saisons, sa, ep);
         if (val === null) return `La saison ${N(sa)} n'a pas d'épisode ${N(ep)} (${l.saisons.map((x) => `S${x.n} : ${x.episodes}`).join(', ')}). Corrige les saisons dans la fiche si besoin.`;
+      } else if (lireSE(l, mode, d.querySelector('[name=valeur]').value)) {
+        const { sa, ep } = lireSE(l, mode, d.querySelector('[name=valeur]').value);
+        if (!sa || !ep) return 'Indique la saison et l\'épisode, par exemple S2E8.';
+        if (l.saisons?.length) {
+          val = R.rangEpisode(l.saisons, sa, ep);
+          if (val === null) return `La saison ${N(sa)} n'a pas d'épisode ${N(ep)} (${l.saisons.map((x) => `S${x.n} : ${x.episodes}`).join(', ')}). Corrige les saisons dans la fiche si besoin.`;
+        } else if (sa === 1) val = ep;
+        else {
+          const rep = lireSaisons(d.querySelector('[name=repartition]').value);
+          if (!rep || !rep.length) return `Pour situer S${sa}E${ep}, indique le nombre d'épisodes de chaque saison (par exemple 10, 10, 10). Il sera gardé dans la fiche de la série.`;
+          val = R.rangEpisode(rep, sa, ep);
+          if (val === null) return `Avec ${rep.map((x) => `S${x.n} : ${x.episodes}`).join(', ')}, la saison ${N(sa)} n'a pas d'épisode ${N(ep)}.`;
+          saisonsSaisies = rep;
+        }
       } else {
         const brut = d.querySelector('[name=valeur]').value;
         val = u === 'minutes' ? lireDuree(brut) : entier(brut);
@@ -1212,7 +1235,7 @@
       const quantite = mode === 'position' ? val - fait : val;
       if (quantite <= 0) return `Tu en étais déjà à ${positionTexte(l, fait)} : indique une position plus loin, ou choisis « ${libelles(l).quantite.toLowerCase()} ».`;
       if (l.total && fait + quantite > l.total * 1.5) return `C'est bien plus que la longueur de l'œuvre (${qte(l.total, R.unite(l))}) : vérifie la saisie ou corrige la longueur dans sa fiche.`;
-      return { livre: l, date, quantite, fait };
+      return { livre: l, date, quantite, fait, saisons: saisonsSaisies };
     }
     const maj = () => {
       const l = livre(s0?.livre || d.querySelector('[name=livre]').value);
@@ -1223,7 +1246,10 @@
       d.querySelector('.champ-se').hidden = !se;
       d.querySelector('.champ-valeur').hidden = !!se;
       d.querySelector('.lib-valeur').textContent = mode === 'position' ? lib.valPos : lib.valQ;
-      d.querySelector('[name=valeur]').inputMode = u === 'minutes' ? 'text' : 'numeric';
+      const se2 = !se && lireSE(l, mode, d.querySelector('[name=valeur]').value);
+      d.querySelector('.champ-repartition').hidden = !(se2 && se2.sa > 1 && !l.saisons?.length);
+      if (se2 && l.total) d.querySelector('.lib-repartition').textContent = `Épisodes par saison (${qte(l.total, 'episodes')} au total)`;
+      d.querySelector('[name=valeur]').inputMode = u === 'minutes' || (l.media === 'serie' && mode === 'position') ? 'text' : 'numeric';
       const ap = d.querySelector('.apercu-session');
       const r = calculSession();
       const p = R.progression(sansS0(), l);
@@ -1238,7 +1264,7 @@
       const pos = R.positionEpisode(l.saisons, R.progression(sansS0(), l).fait + 1);
       if (pos) { d.querySelector('[name=saison]').value = pos.saison; d.querySelector('[name=episode]').value = pos.episode; }
     };
-    d.querySelectorAll('[name=livre],[name=mode],[name=valeur],[name=date],[name=saison],[name=episode]').forEach((x) => x.addEventListener('input', maj));
+    d.querySelectorAll('[name=livre],[name=mode],[name=valeur],[name=date],[name=saison],[name=episode],[name=repartition]').forEach((x) => x.addEventListener('input', maj));
     d.querySelectorAll('[name=livre],[name=mode]').forEach((x) => x.addEventListener('change', maj));
     d.querySelector('[name=livre]').addEventListener('change', proposerEpisode);
     proposerEpisode();
