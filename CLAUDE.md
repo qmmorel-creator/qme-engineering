@@ -277,6 +277,11 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   **Bauhaus adoucie, variante D « Papier »** (arrondis `var(--r-doux)`, onglets soulignés à marqueurs géométriques,
   couleurs adoucies, icônes au trait fin, logo QME rouge conservé), jamais en « Pastel » puis converti. Référence :
   `templates/habitudes/` (PR #326) et `docs/production/bauhaus-adouci.md` (bloc `docs/production/bauhaus-adouci.css`).
+- **Compte administrateur de Quentin** (décision du 30/11/2026) : tout nouveau template est ajouté **automatiquement**
+  à son compte admin dès sa mise en ligne, même avant la vente : `node outils/connexion/generer.mjs` l'inscrit dans la
+  liste de « Mon espace » (`connexion/index.html`, `assets/espace-donnees.js`) et le code administrateur `ADM-…` s'y
+  étend tout seul (`etendreAdmin`, `assets/espace.js`). Contrôle obligatoire avant de rendre la main : le template figure
+  dans `PRODUITS` de `connexion/index.html` sur main.
 - Référence d'architecture : `templates/revision/` (planning de révision).
 
 ## Affiliation

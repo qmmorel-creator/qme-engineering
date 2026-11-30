@@ -133,6 +133,9 @@ complète dans `reference.md` § « Mise à jour du site » ; aucune PR de templ
    `outils/templates/connexion.test.mjs`). L'application charge `/assets/mes-templates.js` (balise
    `<script src="/assets/mes-templates.js?v=…" defer></script>` avant `</body>`) : son logo d'en-tête
    (`.barre .marque`) ouvre le panneau « Mes templates » (autres templates de l'appareil, badges Acheté / Essai).
+   **Compte admin de Quentin (règle du 30/11/2026)** : cette régénération ajoute le template à son compte
+   administrateur (code `ADM-…`, `etendreAdmin`) dès la mise en ligne, même avant la vente ; vérifier sa présence dans
+   `PRODUITS` de `connexion/index.html` après fusion.
 3. Gumroad (outils `mcp__Gumroad__*`) : **confirmer nom et prix avec Quentin** (prix minimum 12 €, règle de
    Quentin du 13/11/2026 : aucun template vendu moins cher, hors gratuit), puis
    `create_draft_product`, `update_product` (permalien, catégorie, résumé, tags, détails, texte du reçu,
