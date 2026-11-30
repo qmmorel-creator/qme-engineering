@@ -5,6 +5,7 @@
 // Un colis : { id, sens: 'recu' | 'envoye', contenu, tiers (expéditeur d'un colis reçu, destinataire d'un colis
 // envoyé), plateforme, montant, typeMontant: 'paye' | 'rembourser', relais (booléen), reseau, relaisNom,
 // adresse: { libelle, lat, lon, ville, cp }, numero, transporteur, statut, limite (date limite de retrait),
+// livraison (date de livraison estimée, facultative, ajoutée le 30/11/2026 : absente des anciennes données),
 // historique: [{ statut, le }], note, creeLe }.
 // Le dernier statut de la liste du sens clôt le colis (« Terminé », « Livré » par défaut).
 (function (racine) {
@@ -73,6 +74,39 @@
     if (j === 0) return 'dernier jour aujourd\'hui';
     if (j === 1) return 'plus que demain';
     return `encore ${j} jours`;
+  }
+
+  // ---------- Livraison estimée ----------
+  // En retard : date estimée passée (avant aujourd'hui) et colis pas encore au statut final. Exception : un colis
+  // reçu en relais déjà à l'avant-dernière étape (« Prêt au retrait ») est livré au relais ; il relève de l'alerte de
+  // date limite de retrait, pas d'un retard de livraison.
+  function retardLivraison(etat, c, auj) {
+    if (!estDate(c.livraison) || estTermine(etat, c)) return null;
+    if (c.sens === 'recu' && c.relais && rangStatut(etat, c) >= statutsDe(etat, c.sens).length - 2) return null;
+    const j = ecart(c.livraison, auj);
+    return j > 0 ? j : null;
+  }
+
+  // ---------- Calendrier ----------
+  const premierDuMois = (s) => `${String(s).slice(0, 7)}-01`;
+  const moisSuivant = (s, n) => { const d = versDate(premierDuMois(s)); d.setMonth(d.getMonth() + n); return iso(d); };
+  // Semaines complètes (lundi → dimanche) qui couvrent le mois : 4 à 6 lignes de 7 dates.
+  function grilleMois(premier) {
+    const d = versDate(premierDuMois(premier));
+    const decalage = (d.getDay() + 6) % 7;
+    const debut = ajout(iso(d), -decalage);
+    const nbJours = ecart(iso(d), moisSuivant(premier, 1));
+    const total = Math.ceil((decalage + nbJours) / 7) * 7;
+    const semaines = [];
+    for (let i = 0; i < total; i++) { if (i % 7 === 0) semaines.push([]); semaines.at(-1).push(ajout(debut, i)); }
+    return semaines;
+  }
+  // Colis visibles regroupés par date de livraison estimée ({ 'AAAA-MM-JJ': [colis…] }), triés par contenu.
+  function colisParJour(liste) {
+    const jours = {};
+    for (const c of liste) { if (!estDate(c.livraison)) continue; (jours[c.livraison] ||= []).push(c); }
+    for (const k of Object.keys(jours)) jours[k].sort((a, b) => a.contenu.localeCompare(b.contenu, 'fr'));
+    return jours;
   }
 
   // ---------- Suivi ----------
@@ -176,6 +210,7 @@
       transporteur: texte(c?.transporteur, 40),
       statut: statuts.some((s) => s.id === c?.statut) ? c.statut : statuts[0]?.id,
       limite: estDate(c?.limite) ? c.limite : '',
+      livraison: estDate(c?.livraison) ? c.livraison : '',
       historique: (Array.isArray(c?.historique) ? c.historique : []).filter((h) => estInstant(h?.le) && statuts.some((s) => s.id === h.statut)).map((h) => ({ statut: h.statut, le: h.le })),
       note: texte(c?.note, 400),
       creeLe: estDate(c?.creeLe) ? c.creeLe : auj,
@@ -216,9 +251,9 @@
 
   function versCsv(etat) {
     const champ = (v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const tete = ['Sens', 'Contenu', 'Expéditeur ou destinataire', 'Plateforme', 'Montant', 'Type de montant', 'Statut', 'Point relais', 'Réseau', 'Relais', 'Adresse', 'Transporteur', 'Numéro de suivi', 'Date limite de retrait', 'Créé le', 'Délai (jours)'];
+    const tete = ['Sens', 'Contenu', 'Expéditeur ou destinataire', 'Plateforme', 'Montant', 'Type de montant', 'Statut', 'Point relais', 'Réseau', 'Relais', 'Adresse', 'Transporteur', 'Numéro de suivi', 'Date limite de retrait', 'Livraison estimée', 'Créé le', 'Délai (jours)'];
     const lignes = etat.colis.map((c) => [c.sens === 'recu' ? 'Reçu' : 'Envoyé', c.contenu, c.tiers, c.plateforme, c.montant === null ? '' : String(c.montant).replace('.', ','), c.montant === null ? '' : c.typeMontant === 'paye' ? 'Payé' : 'À rembourser',
-      statutDe(etat, c)?.nom, c.relais ? 'oui' : 'non', c.reseau, c.relaisNom, c.adresse.libelle, etat.transporteurs.find((t) => t.id === c.transporteur)?.nom || '', c.numero, c.limite, c.creeLe, delai(etat, c) ?? '']);
+      statutDe(etat, c)?.nom, c.relais ? 'oui' : 'non', c.reseau, c.relaisNom, c.adresse.libelle, etat.transporteurs.find((t) => t.id === c.transporteur)?.nom || '', c.numero, c.limite, c.livraison, c.creeLe, delai(etat, c) ?? '']);
     return [tete, ...lignes].map((l) => l.map(champ).join(';')).join('\n');
   }
 
@@ -227,6 +262,7 @@
     ajouterNom, deplacer, couleurDuRang,
     statutsDe, statutDe, rangStatut, statutFinal, estTermine, enAttenteDeRetrait, changerStatut,
     joursRestants, alerteRetrait, compteRebours, lienSuivi,
+    retardLivraison, premierDuMois, moisSuivant, grilleMois, colisParJour,
     delai, statsDelais, nomRelais, totaux,
     aUnPoint, cleLieu, colisVisibles, grouperParLieu, formeGroupe, colisPrioritaire,
     normaliserColis, normaliserEtat, trier, versCsv,
