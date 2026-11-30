@@ -1,7 +1,8 @@
 # Registre des sessions QME · GOD, masters, sous-sessions
 
 Tenu par la session GOD. Créé le 27/11/2026 (audit des 200 sessions les plus récentes et des tâches planifiées).
-Mis à jour le 28/11/2026 (audit complet : 3 pages de sessions, toutes les tâches planifiées). Heures en heure de Paris.
+Mis à jour le 28/11/2026 (audit complet : 3 pages de sessions, toutes les tâches planifiées) et le 30/11/2026 (routines
+dédiées, ménage des tâches planifiées, règle de silence). Heures en heure de Paris.
 Organigramme visuel : artefact « Organigramme des sessions QME »
 (https://claude.ai/artifact/FFwcXuLnGaVSkuqJABenrW, privé).
 
@@ -21,28 +22,31 @@ Organigramme visuel : artefact « Organigramme des sessions QME »
    une orpheline à rattacher.
 5. Une tâche planifiée qui n'a plus d'objet est **désactivée** ; elle n'est supprimée que si sa session n'existe plus
    (supprimer une tâche supprime les sessions qu'elle a lancées).
+6. **Silence par défaut** (règle absolue du 29/11/2026, CLAUDE.md) : aucune session ne sollicite Quentin hors des
+   quatre cas (validation, action de sa part, blocage, fait urgent) ; transmise aux 9 masters et au sous-master
+   Licences le 29/11.
 
 ## Niveau 0 · GOD
 
 | Session | Identifiant | Tâches planifiées |
 |---|---|---|
-| GOD · pilote des masters | `session_0183EW54bFyxAQcskkhnKJvb` | Bilan hebdomadaire QME, lundi 8:37 (`docs/pilotage/bilan-hebdo.md`) ; DMARC étape 3, rappel unique 07/12/2026 10:00 (repris le 28/11 de la session archivée) |
+| GOD · pilote des masters | `session_0183EW54bFyxAQcskkhnKJvb` | aucune en propre depuis le 29/11 (Bilan hebdo et DMARC 07/12 dans `[Routine]`, voir plus bas) |
 
 ## Niveau 1 · Masters
 
 | Pôle | Master | Identifiant | Tâches planifiées |
 |---|---|---|---|
-| Prospection | [MASTER] Prospection | `session_0183EW52kigizhxwrCTwperr` | Agent prospection QME, tous les jours 18:41 |
-| Vente | [MASTER] Tunnel de vente | `session_0183EW52aSoTaYaYHgqbh564` | Master Tunnel de vente, tous les jours 19:17 |
-| Prospection | [MASTER] Concept métier (ex-[R] Campagnes par concept) | `session_0183EW54tGg2Bhkayay2aBFc` | lun–ven 13:47 : lundi nouveau métier, mardi–vendredi suivi |
-| Prospection | [MASTER] Audit campagnes ciblées | `session_0183EW52Pidz4waNkPnGH4aa` | aucune (pilote les campagnes ciblées) |
-| Affiliation | [MASTER] Suivi influenceurs | `session_0183EW53pHmtjN8ttBAEgiRL` | Envoi lun–ven en 6 passages de 5 (9:07, 10:07, 12:07, 13:07, 15:07, 16:07) ; surveillance lun–ven 18:13 ; pause des fêtes 18/12 16:30, reprise 05/01/2027 8:30 (rappels uniques) |
-| Contenu | [MASTER] Création contenu automatisé | `session_0183EW52wgFVmzKT8htV2NJ4` | Agent contenu, tous les jours 10:07 ; relances des actions de Quentin 8:43 |
-| Contenu | [MASTER STORY] Mini-stories | `session_0183EW55iLAYXDKQ2SE6AK5p` | Mini-story QME du jour 8:40 (nouvelle session à chaque passage) |
-| Production | [MASTER] Production (réalisation sur mesure, adaptations, licences) | `session_0183EW5525j63azBGK8khUzi` | aucune en propre (voir ses sous-sessions) |
-| Produits | [MASTER] MAJ Gumroad | `session_0183EW569cgV6TXMdunVEq3r` | Agent Gumroad, tous les jours 8:55 |
+| Prospection | [MASTER] Prospection | `session_0183EW52kigizhxwrCTwperr` | voir « Routines dédiées » |
+| Vente | [MASTER] Tunnel de vente | `session_0183EW52aSoTaYaYHgqbh564` | voir « Routines dédiées » |
+| Prospection | [MASTER] Concept métier (ex-[R] Campagnes par concept) | `session_0183EW54tGg2Bhkayay2aBFc` | voir « Routines dédiées » |
+| Prospection | [MASTER] Audit campagnes ciblées | `session_0183EW52Pidz4waNkPnGH4aa` | voir « Routines dédiées » |
+| Affiliation | [MASTER] Suivi influenceurs | `session_0183EW53pHmtjN8ttBAEgiRL` | voir « Routines dédiées » |
+| Contenu | [MASTER] Création contenu automatisé | `session_0183EW52wgFVmzKT8htV2NJ4` | voir « Routines dédiées » |
+| Contenu | [MASTER STORY] Mini-stories | `session_0183EW55iLAYXDKQ2SE6AK5p` | voir « Routines dédiées » |
+| Production | [MASTER] Production (réalisation sur mesure, adaptations, licences) | `session_0183EW5525j63azBGK8khUzi` | voir « Routines dédiées » |
+| Produits | [MASTER] MAJ Gumroad | `session_0183EW569cgV6TXMdunVEq3r` | voir « Routines dédiées » |
 
-Tâche sans session de rattachement (nouvelle session à chaque passage, rend compte au GOD) : Compteur QME · copie
+Tâche sans session de rattachement (nouvelle session à chaque passage, Sonnet, silencieuse) : Compteur QME · copie
 Gumroad vers Sheet, 6:47.
 
 ## Niveau 2 · Sous-sessions
@@ -81,7 +85,8 @@ Engineering `session_0183EW51PHZgvLPGeSbu7YNC`.
 | [Production] Licences (sous-master : clés, codes, accès, révocations) | `session_0183EW533FcUsTe1HcA8zwfT` | — |
 | [Prod] Suivi culturel (extension de Suivi de lecture) | `session_0183EW52qThSki82JaFa3Mmc` | — |
 | [Prod] Signature Bandeau | `session_0183EW53WSEgu9YFVBVXjCta` | — |
-| Thème Bauhaus adouci (5 templates par jour) | `session_0183EW54f9eKdiEFyNH6fGoa` | tous les jours 11:17 (créée le 28/11 par Production ; mission en attente de confirmation de Quentin) |
+| Thème Bauhaus adouci (5 templates par jour) | `session_0183EW54f9eKdiEFyNH6fGoa` | tâche déplacée le 29/11 dans `[Routine] Bauhaus` (voir Routines dédiées) |
+| [Prod] Template Suivi des colis (PQT, terminé : PR #398 fusionnée le 30/11) | `session_0183EW54cWsw2xQJNKmUTRHX` | — |
 | Réorganisation du site (terminée) | `session_0183EW552H8cooCuVYZeoDcW` | — |
 | [T] Séquence mail (terminée) | `session_0183EW55zVFgUqWYeysD2BAt` | — |
 | [Jeudi] Google Workspace et OVH DNS (bloquée, action de Quentin) | `session_0183EW52fA5UmNMi2ktu5t4w` | — |
@@ -128,12 +133,13 @@ Quentin) `session_0183EW51foEvDdu3DjCYUAin`.
 
 | Tâche | Session | Quand |
 |---|---|---|
-| Compteur QME · copie Gumroad vers Sheet | nouvelle session à chaque passage (rend compte au GOD) | tous les jours 6:47 |
-| Mini-story QME du jour | nouvelle session à chaque passage (master Mini-stories) | tous les jours 8:40 |
+| Compteur QME · copie Gumroad vers Sheet | nouvelle session à chaque passage (silencieuse) | tous les jours 6:47 |
+| Mini-story QME du jour | nouvelle session à chaque passage (master Mini-stories) | lun, mer, ven 8:40 |
+| Dernière relance prospection (395 mails) | [MASTER] Prospection | rappel unique 02/12 8:31 |
+| Affiliation : pause des fêtes / reprise | [MASTER] Suivi influenceurs | rappels uniques 18/12 16:30 et 05/01/2027 8:30 |
 
-Désactivées (non supprimées, leur session existe encore) : ancien rappel DMARC (session archivée, repris par le GOD),
-ancien bilan hebdomadaire, envoi Angélique du 25/11, dernière relance vagues 25 à 33, diaporamas J+14, file Gumroad
-du 16/11, suivi promotion TikTok IG-27, reprises d'agents du 14/11.
+Plus aucune tâche désactivée : les 36 tâches désactivées ou obsolètes ont été supprimées le 29/11/2026 (accord explicite
+de Quentin), après vérification que leurs masters subsistent.
 
 ### Sessions rattachées directement au GOD
 
@@ -148,8 +154,8 @@ Sessions (étiquette `hors-qme`) : Artefacts personnels Nexora `session_0183EW53
 `session_0183EW54egMzb7bPygaAnDK7`, Messages d'erreur au déploiement (pharma) `session_0183EW55Vs4ni8NYo8ALf6Sx`,
 Prototype Thalcego parc éolien `session_0183EW55FFEuQUUfCb5qH4E8`.
 
-Tâches : Tri Gmail (toutes les 2 h de 10 h à 18 h), Contrôle post-synchro bancaire, Import Bankin → Budget, Synchro dépenses Polo, Synchro Whoop vers
-NutriQuest, Index du Drive : tâches personnelles de Quentin, hors du périmètre du GOD QME. Elles partagent le quota
+Tâches (état du 30/11/2026, toutes en Sonnet) : Rangement Drive · 00 - À classer (samedi 21:13), Import Bankin → Budget
+(8:56), Synchro dépenses Polo (lundi 8:38), Synchro Whoop vers NutriQuest (21:52), Index du Drive (dimanche 1:37) : tâches personnelles de Quentin, hors du périmètre du GOD QME. Elles partagent le quota
 d'usage du compte.
 
 ## Journal du registre
@@ -187,13 +193,17 @@ Les routines ne réveillent plus les masters : chacune a sa session `[Routine] �
 | Gumroad | `session_0183EW51hf7bBujqsBhYVpju` | `trig_01CZcLHd9Bu1wb7iXKfRxemi` | lun, jeu 8:55 | Sonnet |
 | Agent contenu (réserve J+9) | `session_0183EW53kNsyWy2FCUuFuszi` | `trig_01X2wLUYiVHVjmP3GWxDRNjo` | lun, mer, ven 10:07 | Opus |
 | Bilan hebdo + DMARC 07/12 | `session_0183EW55S6bhRbA1EVEH953S` | `trig_01SXSUFRSdJMSMQUZdrR6skQ`, `trig_012Z6tT4pas9gjXLyQJSVeeW` | lun 8:37 | Opus |
-| Bauhaus adouci (reprise le 04/12) | `session_0183EW55tGTNUetQUASFadWX` | `trig_01J3S8K6E48usP2vktRzteNu` | tous les jours 11:17 | Sonnet |
+| Bauhaus adouci | `session_0183EW55tGTNUetQUASFadWX` | `trig_01J3S8K6E48usP2vktRzteNu` | du 04 au 31/12 11:17 (à prolonger ou supprimer en janvier) | Sonnet |
 | Mini-story (session neuve) | — | `trig_012wLpA4j8LMYHB74ZS9qyTb` | lun, mer, ven 8:40 | Opus |
 
-Tâches personnelles allégées : tri Gmail 12:21 et 18:21, rangement Drive 13:13 et 21:13, contrôle bancaire 18:14,
-toutes en Sonnet, comme Bankin, Whoop, Polo, Index Drive et le compteur Gumroad.
-Désactivée par erreur de création (sans connecteur) : `trig_01A2KtxZvyqLt1xn3TPFyxHD`.
+Tâches personnelles : voir « Hors QME ». Thalvego · synchronisation supprimée le 29/11 (inutile selon Quentin).
 Les routines en « session neuve à chaque passage » ne sont pas possibles depuis une session : elles n'y reçoivent aucun
 connecteur ; elles doivent être créées depuis l'interface des routines de claude.ai.
 - 29/11/2026 : plan d'économie de tokens (62 % du forfait hebdomadaire consommé dimanche). Routines déplacées dans
   des sessions dédiées légères, cadences réduites, Sonnet pour le mécanique, comptes rendus par fichiers d'état.
+- 29/11/2026 (soir) : 36 tâches désactivées ou obsolètes supprimées ; Thalvego supprimée ; Rangement Drive une fois par
+  semaine ; Bauhaus programmée du 04 au 31/12 ; règle « Silence par défaut » (PR #389) transmise aux masters.
+- 30/11/2026 : template Suivi des colis (PQT, 9 €) développé par `[Prod] Template Suivi des colis`, PR #398 fusionnée,
+  Pack Maison et famille à 69 € (−30 %) ; fiche Gumroad demandée à l'agent Gumroad ; mini-story « Les cadeaux en
+  relais » programmée le 30/11 20:15 (IG-241). Règles : charte Bauhaus adoucie « Papier » pour tout nouveau template et
+  ajout automatique de chaque nouveau template au compte administrateur de Quentin (CLAUDE.md).
