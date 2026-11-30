@@ -426,7 +426,7 @@
   }
 
   // ---------- Vue Organigramme ----------
-  const DISPOSITIONS = [['verticale', 'Verticale'], ['horizontale', 'Horizontale'], ['compacte', 'Compacte'], ['liste', 'Liste']];
+  const DISPOSITIONS = [['verticale', 'Verticale'], ['horizontale', 'Horizontale'], ['compacte', 'Compacte'], ['eventail', 'Éventail'], ['liste', 'Liste']];
   function vueOrganigramme() {
     if (!E.personnes.length) return `<div class="vue-tete"><div><h1>${esc(E.nom || 'Organigramme')}</h1></div></div>
       <div class="vide-etat">${FORME_VIDE}<div><h3>L'organigramme est vide.</h3><p>Ajoute une première personne (la tête de la structure), ou colle d'un coup une liste « nom;poste;responsable ».</p>
@@ -461,14 +461,29 @@
     if (vue === 'personnes') { z.innerHTML = tablePersonnes(); return; }
     const filtre = R.filtrer(E, ui.filtre);
     if (filtre && !filtre.trouves.size) { z.innerHTML = '<p class="aucun">Aucune personne ne correspond. <button class="btn lien petit" data-action="filtres-effacer">Effacer la recherche</button></p>'; return; }
-    if (ui.disposition === 'liste') { z.innerHTML = listeArbre(filtre); return; }
-    z.innerHTML = '<div class="toile" id="toile"><div class="plan" id="plan"></div></div>';
-    dessinerArbre(filtre);
+    const iso = R.isoles(E);
+    const isoIds = new Set(iso.map((p) => p.id));
+    const visibles = new Set(E.personnes.filter((p) => !isoIds.has(p.id) && (!filtre || filtre.visibles.has(p.id))).map((p) => p.id));
+    const zone = zoneIsoles(iso.filter((p) => !filtre || filtre.trouves.has(p.id)));
+    if (ui.disposition === 'liste') { z.innerHTML = listeArbre(filtre, visibles) + zone; return; }
+    z.innerHTML = `<div class="espace-arbre ${zone ? 'avec-zone' : ''}"><div class="toile" id="toile"><div class="plan" id="plan"></div></div>${zone}</div>`;
+    dessinerArbre(filtre, visibles);
+  }
+
+  // Personnes sans responsable (ni équipe) : rangées à part, jamais seules dans l'arbre. Glisser une carte sur
+  // l'organigramme la rattache ; l'alerte correspondante est dans l'onglet Alertes.
+  function zoneIsoles(liste) {
+    if (!liste.length) return '';
+    return `<aside class="sans-rattachement" aria-labelledby="titre-isoles">
+      <h2 id="titre-isoles">Sans rattachement <span>${liste.length}</span></h2>
+      <p>Aucun responsable hiérarchique${ecriture() ? (estTel() ? ' : ouvre sa fiche pour choisir son responsable' : ' : glisse la carte sur une personne de l\'organigramme, ou ouvre sa fiche') : ''}. Signalé dans les <button class="btn lien petit" data-action="vue" data-vue="alertes">alertes</button>.</p>
+      <ul>${liste.map((p) => { const t = R.texteCarte(E, p); return `<li><div class="carte-isolee ${p.vacant ? 'vacant' : ''}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} title="${esc([t.nom, t.poste, t.unite].filter(Boolean).join(' · '))}" style="--c:${couleurPersonne(p).hex}">${avatar(p, 'petit')}<span><b>${esc(t.nom)}</b><small>${esc([t.poste, t.unite].filter(Boolean).join(' · '))}</small></span></div></li>`; }).join('')}</ul>
+    </aside>`;
   }
 
   let layoutCourant = null;
-  function dessinerArbre(filtre) {
-    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles: filtre?.visibles || null });
+  function dessinerArbre(filtre, visibles) {
+    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles });
     layoutCourant = lay;
     const plan = $('#plan');
     plan.style.width = `${lay.largeur}px`; plan.style.height = `${lay.hauteur}px`;
@@ -484,9 +499,11 @@
         const etat = filtre ? (filtre.trouves.has(p.id) ? 'trouve' : 'chemin') : '';
         const plie = ui.plies.has(p.id) && sousIds.has(p.id);
         const chef = p.manager && P(p.manager);
+        const t = R.texteCarte(E, p);
+        const complet = [t.nom, t.poste, t.unite].filter(Boolean).join(' · ');
         const label = `${titrePersonne(p)}, ${sousTitrePersonne(p) || ''}${u ? `, ${u.nom}` : ''}${chef ? `. Rend compte à ${titrePersonne(chef)}` : ''}${plie ? `. ${caches(p.id)} personnes masquées` : ''}`;
-        return `<div class="noeud ${p.vacant ? 'vacant' : ''} ${etat}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} aria-label="${esc(label)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--p:${c.teinte}">
-          ${avatar(p)}<span class="noeud-texte"><b>${esc(titrePersonne(p))}</b><span>${esc(sousTitrePersonne(p))}</span>${u ? `<small>${esc(u.nom)}${p.unites.length > 1 ? ` +${p.unites.length - 1}` : ''}</small>` : ''}</span>
+        return `<div class="noeud ${p.vacant ? 'vacant' : ''} ${etat}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} aria-label="${esc(label)}" title="${esc(complet)}" data-complet="${esc(complet)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--p:${c.teinte}">
+          ${avatar(p)}<span class="noeud-texte"><b>${esc(t.nom)}</b>${t.poste ? `<span>${esc(t.poste)}</span>` : ''}${t.unite ? `<small>${esc(t.unite)}</small>` : ''}</span>
           ${sousIds.has(p.id) ? `<button class="plier" data-action="deplier" data-id="${p.id}" aria-label="${plie ? 'Déplier' : 'Plier'} l'équipe de ${esc(titrePersonne(p))}" aria-expanded="${!plie}">${plie ? `+${caches(p.id)}` : '−'}</button>` : ''}
           ${ecriture() ? `<button class="ajout" data-action="ajouter-sous" data-id="${p.id}" aria-label="Ajouter une personne sous ${esc(titrePersonne(p))}" title="Ajouter dessous">${ICONES.plus}</button>` : ''}
         </div>`;
@@ -495,8 +512,8 @@
   }
 
   // Liste indentée (téléphone, lecteurs d'écran) : même arbre, mêmes plis et filtres.
-  function listeArbre(filtre) {
-    const visible = (p) => !filtre || filtre.visibles.has(p.id);
+  function listeArbre(filtre, ensemble) {
+    const visible = (p) => ensemble.has(p.id);
     const vus = new Set();
     const enfantsVisibles = (id) => E.personnes.filter((c) => c.manager === id && visible(c) && !vus.has(c.id));
     const ligne = (p, niv) => {
@@ -532,15 +549,16 @@
     const v = $('.zoom-val');
     if (v) v.textContent = `${Math.round(z * 100)} %`;
   }
+  const SEUIL_LISIBLE = 0.65;
   function ajuster() {
     const t = $('#toile');
     if (!t || !layoutCourant) return;
     const cw = t.clientWidth, ch = t.clientHeight;
-    // Tout l'arbre s'il tient lisiblement (55 % au moins) ; sinon on cadre la tête, le reste se parcourt en glissant.
-    const z = Math.max(0.55, Math.min(1, (cw - 32) / layoutCourant.largeur, (ch - 32) / layoutCourant.hauteur));
+    // Tout l'arbre s'il tient lisiblement (65 % au moins) ; sinon on cadre la tête, le reste se parcourt en glissant.
+    const z = Math.max(SEUIL_LISIBLE, Math.min(1, (cw - 32) / layoutCourant.largeur, (ch - 32) / layoutCourant.hauteur));
     let tx = (cw - layoutCourant.largeur * z) / 2;
     if (tx < 16) {
-      const tete = layoutCourant.noeuds.find((n) => n.prof === 0);
+      const tete = layoutCourant.noeuds.find((n) => n.prof === 0) || layoutCourant.noeuds[0];
       tx = Math.min(16, Math.max(cw - 16 - layoutCourant.largeur * z, cw / 2 - (tete.x + tete.w / 2) * z));
     }
     ui.zoom = { z, tx, ty: 16, auto: true };
@@ -613,7 +631,7 @@
   // ---------- Glisser-déposer : rattacher une personne à une autre ----------
   let enGlisse = null;
   document.addEventListener('dragstart', (e) => {
-    const n = e.target.closest?.('.noeud[draggable], .ligne-org[draggable]');
+    const n = e.target.closest?.('.noeud[draggable], .ligne-org[draggable], .carte-isolee[draggable]');
     if (!n || !ecriture()) return;
     enGlisse = n.dataset.id;
     e.dataTransfer.effectAllowed = 'move';
@@ -644,6 +662,9 @@
   });
 
   // ---------- Clavier sur les cartes ----------
+  document.addEventListener('keydown', (e) => {
+    if (e.target.classList?.contains('carte-isolee') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ouvrirPersonne(e.target.dataset.id); }
+  });
   document.addEventListener('keydown', (e) => {
     const n = e.target.closest?.('.noeud');
     if (!n || e.target !== n) return;
@@ -985,7 +1006,9 @@
   // Pour une page (impression), la disposition qui donne le plus grand texte sur la feuille est retenue.
   function dispositionSortie(page = null) {
     const filtre = R.filtrer(E, ui.filtre);
-    const calcul = (mode) => R.disposition(E, { mode, plies: ui.plies, visibles: filtre?.visibles || null });
+    const iso = new Set(R.isoles(E).map((p) => p.id));
+    const visibles = new Set(E.personnes.filter((p) => !iso.has(p.id) && (!filtre || filtre.visibles.has(p.id))).map((p) => p.id));
+    const calcul = (mode) => R.disposition(E, { mode, plies: ui.plies, visibles });
     if (page) {
       const echelle = (l) => Math.min(page[0] / (l.largeur + 48), page[1] / (l.hauteur + 104));
       return ['compacte', 'verticale', 'horizontale'].map(calcul).sort((x, y) => echelle(y) - echelle(x))[0];
@@ -1002,7 +1025,8 @@
     const svg = R.svgOrganigramme(E, dispositionSortie(page), B, { titre: E.nom || 'Organigramme', sousTitre: sousTitreSortie(), fond: '#FFFFFF' });
     let zone = $('#impression');
     if (!zone) { zone = document.createElement('div'); zone.id = 'impression'; document.body.append(zone); }
-    zone.innerHTML = `${svg}<p class="legende-impression">Trait plein : responsable hiérarchique · pointillés : lien fonctionnel · cadre en tirets : poste à pourvoir.</p>`;
+    const iso = R.isoles(E);
+    zone.innerHTML = `${svg}<p class="legende-impression">Trait plein : responsable hiérarchique · pointillés : lien fonctionnel · cadre en tirets : poste à pourvoir.${iso.length ? ` Sans rattachement : ${esc(iso.map((p) => titrePersonne(p)).join(', '))}.` : ''}</p>`;
     zone.dataset.format = format;
     let style = $('#page-impression');
     if (!style) { style = document.createElement('style'); style.id = 'page-impression'; document.head.append(style); }
@@ -1041,10 +1065,11 @@
     const c = R.comptes(E);
     const res = [{ type: 'couverture' }];
     const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id).length]));
-    const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1).map((p) => p.id);
-    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts }) });
+    const iso = new Set(R.isoles(E).map((p) => p.id));
+    const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1 && !iso.has(p.id)).map((p) => p.id);
+    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts }) });
     for (const { unite: u } of R.unitesOrdonnees(E)) {
-      const ids = R.membres(E, u.id, true).map((p) => p.id);
+      const ids = R.membres(E, u.id, true).map((p) => p.id).filter((id) => !iso.has(id));
       if (!ids.length) continue;
       res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids }), couleur: teinte(u.couleur).hex });
     }
@@ -1135,8 +1160,8 @@
       ['rose', 'Des personnes et des postes', `Chaque carte est une personne, ou un poste <b>à pourvoir</b> (cadre en tirets) quand le nom manque. Elle a un responsable hiérarchique (trait plein) et, si besoin, des responsables fonctionnels (pointillés). Un intérim se note sur le poste à pourvoir.`],
       ['beurre', `Des ${esc(v.unites)} en couleur`, `Rattache chaque personne à un(e) ${esc(v.unite)} : son liseré prend la couleur de l'unité. Une même personne peut appartenir à plusieurs unités (un comité de direction, un bureau). L'onglet <b>${esc(majuscule(v.unites))}</b> raconte chacune en une phrase.`],
       ['ciel', 'Construire vite', `Le <b>+</b> d'une carte ajoute quelqu'un dessous ; glisser une carte sur une autre la rattache (sur ordinateur). <b>Coller une liste</b> crée tout d'un coup : une ligne «&nbsp;nom ; poste ; responsable&nbsp;» par personne. Toute modification s'annule depuis le message en bas de l'écran.`],
-      ['sable', 'Lire et montrer', `Quatre dispositions : verticale, horizontale, compacte et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
-      ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable, les ${esc(v.unites)} sans responsable et les postes à pourvoir. Corrige-les depuis la fiche qui s'ouvre.`],
+      ['sable', 'Lire et montrer', `Cinq dispositions : verticale, horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
+      ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Corrige-les depuis la fiche qui s'ouvre.`],
     ];
     const corps = `
       <p>L'organigramme se dessine seul à partir des fiches : ton rôle est de dire qui occupe quel poste et qui répond à qui. Rien n'est relié à un logiciel de paie ou d'annuaire.</p>

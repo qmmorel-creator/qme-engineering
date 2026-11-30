@@ -212,7 +212,57 @@
     const r = racines(e);
     if (r.length <= 1) return new Set(r.map((p) => p.id));
     const resp = new Set(e.unites.filter((u) => !u.parent && u.responsable).map((u) => u.responsable));
-    return new Set(r.filter((p) => resp.has(p.id)).map((p) => p.id));
+    const t = r.filter((p) => resp.has(p.id));
+    if (t.length) return new Set(t.map((p) => p.id));
+    const grande = r.reduce((m, p) => (descendants(e, p.id).length > descendants(e, m.id).length ? p : m), r[0]);
+    return new Set([grande.id]);
+  }
+
+  // Personnes « sans rattachement » : aucun responsable, personne sous elles, et pas tête de l'organigramme.
+  // Elles sont rangées à part, à côté de l'arbre, au lieu d'y flotter seules.
+  function isoles(e) {
+    const t = tetes(e);
+    const avecEquipe = new Set(e.personnes.map((p) => p.manager).filter(Boolean));
+    return e.personnes.filter((p) => !p.manager && !t.has(p.id) && !avecEquipe.has(p.id));
+  }
+
+  // ---------- Taille des cartes : rien n'est jamais tronqué ----------
+  // Largeurs moyennes d'un caractère (Outfit), un peu majorées : nom 15 px gras, poste 13 px, unité 12 px.
+  const CAR = { nom: 8.6, poste: 7.3, unite: 6.9 };
+  // Découpe un texte en lignes d'au plus `largeur` px (estimation), sans jamais couper un mot sauf s'il est trop long.
+  function lignes(t, largeur, parCar) {
+    const max = Math.max(4, Math.floor(largeur / parCar));
+    const res = [];
+    let cur = '';
+    for (let mot of String(t || '').split(/\s+/).filter(Boolean)) {
+      while (mot.length > max) { if (cur) { res.push(cur); cur = ''; } res.push(mot.slice(0, max)); mot = mot.slice(max); }
+      if (!cur) cur = mot; else if ((cur + ' ' + mot).length <= max) cur += ' ' + mot; else { res.push(cur); cur = mot; }
+    }
+    if (cur) res.push(cur);
+    return res;
+  }
+  const texteCarte = (e, p) => ({
+    nom: p.vacant ? (p.poste || 'Poste à pourvoir') : (p.nom || 'Sans nom'),
+    poste: p.vacant ? `À pourvoir${p.interimPar && personne(e, p.interimPar) ? ` · intérim : ${personne(e, p.interimPar).nom}` : ''}` : p.poste,
+    unite: (() => { const u = unite(e, p.unites[0]); return u ? `${u.nom}${p.unites.length > 1 ? ` +${p.unites.length - 1}` : ''}` : ''; })(),
+  });
+  const MARGE_TEXTE = 96; // liseré, avatar, espaces et boutons de la carte
+  // Largeur commune la plus petite (232 à 320 px) où chaque nom tient sur une ligne ; la hauteur suit le nombre de lignes.
+  function tailleCartes(e, liste = e.personnes) {
+    const textes = liste.map((p) => texteCarte(e, p));
+    const besoin = (w) => {
+      const l = w - MARGE_TEXTE;
+      let n = 1, po = 0, un = 0;
+      for (const t of textes) {
+        n = Math.max(n, lignes(t.nom, l, CAR.nom).length);
+        po = Math.max(po, lignes(t.poste, l, CAR.poste).length);
+        un = Math.max(un, lignes(t.unite, l, CAR.unite).length);
+      }
+      return { n, po, un };
+    };
+    let w = 232, b = besoin(w);
+    while (w < 320 && (b.n > 1 || b.po > 2 || b.un > 1)) { w += 8; b = besoin(w); }
+    return { w, h: Math.round(20 + b.n * 19 + b.po * 16.5 + b.un * 15), lignes: b };
   }
 
   // Alertes de cohérence : { type, gravite (1 info, 2 à voir, 3 à corriger), texte, personne?, unite? }.
@@ -224,9 +274,10 @@
     }
     const t = tetes(e);
     const enBoucle = new Set(boucles(e));
+    const seuls = new Set(isoles(e).map((p) => p.id));
     for (const p of racines(e)) {
       if (t.has(p.id) || enBoucle.has(p.id)) continue;
-      res.push({ type: 'sans-responsable', gravite: 2, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : aucun responsable hiérarchique.`, personne: p.id });
+      res.push({ type: 'sans-responsable', gravite: 2, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : aucun responsable hiérarchique${seuls.has(p.id) ? ' (rangé(e) dans « Sans rattachement »)' : ''}.`, personne: p.id });
     }
     for (const u of e.unites) {
       if (!u.responsable) res.push({ type: 'unite-sans-responsable', gravite: 2, texte: `${u.nom} : aucun responsable désigné.`, unite: u.id });
@@ -269,7 +320,6 @@
   // options : { mode, plies: Set, visibles: Set|null, ids: liste des personnes à placer (sous-ensemble), w, h }.
   function disposition(e, o = {}) {
     const mode = o.mode || 'verticale';
-    const W = o.w || 216, H = o.h || 78;
     const ecartFrere = mode === 'horizontale' ? 14 : 20, ecartNiveau = mode === 'horizontale' ? 56 : 52;
     const retrait = 26, ecartPile = 12;
     const permis = o.ids ? new Set(o.ids) : null;
@@ -282,6 +332,8 @@
       if (!fils.has(m)) fils.set(m, []);
       fils.get(m).push(p);
     }
+    const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(garde));
+    const W = taille.w, H = taille.h;
     const plies = o.plies || new Set();
     const vus = new Set();
     const enfantsDe = (id) => (plies.has(id) ? [] : (fils.get(id) || []).filter((c) => !vus.has(c.id)));
@@ -345,11 +397,113 @@
       }
     }
 
-    let curseur = 0, profMax = 0;
-    const premieres = [...(fils.get(null) || [])];
     // Personnes prises dans une boucle (aucune racine) : la première rencontrée sert de point d'entrée.
     const enBoucle = new Set(boucles(e));
     const restants = () => e.personnes.filter((p) => enBoucle.has(p.id) && garde(p) && !vus.has(p.id));
+
+    // Liens fonctionnels (pointillés) entre deux personnes placées.
+    function liensFonctionnels(pos) {
+      const fonctionnels = [];
+      for (const p of e.personnes) {
+        if (!pos.has(p.id)) continue;
+        for (const f of p.fonctionnels) {
+          if (!pos.has(f)) continue;
+          const a = pos.get(f), b = pos.get(p.id);
+          const ay = a.y + H / 2, by = b.y + H / 2;
+          let d;
+          // Côtés qui se font face ; cartes l'une au-dessus de l'autre : boucle par la droite.
+          if (b.x >= a.x + W) { const m = (a.x + W + b.x) / 2; d = `M${a.x + W} ${ay} C${m} ${ay} ${m} ${by} ${b.x} ${by}`; }
+          else if (b.x + W <= a.x) { const m = (b.x + W + a.x) / 2; d = `M${a.x} ${ay} C${m} ${ay} ${m} ${by} ${b.x + W} ${by}`; }
+          else { const x = Math.max(a.x, b.x) + W; d = `M${a.x + W} ${ay} C${x + 40} ${ay} ${x + 40} ${by} ${b.x + W} ${by}`; }
+          fonctionnels.push({ de: f, a: p.id, d });
+        }
+      }
+      return fonctionnels;
+    }
+
+    // Éventail : la racine en haut, les branches s'ouvrent vers le bas en courbes, sur un demi-cercle ; chaque niveau
+    // sur un arc plus large. Une équipe sans sous-équipe s'empile le long de sa branche (comme en disposition compacte).
+    // L'angle d'une branche est proportionnel à son nombre de « rayons » ; les arcs s'élargissent tant que deux cartes
+    // se touchent.
+    if (mode === 'eventail') {
+      const enfantsArbre = new Map(), prof = new Map(), ordre = [];
+      const visiter = (p, d) => {
+        vus.add(p.id); prof.set(p.id, d); ordre.push(p.id);
+        const cs = enfantsDe(p.id);
+        cs.forEach((c) => vus.add(c.id));
+        enfantsArbre.set(p.id, cs.map((c) => c.id));
+        cs.forEach((c) => { vus.delete(c.id); visiter(c, d + 1); });
+      };
+      const tetesArbre = [];
+      for (const r of fils.get(null) || []) if (!vus.has(r.id)) { tetesArbre.push(r.id); visiter(r, 0); }
+      for (let r = restants()[0]; r; r = restants()[0]) { tetesArbre.push(r.id); visiter(r, 0); }
+      const virtuel = tetesArbre.length > 1; // plusieurs têtes : un centre invisible les réunit
+      const enPile = (id) => { const cs = enfantsArbre.get(id); return cs.length > 0 && cs.every((c) => !enfantsArbre.get(c).length); };
+      const poids = new Map();
+      const peser = (id) => { const v = enPile(id) || !enfantsArbre.get(id).length ? 1 : enfantsArbre.get(id).reduce((t, c) => t + peser(c), 0); poids.set(id, v); return v; };
+      tetesArbre.forEach(peser);
+      const OUVERTURE = Math.PI;
+      const angle = new Map(), niveau = new Map(), pile = new Map(); // pile : rang dans la pile du responsable
+      const repartir = (ids, a0, a1, d) => {
+        const total = ids.reduce((t, id) => t + poids.get(id), 0);
+        let a = a0;
+        for (const id of ids) {
+          const l = ((a1 - a0) * poids.get(id)) / total;
+          angle.set(id, a + l / 2); niveau.set(id, d);
+          if (enPile(id)) enfantsArbre.get(id).forEach((c, k) => { angle.set(c, a + l / 2); pile.set(c, { de: id, rang: k + 1 }); });
+          else repartir(enfantsArbre.get(id), a, a + l, d + 1);
+          a += l;
+        }
+      };
+      if (virtuel) repartir(tetesArbre, -OUVERTURE / 2, OUVERTURE / 2, 1);
+      else {
+        const t = tetesArbre[0];
+        angle.set(t, 0); niveau.set(t, 0);
+        if (enPile(t)) enfantsArbre.get(t).forEach((c, k) => { angle.set(c, 0); pile.set(c, { de: t, rang: k + 1 }); });
+        else repartir(enfantsArbre.get(t), -OUVERTURE / 2, OUVERTURE / 2, 1);
+      }
+      const radial = (t) => (W * Math.abs(Math.sin(t)) + H * Math.abs(Math.cos(t))) / 2;
+      const pas = (t) => 2 * radial(t) + 12;
+      const maxNiv = Math.max(0, ...niveau.values());
+      const base = [0];
+      for (let d = 1; d <= maxNiv; d++) {
+        const ext = (dd) => ordre.filter((id) => niveau.get(id) === dd).reduce((m, id) => Math.max(m, radial(angle.get(id))), dd === 0 && virtuel ? 0 : H / 2);
+        base[d] = base[d - 1] + ext(d - 1) + ext(d) + 44;
+      }
+      const point = (r, t) => [r * Math.sin(t), r * Math.cos(t)];
+      let echelle = 1, centres;
+      const rayon = (id) => (pile.has(id) ? rayon(pile.get(id).de) + pile.get(id).rang * pas(angle.get(id)) : base[niveau.get(id)] * echelle);
+      for (let essai = 0; essai < 40; essai++) {
+        centres = new Map(ordre.map((id) => [id, point(rayon(id), angle.get(id))]));
+        const c = [...centres.values()];
+        let touche = false;
+        for (let a = 0; a < c.length && !touche; a++) for (let b = a + 1; b < c.length; b++) {
+          if (Math.abs(c[a][0] - c[b][0]) < W + 10 && Math.abs(c[a][1] - c[b][1]) < H + 10) { touche = true; break; }
+        }
+        if (!touche) break;
+        echelle *= 1.1;
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const [x, y] of centres.values()) { minX = Math.min(minX, x - W / 2); minY = Math.min(minY, y - H / 2); maxX = Math.max(maxX, x + W / 2); maxY = Math.max(maxY, y + H / 2); }
+      const pos = new Map();
+      for (const id of ordre) { const [x, y] = centres.get(id); pos.set(id, { id, x: x - W / 2 - minX, y: y - H / 2 - minY, w: W, h: H, prof: prof.get(id) }); }
+      const f = (n) => Math.round(n * 10) / 10;
+      const pt = (r, t) => { const [x, y] = point(r, t); return `${f(x - minX)} ${f(y - minY)}`; };
+      const liensE = [];
+      for (const [id, cs] of enfantsArbre) {
+        const tp = angle.get(id), rp = rayon(id);
+        if (enPile(id)) { cs.forEach((c, k) => liensE.push({ de: k ? cs[k - 1] : id, a: c, d: `M${pt(k ? rayon(cs[k - 1]) : rp, tp)} L${pt(rayon(c), tp)}`, pile: true })); continue; }
+        for (const c of cs) {
+          const tc = angle.get(c), rc = rayon(c), rm = rp + (rc - rp) * 0.55;
+          // Depuis la racine : rayons droits ; plus loin : courbes qui partent dans l'axe de la branche.
+          liensE.push({ de: id, a: c, d: rp < 1 ? `M${pt(0, 0)} L${pt(rc, tc)}` : `M${pt(rp, tp)} C${pt(rm, tp)} ${pt(rm, tc)} ${pt(rc, tc)}` });
+        }
+      }
+      return { noeuds: [...pos.values()], liens: liensE, fonctionnels: liensFonctionnels(pos), largeur: Math.max(W, maxX - minX), hauteur: Math.max(H, maxY - minY), W, H };
+    }
+
+    let curseur = 0, profMax = 0;
+    const premieres = [...(fils.get(null) || [])];
     for (const r of premieres) {
       if (vus.has(r.id)) continue;
       const [t, f] = placer(r, curseur, 0, 0);
@@ -382,25 +536,9 @@
       }
       return { de: l.de, a: l.a, d };
     });
-    // Liens fonctionnels (pointillés) entre deux personnes placées.
-    const fonctionnels = [];
-    for (const p of e.personnes) {
-      if (!pos.has(p.id)) continue;
-      for (const f of p.fonctionnels) {
-        if (!pos.has(f)) continue;
-        const a = pos.get(f), b = pos.get(p.id);
-        const ay = a.y + H / 2, by = b.y + H / 2;
-        let d;
-        // Côtés qui se font face ; cartes l'une au-dessus de l'autre : boucle par la droite.
-        if (b.x >= a.x + W) { const m = (a.x + W + b.x) / 2; d = `M${a.x + W} ${ay} C${m} ${ay} ${m} ${by} ${b.x} ${by}`; }
-        else if (b.x + W <= a.x) { const m = (b.x + W + a.x) / 2; d = `M${a.x} ${ay} C${m} ${ay} ${m} ${by} ${b.x + W} ${by}`; }
-        else { const x = Math.max(a.x, b.x) + W; d = `M${a.x + W} ${ay} C${x + 40} ${ay} ${x + 40} ${by} ${b.x + W} ${by}`; }
-        fonctionnels.push({ de: f, a: p.id, d });
-      }
-    }
     const largeur = mode === 'horizontale' ? profMax : etendue;
     const hauteur = mode === 'horizontale' ? etendue : profMax;
-    return { noeuds: [...pos.values()], liens: chemins, fonctionnels, largeur: Math.max(W, largeur), hauteur: Math.max(H, hauteur), W, H };
+    return { noeuds: [...pos.values()], liens: chemins, fonctionnels: liensFonctionnels(pos), largeur: Math.max(W, largeur), hauteur: Math.max(H, hauteur), W, H };
   }
 
   // ---------- Comptes et récits ----------
@@ -585,7 +723,6 @@
   }
 
   // ---------- Image SVG autonome (impression, image PNG, présentation) ----------
-  function couper(s, max) { s = String(s || ''); return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s; }
   function svgOrganigramme(e, lay, B, { titre = '', sousTitre = '', marge = 24, fond = '#FBF7F1' } = {}) {
     const W = lay.W, H = lay.H;
     const haut = titre ? 56 : 0;
@@ -600,18 +737,18 @@
     parts.push(`<g fill="none" stroke="#3F6A94" stroke-width="1.5" stroke-dasharray="5 4">${lay.fonctionnels.map((l) => `<path d="${l.d}"/>`).join('')}</g>`);
     for (const n of lay.noeuds) {
       const p = personne(e, n.id);
-      const u = unite(e, p.unites[0]);
-      const c = coul(u?.couleur);
-      const titreCarte = p.vacant ? (p.poste || 'Poste à pourvoir') : (p.nom || 'Sans nom');
-      const ligne2 = p.vacant ? `À pourvoir${p.interimPar ? ` · intérim ${personne(e, p.interimPar)?.nom || ''}` : ''}` : p.poste;
+      const c = coul(unite(e, p.unites[0])?.couleur);
+      const t = texteCarte(e, p);
+      const l = W - MARGE_TEXTE;
+      const blocs = [[lignes(t.nom, l, CAR.nom), 15, 700, '#24221F', 19], [lignes(t.poste, l, CAR.poste), 13, 400, p.vacant ? '#8A3322' : '#514C44', 16.5], [lignes(t.unite, l, CAR.unite), 12, 400, '#6E685F', 15]];
+      const hauteurTexte = blocs.reduce((h, [ls, , , , lh]) => h + ls.length * lh, 0);
       parts.push(`<g transform="translate(${n.x} ${n.y})">`);
       parts.push(`<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="4" fill="${p.vacant ? '#FBF7F1' : '#FFFFFF'}" stroke="${p.vacant ? '#B85E48' : '#E4DCCE'}" ${p.vacant ? 'stroke-dasharray="5 4"' : ''}/>`);
       parts.push(`<rect x="0" y="0" width="5" height="${H}" rx="2" fill="${c.hex}"/>`);
-      if (p.photo) parts.push(`<clipPath id="c${esc(n.id)}"><circle cx="34" cy="${H / 2}" r="18"/></clipPath><image href="${p.photo}" x="16" y="${H / 2 - 18}" width="36" height="36" clip-path="url(#c${esc(n.id)})" preserveAspectRatio="xMidYMid slice"/>`);
-      else parts.push(`<circle cx="34" cy="${H / 2}" r="18" fill="${p.vacant ? '#F3EDE3' : c.teinte}"/><text x="34" y="${H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${p.vacant ? '#6E685F' : '#24221F'}">${p.vacant ? '?' : esc(initiales(p.nom))}</text>`);
-      parts.push(`<text x="62" y="${H / 2 - 8}" font-size="14" font-weight="700" fill="#24221F">${esc(couper(titreCarte, 22))}</text>`);
-      parts.push(`<text x="62" y="${H / 2 + 9}" font-size="12" fill="${p.vacant ? '#8A3322' : '#514C44'}">${esc(couper(ligne2, 26))}</text>`);
-      if (u) parts.push(`<text x="62" y="${H / 2 + 25}" font-size="11" fill="#6E685F">${esc(couper(u.nom, 28))}</text>`);
+      if (p.photo) parts.push(`<clipPath id="c${esc(n.id)}"><circle cx="38" cy="${H / 2}" r="20"/></clipPath><image href="${p.photo}" x="18" y="${H / 2 - 20}" width="40" height="40" clip-path="url(#c${esc(n.id)})" preserveAspectRatio="xMidYMid slice"/>`);
+      else parts.push(`<circle cx="38" cy="${H / 2}" r="20" fill="${p.vacant ? '#F3EDE3' : c.teinte}"/><text x="38" y="${H / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${p.vacant ? '#6E685F' : '#24221F'}">${p.vacant ? '?' : esc(initiales(p.nom))}</text>`);
+      let y = (H - hauteurTexte) / 2;
+      for (const [ls, taille, graisse, couleur, lh] of blocs) for (const ligne of ls) { y += lh; parts.push(`<text x="68" y="${y - lh * 0.28}" font-size="${taille}" font-weight="${graisse}" fill="${couleur}">${esc(ligne)}</text>`); }
       parts.push('</g>');
     }
     parts.push('</g></svg>');
@@ -634,7 +771,7 @@
     normaliserPersonne, normaliserUnite, normaliserEtat,
     personne, unite, enfants, racines, sousUnites, chaine, descendants, creeBoucle, rattacher,
     supprimerPersonne, supprimerUnite, arbreUnite, membres, unitesOrdonnees,
-    boucles, tetes, alertes, filtrer, disposition,
+    boucles, tetes, isoles, alertes, filtrer, disposition, tailleCartes, texteCarte, lignes,
     comptes, repartitionTexte, recitUnite, recitStructure,
     lireTableau, importer, versCsv, svgOrganigramme, instantane,
   };

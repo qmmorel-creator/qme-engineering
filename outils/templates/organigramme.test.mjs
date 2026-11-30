@@ -113,7 +113,7 @@ function sansChevauchement(lay) {
 
 test('dispositions : chaque personne placée une fois, sans chevauchement, dans le cadre', () => {
   const e = petite();
-  for (const mode of ['verticale', 'horizontale', 'compacte']) {
+  for (const mode of ['verticale', 'horizontale', 'compacte', 'eventail']) {
     const lay = R.disposition(e, { mode });
     eq(lay.noeuds.map((n) => n.id).sort(), ['a', 'b', 'c', 'd', 'e'], mode);
     assert.equal(lay.liens.length, 3, mode);
@@ -220,7 +220,7 @@ test('sorties : SVG échappé et complet, instantané de partage sans photo ni n
   const svg = R.svgOrganigramme(e, R.disposition(e, {}), B, { titre: 'Test & co' });
   assert.ok(!svg.includes('<script>'));
   assert.ok(svg.includes('Test &amp; co'));
-  assert.ok(svg.includes('Commercial terrain') && svg.includes('À pourvoir · intérim'));
+  assert.ok(svg.includes('Commercial terrain') && svg.includes('Bruno Blanc'));
   const i = R.instantane(e);
   assert.equal(i.personnes[0].photo, '');
   assert.equal(i.personnes[0].note, '');
@@ -228,4 +228,43 @@ test('sorties : SVG échappé et complet, instantané de partage sans photo ni n
   assert.equal(R.instantane(e, { contacts: true }).personnes[0].email, 'anne@exemple.fr');
   assert.equal(R.initiales('jean-marc tessier'), 'JT');
   assert.equal(R.initiales(''), '?');
+});
+
+test('aucun texte tronqué : les cartes s\'élargissent puis passent à la ligne, le SVG reprend chaque mot', () => {
+  const e = petite();
+  const base = R.tailleCartes(e);
+  assert.ok(base.w >= 232 && base.w <= 320);
+  R.personne(e, 'b').poste = 'Responsable du développement commercial grands comptes et partenariats internationaux';
+  R.personne(e, 'c').nom = 'Marie-Bérénice de La Rochefoucauld-Montbazon';
+  const t = R.tailleCartes(e);
+  assert.ok(t.w > base.w || t.h > base.h, 'la carte grandit');
+  const svg = R.svgOrganigramme(e, R.disposition(e, {}), B);
+  for (const mot of 'Responsable du développement commercial grands comptes et partenariats internationaux'.split(' ')) assert.ok(svg.includes(mot), mot);
+  assert.ok(!svg.includes('…'), 'aucune ellipse');
+  for (const l of R.lignes('Un texte assez long pour tenir sur plusieurs lignes', 80, 7)) assert.ok(l.length <= Math.floor(80 / 7));
+});
+
+test('sans rattachement : seuls les isolés sans équipe ni rôle de tête', () => {
+  const e = petite();
+  eq(R.isoles(e).map((p) => p.id), ['e']);
+  assert.match(R.alertes(e).find((a) => a.personne === 'e').texte, /Sans rattachement/);
+  R.personne(e, 'c').manager = 'e'; // e encadre désormais quelqu'un : ce n'est plus une personne isolée
+  eq(R.isoles(e).map((p) => p.id), []);
+  const f = R.normaliserEtat({ personnes: [{ id: 'x', nom: 'X' }, { id: 'y', nom: 'Y', manager: 'x' }, { id: 'z', nom: 'Z' }] }, B);
+  eq([...R.tetes(f)], ['x'], 'sans unité, la tête est la racine qui encadre le plus');
+  eq(R.isoles(f).map((p) => p.id), ['z']);
+});
+
+test('éventail : racine en haut, niveaux sur des arcs de plus en plus larges, plis respectés', () => {
+  const e = petite();
+  const lay = R.disposition(e, { mode: 'eventail', visibles: new Set(['a', 'b', 'c', 'd']) });
+  const pos = Object.fromEntries(lay.noeuds.map((n) => [n.id, n]));
+  const centre = (n) => [n.x + n.w / 2, n.y + n.h / 2];
+  const [ax, ay] = centre(pos.a);
+  const dist = (id) => Math.hypot(centre(pos[id])[0] - ax, centre(pos[id])[1] - ay);
+  assert.ok(ay <= Math.min(...lay.noeuds.map((n) => centre(n)[1])) + 0.01, 'la racine est en haut');
+  assert.ok(dist('d') > dist('b'), 'le niveau 2 est sur un arc plus large');
+  assert.ok(lay.liens.every((l) => /^M[\d.]+ [\d.]+ [LC]/.test(l.d)));
+  sansChevauchement(lay);
+  eq(R.disposition(e, { mode: 'eventail', plies: new Set(['b']) }).noeuds.map((n) => n.id).sort(), ['a', 'b', 'c', 'e']);
 });

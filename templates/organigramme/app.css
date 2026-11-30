@@ -444,6 +444,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 .liens path.fonctionnel{stroke:var(--bleu);stroke-dasharray:5 4}
 .noeud{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 30px 8px 14px;background:var(--surface);border:1px solid var(--trait);border-left:5px solid var(--c);border-radius:var(--r-doux);cursor:pointer;transition:box-shadow .12s,transform .12s;user-select:none}
 .noeud:hover,.noeud:focus-visible{box-shadow:0 6px 18px rgba(36,34,31,.12)}
+/* Au focus clavier, le texte complet s'affiche aussi en bulle (le survol a l'info-bulle du navigateur). */
+.noeud:focus-visible::after{content:attr(data-complet);position:absolute;left:0;top:calc(100% + 8px);z-index:5;max-width:320px;width:max-content;background:var(--encre);color:var(--papier);font-size:13px;line-height:1.35;padding:6px 10px;border-radius:var(--r-doux);pointer-events:none}
+.noeud:focus-visible{z-index:4}
 .noeud.vacant{border-style:dashed;border-color:var(--rouge);border-left:5px solid var(--c);background:var(--papier)}
 .noeud.chemin{opacity:.55}
 .noeud.trouve{outline:3px solid var(--jaune);outline-offset:2px}
@@ -451,11 +454,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 .noeud.refus{outline:3px dashed var(--rouge);outline-offset:3px}
 .noeud.deplace{opacity:.4}
 .noeud-texte{display:flex;flex-direction:column;min-width:0;line-height:1.2}
-.noeud-texte b,.noeud-texte span,.noeud-texte small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.noeud-texte b{font-size:15px}
+.noeud-texte b,.noeud-texte span,.noeud-texte small{white-space:normal;overflow-wrap:anywhere}
+.noeud-texte b{font-size:15px;line-height:19px}
+.noeud-texte span{line-height:16.5px}
+.noeud-texte small{line-height:15px}
 .noeud-texte span{font-size:13px;color:var(--texte-2)}
 .noeud.vacant .noeud-texte span{color:var(--rose-texte);font-weight:600}
-.noeud-texte small{font-size:12px;color:var(--discret);margin-top:2px}
+.noeud-texte small{font-size:12px;color:var(--discret)}
 .noeud .plier{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);min-width:26px;height:24px;padding:0 6px;border:1px solid var(--trait);border-radius:12px;background:var(--surface);font-size:12px;font-weight:700;color:var(--texte-2);z-index:2}
 .noeud .plier:hover{background:var(--beurre)}
 .noeud .ajout{position:absolute;right:4px;top:4px;width:24px;height:24px;border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--surface);display:flex;align-items:center;justify-content:center;opacity:0;color:var(--texte-2)}
@@ -473,6 +478,22 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 .legende-org i.l-pointille{border-top:2px dashed var(--bleu)}
 .legende-org i.l-vacant{width:20px;height:12px;border:1.5px dashed var(--rouge);border-radius:2px}
 
+/* Sans rattachement : à côté de l'arbre */
+.espace-arbre{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.espace-arbre.avec-zone{grid-template-columns:minmax(0,1fr) 260px}
+.sans-rattachement{background:var(--surface);border:1px dashed var(--rouge);border-radius:var(--r-doux);padding:12px;margin-top:0}
+.liste-org+.sans-rattachement{margin-top:12px}
+.sans-rattachement h2{font-size:17px;display:flex;align-items:center;gap:8px}
+.sans-rattachement h2 span{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--rose);color:var(--rose-texte);font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.sans-rattachement p{font-size:13px;color:var(--texte-2);margin:6px 0 10px}
+.sans-rattachement p .btn.lien{min-height:0;padding:0;font-size:13px;display:inline}
+.sans-rattachement ul{display:flex;flex-direction:column;gap:8px}
+.carte-isolee{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--trait);border-left:4px solid var(--c);border-radius:var(--r-doux);background:var(--papier);cursor:pointer}
+.carte-isolee:hover,.carte-isolee:focus-visible{background:var(--beurre)}
+.carte-isolee span{display:flex;flex-direction:column;min-width:0}
+.carte-isolee b{font-size:14px;overflow-wrap:anywhere}
+.carte-isolee small{font-size:12px;color:var(--texte-2);overflow-wrap:anywhere}
+
 /* Liste indentée */
 .liste-org,.liste-org ul{list-style:none;margin:0;padding:0}
 .liste-org{border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--surface);padding:6px}
@@ -488,7 +509,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 .ligne-org .plier{border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--surface);font-size:12px;font-weight:700;color:var(--texte-2)}
 .nom-org{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:none;padding:4px 0;min-height:44px;justify-content:center}
 .nom-org b{font-size:15px}
-.nom-org span{font-size:13px;color:var(--texte-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nom-org span{font-size:13px;color:var(--texte-2);overflow-wrap:anywhere}
 
 /* Unités */
 .cartes-unites{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;align-items:start}
@@ -505,7 +526,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
 .membres button:hover{background:var(--papier)}
 .membres span{display:flex;flex-direction:column;min-width:0}
 .membres b{font-size:14px}
-.membres small{font-size:12px;color:var(--discret);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.membres small{font-size:12px;color:var(--discret);overflow-wrap:anywhere}
 
 /* Personnes */
 .tableau-personnes td{vertical-align:middle}
@@ -579,8 +600,9 @@ body.lecture .sync i{background:var(--bleu)}
   .recherche{max-width:none;flex-basis:100%}
   .filtres select{flex:1 1 140px;min-width:0}
   .outils-arbre{gap:8px}
-  .segment{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
-  .segment button{padding:0 4px;font-size:13px;min-height:44px}
+  .segment{width:100%;display:grid;grid-template-columns:repeat(5,1fr)}
+  .espace-arbre.avec-zone{grid-template-columns:1fr}
+  .segment button{padding:0 2px;font-size:12px;min-height:44px}
   .rang-plier{margin-left:0}
   .toile{height:62vh;min-height:360px}
   .vue-tete .actions .menu{flex:1 1 auto}

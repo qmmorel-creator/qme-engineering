@@ -114,7 +114,7 @@
           ['Élodie Roux', 'Chargée d\'affaires Grand Ouest', 'com', 'Thomas Garnier', 'salarie', { t: 100 }],
           ['Mathieu Blanc', 'Chargé d\'affaires Île-de-France', 'com', 'Thomas Garnier', 'salarie', { t: 100 }],
           ['', 'Chargé d\'affaires Sud-Est', 'com', 'Thomas Garnier', 'salarie', { v: true, i: 'Mathieu Blanc' }],
-          ['Léa Girard', 'Chargée de marketing', 'com', null, 'salarie', { t: 100 }],
+          ['Léa Girard', 'Chargée de marketing', 'com', 'Thomas Garnier', 'salarie', { t: 100 }],
           ['Camille Petit', 'Responsable ADV', 'adv', 'Thomas Garnier', 'salarie', { t: 100 }],
           ['Inès Faure', 'Assistante ADV', 'adv', 'Camille Petit', 'salarie', { t: 100 }],
           ['Antoine Mercier', 'Responsable du bureau d\'études', 'be+codir', 'Hélène Marchand', 'salarie', { t: 100 }],
