@@ -273,6 +273,10 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   est ajoutée tout de suite (ligne du tableau + fiche si elle est détaillée), et le statut suit le
   développement (`idée`, `fiche`, `en cours`, `prêt`, `en vente`).
 - **Développement d'un template** : appliquer le skill `.claude/skills/nouveau-template/`, à chaque fois.
+- **Charte de tout nouveau template** (décision de Quentin du 30/11/2026) : développé directement à la charte
+  **Bauhaus adoucie, variante D « Papier »** (arrondis `var(--r-doux)`, onglets soulignés à marqueurs géométriques,
+  couleurs adoucies, icônes au trait fin, logo QME rouge conservé), jamais en « Pastel » puis converti. Référence :
+  `templates/habitudes/` (PR #326) et `docs/production/bauhaus-adouci.md` (bloc `docs/production/bauhaus-adouci.css`).
 - Référence d'architecture : `templates/revision/` (planning de révision).
 
 ## Affiliation

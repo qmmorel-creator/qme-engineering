@@ -71,7 +71,7 @@ export function pagePartie(pour, catalogue, packs) {
   s = s.replace(/<section class="section packs-bandeau" id="packs"[\s\S]*?<\/section>/, `<section class="section packs-bandeau" id="packs" aria-labelledby="packs-titre">
   <div>
     <h2 id="packs-titre">${P.packs}</h2>
-    <p>Les outils qui vont ensemble, réunis par situation et ouverts avec une seule clé, jusqu’à −25 %.</p>
+    <p>Les outils qui vont ensemble, réunis par situation et ouverts avec une seule clé, jusqu’à −30 %.</p>
   </div>
   <div class="grille-packs">
   ${cartes.join('\n  ')}
