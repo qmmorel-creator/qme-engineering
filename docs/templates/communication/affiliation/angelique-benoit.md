@@ -16,6 +16,10 @@
   le Cap de Creus), activités suggérées à chaque étape (règles, horaires et tarifs notés « à vérifier »), dates et
   montants d'exemple. Profil renommé `catalogne` pour qu'une version gardée sur l'appareil ne soit pas rouverte.
 - **Visio** : lundi 30/11/2026, 10 h-11 h, Google Meet (invitation acceptée le 27/11).
+- **Suite de la visio (30/11/2026)** : améliorations demandées appliquées au template vendu et aux deux démos (version 2 :
+  heure de fin, Gantt de la journée, adresse, lien et image des activités, carte OpenStreetMap, groupes pliables, code
+  couleur rouge / orange / vert). Démo Catalogne enrichie (coordonnées, horaires, liens officiels, images d'exemple
+  dessinées) ; démos gardées sur l'appareil refaites automatiquement (`demoVersion`). Fiche T21 de `IDEES.md`.
 - **Sous-conversation de suivi** : `session_0183EW51nnS4WjUqsixs71qM` (« [Affiliation] Angélique Benoit · Le van à
   la française »), créée le 25/11/2026. L'envoi du 25/11 à 17 h 05 reste fait par la session master.
 
