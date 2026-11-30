@@ -56,6 +56,7 @@
     film: { nom: 'Film', pluriel: 'Films', unite: 'minutes', alire: 'À voir', lu: 'Vu', fem: false, createur: 'Réalisation', verbe: 'vu' },
     serie: { nom: 'Série', pluriel: 'Séries', unite: 'episodes', alire: 'À voir', lu: 'Vue', fem: true, createur: 'Création', verbe: 'vue' },
     podcast: { nom: 'Podcast', pluriel: 'Podcasts', unite: 'episodes', alire: 'À écouter', lu: 'Écouté', fem: false, createur: 'Animation', verbe: 'écouté' },
+    jeu: { nom: 'Jeu vidéo', pluriel: 'Jeux vidéo', unite: 'pourcent', alire: 'À jouer', lu: 'Terminé', fem: false, createur: 'Studio', verbe: 'terminé' },
   };
   const LIVRES = ['livre', 'livreaudio']; // médias comptés dans l'objectif « livres » (comme avant la v2)
   const STATUTS = { encours: 'En cours', alire: 'À lire', lu: 'Lu', abandonne: 'Abandonné' };
@@ -78,6 +79,7 @@
   // « 320 pages », « 9 h 30 », « 12 épisodes ».
   function quantiteTexte(q, u) {
     if (u === 'minutes') return dureeTexte(q);
+    if (u === 'pourcent') return `${nombreTexte(q)} %`;
     if (u === 'episodes') return `${nombreTexte(q)} épisode${Math.abs(q) > 1 ? 's' : ''}`;
     return `${nombreTexte(q)} page${Math.abs(q) > 1 ? 's' : ''}`;
   }
@@ -154,7 +156,7 @@
       auteur: txt(x?.auteur, 100),
       genre: txt(x?.genre, 40),
       format,
-      total: saisons.length ? totalSaisons(saisons) : ent(x?.total, 0, 100000, 0),
+      total: media === 'jeu' ? 100 : saisons.length ? totalSaisons(saisons) : ent(x?.total, 0, 100000, 0),
       statut: STATUTS[x?.statut] ? x.statut : 'alire',
       priorite: ent(x?.priorite, 1, 3, 2),
       ordre: Number.isFinite(Number(x?.ordre)) ? Number(x.ordre) : 0,
@@ -163,6 +165,11 @@
       fin: estDate(x?.fin) ? x.fin : '',
       note: ent(x?.note, 0, 5, 0),
     };
+    if (media === 'jeu') {
+      l.avancement = ent(x?.avancement, 0, 100, 0);
+      l.console = txt(x?.console, 60);
+      if (estDate(x?.avisDate)) l.avisDate = x.avisDate;
+    }
     if (l.fin && l.debut && l.fin < l.debut) l.fin = l.debut;
     if (saisons.length) l.saisons = saisons;
     const annee = ent(x?.annee, 0, 2999, 0);
@@ -175,14 +182,14 @@
     if (cit.length) l.citations = cit.slice(0, 200);
     return l;
   }
-  const normaliserSession = (x) => ({ id: idOk(x?.id), livre: txt(x?.livre, 40), date: estDate(x?.date) ? x.date : '', quantite: ent(x?.quantite, 0, 100000, 0) });
+  const normaliserSession = (x) => ({ id: idOk(x?.id), livre: txt(x?.livre, 40), date: estDate(x?.date) ? x.date : '', quantite: ent(x?.quantite, 0, 100000, 0), duree: ent(x?.duree, 0, 1440, 0) });
   const etatVide = (base) => ({ version: VERSION, reglages: normaliserReglages({}, base), livres: [], sessions: [] });
   function normaliser(d, base) {
     const v = etatVide(base);
     if (!d || typeof d !== 'object') return v;
     const livres = (Array.isArray(d.livres) ? d.livres : []).map(normaliserLivre);
     const ids = new Set(livres.map((l) => l.id));
-    const sessions = (Array.isArray(d.sessions) ? d.sessions : []).map(normaliserSession).filter((s) => s.date && s.quantite > 0 && ids.has(s.livre));
+    const sessions = (Array.isArray(d.sessions) ? d.sessions : []).map(normaliserSession).filter((s) => s.date && (s.quantite > 0 || s.duree > 0) && ids.has(s.livre));
     // Migration v1 → v2 : chaque livre reçoit son média (normaliserLivre), rien n'est retiré.
     return { ...v, ...d, version: VERSION, reglages: normaliserReglages(d.reglages || {}, base), livres, sessions };
   }
@@ -191,8 +198,13 @@
   // ---------- Progression d'un livre ----------
   const sessionsDe = (etat, id) => etat.sessions.filter((s) => s.livre === id).sort((a, b) => a.date.localeCompare(b.date));
   const cumul = (etat, id) => etat.sessions.reduce((t, s) => (s.livre === id ? t + s.quantite : t), 0);
+  const tempsPasse = (etat, id) => etat.sessions.reduce((t, s) => (s.livre === id ? t + s.duree : t), 0);
   // Fait, total, part lue (0 → 1, null sans total), reste. Un livre « lu » est complet par définition.
   function progression(etat, livre) {
+    if (livre.media === 'jeu') {
+      const fait = livre.statut === 'lu' ? 100 : livre.avancement;
+      return { fait, total: 100, part: fait / 100, reste: 100 - fait, unite: 'pourcent' };
+    }
     const total = livre.total;
     let fait = cumul(etat, livre.id);
     if (livre.statut === 'lu' && total) fait = total;
@@ -228,12 +240,13 @@
     const s = normaliserSession(session);
     const livres = etat.livres.map((l) => ({ ...l }));
     const l = livres.find((x) => x.id === s.livre);
-    if (!l || !s.date || s.quantite <= 0) return { etat, termine: false, refus: true };
+    if (!l || !s.date || (s.quantite <= 0 && !(l.media === 'jeu' && s.duree > 0))) return { etat, termine: false, refus: true };
     const sessions = etat.sessions.filter((x) => x.id !== s.id).concat([s]);
     const e = { ...etat, livres, sessions };
     const premiere = sessionsDe(e, l.id)[0]?.date || s.date;
     if (!l.debut || premiere < l.debut) l.debut = premiere;
     if (l.statut === 'alire' || l.statut === 'abandonne') { l.statut = 'encours'; l.fin = ''; }
+    if (l.media === 'jeu') return { etat: e, termine: false, refus: false };
     let termine = false;
     if (l.statut === 'encours' && l.total && cumul(e, l.id) >= l.total) {
       l.statut = 'lu';
@@ -290,9 +303,9 @@
   // sessions (livre noté lu sans détail), comptée à sa date de fin.
   function lectures(etat) {
     const parId = new Map(etat.livres.map((l) => [l.id, l]));
-    const l = etat.sessions.filter((s) => parId.has(s.livre)).map((s) => ({ date: s.date, livre: s.livre, quantite: s.quantite, unite: unite(parId.get(s.livre)), media: mediaDe(parId.get(s.livre)) }));
+    const l = etat.sessions.filter((s) => parId.has(s.livre)).map((s) => ({ date: s.date, livre: s.livre, quantite: s.quantite, duree: s.duree, unite: unite(parId.get(s.livre)), media: mediaDe(parId.get(s.livre)) }));
     for (const b of etat.livres) {
-      if (b.statut !== 'lu' || !b.fin || !b.total) continue;
+      if (b.media === 'jeu' || b.statut !== 'lu' || !b.fin || !b.total) continue;
       const reste = b.total - cumul(etat, b.id);
       if (reste > 0) l.push({ date: b.fin, livre: b.id, quantite: reste, unite: unite(b), media: mediaDe(b), complement: true });
     }
@@ -359,16 +372,21 @@
     const abandons = etat.livres.filter((l) => l.statut === 'abandonne' && l.fin.slice(0, 4) === an);
     const lec = lectures(etat).filter((x) => x.date.slice(0, 4) === an && x.date <= auj);
     const parId = new Map(etat.livres.map((l) => [l.id, l]));
-    const parMois = Array.from({ length: 12 }, (_, i) => ({ mois: i + 1, livres: 0, oeuvres: 0, pages: 0, minutes: 0, minutesFilms: 0, episodes: 0 }));
+    const parMois = Array.from({ length: 12 }, (_, i) => ({ mois: i + 1, livres: 0, oeuvres: 0, pages: 0, minutes: 0, minutesFilms: 0, episodes: 0, temps: 0, tempsParMedia: Object.fromEntries(Object.keys(MEDIAS).map((m) => [m, 0])) }));
     for (const l of finis) { const m = parMois[Number(l.fin.slice(5, 7)) - 1]; m.oeuvres++; if (estLivre(l)) m.livres++; }
     const somme = { pages: 0, minutes: 0, minutesFilms: 0, episodes: 0 };
     const cleQ = (x) => (x.unite === 'pages' ? 'pages' : x.unite === 'episodes' ? 'episodes' : x.media === 'film' ? 'minutesFilms' : 'minutes');
     const quantiteMedia = Object.fromEntries(Object.keys(MEDIAS).map((m) => [m, 0]));
+    const tempsParMedia = Object.fromEntries(Object.keys(MEDIAS).map((m) => [m, 0]));
     for (const x of lec) {
       const k = cleQ(x);
       parMois[Number(x.date.slice(5, 7)) - 1][k] += x.quantite;
       somme[k] += x.quantite;
       quantiteMedia[x.media] += x.quantite;
+      const mois = parMois[Number(x.date.slice(5, 7)) - 1];
+      mois.temps += x.duree || 0;
+      mois.tempsParMedia[x.media] += x.duree || 0;
+      tempsParMedia[x.media] += x.duree || 0;
     }
     const { pages, minutes } = somme;
     const grouper = (cle) => {
@@ -397,7 +415,7 @@
     const nb = (m) => finis.filter((l) => l.media === m).length;
     return {
       annee: Number(an), finis, nbLivres: livresFinis.length, nbOeuvres: finis.length, nbFilms: nb('film'), nbSeries: nb('serie'), nbPodcasts: nb('podcast'),
-      abandons: abandons.length, pages, minutes, minutesFilms: somme.minutesFilms, episodes: somme.episodes, parMois, parMedia,
+      abandons: abandons.length, pages, minutes, minutesFilms: somme.minutesFilms, episodes: somme.episodes, parMois, parMedia, tempsParMedia,
       parGenre: grouper('genre'), parAuteur: grouper('auteur'), parFormat,
       pagesParJour: ecoules ? pages / ecoules : 0, joursLus, ecoules,
       noteMoyenne: moyenne(notes), dureeMoyenne: moyenne(durees), plusLong,
@@ -416,12 +434,14 @@
   // minutes de film, épisodes (séries et podcasts).
   function derniersJours(etat, auj, n = 14) {
     const parId = new Map(etat.livres.map((l) => [l.id, l]));
-    const jours = Array.from({ length: n }, (_, i) => ({ date: ajout(auj, i - n + 1), pages: 0, minutes: 0, minutesFilms: 0, episodes: 0 }));
+    const jours = Array.from({ length: n }, (_, i) => ({ date: ajout(auj, i - n + 1), pages: 0, minutes: 0, minutesFilms: 0, episodes: 0, temps: 0, tempsParMedia: Object.fromEntries(Object.keys(MEDIAS).map((m) => [m, 0])) }));
     const idx = new Map(jours.map((j, i) => [j.date, i]));
     for (const s of etat.sessions) {
       if (!idx.has(s.date) || !parId.has(s.livre)) continue;
       const j = jours[idx.get(s.date)];
       const o = parId.get(s.livre), u = unite(o);
+      j.temps += s.duree;
+      j.tempsParMedia[mediaDe(o)] += s.duree;
       if (u === 'pages') j.pages += s.quantite;
       else if (u === 'episodes') j.episodes += s.quantite;
       else if (mediaDe(o) === 'film') j.minutesFilms += s.quantite;
@@ -476,24 +496,24 @@
   const versCsv = (lignes) => `﻿${lignes.map((l) => l.map(champCsv).join(';')).join('\r\n')}\r\n`;
   function csvLivres(etat) {
     // Colonnes v1 dans le même ordre (tableurs existants), média, année et saisons ajoutés à la fin.
-    const tete = ['Titre', 'Auteur', 'Genre', 'Format', 'Pages, minutes ou épisodes', 'Unité', 'Statut', 'Priorité', 'Ajouté le', 'Début', 'Fin', 'Fait (pages, minutes ou épisodes)', 'Note sur 5', 'Avis', 'Citations', 'Média', 'Année', 'Saisons'];
+    const tete = ['Titre', 'Auteur', 'Genre', 'Format', 'Pages, minutes ou épisodes', 'Unité', 'Statut', 'Priorité', 'Ajouté le', 'Début', 'Fin', 'Fait (pages, minutes ou épisodes)', 'Note sur 5', 'Avis', 'Citations', 'Média', 'Année', 'Saisons', 'Console', 'Avancement (%)', 'Avis du'];
     const lignes = etat.livres.slice().sort((a, b) => a.titre.localeCompare(b.titre, 'fr')).map((l) => {
       const p = progression(etat, l);
       return [l.titre, l.auteur, l.genre, FORMATS[l.format]?.nom || '', l.total || '', unite(l), statutTexte(l.statut, l.media), l.statut === 'alire' ? PRIORITES[l.priorite] : '', l.ajoute, l.debut, l.fin, p.fait, l.note || '', l.avis || '',
         (l.citations || []).map((c) => `${c.texte}${c.page ? ` (p. ${c.page})` : ''}`).join(' | '),
-        MEDIAS[l.media].nom, l.annee || '', (l.saisons || []).map((x) => `S${x.n} : ${x.episodes}`).join(' | ')];
+        MEDIAS[l.media].nom, l.annee || '', (l.saisons || []).map((x) => `S${x.n} : ${x.episodes}`).join(' | '), l.console || '', l.media === 'jeu' ? l.avancement : '', l.avisDate || ''];
     });
     return versCsv([tete, ...lignes]);
   }
   function csvSessions(etat) {
     const parId = new Map(etat.livres.map((l) => [l.id, l]));
-    const lignes = etat.sessions.slice().sort((a, b) => a.date.localeCompare(b.date)).map((s) => { const l = parId.get(s.livre); return [s.date, l?.titre || '', l?.auteur || '', s.quantite, unite(l), MEDIAS[mediaDe(l)].nom]; });
-    return versCsv([['Date', 'Titre', 'Auteur', 'Quantité', 'Unité', 'Média'], ...lignes]);
+    const lignes = etat.sessions.slice().sort((a, b) => a.date.localeCompare(b.date)).map((s) => { const l = parId.get(s.livre); return [s.date, l?.titre || '', l?.auteur || '', s.quantite, unite(l), MEDIAS[mediaDe(l)].nom, s.duree || 0]; });
+    return versCsv([['Date', 'Titre', 'Auteur', 'Quantité', 'Unité', 'Média', 'Temps passé (minutes)'], ...lignes]);
   }
 
   g.PGS = {
     deux, iso, versDate, ajout, ecart, estDate, bissextile, joursAnnee, jourDeLAnnee, JOURS, MOIS, dateFrLongue, dateFr, dureeTexte, nombreTexte, plat, nouvelId,
-    VERSION, FORMATS, MEDIAS, LIVRES, STATUTS, STATUTS_TOUS, PRIORITES, OBJECTIFS, mediaDe, unite, estLivre, statutTexte, quantiteTexte,
+    VERSION, FORMATS, MEDIAS, LIVRES, STATUTS, STATUTS_TOUS, PRIORITES, OBJECTIFS, mediaDe, unite, estLivre, statutTexte, quantiteTexte, tempsPasse,
     totalSaisons, positionEpisode, rangEpisode, episodeTexte, distance, scoreRecherche,
     normaliserReglages, normaliserLivre, normaliserSession, normaliserCitation, normaliserSaisons, normaliserSource, etatVide, normaliser, taille,
     sessionsDe, cumul, progression, rythmeLivre, finEstimee, quantiteDepuisPosition, appliquerSession, changerStatut, supprimerLivre, renommerGenre,

@@ -124,3 +124,16 @@
 .esp-grille .sauts button[aria-pressed="true"] small{color:inherit;opacity:.75}
 @media (max-width:640px){.esp-tuiles.apps{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px}.app-icone{width:56px;height:56px;border-radius:15px}.app-nom{font-size:12px}.app>a{padding:8px 2px}}
 @media (prefers-reduced-motion:reduce){.app>a,.app-etoile,.app-marque::after{transition:none}}
+
+/* Sélection multiple en mode Personnaliser (29/11/2026) */
+.esp-selection{position:sticky;top:76px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;background:var(--papier);border:1px solid var(--trait);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.esp-selection[hidden]{display:none}
+.esp-selection [data-sel-compte]{font-weight:700;margin-right:auto}
+.esp-selection button,.masques-actions button{min-height:44px;padding:0 14px;border:1px solid var(--trait);border-radius:999px;background:var(--papier);font:600 15px Outfit,system-ui,sans-serif;color:var(--encre);cursor:pointer}
+.esp-selection .sel-masquer{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.esp-selection button:disabled{opacity:.4;cursor:default}
+.esp-selection button:focus-visible,.masques-actions button:focus-visible{outline:3px solid var(--jaune)}
+.masques-actions{margin:8px 0 12px}
+.t-choix{display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer}
+.t-choix input{width:22px;height:22px;accent-color:var(--encre);cursor:pointer}
+.esp-tuile.choisie{outline:3px solid var(--jaune);outline-offset:-3px}

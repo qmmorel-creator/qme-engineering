@@ -78,17 +78,21 @@
         <nav class="sauts" data-sauts aria-label="Aller à un thème"></nav></div>
       <p class="vh" role="status" data-statut></p>
       <div data-resultats hidden><ul class="esp-tuiles" data-liste-res></ul><p class="vide" data-vide hidden></p></div>
+      <div class="esp-selection" data-selection hidden><span data-sel-compte>0 sélectionnée</span>
+        <button type="button" data-sel-tout>Tout sélectionner</button><button type="button" data-sel-aucun>Désélectionner</button>
+        <button type="button" class="sel-masquer" data-sel-masquer disabled>Masquer la sélection</button></div>
       <div data-zones>
         <section class="zone" data-z="epingles" aria-label="Épinglés" hidden><h2>Épinglés</h2><ul class="esp-tuiles"></ul></section>
         <section class="zone" data-z="recents" aria-label="Récemment ouverts" hidden><h2>Récemment ouverts</h2><ul class="esp-tuiles"></ul></section>
         <section class="zone" data-z="themes" aria-label="Mes applications"><h2 data-h-themes>Par thème</h2><div data-themes></div></section>
-        <section class="zone" data-z="masques" aria-label="Applications masquées" hidden><details data-masques-details><summary><span data-masques-titre>Masquées</span></summary><ul class="esp-tuiles"></ul></details></section>
+        <section class="zone" data-z="masques" aria-label="Applications masquées" hidden><details data-masques-details><summary><span data-masques-titre>Masquées</span></summary><p class="masques-actions" data-masques-actions hidden><button type="button" data-tout-afficher>Tout réafficher</button></p><ul class="esp-tuiles"></ul></details></section>
       </div>`;
     const $ = (s) => racine.querySelector(s);
     const E = { outils: $('[data-outils]'), recherche: $('[data-recherche]'), sauts: $('[data-sauts]'), statut: $('[data-statut]'), resultats: $('[data-resultats]'),
       listeRes: $('[data-liste-res]'), vide: $('[data-vide]'), zones: $('[data-zones]'), epingles: $('[data-z="epingles"]'), recents: $('[data-z="recents"]'),
-      hThemes: $('[data-h-themes]'), themes: $('[data-themes]'), masques: $('[data-z="masques"]') };
+      hThemes: $('[data-h-themes]'), themes: $('[data-themes]'), masques: $('[data-z="masques"]'), selection: $('[data-selection]') };
     let tous = [], mes = [], edition = false, filtre = '';
+    const choix = new Set();
     if (grille) racine.classList.add('esp-grille');
     const P = (k) => produits[k];
     const nom = (k) => prefs().noms[k] || P(k).nom;
@@ -115,7 +119,8 @@
         // Mode « Personnaliser » : nom modifiable, masquer / afficher, ordre des épinglés ; pas de lien.
         const i = ep.indexOf(k), ordre = zone === 'epingles'
           ? `<button type="button" data-monter="${esc(k)}" aria-label="Monter ${esc(nom(k))}" title="Monter"${i <= 0 ? ' disabled' : ''}>${FLECHE('haut')}</button><button type="button" data-descendre="${esc(k)}" aria-label="Descendre ${esc(nom(k))}" title="Descendre"${i === ep.length - 1 ? ' disabled' : ''}>${FLECHE('bas')}</button>` : '';
-        return `<li class="esp-tuile en-edition" style="--c:var(--${t.c})"><div class="t-corps">${vignette(p)}<span class="t-txt">` +
+        const coche = masque ? '' : `<label class="t-choix"><input type="checkbox" data-choisir="${esc(k)}"${choix.has(k) ? ' checked' : ''}><span class="vh">Sélectionner ${esc(nom(k))}</span></label>`;
+        return `<li class="esp-tuile en-edition${choix.has(k) ? ' choisie' : ''}" style="--c:var(--${t.c})"><div class="t-corps">${coche}${vignette(p)}<span class="t-txt">` +
           `<input class="t-nom" data-renommer="${esc(k)}" value="${esc(renomme || '')}" placeholder="${esc(p.nom)}" maxlength="60" aria-label="Nom affiché pour ${esc(p.nom)}">` +
           `<small>${renomme ? `Nom d’origine : ${esc(p.nom)}` : 'Touchez le nom pour le changer'}</small></span></div>` +
           `<span class="t-actions">${ordre}<button type="button" data-masquer="${esc(k)}" aria-pressed="${masque}" aria-label="${masque ? 'Afficher' : 'Masquer'} ${esc(nom(k))}" title="${masque ? 'Afficher' : 'Masquer'}">${masque ? OEIL_BARRE : OEIL}</button>${masque ? '' : etoile}</span></li>`;
@@ -141,6 +146,10 @@
       E.masques.querySelector('[data-masques-titre]').textContent = `Masquées (${masq.length})`;
       E.masques.querySelector('ul').innerHTML = masq.slice().sort(parNom).map((k) => tuile(k, ep)).join('');
       if (edition) E.masques.querySelector('details').open = true;
+      E.masques.querySelector('[data-masques-actions]').hidden = !edition || masq.length < 2;
+      for (const k of [...choix]) if (!mes.includes(k)) choix.delete(k);
+      E.selection.hidden = !edition;
+      majSelection();
       if (!beaucoup || edition) {
         E.hThemes.textContent = ep.length ? 'Toutes mes applications' : 'Mes applications';
         const liste = mes.filter((k) => !edition || !ep.includes(k)).sort(parNom);
@@ -170,6 +179,19 @@
       E.sauts.innerHTML = groupes.length > 1 ? groupes.map(({ t, l }) => `<a href="#t-${t.id}" data-saut="${t.id}" style="--c:var(--${t.c})">${esc(t.nom)} <small>${l.length}</small></a>`).join('') : '';
       if (E.recherche.value) chercher();
     }
+    function majSelection() {
+      const n = choix.size;
+      racine.querySelector('[data-sel-compte]').textContent = `${n} sélectionnée${n > 1 ? 's' : ''}`;
+      racine.querySelector('[data-sel-masquer]').disabled = !n;
+      racine.querySelector('[data-sel-masquer]').textContent = n ? `Masquer la sélection (${n})` : 'Masquer la sélection';
+    }
+    // Rendu sans saut de page : la position de défilement est conservée et le focus posé sans défiler.
+    function rendreSurPlace(cible) {
+      const y = window.scrollY;
+      rendre();
+      window.scrollTo(0, y);
+      if (cible) cible()?.focus({ preventScroll: true });
+    }
     function chercher() {
       const q = plat(E.recherche.value).trim(), mots = q.split(/\s+/).filter(Boolean);
       E.resultats.hidden = !mots.length; E.zones.hidden = !!mots.length;
@@ -187,6 +209,7 @@
       E.statut.textContent = l.length ? `${l.length} application${l.length > 1 ? 's' : ''} trouvée${l.length > 1 ? 's' : ''}` : 'Aucun résultat';
     }
     // Après un changement, le focus revient sur le même bouton (même zone si possible).
+    const annoncer = (t) => { E.statut.textContent = ''; setTimeout(() => { E.statut.textContent = t; }, 30); };
     const refocaliser = (selecteur, zone) => (racine.querySelector(`${zone} ${selecteur}`) || racine.querySelector(selecteur))?.focus();
     const zoneDe = (el) => { const z = el.closest('[data-z],[data-resultats],.groupe'); return z?.dataset.z ? `[data-z="${z.dataset.z}"]` : z?.id ? `#${z.id}` : '[data-resultats]'; };
     E.recherche.addEventListener('input', chercher);
@@ -205,9 +228,31 @@
       }
       const m = e.target.closest('[data-masquer]');
       if (m) {
-        const k = m.dataset.masquer, p = prefs(), masque = p.masques.includes(k);
+        const k = m.dataset.masquer, p = prefs(), masque = p.masques.includes(k), zone = zoneDe(m);
+        const boutons = [...racine.querySelectorAll(`${zone} [data-masquer]`)], i = boutons.indexOf(m);
+        const suivant = boutons[i + 1]?.dataset.masquer || boutons[i - 1]?.dataset.masquer;
+        choix.delete(k);
         changerPrefs({ masques: masque ? p.masques.filter((x) => x !== k) : [...p.masques, k], epingles: masque ? p.epingles : p.epingles.filter((x) => x !== k) });
-        rendre(); refocaliser(`[data-masquer="${k}"]`, '');
+        rendreSurPlace(() => (suivant && racine.querySelector(`${zone} [data-masquer="${suivant}"]`)) || racine.querySelector(`${zone} [data-masquer]`));
+        annoncer(masque ? `${nom(k)} réaffichée.` : `${nom(k)} masquée.`);
+        return;
+      }
+      if (e.target.closest('[data-sel-tout]')) { racine.querySelectorAll('[data-choisir]').forEach((c) => choix.add(c.dataset.choisir)); rendreSurPlace(); return; }
+      if (e.target.closest('[data-sel-aucun]')) { choix.clear(); rendreSurPlace(); return; }
+      if (e.target.closest('[data-sel-masquer]')) {
+        const n = choix.size, p = prefs();
+        if (!n) return;
+        changerPrefs({ masques: [...new Set([...p.masques, ...choix])], epingles: p.epingles.filter((x) => !choix.has(x)) });
+        choix.clear();
+        rendreSurPlace(() => racine.querySelector('[data-sel-tout]'));
+        annoncer(`${n} application${n > 1 ? 's' : ''} masquée${n > 1 ? 's' : ''}.`);
+        return;
+      }
+      if (e.target.closest('[data-tout-afficher]')) {
+        const p = prefs(), n = masquees().length;
+        changerPrefs({ masques: p.masques.filter((x) => !tous.includes(x)) });
+        rendreSurPlace(() => racine.querySelector('[data-sel-tout]'));
+        annoncer(`${n} applications réaffichées.`);
         return;
       }
       const d = e.target.closest('[data-monter],[data-descendre]');
@@ -228,6 +273,8 @@
     });
     // Renommer : enregistré en quittant le champ ou avec Entrée ; vide = nom d'origine.
     racine.addEventListener('change', (e) => {
+      const c = e.target.closest('[data-choisir]');
+      if (c) { if (c.checked) choix.add(c.dataset.choisir); else choix.delete(c.dataset.choisir); c.closest('li')?.classList.toggle('choisie', c.checked); majSelection(); return; }
       const i = e.target.closest('[data-renommer]');
       if (!i) return;
       const k = i.dataset.renommer, noms = { ...prefs().noms }, v = i.value.trim().replace(/\s+/g, ' ').slice(0, 60).replace(/[<>]/g, '');

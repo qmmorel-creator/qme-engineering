@@ -420,6 +420,7 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .apercu>p:not(.cd-alerte){background:var(--sable);border-radius:10px;padding:8px 10px}
 .choix-statut.quatre{grid-template-columns:repeat(4,minmax(0,1fr))}
 .choix-statut.cinq{grid-template-columns:repeat(5,minmax(0,1fr))}
+.choix-statut.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .choix-statut.cinq span{font-size:13px;line-height:1.15}
 .etiquette.media{background:transparent;border:1px solid var(--encre);color:var(--encre)}
 .filtres-media{margin:4px 0 14px;flex-wrap:wrap}
@@ -602,10 +603,37 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .liste-genres .champ input{min-height:40px;padding:6px 10px;border-color:transparent;background:transparent}
 .liste-genres .champ input:focus{background:var(--surface)}
 
+/* Durées cumulées par média : barres empilées, sans dépendance à une bibliothèque de graphiques. */
+.vue-stats>.tuiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.temps-graphique{display:grid;gap:14px}
+.temps-histogramme{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;min-height:205px;padding:8px 2px 0;border-bottom:1px solid var(--trait)}
+.temps-colonne{display:grid;grid-template-rows:20px 145px 32px;gap:5px;min-width:0;justify-items:center;align-items:end;text-align:center;font-size:11px;color:var(--texte-2)}
+.temps-colonne>b{font-size:10px;white-space:nowrap}
+.temps-pile{width:min(24px,80%);height:100%;display:flex;flex-direction:column-reverse;align-items:stretch;justify-content:flex-start;overflow:hidden;border-radius:5px 5px 0 0;background:var(--sable)}
+.temps-pile i{display:block;flex:none;background:var(--tc);min-height:2px}
+.temps-colonne>span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.temps-graphique figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--texte-2);font-size:13px}
+.temps-graphique figcaption span,.repartition-temps li{display:flex;align-items:center;gap:7px}
+.temps-graphique figcaption i,.repartition-temps li i{width:10px;height:10px;flex:none;border-radius:50%;background:var(--tc)}
+.stats-temps h3{margin:22px 0 8px;font-size:16px}
+.repartition-temps{display:grid;justify-items:center;gap:20px;padding:16px}
+.camembert-temps{display:grid;place-items:center;width:min(260px,70vw);aspect-ratio:1;border-radius:50%;position:relative}
+.camembert-temps::before{content:"";position:absolute;inset:24%;border-radius:50%;background:var(--surface)}
+.camembert-temps span{z-index:1;font-weight:800;font-size:18px;text-align:center}
+.repartition-temps ul{width:100%;max-width:420px;display:grid;gap:9px;list-style:none;padding:0}
+.repartition-temps li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;border-bottom:1px solid var(--trait);padding:7px 0}
+.repartition-temps li small{color:var(--texte-2)}
+
 @media (max-width:1020px){
   .colonnes-stats{grid-template-columns:1fr}
 }
 @media (max-width:720px){
+  .choix-statut.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .temps-histogramme{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-height:175px}
+  .temps-colonne{grid-template-rows:18px 120px 30px;font-size:9px}
+  .temps-pile{width:min(20px,82%)}
+  .temps-colonne>b{font-size:9px}
+  .repartition-temps{padding:8px 0}
   .cartes-livres{grid-template-columns:1fr}
   .outils-droite{flex:1 1 auto;justify-content:stretch}
   .outils-droite .champ,.outils-droite .recherche{flex:1 1 140px;max-width:none}
@@ -647,3 +675,109 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .bandeau-demo button{min-height:44px;padding:0 4px}
 .btn-suppr,.deplacer .btn-suppr{width:44px;height:44px}
 .liste-genres .champ input{min-height:44px}
+
+/* ============ Bauhaus doux · variante « Papier » (vague du 29/11/2026, modèle : templates/habitudes) ============
+   Couleurs désaturées, coins de 4 px, onglets soulignés avec petits marqueurs géométriques, icônes au trait fin,
+   grandes formes Bauhaus en filigrane. Bloc ajouté par docs/production/bauhaus-adouci.mjs : à retirer d'un seul tenant. */
+:root{--rouge:#B85E48;--jaune:#DCA94A;--bleu:#3F6A94;--vert:#4E8A5E;--r-doux:4px}
+.btn,.btn-icone,.champ input,.champ select,.champ textarea,.vide-etat,.puce,.toast,.modale,.carte,.tuile,.aide,.infobulle,
+.examen-carte,.formulaire-acces,.alerte,.etiquette,.repartition,.graphique,.tableau,.type,.choix-theme,.tuto li,
+.modale-tete button,.etapes-points span,.ligne,.jauge,.jauge i,mark{border-radius:var(--r-doux)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{border-radius:var(--r-doux)}
+.compteur .btn-icone{border-radius:var(--r-doux)}
+.tuto li::before{border-radius:3px}
+.onglet,.onglet:hover,.onglet[aria-current="page"]{border-radius:0;background:none}
+.onglet{color:var(--texte-2);border-bottom-width:2px}
+.onglet:hover{border-color:color-mix(in srgb,var(--encre) 25%,transparent)}
+.onglet[aria-current="page"]{border-bottom-color:var(--encre);color:var(--encre)}
+.onglet .marqueur{width:9px;height:9px;flex:none}
+.btn-icone:hover,.btn:hover{background:color-mix(in srgb,var(--jaune) 22%,var(--surface))}
+.btn.primaire:hover{background:color-mix(in srgb,var(--encre) 85%,var(--rouge));border-color:transparent}
+.modale::backdrop{background:rgba(36,34,31,.35)}
+.vide-etat svg>*{opacity:.25}
+[fill="#D9302A"]{fill:var(--rouge)}[fill="#F5B400"]{fill:var(--jaune)}[fill="#1D4E89"]{fill:var(--bleu)}
+.marque rect[fill="#D9302A"]{fill:#D9302A}
+.composition .formes rect{rx:3px;opacity:.55}
+.composition .formes circle{opacity:.8}
+.composition [fill="#141414"]{fill:var(--bleu)}
+.composition [stroke="#141414"]{stroke:var(--papier)}
+#racine{position:relative;isolation:isolate}
+#racine::before,#racine::after{content:"";position:fixed;z-index:-1;pointer-events:none;opacity:.08}
+#racine::before{width:420px;height:420px;border-radius:50%;background:var(--jaune);right:-140px;top:-120px}
+#racine::after{width:260px;height:260px;background:var(--bleu);left:-90px;bottom:-90px;border-top-right-radius:100%}
+@media print{#racine::before,#racine::after{display:none}}
+/* Tablette : les marqueurs seuls ne suffisent pas, le libellé reste visible */
+@media (max-width:1020px){.barre .titre-produit{display:none}.onglet span{display:inline}.onglet{padding:0 8px;gap:6px;font-size:14px}
+  .onglet span.long{display:none}.onglet span.court,.onglet span.long:only-of-type{display:inline}}
+/* Téléphone : barre d'onglets en bas, filet haut pour l'onglet actif */
+@media (max-width:720px){
+  .onglet span{display:block}.onglet span.long{display:none}.onglet span.court,.onglet span.long:only-of-type{display:block}
+  .onglet{font-size:11px;gap:5px;border-bottom:0;border-top:2px solid transparent}
+  .onglet[aria-current="page"]{border-top-color:var(--encre)}
+  .onglet .marqueur{width:12px;height:12px}
+  .modale{border-radius:var(--r-doux) var(--r-doux) 0 0}
+  #racine::before{width:260px;height:260px;right:-110px;top:-90px}
+  #racine::after{width:170px;height:170px;left:-70px;bottom:calc(var(--nav-h, 68px) - 60px)}
+}
+/* Arrondis propres à ce template */
+.groupe-types,
+.graphique,
+.conseils li,
+.date-pastille,
+.decision,
+.plus-tard,
+.prochains li,
+.filtre,
+.ligne-abs,
+.ligne-info,
+.cadre-champs,
+.choix-statut span,
+.btn,
+.btn-icone,
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+select,
+textarea,
+.modale,
+.modale-tete button,
+.toast,
+.tuile,
+.carte,
+.examen-carte,
+.vide-etat,
+.formulaire-acces,
+.alerte,
+.etiquette,
+.aide,
+.infobulle,
+mark,
+.bandeau-demo .bientot-demo strong,
+.carte-demande,
+.cd-alerte,
+.alertes-liste li,
+.apercu>p:not(.cd-alerte),
+.recherche-oeuvre,
+.resultat-oeuvre,
+.equipes-accueil li,
+.rgpd,
+.mini-liste li,
+.btn-suppr,
+.pastilles span,
+.champ select,
+.champ textarea,
+/* Genre en pastille teintée (couleurs fixes de BASE.couleurs) */
+.pastille-genre,
+/* Progression */
+.progres,
+.progres span,
+.carte-livre,
+.cl-rythme,
+.rang-prio,
+.bloc-objectif,
+.jauge,
+.jauge-rempli,
+.liste-lus li,
+.faits li,
+.citations li,
+.apercu-session,
+.choix-note label>span,
+.tuto li{border-radius:var(--r-doux)}
