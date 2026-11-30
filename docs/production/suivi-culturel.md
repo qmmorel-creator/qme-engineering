@@ -8,9 +8,10 @@ sont validés par Quentin (via le GOD) avant toute fusion.
 
 | Sujet | Avant | Après |
 |---|---|---|
-| Médias | livres (papier, numérique, audio) | livres, livres audio, films, séries (saisons, épisodes), podcasts |
+| Médias | livres (papier, numérique, audio) | livres, livres audio, films, séries (saisons, épisodes), podcasts, jeux vidéo |
 | Saisie | tout à la main | recherche au fil de la frappe (Open Library, Wikidata, iTunes), tolérante aux accents et aux fautes ; saisie à la main toujours possible |
 | Objectifs | livres, pages | livres (audio compris), pages, films, séries, podcasts, épisodes |
+| Jeux et durée des sessions | pas de jeux ; quantité suivie seulement | jeux vidéo avec console, progression manuelle, note et avis daté ; durée pour chaque session, histogrammes jour/semaine/mois et répartition par média |
 | Nom | Suivi de lecture | **Suivi culturel** (retenu le 28/11/2026) |
 | Code, fiche Gumroad, URL, prix | PGS, `cfXnYcVohgvMwrn0ONglsQ==`, `/templates/lecture/`, 12 € | **inchangés** (licences et données des acheteurs valables), reste dans le Pack Étudiant |
 
@@ -25,6 +26,13 @@ s'écrit dans `templates/lecture/donnees.js` (`nom`), `netlify/lib/templates-acc
 `node outils/seo/donnees-structurees.mjs`.
 
 ## 2. Données et migration
+
+### Jeux vidéo et temps passé (29/11/2026)
+
+- Média `jeu`, conservé dans le tableau historique `livres` : autocomplétion Wikidata (CC0, classe Q7889), développeur et année si connus ; la plateforme suggérée reste modifiable en texte libre.
+- L'avancement de 0 à 100 % est manuel ; note sur 5, avis personnel et date de l'avis sont stockés avec la fiche. Aucune progression de jeu n'est déduite du temps passé.
+- Chaque session demande une durée saisie. Les anciennes sessions restent valides avec 0 minute connue et aucune durée extrapolée. Les totaux par œuvre et par média viennent des sessions ; graphiques annuels par jour (14 jours), semaine (12 semaines), mois et part du temps.
+- Le proxy `/api/oeuvres` interroge Wikidata pour le jeu à partir des mots recherchés uniquement ; aucune bibliothèque, note, durée ou autre donnée personnelle ne part dans les requêtes.
 
 - Les œuvres restent dans le tableau `livres` (nom historique), chacune avec un champ `media`. Une donnée v1 est une
   donnée v2 valide : le média se déduit du format (`audio` → livre audio, sinon livre). Aucun champ n'est retiré.
@@ -43,6 +51,12 @@ s'écrit dans `templates/lecture/donnees.js` (`nom`), `netlify/lib/templates-acc
   y entrent (pas d'empoisonnement possible depuis un navigateur).
 - Accès : code PGS ou code d'essai PGS ; démo limitée à 60 appels par jour et par IP (IP hachée, jamais stockée en clair).
 - Ce qui part vers les sources : les mots tapés seulement. Aucune image téléchargée.
+- **Secours depuis le navigateur** (validé par Quentin le 28/11/2026, PR #381) : quand le proxy répond « indisponible »
+  pour un film ou une série, l'application interroge directement `query.wikidata.org` (module unique
+  `templates/lecture/wikidata.js`, même requête et même tri que le proxy ; en-tête `Api-User-Agent` QME ; délai 8 s).
+  L'adresse IP de l'utilisateur et les mots tapés partent alors chez Wikimedia : message dans l'application, Réglages ›
+  Sources et Données personnelles, FAQ du catalogue, carte anglaise, fiche Gumroad du dépôt et politique du site
+  (`/confidentialite/#suivi-culturel`, prestataire Wikimedia). Aucune CSP sur le site.
 - Serveur local : `/api/oeuvres` répond avec des sources simulées (titres inventés) ; `QME_OEUVRES_RESEAU=1` pour
   interroger les vraies sources.
 
@@ -96,7 +110,9 @@ Aucune clé, aucune variable Netlify (`TMDB_JETON` et `TMDB_API_KEY` ne sont plu
   au jour près et tes statistiques. »
 - Description, ajouts à la fiche actuelle (`docs/templates/communication/lecture/gumroad.json`) : remplacer « Tout se
   saisit à la main : aucun livre n'est cherché en ligne… » par « Recherche des titres (Open Library, Wikidata, Apple) : seuls
-  les mots tapés sont envoyés, jamais ta bibliothèque ; saisie à la main toujours possible. » ; ajouter les puces films
+  les mots tapés sont envoyés, jamais ta bibliothèque, par le serveur de QME ; en secours, une recherche de film ou de
+  série part directement de ton navigateur vers Wikidata (Wikimedia), avec ton adresse IP. Saisie à la main toujours
+  possible. » (texte du dépôt mis à jour le 28/11/2026, à reporter sur Gumroad par l'agent Gumroad) ; ajouter les puces films
   (minutes, « Vu en entier »), séries (saison et épisode, « 1 épisode »), podcasts (épisodes), objectifs par média ;
   phrase « Tu as acheté le Suivi de lecture ? Cette version est incluse, ta clé l'ouvre. »
 - Bouton du reçu : « Ouvrir mon suivi culturel ».

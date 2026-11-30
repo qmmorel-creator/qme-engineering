@@ -427,6 +427,9 @@ table.sr-only{display:block}
 .cat-barre i{display:block;height:100%;background:var(--encre);min-width:2px}
 .barres-cat b{white-space:nowrap}
 .graphique .axe.fort{font-weight:700;fill:var(--encre)}
+.graphique .legende i.legende-prevu{background:#DCA94A;border:1px dashed var(--encre)}
+.graphique .colonne .prevu{fill-opacity:.72;stroke-dasharray:4 3}
+.graphique .colonne.active .prevu{stroke-width:2.5}
 
 /* Récurrentes */
 .recurrentes{display:grid;gap:12px}
@@ -590,6 +593,34 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .calcul-ligne small{font-size:13px;font-weight:500;color:var(--discret)}
 .calcul-ligne>b{text-align:right;font-size:18px;white-space:nowrap}
 .calcul-ligne input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--trait);background:var(--papier);text-align:right;font-size:16px;font-weight:700;border-radius:12px}
+.previsions-mois{padding:10px 0 14px;border-bottom:1px solid var(--trait)}
+.depense-prevue{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,130px) minmax(125px,180px) auto;gap:8px;align-items:center;padding:5px 0}
+.depense-prevue input,.depense-prevue select{width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--trait);background:var(--papier);font:inherit;border-radius:10px}
+.depense-prevue input[name^="montant-"]{text-align:right;font-weight:700}
+.previsions-mois .actions{margin-top:8px;gap:8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:700px){.depense-prevue{grid-template-columns:minmax(0,1fr) minmax(82px,105px)}.depense-prevue select{grid-column:1}.depense-prevue button{grid-column:2;grid-row:2;justify-self:end}}
+.choix-periode{justify-content:flex-end;margin:8px 0 16px}
+.tableau-annuel-defile{margin:18px 0 12px;overscroll-behavior-x:contain}
+.tableau-annuel{min-width:1420px;table-layout:fixed}
+.tableau-annuel th:first-child,.tableau-annuel td:first-child{width:220px}
+.tableau-annuel th:not(:first-child),.tableau-annuel td:not(:first-child){width:96px}
+.tableau-annuel thead th{position:sticky;top:0;z-index:1;text-align:right;white-space:nowrap}
+.tableau-annuel thead th:first-child{text-align:left;left:0;z-index:2}
+.tableau-annuel thead th button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.tableau-annuel thead th button:hover{text-decoration:underline}
+.tableau-annuel tbody th{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left}
+.tableau-annuel td input,.tableau-annuel tbody th input{width:100%;min-width:70px;min-height:38px;padding:6px 8px;border:1px solid var(--trait);background:var(--papier);font:inherit;text-align:right;border-radius:10px}
+.tableau-annuel tbody th input{text-align:left}
+.tableau-annuel td.nb{font-weight:700;text-align:right;white-space:nowrap}
+.tableau-annuel caption{text-align:left;font-size:19px;font-weight:800;padding:0 0 8px;color:var(--encre)}
+.tableau-annuel caption small{display:block;font-size:13px;font-weight:500;color:var(--discret)}
+.tableau-revenus{margin:18px 0 24px}
+.ligne-categorie-annuelle th,.ligne-categorie-annuelle td{background:color-mix(in srgb,var(--c) 12%,var(--surface));font-weight:800}
+.ligne-categorie-annuelle th{display:flex;align-items:center;gap:10px}
+.ligne-categorie-annuelle th i{width:10px;height:10px;background:var(--c);flex:none}
+.ajout-prevision-annuelle td{padding:5px 12px}
+.total-annuel th,.total-annuel td{border-top:2px solid var(--encre);font-size:16px;font-weight:800}
 .calcul-ligne input:focus-visible{outline:3px solid var(--bleu);outline-offset:1px}
 .calcul-ligne.total{border-bottom:2px solid var(--encre)}
 .calcul-ligne.total>b{font-size:24px;font-weight:800;letter-spacing:-.02em}
@@ -597,6 +628,12 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .calcul-ligne .btn.lien{min-height:0;padding:0;font-size:13px}
 .calcul .erreur:empty{display:none}
 .detail-charges{margin-top:12px}
+.salaires-mois{margin:10px 0 14px;padding:12px;border:1px solid var(--trait);border-left:5px solid var(--jaune);background:var(--papier)}
+.salaires-mois .sous-titre{margin:0 0 4px}
+.salaires-mois>.petit-texte{margin:0}
+.salaires-mois-champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.salaires-mois-champs .champ{min-width:0}
+.salaires-mois-champs input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--trait);background:var(--surface);text-align:right;font-weight:700}
 .detail-charges summary{cursor:pointer;font-weight:700;padding:6px 0}
 .detail-charges ul{display:grid;gap:4px;margin-top:6px}
 .detail-charges li{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px dotted var(--trait);padding:3px 0}
@@ -610,12 +647,94 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .bloc.fonctionnement h2{font-size:22px;margin:2px 0 4px}
 .bloc.fonctionnement p{color:var(--texte-2);max-width:640px}
 .bloc.fonctionnement .actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Vue annuelle : toutes les colonnes tiennent dans le conteneur sur grand écran. */
+.tableau-annuel-defile{width:100%;max-width:100%;overflow-x:visible;}
+.tableau-annuel{width:100%;min-width:0;table-layout:fixed;font-size:13px;}
+.tableau-annuel th:first-child,.tableau-annuel td:first-child{width:16%;}
+.tableau-annuel th:not(:first-child),.tableau-annuel td:not(:first-child){width:6.46%;}
+.tableau-annuel th,.tableau-annuel td{padding:8px 5px;}
+.tableau-annuel thead th{font-size:11px;letter-spacing:.035em;}
+.tableau-annuel tbody th{color:var(--encre);background:var(--surface);font-size:13px;letter-spacing:0;text-transform:none;}
+.tableau-annuel td input,.tableau-annuel tbody th input{min-width:0;min-height:40px;padding:6px 5px;font-size:12px;letter-spacing:-.025em;}
+.tableau-annuel tbody th input{font-size:13px;letter-spacing:0;}
+.ligne-categorie-annuelle th{display:table-cell;}
+.ligne-categorie-annuelle th i{display:inline-block;vertical-align:middle;margin-right:8px;}
+.tableau-annuel td.nb{font-size:12px;letter-spacing:-.035em;}
+.tableau-annuel caption{padding-bottom:10px;}
+
+@media (min-width:721px) and (max-width:1020px){
+  .tableau-annuel-defile{overflow:visible;}
+  .tableau-annuel,.tableau-annuel tbody{display:block;width:100%;min-width:0;border:0;background:transparent;}
+  .tableau-annuel thead{display:none;}
+  .tableau-annuel tbody{display:grid;gap:10px;}
+  .tableau-annuel tbody tr:not(.ajout-prevision-annuelle){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid var(--trait);background:var(--trait);}
+  .tableau-annuel tbody th,.tableau-annuel tbody td{display:flex;position:static;left:auto;z-index:auto;width:auto;min-width:0;align-items:stretch;justify-content:flex-start;padding:9px 10px;border:0;background:var(--surface);text-align:left;color:var(--encre);}
+  .tableau-annuel tbody th{grid-column:1/-1;min-height:44px;align-items:center;font-size:14px;font-weight:700;}
+  .tableau-annuel tbody td{flex-direction:column;gap:4px;font-size:13px;}
+  .tableau-annuel tbody td::before{content:attr(data-label);color:var(--discret);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+  .tableau-annuel td input,.tableau-annuel tbody th input{width:100%;min-width:0;min-height:42px;font-size:15px;letter-spacing:0;}
+  .tableau-annuel td.nb{white-space:normal;text-align:left;font-size:14px;letter-spacing:0;}
+  .ligne-categorie-annuelle th,.ligne-categorie-annuelle td{background:color-mix(in srgb,var(--c) 12%,var(--surface));}
+  .ligne-categorie-annuelle th{display:flex;}
+  .ajout-prevision-annuelle{display:block;}
+  .ajout-prevision-annuelle td{display:block;padding:0 0 2px;border:0;background:transparent;}
+  .ajout-prevision-annuelle td::before{display:none;}
+}
+
+/* Téléphone : les 12 mois deviennent des cases étiquetées, deux par ligne. */
+@media (max-width:720px){
+  .vue{min-width:0;overflow-x:clip;padding:22px 14px calc(88px + var(--safe-b));}
+  .vue-tete{align-items:flex-start;gap:14px;margin-bottom:18px;}
+  .vue-tete h1{font-size:clamp(28px,8vw,36px);}
+  .vue-tete p{font-size:14px;line-height:1.45;}
+  .vue-tete .actions{flex:none;align-items:center;gap:5px;}
+  .vue-tete .actions h2{font-size:20px;}
+  .vue-tete .btn-icone{width:38px;height:42px;}
+  .choix-periode{justify-content:flex-start;}
+  .tableau-annuel-defile{overflow:visible;margin:14px 0 12px;}
+  .tableau-annuel,.tableau-annuel tbody{display:block;width:100%;min-width:0;border:0;background:transparent;}
+  .tableau-annuel thead{display:none;}
+  .tableau-annuel caption{display:block;font-size:18px;line-height:1.25;padding:0 0 10px;}
+  .tableau-annuel caption small{font-size:13px;line-height:1.4;margin-top:4px;}
+  .tableau-annuel tbody{display:grid;gap:10px;}
+  .tableau-annuel tbody tr:not(.ajout-prevision-annuelle){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid var(--trait);background:var(--trait);}
+  .tableau-annuel tbody th,.tableau-annuel tbody td{display:flex;position:static;left:auto;z-index:auto;width:auto;min-width:0;align-items:stretch;justify-content:flex-start;padding:8px 9px;border:0;background:var(--surface);text-align:left;color:var(--encre);}
+  .tableau-annuel tbody th{grid-column:1/-1;min-height:44px;align-items:center;font-size:14px;font-weight:700;}
+  .tableau-annuel tbody td{flex-direction:column;gap:4px;font-size:13px;}
+  .tableau-annuel tbody td::before{content:attr(data-label);color:var(--discret);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+  .tableau-annuel td input,.tableau-annuel tbody th input{width:100%;min-width:0;min-height:42px;font-size:15px;letter-spacing:0;}
+  .tableau-annuel tbody th input{text-align:left;}
+  .tableau-annuel td.nb{white-space:normal;text-align:left;font-size:14px;letter-spacing:0;}
+  .ligne-categorie-annuelle th,.ligne-categorie-annuelle td{background:color-mix(in srgb,var(--c) 12%,var(--surface));}
+  .ligne-categorie-annuelle th{display:flex;}
+  .ligne-categorie-annuelle td{font-weight:700;}
+  .total-annuel{border-top:0;}
+  .total-annuel th,.total-annuel td{font-size:14px;}
+  .ajout-prevision-annuelle{display:block;}
+  .ajout-prevision-annuelle td{display:block;padding:0 0 2px;border:0;background:transparent;}
+  .ajout-prevision-annuelle td::before{display:none;}
+  .ajout-prevision-annuelle .btn.lien{justify-content:flex-start;white-space:normal;text-align:left;}
+}
 @media (max-width:720px){
   .calcul-ligne{grid-template-columns:minmax(0,1fr) 120px}
   .calcul-ligne.total>b{font-size:20px}
   .segments.fonctionnements label{flex-basis:100%}
   .fonctionnements label:first-child span{border-right:0;border-bottom:1px solid var(--trait)}
 }
+.prevision-mois{margin-top:20px;border-top:5px solid var(--bleu);}
+.prevision-mois-entete{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}
+.prevision-mois-entete .bloc-titre{margin-bottom:4px;}
+.prevision-mois-entete .petit-texte{margin-top:0;}
+.prevision-mois-total{flex:none;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.03em;}
+.prevision-mois-detail{margin-top:8px;}
+.prevision-mois-detail>section{min-width:0;}
+.liste-previsions-mois{display:grid;gap:0;border-top:1px solid var(--trait);}
+.liste-previsions-mois li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--trait);}
+.liste-previsions-mois li>span{min-width:0;overflow-wrap:anywhere;font-weight:600;}
+.liste-previsions-mois li small{display:block;color:var(--discret);font-size:12px;font-weight:500;}
+.liste-previsions-mois li>b{flex:none;white-space:nowrap;}
+@media (max-width:720px){.prevision-mois{padding:12px}.prevision-mois-detail{margin-top:0}.prevision-mois-total{font-size:24px}}
 .segments.fonctionnements input:checked+span small{color:var(--papier);opacity:1}
 
 /* Cibles tactiles d'au moins 44 px sur téléphone (audit étudiants du 22/11/2026). */
@@ -632,3 +751,68 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .puce{min-height:44px}
 .pastilles span{width:44px;height:44px}
 .segments.fonctionnements span small{opacity:1}
+
+/* ============ Bauhaus doux · variante « Papier » (vague du 29/11/2026, modèle : templates/habitudes) ============
+   Couleurs désaturées, coins de 4 px, onglets soulignés avec petits marqueurs géométriques, icônes au trait fin,
+   grandes formes Bauhaus en filigrane. Bloc ajouté par docs/production/bauhaus-adouci.mjs : à retirer d'un seul tenant. */
+:root{--rouge:#B85E48;--jaune:#DCA94A;--bleu:#3F6A94;--vert:#4E8A5E;--r-doux:4px}
+.btn,.btn-icone,.champ input,.champ select,.champ textarea,.vide-etat,.puce,.toast,.modale,.carte,.tuile,.aide,.infobulle,
+.examen-carte,.formulaire-acces,.alerte,.etiquette,.repartition,.graphique,.tableau,.type,.choix-theme,.tuto li,
+.modale-tete button,.etapes-points span,.ligne,.jauge,.jauge i,mark{border-radius:var(--r-doux)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{border-radius:var(--r-doux)}
+.compteur .btn-icone{border-radius:var(--r-doux)}
+.tuto li::before{border-radius:3px}
+.onglet,.onglet:hover,.onglet[aria-current="page"]{border-radius:0;background:none}
+.onglet{color:var(--texte-2);border-bottom-width:2px}
+.onglet:hover{border-color:color-mix(in srgb,var(--encre) 25%,transparent)}
+.onglet[aria-current="page"]{border-bottom-color:var(--encre);color:var(--encre)}
+.onglet .marqueur{width:9px;height:9px;flex:none}
+.btn-icone:hover,.btn:hover{background:color-mix(in srgb,var(--jaune) 22%,var(--surface))}
+.btn.primaire:hover{background:color-mix(in srgb,var(--encre) 85%,var(--rouge));border-color:transparent}
+.modale::backdrop{background:rgba(36,34,31,.35)}
+.vide-etat svg>*{opacity:.25}
+[fill="#D9302A"]{fill:var(--rouge)}[fill="#F5B400"]{fill:var(--jaune)}[fill="#1D4E89"]{fill:var(--bleu)}
+.marque rect[fill="#D9302A"]{fill:#D9302A}
+.composition .formes rect{rx:3px;opacity:.55}
+.composition .formes circle{opacity:.8}
+.composition [fill="#141414"]{fill:var(--bleu)}
+.composition [stroke="#141414"]{stroke:var(--papier)}
+#racine{position:relative;isolation:isolate}
+#racine::before,#racine::after{content:"";position:fixed;z-index:-1;pointer-events:none;opacity:.08}
+#racine::before{width:420px;height:420px;border-radius:50%;background:var(--jaune);right:-140px;top:-120px}
+#racine::after{width:260px;height:260px;background:var(--bleu);left:-90px;bottom:-90px;border-top-right-radius:100%}
+@media print{#racine::before,#racine::after{display:none}}
+/* Tablette : les marqueurs seuls ne suffisent pas, le libellé reste visible */
+@media (max-width:1020px){.barre .titre-produit{display:none}.onglet span{display:inline}.onglet{padding:0 8px;gap:6px;font-size:14px}
+  .onglet span.long{display:none}.onglet span.court,.onglet span.long:only-of-type{display:inline}}
+/* Téléphone : barre d'onglets en bas, filet haut pour l'onglet actif */
+@media (max-width:720px){
+  .onglet span{display:block}.onglet span.long{display:none}.onglet span.court,.onglet span.long:only-of-type{display:block}
+  .onglet{font-size:11px;gap:5px;border-bottom:0;border-top:2px solid transparent}
+  .onglet[aria-current="page"]{border-top-color:var(--encre)}
+  .onglet .marqueur{width:12px;height:12px}
+  .modale{border-radius:var(--r-doux) var(--r-doux) 0 0}
+  #racine::before{width:260px;height:260px;right:-110px;top:-90px}
+  #racine::after{width:170px;height:170px;left:-70px;bottom:calc(var(--nav-h, 68px) - 60px)}
+}
+/* Arrondis propres à ce template */
+.btn,
+.btn-icone,
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+select,
+textarea,
+.modale,
+.modale-tete button,
+.toast,
+.tuile,
+.carte,
+.examen-carte,
+.vide-etat,
+.formulaire-acces,
+.alerte,
+.etiquette,
+.aide,
+.infobulle,
+mark,
+.tuto li,
+.calcul-ligne input{border-radius:var(--r-doux)}

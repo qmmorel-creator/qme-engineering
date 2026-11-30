@@ -82,6 +82,151 @@ test('films : « Intouchables » trouvé sur Wikidata (titre français, année, 
   assert.match(appels[0].requete, /hint:optimizer "None"/, 'recherche avant filtre (sinon plus de 10 s)');
 });
 
+test('films et séries : requête de secours si Wikidata tarde, résultat partiel non gardé, Server-Timing', async () => {
+  // Anomalie du 28/11/2026 : depuis Netlify, la requête complète dépasse parfois 5 s pour les mots courts et courants
+  // (« Dark », « Alien ») et la recherche répondait « indisponible ». Ici, la requête complète ne répond jamais (jusqu'à
+  // son annulation) ; la requête de secours (recherche par libellé seule) répond aussitôt.
+  const AVATAR = { o: `${ENTITE}Q24871`, titreMul: 'Avatar', annee: 2009, createurs: 'James Cameron', liens: 122, ordre: 101 };
+  const lent = () => {
+    const appels = [];
+    const f = (url, init = {}) => {
+      const requete = new URLSearchParams(init.body).get('query');
+      const complete = requete.includes('wikibase:api "Search"');
+      appels.push(complete ? 'complete' : 'secours');
+      if (!complete) return Promise.resolve(sparqlRep([AVATAR]));
+      return new Promise((_, rejeter) => init.signal.addEventListener('abort', () => rejeter(new Error('annulée'))));
+    };
+    return { f, appels };
+  };
+  const st = memoire();
+  const { f, appels } = lent();
+  const d = Date.now();
+  const x = await traiterOeuvres(req('recherche?media=film&q=Avatar'), { secret: SECRET, stockage: st, fetchImpl: f, relaisWikidata: 50 });
+  const corps = await x.json();
+  assert.ok(Date.now() - d < 1500, `réponse en ${Date.now() - d} ms (attendu : relais 50 ms, pas le délai de 7 s)`);
+  assert.equal(corps.indisponible, undefined);
+  assert.equal(corps.resultats[0]?.annee, 2009);
+  assert.deepEqual(appels, ['complete', 'secours']);
+  assert.ok(![...st.m.keys()].some((k) => k.startsWith(`q${VERSION_CACHE}/film/`)), 'résultat partiel non gardé en cache');
+  assert.ok([...st.m.keys()].some((k) => k.startsWith(`vu${VERSION_CACHE}/film/wd/`)), 'fiche lue mémorisée (ajout possible)');
+  assert.match(x.headers.get('server-timing') || '', /source;dur=\d+.*partiel;dur=1.*total;dur=\d+/);
+
+  // Requête complète rapide : pas de secours, résultat gardé en cache.
+  const st2 = memoire();
+  const appels2 = [];
+  const rapide = async (url, init = {}) => { appels2.push(new URLSearchParams(init.body).get('query').includes('wikibase:api "Search"') ? 'complete' : 'secours'); return sparqlRep([AVATAR]); };
+  const y = await traiterOeuvres(req('recherche?media=film&q=Avatar'), { secret: SECRET, stockage: st2, fetchImpl: rapide, relaisWikidata: 200 });
+  assert.equal((await y.json()).resultats[0]?.annee, 2009);
+  await new Promise((r) => setTimeout(r, 250));
+  assert.deepEqual(appels2, ['complete'], 'aucune requête de secours quand la complète répond à temps');
+  assert.ok([...st2.m.keys()].some((k) => k.startsWith(`q${VERSION_CACHE}/film/`)), 'résultat complet gardé en cache');
+
+  // Écritures différées (context.waitUntil) : la réponse n'attend pas le stockage.
+  const differees = [];
+  const z = await traiterOeuvres(req('recherche?media=film&q=Avatar'), { secret: SECRET, stockage: memoire(), fetchImpl: rapide, differer: (p) => differees.push(p) });
+  assert.equal(z.status, 200);
+  assert.equal(differees.length, 1);
+});
+
+test('séries : un secours sans résultat ne l\'emporte pas sur la requête complète (« bureau des legendes »)', async () => {
+  // Mesure du 28/11/2026 sur l'aperçu : le secours (libellé seul) répondait vide pour « bureau des legendes » (libellé
+  // en « Le ») avant la requête complète, et la recherche rendait 0 résultat en 6,6 s.
+  const st = memoire();
+  const appels = [];
+  const f = (url, init = {}) => {
+    const requete = new URLSearchParams(init.body).get('query');
+    const complete = requete.includes('wikibase:api "Search"');
+    appels.push(complete ? 'complete' : 'secours');
+    if (!complete) return Promise.resolve(sparqlRep([]));
+    return new Promise((resoudre) => setTimeout(() => resoudre(sparqlRep([SERIE])), 150));
+  };
+  const x = await traiterOeuvres(req('recherche?media=serie&q=bureau des legendes'), { secret: SECRET, stockage: st, fetchImpl: f, relaisWikidata: 20 });
+  const corps = await x.json();
+  assert.equal(corps.resultats[0]?.titre, 'Le Bureau des légendes');
+  assert.deepEqual(appels, ['complete', 'secours']);
+  assert.doesNotMatch(x.headers.get('server-timing') || '', /partiel/);
+  assert.ok([...st.m.keys()].some((k) => k.startsWith(`q${VERSION_CACHE}/serie/`)), 'résultat complet gardé en cache');
+});
+
+test('films : candidats aussi par la recherche par libellé en anglais (« Heat » 1995, « Seven » 1995)', async () => {
+  // Anomalie du 28/11/2026, données réelles : Heat (Q42198, Michael Mann) et Seven (Q190908, David Fincher) n'ont qu'un
+  // libellé « mul » ; ni la recherche plein texte ni la recherche par libellé en français ne les trouvent, la recherche
+  // par libellé en anglais si (rangs 38 et 28). Sans elle, « Les Flingueuses » et « Blanche-Neige » sortaient premiers.
+  const AUTRES = {
+    Heat: { o: `${ENTITE}Q2088316`, titreFr: 'Les Flingueuses', titreEn: 'The Heat', annee: 2013, liens: 31, ordre: 1 },
+    Seven: { o: `${ENTITE}Q134430`, titreFr: 'Blanche-Neige et les Sept Nains', titreEn: 'Snow White and the Seven Dwarfs', annee: 1937, liens: 100, ordre: 1 },
+  };
+  const ANGLAIS = {
+    Heat: { o: `${ENTITE}Q42198`, titreMul: 'Heat', annee: 1995, createurs: 'Michael Mann', liens: 60, ordre: 238 },
+    Seven: { o: `${ENTITE}Q190908`, titreMul: 'Seven', annee: 1995, createurs: 'David Fincher', liens: 70, ordre: 228 },
+  };
+  const requetes = [];
+  const f = async (url, init = {}) => {
+    const requete = new URLSearchParams(init.body).get('query');
+    requetes.push(requete);
+    const terme = (requete.match(/mwapi:search "([^"]*)"/) || [])[1] || '';
+    const lignes = [AUTRES[terme]];
+    if (/mwapi:language "en"/.test(requete)) lignes.push(ANGLAIS[terme]);
+    return sparqlRep(lignes.filter(Boolean));
+  };
+  for (const [q, titre] of [['Heat', 'Heat'], ['Seven', 'Seven']]) {
+    const r = await appeler(req(`recherche?media=film&q=${q}`), { stockage: memoire(), fetchImpl: f });
+    assert.deepEqual([r.corps.resultats[0]?.titre, r.corps.resultats[0]?.annee], [titre, 1995], `« ${q} » : le film de 1995 d'abord`);
+  }
+  // Requête de secours (libellé seul) : français et anglais.
+  const secours = requeteWikidata('film', 'Heat', { libelleSeul: true });
+  assert.match(secours, /mwapi:language "fr"/);
+  assert.match(secours, /mwapi:language "en"/);
+  assert.doesNotMatch(secours, /wikibase:api "Search"/);
+});
+
+test('films : classement par notoriété et titre exact, libellé « mul » lu (Avatar 2009, Titanic 1997, Le Parrain 1972)', async () => {
+  // Anomalie du 28/11/2026, données réelles de Wikidata : Avatar (2009) et Titanic (1997) n'ont plus qu'un libellé
+  // « mul » (aucun fr ni en) et n'apparaissent que par la recherche par libellé (rang 100 et plus) ; ils étaient écartés,
+  // et le film de 1916 sortait premier. « Le Parrain » : un documentaire peu cité arrivait avant le film.
+  const CAS = {
+    Avatar: [
+      { o: `${ENTITE}Q2069547`, titreFr: 'Avatar', annee: 1916, createurs: 'Carmine Gallone', liens: 12, ordre: 1 },
+      { o: `${ENTITE}Q24871`, titreMul: 'Avatar', annee: 2009, createurs: 'James Cameron', liens: 122, ordre: 101 },
+    ],
+    Titanic: [
+      { o: `${ENTITE}Q1194486`, titreFr: 'Titanic', annee: 1953, liens: 28, ordre: 1 },
+      { o: `${ENTITE}Q44578`, titreMul: 'Titanic', annee: 1997, createurs: 'James Cameron', liens: 138, ordre: 102 },
+    ],
+    'Le Parrain': [
+      { o: `${ENTITE}Q99999901`, titreEn: 'Corleone: A History of La Cosa Nostra', annee: 2019, liens: 1, ordre: 1 },
+      { o: `${ENTITE}Q47703`, titreFr: 'Le Parrain', titreMul: 'The Godfather', annee: 1972, createurs: 'Francis Ford Coppola', liens: 133, ordre: 2 },
+    ],
+  };
+  const requetes = [];
+  const f = async (url, init = {}) => {
+    const requete = new URLSearchParams(init.body).get('query');
+    requetes.push(requete);
+    const terme = (requete.match(/mwapi:srsearch "([^"]*)"/) || [])[1] || '';
+    return sparqlRep(CAS[terme] || []);
+  };
+  for (const [q, annee] of [['Avatar', 2009], ['Titanic', 1997], ['Le Parrain', 1972]]) {
+    const r = await appeler(req(`recherche?media=film&q=${encodeURIComponent(q)}`), { stockage: memoire(), fetchImpl: f });
+    assert.equal(r.corps.resultats[0]?.annee, annee, `« ${q} » : le film de ${annee} d'abord`);
+  }
+  // Candidats aussi par la recherche par libellé, et titre « mul » demandé.
+  assert.match(requetes[0], /wikibase:api "EntitySearch"/);
+  assert.match(requetes[0], /LANG\(\?tm\) = "mul"/);
+  assert.match(requetes[0], /wikibase:sitelinks/);
+  assert.match(requetes[0], /LANG\(\?ncm\) = "mul"/, 'réalisateur : libellé « mul » à défaut du français (James Cameron, Christopher Nolan)');
+});
+
+test('films et séries : une seule page de recherche Wikidata (sinon « Inception » prend 9 s et dépasse le délai)', () => {
+  // Anomalie du 28/11/2026 : srlimit ne fixe que la taille d'une page ; sans wikibase:limit "once", le service mwapi
+  // enchaîne toutes les pages (1 509 résultats pour « Inception »), la requête dépasse 5 s et la recherche répond
+  // « indisponible » pour tout titre courant.
+  for (const media of ['film', 'serie']) {
+    const service = /SERVICE wikibase:mwapi \{([^}]*)\}/.exec(requeteWikidata(media, 'Inception'))?.[1] || '';
+    assert.match(service, /wikibase:limit "once"/, `${media} : une seule page de résultats`);
+    assert.match(service, /mwapi:srlimit "50"/, `${media} : 50 résultats au plus`);
+  }
+});
+
 test('séries : « Le Bureau des légendes » trouvé (création, année, 5 saisons, 50 épisodes) ; saisons détaillées si complètes', async () => {
   const st = memoire();
   const { f } = sources();

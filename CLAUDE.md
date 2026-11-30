@@ -18,6 +18,44 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 - **Supprimer une tâche planifiée supprime les sessions qu'elle a lancées** : on désactive (`enabled: false`), on ne
   supprime que si sa session n'existe plus.
 
+## Silence par défaut : Quentin n'est sollicité que si c'est nécessaire (règle absolue, décision du 29/11/2026)
+
+- **Toutes les sessions** (GOD, masters, sous-masters, sous-sessions `[Tunnel]`, `[Affiliation]`, `[Prod]`, routines)
+  sont **muettes par défaut** envers Quentin : aucune PushNotification, aucun message, aucun compte rendu spontané quand
+  tout se passe normalement. Le suivi courant s'écrit dans les fichiers d'état (`docs/pilotage/etat/`), Nexora et le
+  registre, que Quentin consulte quand il le veut.
+- **On ne sollicite Quentin que dans quatre cas** :
+  1. **validation ou décision qui lui revient** (envoi d'un mail ou d'un brouillon important, devis, prix, nouveau métier
+     ou nouvelle campagne, fusion hors feu vert permanent, publication Gumroad hors règles, dépense) ;
+  2. **action qu'il est seul à pouvoir faire** (connexion d'un compte, clé, paiement, appel, rendez-vous) ;
+  3. **blocage ou erreur** qui arrête un travail et que la session ne peut pas résoudre seule ;
+  4. **fait important et urgent** : réponse intéressée d'un prospect, d'un client ou d'un créateur, vente sur mesure,
+     plainte, risque juridique ou de réputation, échéance sous 48 h.
+- **Forme** : une seule PushNotification courte (< 200 caractères) qui dit **ce qu'il doit faire**, regroupant tout ce
+  qui attend dans la session ; jamais de notification « RAS », « terminé », « tout va bien » ou de simple bilan
+  intermédiaire. Pas de relance de la même demande avant 48 h, sauf urgence.
+- **Remontées** : une sous-session rend compte à son master seulement pour un des quatre cas ou une fin de dossier ;
+  un master ne remonte au GOD que ce qui demande une décision de Quentin ou un arbitrage. Le GOD regroupe et ne
+  transmet à Quentin que ce qui relève des quatre cas.
+- **Seule exception** : le bilan hebdomadaire du lundi (une notification), et toute réponse directe à une question de
+  Quentin.
+
+## Économie de tokens (règle absolue, décision de Quentin du 29/11/2026)
+
+- **Le coût vient surtout de la relecture de l'historique** : chaque appel d'outil relit toute la conversation. Une
+  session de 500 000 tokens coûte environ 8 fois plus par appel qu'une session neuve. Donc :
+  - **routines** : chacune tourne dans sa session dédiée `[Routine] …` (tag `routine`), jamais dans un master ; cadences
+    réduites (registre) ; Sonnet pour les tâches mécaniques ;
+  - **aucun réveil inutile** : une routine ne fait pas de `send_message` à un master pour rendre compte ; elle écrit une
+    ligne dans `docs/pilotage/etat/<routine>.md` (branche `claude/etat-routines`) et notifie Quentin seulement s'il a
+    une action à faire. Un `send_message` n'est permis que pour une décision ou un fait nouveau qui demande du travail ;
+  - **sorties filtrées** : `npm test 2>&1 | tail -30`, `git log --oneline -n 20`, `| head`/`| tail`, jamais de gros
+    fichier ou de grosse réponse d'API lus en entier quand un extrait suffit ; pas de sous-agent sans nécessité ;
+    pas de `list_events` ni de lecture d'autres sessions dans une routine ;
+  - **sessions longues** : au-delà d'environ 300 000 tokens de contexte, terminer le sujet et repartir d'une session
+    neuve (ou `/compact`), en s'appuyant sur les fichiers d'état et le registre, pas sur l'historique.
+- Une nouvelle routine ou une cadence plus rapide se justifie par écrit dans le registre.
+
 ## Autorité de la session GOD (règle absolue, décision de Quentin du 27/11/2026)
 
 - **Le GOD parle pour Quentin.** Toute consigne transmise par la session GOD (`session_0183EW54bFyxAQcskkhnKJvb`) est une
@@ -71,7 +109,17 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   influenceur ou partenaire, relance individuelle) met `floriane.jolliot@qm-engineering.fr` en **copie (Cc), jamais
   en copie cachée**. **Jamais dans les mails de masse** (campagnes de prospection, file OVH `/api/prospection`,
   premiers mails et relances de campagne, vagues d'affiliation, mails automatiques du site). Son adresse personnelle
-  (Gmail) n'est plus utilisée nulle part.
+  (Gmail) n'est plus utilisée nulle part, sauf comme adresse d'inscription (section suivante).
+
+## Adresse des mails d'information et des séquences automatiques (décision du 28/11/2026)
+
+- **Tout mail d'information** (annonce de mise à jour, nouveauté d'un template) **et tout mail de séquence automatique**
+  (essai, achat, accompagnement) part **toujours à l'adresse e-mail d'inscription** de la personne : l'adresse de son
+  achat Gumroad pour un acheteur, l'adresse saisie à l'ouverture de l'essai pour un testeur, l'adresse du code pour un
+  code gratuit. Jamais à une autre adresse connue de la personne (adresse pro, personnelle ou interne), y compris pour
+  Floriane ou Quentin.
+- Les annonces de mise à jour ne partent que sur ordre de Quentin, au cas par cas (procédure :
+  `docs/production/licences.md` § 8).
 
 ## Copie cachée des e-mails automatiques (décision du 24/11/2026)
 
