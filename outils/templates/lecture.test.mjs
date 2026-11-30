@@ -296,7 +296,8 @@ test('migration v1 → v2 sans perte : livres, sessions, citations, avis, object
     delete nouveau.media;
     assert.deepEqual(nouveau, ancien);
   }
-  assert.deepEqual(simple(e.sessions), V1.sessions);
+  // Depuis #397, chaque session porte aussi une durée (0 pour les anciennes sessions).
+  assert.deepEqual(simple(e.sessions), V1.sessions.map((x) => ({ ...x, duree: 0 })));
   assert.deepEqual(simple(e.reglages), V1.reglages);
   assert.equal(e.tutorielVu, true);
   assert.equal(e.majLe, V1.majLe);
@@ -373,7 +374,7 @@ test('objectifs et bilan par média : films, séries, podcasts, épisodes, minut
   assert.equal(b.minutes, 0, 'les films ne comptent pas comme écoute');
   assert.equal(b.episodes, 11);
   assert.equal(b.pages, 200);
-  assert.deepEqual(simple(b.parMedia.map((m) => [m.media, m.termines, m.quantite])), [['livre', 1, 200], ['livreaudio', 0, 0], ['film', 2, 210], ['serie', 0, 4], ['podcast', 0, 7]]);
+  assert.deepEqual(simple(b.parMedia.map((m) => [m.media, m.termines, m.quantite])), [['livre', 1, 200], ['livreaudio', 0, 0], ['film', 2, 210], ['serie', 0, 4], ['podcast', 0, 7], ['jeu', 0, 0]]);
   assert.deepEqual(simple(b.parGenre.map((g) => [g.nom, g.oeuvres, g.livres])), [['Drame', 2, 1], ['Comédie', 1, 0]]);
   assert.deepEqual(simple(b.parMois.slice(1, 3).map((m) => [m.livres, m.oeuvres, m.minutesFilms, m.episodes])), [[1, 2, 120, 0], [0, 1, 90, 11]]);
   const o = R.objectifAnnee(e, 2026, '2026-03-31');

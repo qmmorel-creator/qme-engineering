@@ -36,6 +36,17 @@
   const nuitsTxt = (n) => pluriel(n, 'nuit');
   const libMode = (id) => R.libMode(B.modes, id);
   const poste = (id) => B.postes.find((p) => p.id === id) || B.postes.at(-1);
+  const CLE_PLIS = 'qme-vyg-plis';
+  // Version des données de démo : une démo gardée sur l'appareil dans une version plus ancienne est refaite.
+  const DEMO_VERSION = 2;
+  // Carte : Leaflet et tuiles OpenStreetMap (gratuites, sans clé, attribution obligatoire).
+  const TUILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>';
+  // Autocomplétion des adresses et des lieux, gratuite et sans clé : Géoplateforme IGN pour la France
+  // (api-adresse.data.gouv.fr en secours), Photon (OpenStreetMap) pour l'étranger, Nominatim en dernier recours.
+  const API_IGN = ['https://data.geopf.fr/geocodage/search', 'https://api-adresse.data.gouv.fr/search/'];
+  const API_PHOTON = 'https://photon.komoot.io/api/';
+  const API_NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 
   // ---------- État ----------
   let E = null;
@@ -44,12 +55,93 @@
   let ongletBudget = 'postes';
   let filtrePoste = '';
   let annulation = null;
+  let CTRL = []; // contrôles du voyage (ce qui manque), recalculés à chaque rendu
+  let carte = null; // carte Leaflet de l'itinéraire
+
+  // ---------- Groupes pliables (jours, étapes, sections, listes) : état retenu sur l'appareil ----------
+  const plis = new Set((() => { const v = stock.lire(CLE_PLIS); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-400) : []; })());
+  const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const boutonPli = (cle, contenu, cls = '') => `<button type="button" class="pli-bouton ${cls}" data-action="deplier" data-cle="${esc(cle)}" aria-expanded="${!plis.has(cle)}">${contenu}${CHEVRON}</button>`;
+  // Section pliable : tout l'en-tête est un bouton (un toucher suffit sur téléphone).
+  const groupe = (cle, titre, corps, sousTitre = '', cls = '') => `<section class="pli ${cls}${plis.has(cle) ? ' ferme' : ''}" data-pli="${esc(cle)}"><h2 class="titre-section pli-tete">${boutonPli(cle, `<span class="pli-titre">${titre}${sousTitre ? ` <span>${sousTitre}</span>` : ''}</span>`)}</h2><div class="pli-corps">${corps}</div></section>`;
+  function basculerPli(cle, ferme = !plis.has(cle)) {
+    if (ferme) plis.add(cle); else plis.delete(cle);
+    stock.ecrire(CLE_PLIS, [...plis]);
+    document.querySelectorAll(`[data-pli="${CSS.escape(cle)}"]`).forEach((x) => {
+      x.classList.toggle('ferme', ferme);
+      x.querySelectorAll(`[data-cle="${CSS.escape(cle)}"]`).forEach((b) => b.setAttribute('aria-expanded', String(!ferme)));
+    });
+    if (!ferme && carte && cle === 'carte') setTimeout(() => { carte.invalidateSize(); cadrerCarte(); }, 60);
+  }
+  function toutPlier(ferme) {
+    document.querySelectorAll('#vue [data-pli]').forEach((x) => { if (ferme) plis.add(x.dataset.pli); else plis.delete(x.dataset.pli); });
+    stock.ecrire(CLE_PLIS, [...plis]);
+    rendre();
+  }
+
+  // ---------- Code couleur : rouge (trajet ou hébergement non défini), orange (information à compléter), coche verte ----------
+  const LIB_NIVEAU = { rouge: 'Trajet ou hébergement non défini', orange: 'Information à compléter', ok: 'Tout est complet' };
+  const pastilleNiveau = (liste) => {
+    const niv = R.pire(liste);
+    const titre = liste.length ? liste.map((c) => c.texte).join(' · ') : LIB_NIVEAU.ok;
+    return `<span class="niveau niv-${niv}" title="${esc(titre)}" role="img" aria-label="${esc(`${LIB_NIVEAU[niv]}${liste.length ? ` : ${titre}` : ''}`)}">${niv === 'ok' ? '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '!'}</span>`;
+  };
+  const compte = (liste, niv) => liste.filter((c) => c.niveau === niv).length;
+  const ligneControle = (c) => `<li class="ctrl niv-${c.niveau}"><button type="button" class="lien-ligne" data-action="controle" data-i="${CTRL.indexOf(c)}">${pastilleNiveau([c])}<span><b>${esc(c.texte)}</b><small>${c.date ? dateJour(c.date) : 'Sans date'} · ${esc({ nuit: 'Hébergement', transport: 'Trajet', activite: 'Activité', etape: 'Étape' }[c.type])} · compléter →</small></span></button></li>`;
+  // Résumé en tête de vue : coche verte, ou nombre de points rouges et orange avec la liste cliquable.
+  function resumeControles(cle, compact = false) {
+    if (!E.etapes.length && !E.nuits.length && !E.activites.length && !E.transports.length) return '';
+    const r = compte(CTRL, 'rouge'), o = compte(CTRL, 'orange');
+    if (!r && !o) return `<div class="controle-resume niv-ok">${pastilleNiveau([])}<div><b>Tout est complet</b><span>Trajets, hébergements, horaires, adresses et réservations : rien ne manque.</span></div></div>`;
+    const titre = `${r ? `<span class="compte rouge">${r}</span> ${r > 1 ? 'points bloquants' : 'point bloquant'}` : ''}${r && o ? ' · ' : ''}${o ? `<span class="compte orange">${o}</span> ${o > 1 ? 'infos à compléter' : 'info à compléter'}` : ''}`;
+    if (compact) return `<div class="controle-resume compact niv-${r ? 'rouge' : 'orange'}"><b>À compléter</b><span class="pli-titre"><span>${titre}</span></span><button class="btn petit" data-action="voir-controles">Voir la liste</button></div>`;
+    const liste = CTRL.slice(0, 8);
+    return groupe(`ctrl-${cle}`, `À compléter`, `<ul class="controles">${liste.map(ligneControle).join('')}</ul>${CTRL.length > liste.length ? `<button class="btn petit" data-action="voir-controles">Voir les ${CTRL.length} points</button>` : ''}<p class="aide">Rouge : trajet ou hébergement non défini. Orange : il manque une adresse, une heure, une réservation… Touche un point pour ouvrir le champ à compléter.</p>`, titre, `controle-resume niv-${r ? 'rouge' : 'orange'}`);
+  }
+  function majVolant() {
+    const v = $('#volant');
+    if (!v) return;
+    const vide = !E.etapes.length && !E.nuits.length && !E.activites.length && !E.transports.length;
+    const r = compte(CTRL, 'rouge'), o = compte(CTRL, 'orange');
+    v.hidden = vide;
+    v.className = `alertes-volantes niv-${r ? 'rouge' : o ? 'orange' : 'ok'}`;
+    v.setAttribute('aria-label', r || o ? `À compléter : ${r} point(s) rouge(s), ${o} orange` : 'Tout est complet');
+    v.innerHTML = r || o ? `${r ? `<span class="compte rouge">${r}</span>` : ''}${o ? `<span class="compte orange">${o}</span>` : ''}<b>À compléter</b>` : `${pastilleNiveau([])}<b>Complet</b>`;
+  }
+  function modaleControles() {
+    const parDate = new Map();
+    for (const c of CTRL) { const k = c.date || ''; if (!parDate.has(k)) parDate.set(k, []); parDate.get(k).push(c); }
+    const dates = [...parDate.keys()].sort((a, b) => (a || '9').localeCompare(b || '9'));
+    const corps = CTRL.length
+      ? `<p class="aide">Rouge : trajet ou hébergement non défini. Orange : il manque une information importante (adresse, heure, réservation…). Touche un point : la fiche s'ouvre sur le champ à compléter.</p>${dates.map((d) => `<h3 class="ctrl-date">${d ? dateLongue(d) : 'Sans date'} ${pastilleNiveau(parDate.get(d))}</h3><ul class="controles">${parDate.get(d).map(ligneControle).join('')}</ul>`).join('')}`
+      : `<div class="controle-resume niv-ok">${pastilleNiveau([])}<div><b>Tout est complet</b><span>Rien ne manque dans ton voyage.</span></div></div>`;
+    ouvrirModale('À compléter', corps, '<button class="btn" value="annuler">Fermer</button>');
+  }
+  // Ouvre la fiche concernée et met en évidence le champ à compléter.
+  function allerControle(c) {
+    if (!c) return;
+    if (modale().open) modale().close();
+    if (c.type === 'nuit' && !c.id) modaleNuit(null, c.date);
+    else if (c.type === 'transport' && !c.id) modaleTransport(null, c.date, { de: c.de, vers: c.vers });
+    else if (!trouver(c.type, c.id)) return;
+    else ({ etape: modaleEtape, nuit: modaleNuit, transport: modaleTransport, activite: modaleActivite })[c.type](c.id);
+    const f = modale().querySelector('form');
+    const el = f?.elements[c.champ];
+    const cible = el && typeof el.length === 'number' && !el.tagName ? el[0] : el;
+    if (!cible) return;
+    const bloc = cible.closest('.champ, fieldset') || cible;
+    bloc.classList.add('a-completer');
+    requestAnimationFrame(() => { bloc.scrollIntoView({ block: 'center' }); cible.focus({ preventScroll: true }); });
+  }
 
   // tutorielVu : le guide « Comment ça marche » s'est déjà ouvert seul pour ce compte (synchronisé).
   const etatVide = () => ({ ...R.etatVide(), tutorielVu: false });
   // Démo personnalisée (?demo=van&prenom=…) : profil, prénom et carte « Premiers pas », gardés sur l'appareil
   // seulement (jamais présents dans les données d'un acheteur).
-  const champsDemo = (d) => (d?.demoProfil ? { demoProfil: String(d.demoProfil).slice(0, 20), prenom: String(d.prenom || '').slice(0, 40), premiersPas: { ...(d.premiersPas || {}) } } : {});
+  const champsDemo = (d) => ({
+    ...(d?.demoProfil ? { demoProfil: String(d.demoProfil).slice(0, 20), prenom: String(d.prenom || '').slice(0, 40), premiersPas: { ...(d.premiersPas || {}) } } : {}),
+    ...(Number.isInteger(d?.demoVersion) ? { demoVersion: d.demoVersion } : {}),
+  });
   const normaliser = (d) => ({ ...R.normaliser(d, B.postes), tutorielVu: Boolean(d?.tutorielVu), ...champsDemo(d) });
   const voyageur = (id) => E.voyageurs.find((v) => v.id === id);
   const nomVoyageur = (id) => voyageur(id)?.nom || 'Voyageur retiré';
@@ -206,7 +298,7 @@
     if (memoriser) stock.ecrire(CLE_CODE, CODE_DEMO);
     const garde = stock.lire(CLE_DEMO);
     const profil = voulue ? voulue.profil : (garde?.demoProfil || '');
-    const meme = garde && (garde.demoProfil || '') === profil && (!voulue?.prenom || garde.prenom === voulue.prenom);
+    const meme = garde && garde.demoVersion === DEMO_VERSION && (garde.demoProfil || '') === profil && (!voulue?.prenom || garde.prenom === voulue.prenom);
     E = meme ? normaliser(garde) : donneesDemo(profil, voulue?.prenom || '');
     cache();
     demarrer();
@@ -224,16 +316,44 @@
   // Un voyage fictif de 10 jours entre amis, commencé il y a 3 jours : tous les états visibles
   // (nuit sans toit, hébergement et train à réserver, reste à payer sur place, poste dépassé, dépense
   // partagée à parts inégales, remboursement déjà fait, bagages en partie cochés, un voyage archivé).
+  // Images d'exemple des démos : petites compositions géométriques dessinées ici (aucune photo réelle), en JPEG,
+  // comme une photo réduite par l'application.
+  function imageDemo(motif) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 360; c.height = 240;
+      const x = c.getContext('2d');
+      const rect = (col, ...r) => { x.fillStyle = col; x.fillRect(...r); };
+      const forme = (col, pts) => { x.fillStyle = col; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); };
+      const rond = (col, cx, cy, r) => { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); };
+      const ciel = { phare: '#CFE0EA', village: '#E7EEF2', oiseaux: '#E9E4D4', foret: '#DDE8D6', volcan: '#F1E3CF', pont: '#E8E1D3', mer: '#D3E3EC', dune: '#F3E6CC', caves: '#EADDD4' }[motif] || '#E7EEF2';
+      rect(ciel, 0, 0, 360, 240);
+      rond('#DCA94A', 290, 60, 30);
+      if (['phare', 'village', 'mer', 'oiseaux'].includes(motif)) rect('#3F6A94', 0, 160, 360, 80);
+      if (motif === 'phare') { forme('#8A7F70', [[0, 170], [150, 120], [260, 170]]); rect('#F7F3EA', 110, 70, 26, 70); rect('#B85E48', 110, 82, 26, 12); rect('#B85E48', 110, 108, 26, 12); forme('#24221F', [[106, 70], [123, 52], [140, 70]]); }
+      if (motif === 'village') { [[20, 110], [70, 96], [120, 118], [170, 100], [220, 114]].forEach(([a, b], i) => { rect('#F7F3EA', a, b, 46, 160 - b); forme(i % 2 ? '#B85E48' : '#C98B5E', [[a - 4, b], [a + 23, b - 18], [a + 50, b]]); }); rect('#F7F3EA', 262, 70, 30, 90); forme('#C98B5E', [[258, 70], [277, 44], [296, 70]]); }
+      if (motif === 'oiseaux') { rect('#9FB58A', 0, 150, 360, 22); [[80, 70], [130, 90], [180, 62]].forEach(([a, b]) => { x.strokeStyle = '#24221F'; x.lineWidth = 3; x.beginPath(); x.moveTo(a - 14, b); x.quadraticCurveTo(a - 6, b - 10, a, b); x.quadraticCurveTo(a + 6, b - 10, a + 14, b); x.stroke(); }); }
+      if (motif === 'foret') { rect('#7E9A62', 0, 180, 360, 60); for (let i = 0; i < 7; i++) { rect('#6B5640', 28 + i * 50, 120, 8, 70); rond(i % 2 ? '#4E8A5E' : '#6E9F5A', 32 + i * 50, 110, 30); } }
+      if (motif === 'volcan') { forme('#7E9A62', [[0, 240], [0, 190], [360, 170], [360, 240]]); forme('#8B6B4E', [[40, 200], [150, 80], [190, 80], [300, 200]]); forme('#4E8A5E', [[140, 98], [200, 98], [230, 140], [110, 140]]); }
+      if (motif === 'pont') { rect('#3F6A94', 0, 190, 360, 50); rect('#B9A88E', 0, 120, 360, 30); [30, 130, 230].forEach((a) => { x.fillStyle = ciel; x.beginPath(); x.arc(a + 45, 175, 38, Math.PI, 0); x.fill(); rect(ciel, a + 7, 175, 76, 15); }); rect('#B9A88E', 160, 70, 40, 50); forme('#8A7F70', [[156, 70], [180, 48], [204, 70]]); }
+      if (motif === 'dune') { forme('#E2C48E', [[0, 240], [0, 170], [180, 90], [360, 190], [360, 240]]); rect('#4E8A5E', 0, 210, 360, 30); }
+      if (motif === 'caves') { rect('#3F6A94', 0, 190, 360, 50); [[20, 100, '#F7F3EA'], [90, 80, '#DCA94A'], [160, 110, '#B85E48'], [230, 90, '#F7F3EA'], [300, 105, '#C98B5E']].forEach(([a, b, col]) => rect(col, a, b, 60, 190 - b)); }
+      if (motif === 'mer') { forme('#E2C48E', [[0, 240], [0, 200], [360, 230], [360, 240]]); }
+      return c.toDataURL('image/jpeg', 0.72);
+    } catch { return ''; }
+  }
+
   function donneesDemo(profil = '', prenom = '') {
-    if (DEMOS[profil]) return DEMOS[profil](prenom);
+    if (DEMOS[profil]) return { ...DEMOS[profil](prenom), demoVersion: DEMO_VERSION };
     const e = etatVide();
+    e.demoVersion = DEMO_VERSION;
     const t = auj();
     const j = (n) => ajout(t, n);
     e.voyage = { nom: 'Lacs et villes d\'Italie du Nord', destination: 'Italie du Nord (exemple fictif)', debut: j(-3), fin: j(6), note: 'Voyage entre amis, données inventées pour la démonstration.', modifLe: '' };
     const [alex, sam, camille, noe] = ['Alex', 'Sam', 'Camille', 'Noé'].map((nom) => R.normaliserVoyageur({ id: uid(), nom }));
     e.voyageurs = [alex, sam, camille, noe];
-    const et = (lieu, a, d, note = '') => R.normaliserEtape({ id: uid(), lieu, arrivee: j(a), depart: j(d), note });
-    e.etapes = [et('Turin', -3, -1), et('Lac de Côme', -1, 2, 'Village au bord du lac, voiture conseillée.'), et('Vérone', 2, 4), et('Venise', 4, 6)];
+    const et = (lieu, a, d, note = '', lat = null, lon = null) => R.normaliserEtape({ id: uid(), lieu, arrivee: j(a), depart: j(d), note, lat, lon });
+    e.etapes = [et('Turin', -3, -1, '', 45.0703, 7.6869), et('Lac de Côme', -1, 2, 'Village au bord du lac, voiture conseillée.', 45.9855, 9.2612), et('Vérone', 2, 4, '', 45.4384, 10.9916), et('Venise', 4, 6, '', 45.4408, 12.3155)];
     const h = (nom, adresse, a, d, statut, montant, acompte, solde = false, note = '') => R.normaliserNuit({ id: uid(), nom, adresse, arrivee: j(a), depart: j(d), statut, montant, acompte, solde, note });
     const hTurin = h('Appartement près du centre (fictif)', 'Rue des Arcades 12, Turin (adresse fictive)', -3, -1, 'reserve', 24000, 24000, true);
     const hLac = h('Maison au bord du lac (fictive)', 'Chemin du Port 3 (adresse fictive)', -1, 2, 'reserve', 54000, 16000, false, 'Solde à régler à l\'arrivée, clés chez la voisine.');
@@ -244,15 +364,16 @@
     const trAller = tr(-3, '07:12', 'train', 'Lyon', 'Turin', 'reserve', 23200, 'AB12CD (fictive)');
     const trVoiture = tr(-1, '10:00', 'voiture', 'Turin', 'Lac de Côme', 'reserve', 18000, 'Location 5 jours');
     e.transports = [trAller, trVoiture, tr(2, '09:30', 'voiture', 'Lac de Côme', 'Vérone', 'reserve', 0, 'Rendre la voiture à Vérone'), tr(4, '11:05', 'train', 'Vérone', 'Venise', 'aReserver', 4800), tr(6, '16:45', 'train', 'Venise', 'Lyon', 'aReserver', 26000)];
-    const ac = (n, heure, titre, lieu, statut, prix, note = '') => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, titre, lieu, statut, prix, note });
-    const musee = ac(-2, '10:00', 'Musée d\'archéologie', 'Turin', 'reserve', 7200);
-    const bateau = ac(0, '09:30', 'Tour du lac en bateau', 'Embarcadère du village', 'reserve', 6400);
+    const ac = (n, heure, fin, titre, lieu, statut, prix, note = '', pt = [], plus = {}) => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, fin, titre, lieu, statut, prix, note, lat: pt[0], lon: pt[1], adresse: pt.length ? `${lieu}, Italie` : '', ...plus });
+    const musee = ac(-2, '10:00', '12:30', 'Musée d\'archéologie', 'Turin', 'reserve', 7200, '', [45.0686, 7.6853]);
+    const bateau = ac(0, '09:30', '12:00', 'Tour du lac en bateau', 'Embarcadère du village', 'reserve', 6400, '', [45.9862, 9.2601], { image: imageDemo('mer') });
     e.activites = [
-      ac(-3, '18:00', 'Balade dans le centre historique', 'Turin', 'libre', 0), musee, ac(-2, '15:30', 'Montée au panorama', 'Colline', 'libre', 0),
-      bateau, ac(0, '19:30', 'Dîner au village', '', 'libre', 0), ac(1, '09:00', 'Randonnée au-dessus du lac', 'Sentier balisé, 3 h', 'libre', 0),
-      ac(1, '16:00', 'Villa et jardins', 'Rive ouest', 'aReserver', 4800, 'Créneaux limités, réserver la veille.'),
-      ac(3, '20:30', 'Spectacle en plein air', 'Vérone', 'aReserver', 14000), ac(5, '09:00', 'Basilique et palais', 'Venise', 'aReserver', 12000),
-      ac(5, '14:30', 'Les îles en bateau-bus', 'Venise', 'libre', 0), ac(null, '', 'Cours de cuisine', '', 'libre', 0, 'Idée à placer si un après-midi se libère.'),
+      ac(-3, '18:00', '20:00', 'Balade dans le centre historique', 'Turin', 'libre', 0, '', [45.0712, 7.6858]), musee, ac(-2, '15:30', '17:30', 'Montée au panorama', 'Colline', 'libre', 0, '', [45.0598, 7.7016]),
+      bateau, ac(0, '19:30', '', 'Dîner au village', '', 'libre', 0), ac(1, '09:00', '13:00', 'Randonnée au-dessus du lac', 'Sentier balisé, 3 h', 'libre', 0, '', [45.9950, 9.2560], { image: imageDemo('foret') }),
+      ac(1, '12:30', '14:00', 'Déjeuner au refuge', 'Refuge (fictif)', 'libre', 0, 'Chevauche la randonnée : à décaler.'),
+      ac(1, '16:00', '18:00', 'Villa et jardins', 'Rive ouest', 'aReserver', 4800, 'Créneaux limités, réserver la veille.', [45.9860, 9.2470]),
+      ac(3, '20:30', '23:30', 'Spectacle en plein air', 'Vérone', 'aReserver', 14000, '', [45.4390, 10.9944]), ac(5, '09:00', '12:00', 'Basilique et palais', 'Venise', 'aReserver', 12000, '', [45.4345, 12.3397], { image: imageDemo('pont') }),
+      ac(5, '14:30', '18:00', 'Les îles en bateau-bus', 'Venise', 'libre', 0, '', [45.4520, 12.3530]), ac(null, '', '', 'Cours de cuisine', '', 'libre', 0, 'Idée à placer si un après-midi se libère.'),
     ];
     e.budget = { prevus: { repas: 60000, courses: 12000, surplace: 8000, assurance: 6000, achats: 2000, divers: 5000 }, modifLe: '' };
     const tous = e.voyageurs.map((v) => v.id);
@@ -301,11 +422,11 @@
       e.voyage = { nom: 'La côte atlantique en van, jusqu\'à Porto', destination: 'France, Espagne et Portugal (exemple fictif)', debut: j(-6), fin: j(36), note: 'Six semaines en van aménagé avec Pistache et Moka, les deux chiens. Données inventées pour la démonstration.', modifLe: '' };
       const [moi, copilote] = [nom, 'Copilote (fictif)'].map((n) => R.normaliserVoyageur({ id: uid(), nom: n }));
       e.voyageurs = [moi, copilote];
-      const et = (lieu, a, d, note = '') => R.normaliserEtape({ id: uid(), lieu, arrivee: j(a), depart: j(d), note });
+      const et = (lieu, a, d, note = '', [lat, lon] = []) => R.normaliserEtape({ id: uid(), lieu, arrivee: j(a), depart: j(d), note, lat, lon });
       e.etapes = [
-        et('Presqu\'île de Quiberon', -6, -2, 'Plages autorisées aux chiens hors saison : à vérifier sur place.'),
-        et('Île de Ré', -2, 3), et('Bassin d\'Arcachon', 3, 8), et('Pays basque', 8, 14),
-        et('Asturies', 14, 21, 'Côte et montagne, beaucoup de bivouacs possibles.'), et('Galice', 21, 29), et('Porto', 29, 36),
+        et('Presqu\'île de Quiberon', -6, -2, 'Plages autorisées aux chiens hors saison : à vérifier sur place.', [47.4840, -3.1190]),
+        et('Île de Ré', -2, 3, '', [46.2030, -1.3670]), et('Bassin d\'Arcachon', 3, 8, '', [44.6580, -1.1680]), et('Pays basque', 8, 14, '', [43.3880, -1.6630]),
+        et('Asturies', 14, 21, 'Côte et montagne, beaucoup de bivouacs possibles.', [43.4200, -4.7550]), et('Galice', 21, 29, '', [42.8800, -8.5450]), et('Porto', 29, 36, '', [41.1500, -8.6100]),
       ];
       const h = (lieuNom, adresse, a, d, statut, montant, note = '') => R.normaliserNuit({ id: uid(), nom: lieuNom, adresse, arrivee: j(a), depart: j(d), statut, montant, acompte: statut === 'reserve' ? montant : 0, solde: statut === 'reserve', note });
       e.nuits = [
@@ -326,18 +447,18 @@
         tr(14, '08:00', 'Pays basque', 'Asturies', 9400), tr(21, '09:00', 'Asturies', 'Galice', 8800), tr(29, '10:00', 'Galice', 'Porto', 7400),
         R.normaliserTransport({ id: uid(), date: j(36), heure: '07:00', mode: 'voiture', de: 'Porto', vers: 'Maison', statut: 'aReserver', prix: 24000, ref: 'Retour en deux jours' }),
       ];
-      const ac = (n, heure, titre, lieu, statut, prix, note = '') => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, titre, lieu, statut, prix, note });
+      const ac = (n, heure, fin, titre, lieu, statut, prix, note = '', adresse = '', [lat, lon] = [], plus = {}) => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, fin, titre, lieu, adresse, lat, lon, statut, prix, note, ...plus });
       e.activites = [
-        ac(-5, '09:00', 'Balade sur la côte sauvage avec les chiens', 'Quiberon', 'libre', 0),
-        ac(-1, '10:00', 'Tour de l\'île à vélo', 'Île de Ré', 'libre', 2400, 'Location de deux vélos (fictive).'),
-        ac(0, '08:00', 'Plage où les chiens sont acceptés', 'Côté nord de l\'île', 'libre', 0, 'Horaires et saison à vérifier sur place.'),
-        ac(0, '18:30', 'Vidange et plein d\'eau du van', 'Borne de l\'aire', 'libre', 400),
-        ac(1, '11:00', 'Marché du village', 'Île de Ré', 'libre', 0),
-        ac(4, '07:30', 'Lever de soleil sur la dune', 'Bassin d\'Arcachon', 'libre', 0),
-        ac(6, '10:00', 'Rappel de vaccin de Moka chez le vétérinaire', 'Cabinet vétérinaire (fictif)', 'aReserver', 6500, 'Prendre le passeport européen des chiens.'),
-        ac(16, '09:00', 'Randonnée dans les Picos de Europa', 'Asturies', 'libre', 0, 'Règles d\'accès des chiens dans le parc : à vérifier.'),
-        ac(30, '15:00', 'Visite des caves au bord du fleuve', 'Porto', 'aReserver', 3000),
-        ac(null, '', 'Toilettage des chiens', '', 'libre', 0, 'À caser quand on trouve un toiletteur sur la route.'),
+        ac(-5, '09:00', '11:00', 'Balade sur la côte sauvage avec les chiens', 'Quiberon', 'libre', 0, '', 'Côte sauvage, 56170 Quiberon', [47.4950, -3.1450], { image: imageDemo('mer') }),
+        ac(-1, '10:00', '16:00', 'Tour de l\'île à vélo', 'Île de Ré', 'libre', 2400, 'Location de deux vélos (fictive).', 'Saint-Martin-de-Ré', [46.2030, -1.3670]),
+        ac(0, '08:00', '09:30', 'Plage où les chiens sont acceptés', 'Côté nord de l\'île', 'libre', 0, 'Horaires et saison à vérifier sur place.', 'Les Portes-en-Ré', [46.2490, -1.5000], { image: imageDemo('dune') }),
+        ac(0, '18:30', '19:00', 'Vidange et plein d\'eau du van', 'Borne de l\'aire', 'libre', 400, '', 'Aire de camping-car (fictive), Ars-en-Ré', [46.2080, -1.5170]),
+        ac(1, '11:00', '12:30', 'Marché du village', 'Île de Ré', 'libre', 0, '', 'Place du marché, Saint-Martin-de-Ré', [46.2020, -1.3650]),
+        ac(4, '07:30', '09:00', 'Lever de soleil sur la dune', 'Bassin d\'Arcachon', 'libre', 0, '', 'Dune du Pilat, 33115 La Teste-de-Buch', [44.5890, -1.2130], { image: imageDemo('dune') }),
+        ac(6, '10:00', '', 'Rappel de vaccin de Moka chez le vétérinaire', 'Cabinet vétérinaire (fictif)', 'aReserver', 6500, 'Prendre le passeport européen des chiens.'),
+        ac(16, '09:00', '15:00', 'Randonnée dans les Picos de Europa', 'Asturies', 'libre', 0, 'Règles d\'accès des chiens dans le parc : à vérifier.', 'Lacs de Covadonga, Asturies, Espagne', [43.2700, -4.9800], { image: imageDemo('volcan') }),
+        ac(30, '15:00', '17:00', 'Visite des caves au bord du fleuve', 'Porto', 'aReserver', 3000, '', 'Vila Nova de Gaia, Portugal', [41.1370, -8.6130], { image: imageDemo('caves') }),
+        ac(null, '', '', 'Toilettage des chiens', '', 'libre', 0, 'À caser quand on trouve un toiletteur sur la route.'),
       ];
       e.budget = { prevus: { repas: 30000, courses: 90000, surplace: 15000, assurance: 9000, achats: 5000, divers: 25000 }, modifLe: '' };
       const tous = e.voyageurs.map((v) => v.id);
@@ -375,40 +496,41 @@
       e.voyage = { nom: 'Road trip en Catalogne avec les chiens', destination: 'Catalogne, Espagne', debut: j(10), fin: j(14), note: 'Cinq jours en van avec les deux chiens, au départ du Barcarès : Cap de Creus et Cadaqués, Aiguamolls de l\'Empordà, Garrotxa, retour par Figueres ou le Cap de Creus. Itinéraire d\'Angélique ; dates, nuits et montants d\'exemple, activités suggérées à vérifier.', album: `${LIEN_EXEMPLE}road-trip-catalogne`, modifLe: '' };
       const [moi, copilote] = [nom, 'Copilote (fictif)'].map((n) => R.normaliserVoyageur({ id: uid(), nom: n }));
       e.voyageurs = [moi, copilote];
-      const et = (lieu, a, d, note = '', photos = '') => R.normaliserEtape({ id: uid(), lieu, arrivee: j(a), depart: j(d), note, photos: photos ? `${LIEN_EXEMPLE}${photos}` : '' });
+      const et = (lieu, a, d, note = '', photos = '', [lat, lon] = []) => R.normaliserEtape({ id: uid(), lieu, arrivee: j(a), depart: j(d), note, photos: photos ? `${LIEN_EXEMPLE}${photos}` : '', lat, lon });
       e.etapes = [
-        et('Cap de Creus et Cadaqués', 10, 11, 'Parc naturel : stationnement de nuit et bivouac encadrés, à vérifier avant de choisir où dormir.', 'cap-de-creus'),
-        et('Aiguamolls de l\'Empordà', 11, 12, 'Réserve naturelle : accès des chiens aux sentiers et observatoires à vérifier.', 'emporda'),
-        et('Garrotxa', 12, 14, 'Zone volcanique, hêtraie de la Fageda d\'en Jordà, chemins de campagne.', 'garrotxa'),
+        et('Cap de Creus et Cadaqués', 10, 11, 'Parc naturel : stationnement de nuit et bivouac encadrés, à vérifier avant de choisir où dormir.', 'cap-de-creus', [42.2887, 3.2777]),
+        et('Aiguamolls de l\'Empordà', 11, 12, 'Réserve naturelle : accès des chiens aux sentiers et observatoires à vérifier.', 'emporda', [42.2209, 3.0921]),
+        et('Garrotxa', 12, 14, 'Zone volcanique, hêtraie de la Fageda d\'en Jordà, chemins de campagne.', 'garrotxa', [42.1815, 2.4900]),
       ];
-      const h = (lieuNom, adresse, a, d, statut, montant, note = '') => R.normaliserNuit({ id: uid(), nom: lieuNom, adresse, arrivee: j(a), depart: j(d), statut, montant, acompte: statut === 'reserve' ? montant : 0, solde: statut === 'reserve', note });
+      const h = (lieuNom, adresse, a, d, statut, montant, note = '', [lat, lon] = []) => R.normaliserNuit({ id: uid(), nom: lieuNom, adresse, lat, lon, arrivee: j(a), depart: j(d), statut, montant, acompte: statut === 'reserve' ? montant : 0, solde: statut === 'reserve', note });
       e.nuits = [
-        h('Dans le van · camping près de Cadaqués (à choisir)', 'Secteur Cadaqués', 10, 11, 'aReserver', 3500, 'Montant d\'exemple. Chiens acceptés : à vérifier en réservant.'),
-        h('Dans le van · aire ou camping (à choisir)', 'Secteur de l\'Empordà', 11, 12, 'aReserver', 2500, 'Montant d\'exemple.'),
-        h('Dans le van · camping en Garrotxa (à choisir)', 'Secteur Olot', 12, 14, 'aReserver', 6000, 'Deux nuits, montant d\'exemple.'),
+        h('Dans le van · camping près de Cadaqués (à choisir)', 'Secteur Cadaqués, 17488 Cadaqués, Espagne', 10, 11, 'aReserver', 3500, 'Montant d\'exemple. Chiens acceptés : à vérifier en réservant.', [42.2935, 3.2700]),
+        h('Dans le van · aire ou camping (à choisir)', 'Secteur Sant Pere Pescador, Espagne', 11, 12, 'aReserver', 2500, 'Montant d\'exemple.', [42.1885, 3.0830]),
+        h('Dans le van · camping en Garrotxa (à choisir)', 'Secteur Olot, 17800 Olot, Espagne', 12, 14, 'aReserver', 6000, 'Deux nuits, montant d\'exemple.', [42.1700, 2.4800]),
       ];
       const tr = (n, heure, de, vers, prix, statut = 'reserve', ref = 'Van') => R.normaliserTransport({ id: uid(), date: j(n), heure, mode: 'voiture', de, vers, statut, prix, ref });
       e.transports = [
         tr(10, '08:30', 'Le Barcarès', 'Cap de Creus', 3500, 'reserve', 'Van · gazole et péage (exemple)'),
-        tr(11, '10:00', 'Cap de Creus', 'Aiguamolls de l\'Empordà', 1500),
-        tr(12, '09:30', 'Empordà', 'Garrotxa', 2500),
-        tr(14, '09:00', 'Garrotxa', 'Le Barcarès', 4000, 'reserve', 'Retour par Figueres ou le Cap de Creus'),
+        tr(11, '11:00', 'Cap de Creus', 'Aiguamolls de l\'Empordà', 1500),
+        tr(12, '13:00', 'Empordà', 'Garrotxa', 2500),
+        tr(14, '09:00', 'Garrotxa', 'Le Barcarès', 4000, 'reserve', 'Retour par Besalú et Figueres'),
       ];
-      const ac = (n, heure, titre, lieu, statut, prix, note = '') => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, titre, lieu, statut, prix, note });
+      const ac = (n, heure, fin, titre, lieu, statut, prix, note = '', adresse = '', [lat, lon] = [], plus = {}) => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, fin, titre, lieu, adresse, lat, lon, statut, prix, note, ...plus });
       const verif = 'Suggestion : horaires, tarif et accès des chiens à vérifier.';
+      const PARCS = 'https://parcsnaturals.gencat.cat/';
       e.activites = [
-        ac(10, '11:00', 'Balade jusqu\'au phare du Cap de Creus', 'Cap de Creus', 'libre', 0, 'Suggestion : sentier côtier, emporter de l\'eau pour les chiens.'),
-        ac(10, '17:00', 'Flânerie dans le village et le port de Cadaqués', 'Cadaqués', 'libre', 0, 'Suggestion.'),
-        ac(11, '09:00', 'Maison-musée Dalí de Portlligat', 'Portlligat, près de Cadaqués', 'aReserver', 0, 'Suggestion : visite sur réservation, chiens à faire garder. ' + verif),
-        ac(11, '15:00', 'Observatoires d\'oiseaux des Aiguamolls', 'Parc naturel des Aiguamolls de l\'Empordà', 'libre', 0, verif),
-        ac(11, '18:30', 'Plage de la baie de Roses', 'Sant Pere Pescador', 'libre', 0, 'Suggestion : plages autorisées aux chiens à vérifier.'),
-        ac(12, '10:00', 'Ruines grecques et romaines d\'Empúries', 'L\'Escala', 'libre', 0, verif),
-        ac(12, '16:00', 'Balade dans la Fageda d\'en Jordà', 'Garrotxa', 'libre', 0, 'Suggestion : hêtraie sur une ancienne coulée de lave, sentier facile.'),
-        ac(13, '09:30', 'Montée aux volcans Santa Margarida et Croscat', 'Parc naturel de la zone volcanique de la Garrotxa', 'libre', 0, 'Suggestion : chemins balisés ; chiens en laisse, à vérifier.'),
-        ac(13, '16:00', 'Village de Castellfollit de la Roca', 'Garrotxa', 'libre', 0, 'Suggestion : village perché sur une falaise de basalte.'),
-        ac(14, '10:00', 'Pont médiéval de Besalú', 'Besalú', 'libre', 0, 'Suggestion : sur la route du retour.'),
-        ac(14, '12:00', 'Théâtre-musée Dalí', 'Figueres', 'aReserver', 0, 'Suggestion si le retour passe par Figueres : chiens à faire garder. ' + verif),
-        ac(null, '', 'Tournage d\'une vidéo du road trip', '', 'libre', 0, 'À caser sur une étape avec une belle lumière.'),
+        ac(10, '11:00', '13:30', 'Balade jusqu\'au phare du Cap de Creus', 'Cap de Creus', 'libre', 0, 'Suggestion : sentier côtier, emporter de l\'eau pour les chiens.', 'Phare du Cap de Creus, 17488 Cadaqués, Espagne', [42.3192, 3.3158], { url: PARCS, image: imageDemo('phare') }),
+        ac(10, '17:00', '19:00', 'Flânerie dans le village et le port de Cadaqués', 'Cadaqués', 'libre', 0, 'Suggestion.', 'Port de Cadaqués, 17488 Cadaqués, Espagne', [42.2884, 3.2779], { url: 'https://fr.wikipedia.org/wiki/Cadaqu%C3%A9s', image: imageDemo('village') }),
+        ac(11, '09:00', '10:30', 'Maison-musée Dalí de Portlligat', 'Portlligat, près de Cadaqués', 'aReserver', 0, 'Suggestion : visite sur réservation, chiens à faire garder. ' + verif, 'Portlligat, 17488 Cadaqués, Espagne', [42.2929, 3.2853], { url: 'https://www.salvador-dali.org/' }),
+        ac(11, '15:00', '17:30', 'Observatoires d\'oiseaux des Aiguamolls', 'Aiguamolls de l\'Empordà', 'libre', 0, verif, 'El Cortalet, 17486 Castelló d\'Empúries, Espagne', [42.2209, 3.0921], { url: PARCS, image: imageDemo('oiseaux') }),
+        ac(11, '18:30', '', 'Plage de la baie de Roses', 'Sant Pere Pescador', 'libre', 0, 'Suggestion : plages autorisées aux chiens à vérifier.', 'Platja de Sant Pere Pescador, Espagne', [42.1880, 3.1070]),
+        ac(12, '10:00', '12:00', 'Ruines grecques et romaines d\'Empúries', 'L\'Escala', 'libre', 0, verif, 'Empúries, 17130 L\'Escala, Espagne', [42.1340, 3.1200], { url: 'https://fr.wikipedia.org/wiki/Emp%C3%BAries' }),
+        ac(12, '16:00', '18:00', 'Balade dans la Fageda d\'en Jordà', 'Garrotxa', 'libre', 0, 'Suggestion : hêtraie sur une ancienne coulée de lave, sentier facile.', 'Fageda d\'en Jordà, 17811 Santa Pau, Espagne', [42.1530, 2.5150], { url: PARCS, image: imageDemo('foret') }),
+        ac(13, '09:30', '13:00', 'Montée aux volcans Santa Margarida et Croscat', 'Zone volcanique de la Garrotxa', 'libre', 0, 'Suggestion : chemins balisés ; chiens en laisse, à vérifier.', 'Volcà de Santa Margarida, 17811 Santa Pau, Espagne', [42.1440, 2.5450], { url: PARCS, image: imageDemo('volcan') }),
+        ac(13, '16:00', '17:30', 'Village de Castellfollit de la Roca', 'Garrotxa', 'libre', 0, 'Suggestion : village perché sur une falaise de basalte.', '17856 Castellfollit de la Roca, Espagne', [42.2195, 2.5490], { url: 'https://fr.wikipedia.org/wiki/Castellfollit_de_la_Roca' }),
+        ac(14, '10:00', '11:30', 'Pont médiéval de Besalú', 'Besalú', 'libre', 0, 'Suggestion : sur la route du retour.', 'Pont vell, 17850 Besalú, Espagne', [42.1990, 2.6990], { url: 'https://fr.wikipedia.org/wiki/Besal%C3%BA', image: imageDemo('pont') }),
+        ac(14, '12:30', '14:30', 'Théâtre-musée Dalí', 'Figueres', 'aReserver', 0, 'Suggestion si le retour passe par Figueres : chiens à faire garder. ' + verif, 'Plaça Gala i Salvador Dalí, 17600 Figueres, Espagne', [42.2681, 2.9594], { url: 'https://www.salvador-dali.org/' }),
+        ac(null, '', '', 'Tournage d\'une vidéo du road trip', '', 'libre', 0, 'À caser sur une étape avec une belle lumière.'),
       ];
       e.budget = { prevus: { repas: 8000, courses: 12000, surplace: 5000, assurance: 2000, achats: 2000, divers: 5000 }, modifLe: '' };
       const tous = e.voyageurs.map((v) => v.id);
@@ -571,13 +693,13 @@
 
   // ---------- Rendu : application ----------
   const ICONES = {
-    apercu: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>',
-    itineraire: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="3" fill="currentColor"/><circle cx="19" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16 L17 8" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>',
-    jours: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" fill="currentColor"/><rect x="3" y="10" width="8" height="4" fill="currentColor"/><rect x="13" y="10" width="8" height="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="16" width="12" height="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    budget: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="4" height="9" fill="currentColor"/><rect x="10" y="6" width="4" height="15" fill="currentColor"/><rect x="17" y="9" width="4" height="12" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    preparer: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" fill="currentColor"/><rect x="9" y="3" width="6" height="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    reglages: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="2.5" fill="currentColor"/><rect x="3" y="11" width="18" height="2.5" fill="currentColor"/><rect x="3" y="17" width="18" height="2.5" fill="currentColor"/><rect x="6" y="3" width="4" height="6.5" fill="#F5B400" stroke="currentColor" stroke-width="2"/><rect x="14" y="9" width="4" height="6.5" fill="#D9302A" stroke="currentColor" stroke-width="2"/><rect x="8" y="15" width="4" height="6.5" fill="#1D4E89" stroke="currentColor" stroke-width="2"/></svg>',
-    aide: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.7v.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="currentColor"/></svg>',
+    apercu: '<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="var(--rouge)"/></svg>',
+    itineraire: '<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><rect width="10" height="10" fill="var(--bleu)"/></svg>',
+    jours: '<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M0 10V5h5V0h5v10Z" fill="var(--vert)"/></svg>',
+    budget: '<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M5 0 10 10H0Z" fill="var(--jaune)"/></svg>',
+    preparer: '<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M0 10A5 5 0 0 1 10 10Z" fill="var(--rouge)"/></svg>',
+    reglages: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8" fill="var(--surface)"/><circle cx="15" cy="12" r="1.8" fill="var(--surface)"/><circle cx="10" cy="17" r="1.8" fill="var(--surface)"/></svg>',
+    aide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
     plus: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 4h2v16h-2zM4 11h16v2H4z" fill="currentColor"/></svg>',
   };
   const ONGLETS = [['apercu', 'Aperçu'], ['itineraire', 'Itinéraire'], ['jours', 'Jour par jour'], ['budget', 'Budget'], ['preparer', 'Préparer']];
@@ -599,7 +721,8 @@
         <button class="btn-icone" data-action="tutoriel" aria-label="Comment ça marche" title="Comment ça marche">${ICONES.aide}</button>
         <button class="btn-icone" data-action="reglages" aria-label="Réglages, voyageurs et sauvegarde" title="Réglages">${ICONES.reglages}</button>
       </div></header>
-      <main class="vue" id="vue" tabindex="-1"></main>`;
+      <main class="vue" id="vue" tabindex="-1"></main>
+      <button type="button" id="volant" class="alertes-volantes" data-action="voir-controles" hidden></button>`;
     majSync(session.demo ? 'demo' : (stock.lire(CLE_CACHE)?.nonEnvoye ? 'attente' : 'ok'));
     rendre();
     premiersPas();
@@ -611,8 +734,12 @@
     const titres = Object.fromEntries(ONGLETS);
     document.title = `${titres[vue]} · ${E.voyage.nom || 'Voyage'}`;
     $('#vue').className = `vue vue-${vue}`;
+    CTRL = R.controles(E);
+    if (carte) { carte.remove(); carte = null; }
     $('#vue').innerHTML = { apercu: vueApercu, itineraire: vueItineraire, jours: vueJours, budget: vueBudget, preparer: vuePreparer }[vue]();
     brancherInfobulles();
+    majVolant();
+    if (vue === 'itineraire') monterCarte();
   }
 
   function changerVue(v) {
@@ -650,14 +777,46 @@
       <div class="ligne-droite"><span class="ligne-cout"><b>${t.prix ? euros(t.prix) : '–'}</b><small>${t.statut === 'reserve' ? 'réservé' : 'prix estimé'}</small></span></div></li>`;
   }
   function puceActivite(a) {
-    return `<li class="activite st-${a.statut}"><span class="heure">${a.heure || '—'}</span>
-      <button class="lien-ligne" data-action="activite" data-id="${a.id}"><b>${esc(a.titre)}</b><span>${[a.lieu, a.prix ? euros(a.prix) : '', a.note].filter(Boolean).map(esc).join(' · ')}</span></button>
-      ${a.statut !== 'libre' ? etiquetteStatut(a.statut) : ''}</li>`;
+    const du = R.duree(a);
+    const lieu = [a.lieu, a.adresse && a.adresse !== a.lieu ? a.adresse : ''].filter(Boolean).join(', ');
+    return `<li class="activite st-${a.statut}${a.image ? ' avec-image' : ''}"><span class="heure">${a.heure || '—'}${a.fin ? `<small>${a.fin}</small>` : ''}</span>
+      <button class="lien-ligne" data-action="activite" data-id="${a.id}">${a.image ? `<img class="vignette" src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="act-texte"><b>${esc(a.titre)}</b><span>${[du !== null ? R.dureeTexte(du) : '', lieu, a.prix ? euros(a.prix) : '', a.note].filter(Boolean).map(esc).join(' · ')}</span></span></button>
+      <span class="act-fin">${a.url ? `<a class="lien-site" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" title="Ouvrir le site de référence" aria-label="Ouvrir le site de « ${esc(a.titre)} »">Site<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3h7v7M13 3 5 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>` : ''}${a.statut !== 'libre' ? etiquetteStatut(a.statut) : ''}${pastilleNiveau(R.controlesDe(CTRL, 'activite', a.id))}</span></li>`;
   }
   function puceTransport(t) {
     return `<li class="activite transport-jour"><span class="heure">${t.heure || '—'}</span>
-      <button class="lien-ligne" data-action="transport" data-id="${t.id}"><b>${esc(libMode(t.mode))} · ${esc(t.de || '?')} → ${esc(t.vers || '?')}</b><span>${[t.ref ? `réf. ${t.ref}` : '', t.prix ? euros(t.prix) : ''].filter(Boolean).map(esc).join(' · ')}</span></button>
-      ${etiquetteStatut(t.statut)}</li>`;
+      <button class="lien-ligne" data-action="transport" data-id="${t.id}"><span class="act-texte"><b>${esc(libMode(t.mode))} · ${esc(t.de || '?')} → ${esc(t.vers || '?')}</b><span>${[t.ref ? `réf. ${t.ref}` : '', t.prix ? euros(t.prix) : ''].filter(Boolean).map(esc).join(' · ')}</span></span></button>
+      <span class="act-fin">${etiquetteStatut(t.statut)}${pastilleNiveau(R.controlesDe(CTRL, 'transport', t.id))}</span></li>`;
+  }
+  // Mini diagramme de Gantt de la journée : où l'on dort en tête, puis activités et trajets à leur heure.
+  const heureAxe = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')} h`;
+  function friseJour(j) {
+    const f = R.frise(E, j.date);
+    const h = j.nuit.hebergements;
+    const nuit = j.nuit.dernier ? '<span class="frise-dort retour">Dernier jour : retour</span>'
+      : h.length ? `<span class="frise-dort">Nuit à <b>${h.map((x) => esc(x.nom)).join(' + ')}</b>${h.length > 1 ? ' <span class="etiquette rouge">En double</span>' : ''}</span>`
+        : `<button type="button" class="frise-dort manque" data-action="nouvelle-nuit" data-date="${j.date}">Hébergement non défini : ajouter</button>`;
+    if (!f.blocs.length) return `<div class="frise vide-frise"><div class="frise-tete">${nuit}</div></div>`;
+    const span = f.fin - f.debut;
+    const pos = (m) => ((m - f.debut) / span) * 100;
+    const graduations = [];
+    for (let m = f.debut; m <= f.fin; m += 60) graduations.push(m);
+    const pas = span > 8 * 60 ? 2 : 1; // graduations secondaires masquées sur téléphone
+    const titre = (b) => {
+      const x = b.type === 'activite' ? E.activites.find((a) => a.id === b.id) : E.transports.find((t) => t.id === b.id);
+      return b.type === 'activite' ? x?.titre || 'Activité' : `${libMode(x?.mode)} ${x?.de || '?'} → ${x?.vers || '?'}`;
+    };
+    const blocs = f.blocs.map((b) => {
+      const nom = titre(b);
+      const horaire = `${heureAxe(b.debut).replace(' h', ':')}${String(b.debut % 60).padStart(2, '0')}–${b.finConnue ? `${heureAxe(b.fin).replace(' h', ':')}${String(b.fin % 60).padStart(2, '0')}` : '?'}`;
+      return `<button type="button" class="frise-bloc t-${b.type}${b.chevauche ? ' chevauche' : ''}${b.finConnue ? '' : ' fin-inconnue'}" style="left:${pos(b.debut).toFixed(2)}%;width:${Math.max(2.5, pos(b.fin) - pos(b.debut)).toFixed(2)}%;--l:${b.ligne}" data-action="${b.type}" data-id="${b.id}" title="${esc(`${horaire} · ${nom}${b.chevauche ? ' · chevauche un autre créneau' : ''}${b.finConnue ? '' : ' · heure de fin à préciser'}`)}"><span>${b.chevauche ? '⚠ ' : ''}${esc(nom)}</span></button>`;
+    }).join('');
+    return `<div class="frise" role="group" aria-label="Horaire de la journée">
+      <div class="frise-tete">${nuit}</div>
+      <div class="frise-axe" aria-hidden="true">${graduations.map((m, i) => `<span class="${i % pas ? 'secondaire' : ''}" style="left:${pos(m).toFixed(2)}%">${heureAxe(m)}</span>`).join('')}</div>
+      <div class="frise-piste" style="--lignes:${f.lignes}">${graduations.map((m) => `<i style="left:${pos(m).toFixed(2)}%"></i>`).join('')}${blocs}</div>
+      ${f.chevauchements.length ? `<p class="frise-alerte">⚠ ${pluriel(f.chevauchements.length, 'chevauchement')} d'horaires : vérifie les créneaux en orange.</p>` : ''}
+    </div>`;
   }
   function carteJour(j, t, compacte = false) {
     const h = j.nuit.hebergements;
@@ -665,12 +824,19 @@
     const items = [...j.transports.map(puceTransport), ...j.activites.map(puceActivite)];
     const nuit = j.nuit.dernier ? '<p class="nuit-ligne retour">Dernier jour : retour.</p>'
       : `<p class="nuit-ligne ${h.length ? '' : 'sans'}"><span>Nuit</span>${h.length ? h.map((x) => `<button class="btn lien" data-action="nuit" data-id="${x.id}">${esc(x.nom)}</button> ${etiquetteStatut(x.statut)}`).join(' ') : `<b>Pas encore d'hébergement</b> <button class="btn lien" data-action="nouvelle-nuit" data-date="${j.date}">Ajouter</button>`}</p>`;
-    return `<article class="jour ${j.date === t ? 'aujourdhui' : ''} ${j.date < t ? 'passe' : ''}" id="jour-${j.date}">
-      <header class="jour-tete"><span class="date-pastille ${j.date === t ? 'jaune' : ''}"><b>${versDate(j.date).getDate()}</b>${fmt(j.date, { month: 'short' }).replace('.', '')}</span>
-        <div><p class="surtitre">Jour ${j.numero}${j.date === t ? ' · aujourd\'hui' : ''}</p><h3>${dateLongue(j.date)}</h3>${titreEtapes ? `<p class="jour-etapes">${titreEtapes}</p>` : ''}</div></header>
+    const cle = `jour-${j.date}`;
+    const ctrl = R.controlesDuJour(CTRL, j.date);
+    return `<article class="jour pli ${j.date === t ? 'aujourdhui' : ''} ${j.date < t ? 'passe' : ''}${plis.has(cle) ? ' ferme' : ''}" id="jour-${j.date}" data-pli="${cle}">
+      <header class="jour-tete" data-action="deplier" data-cle="${cle}"><span class="date-pastille ${j.date === t ? 'jaune' : ''}"><b>${versDate(j.date).getDate()}</b>${fmt(j.date, { month: 'short' }).replace('.', '')}</span>
+        <div><p class="surtitre">Jour ${j.numero}${j.date === t ? ' · aujourd\'hui' : ''}</p><h3>${dateLongue(j.date)}</h3>${titreEtapes ? `<p class="jour-etapes">${titreEtapes}</p>` : ''}</div>
+        <span class="jour-droite">${pastilleNiveau(ctrl)}${boutonPli(cle, `<span class="sr-only">Plier ou déplier le jour</span>`, 'rond')}</span></header>
+      <div class="pli-corps">
+      ${friseJour(j)}
       ${items.length ? `<ul class="activites">${items.join('')}</ul>` : '<p class="mention">Rien de prévu : journée libre.</p>'}
       ${nuit}
+      ${ctrl.length && !compacte ? `<ul class="controles petit">${ctrl.map(ligneControle).join('')}</ul>` : ''}
       ${compacte ? '' : `<div class="rang"><button class="btn petit" data-action="nouvelle-activite" data-date="${j.date}">${ICONES.plus}Activité</button><button class="btn petit" data-action="nouveau-transport" data-date="${j.date}">${ICONES.plus}Transport</button></div>`}
+      </div>
     </article>`;
   }
 
@@ -701,10 +867,9 @@
     const album = E.voyage.album;
     const etapes = R.trierEtapes(E.etapes).filter((x) => x.photos);
     if (!album && !etapes.length) {
-      return `<h2 class="titre-section">Photos du voyage</h2><p class="mention">Range tes photos dans un dossier Google Drive et colle son lien dans <button class="btn lien" data-action="voyage">le voyage</button> ou dans une étape : il s'ouvre ensuite d'ici en un geste.</p>`;
+      return groupe('photos', 'Photos du voyage', `<p class="mention">Range tes photos dans un dossier Google Drive et colle son lien dans <button class="btn lien" data-action="voyage">le voyage</button> ou dans une étape : il s'ouvre ensuite d'ici en un geste.</p>`);
     }
-    return `<h2 class="titre-section">Photos du voyage <span>${etapes.length ? pluriel(etapes.length, 'étape') + ' avec un album' : ''}</span></h2>
-      <div class="photos">${album ? lienPhotos(album, '<b>Album du voyage</b><span>Ouvrir le dossier</span>', 'photo-carte principal') : ''}${etapes.map((x) => lienPhotos(x.photos, `<b>${esc(x.lieu)}</b><span>${dateCourte(x.arrivee)}</span>`, 'photo-carte')).join('')}</div>`;
+    return groupe('photos', 'Photos du voyage', `<div class="photos">${album ? lienPhotos(album, '<b>Album du voyage</b><span>Ouvrir le dossier</span>', 'photo-carte principal') : ''}${etapes.map((x) => lienPhotos(x.photos, `<b>${esc(x.lieu)}</b><span>${dateCourte(x.arrivee)}</span>`, 'photo-carte')).join('')}</div>`, etapes.length ? pluriel(etapes.length, 'étape') + ' avec un album' : '');
   }
 
   function vueApercu() {
@@ -734,21 +899,20 @@
     return `${carteDemarrage()}${enTete(esc(v.nom || 'Mon voyage'), resumeVoyage(), `<button class="btn petit" data-action="voyage">Modifier le voyage</button><button class="btn petit" data-action="copier-itineraire">Copier l'itinéraire</button>`)}
       ${bandeau}
       ${R.cheminTexte(E, B.modes) ? `<p class="chemin">${esc(R.cheminTexte(E, B.modes))}</p>` : ''}
+      ${resumeControles('apercu')}
       ${tuiles}
       ${alertes()}
       ${E.etapes.length || E.nuits.length ? '' : `<div style="margin-top:24px">${videEtat('Le voyage est vide', 'Commence par les étapes (où dors-tu, combien de nuits), puis les hébergements et les transports entre deux étapes.', bouton('nouvelle-etape', 'Ajouter une étape', 'primaire'))}</div>`}
       <div class="colonnes-apercu">
         <div>
-          ${jours.length ? `<h2 class="titre-section">${ph.etat === 'pendant' ? 'Aujourd\'hui et demain' : 'Le premier jour'}</h2><div class="jours">${jours.map((j) => carteJour(j, t, true)).join('')}</div>` : ''}
+          ${jours.length ? groupe('apercu-jours', ph.etat === 'pendant' ? 'Aujourd\'hui et demain' : 'Le premier jour', `<div class="jours">${jours.map((j) => carteJour(j, t, true)).join('')}</div>`) : ''}
           ${ph.etat === 'apres' ? `<h2 class="titre-section">Le voyage est fini</h2><p class="intro">Saisis les dernières dépenses, réglez les remboursements, puis archive le voyage dans les Réglages pour en préparer un autre (tes listes de bagages sont gardées).</p>` : ''}
         </div>
         <div>
-          <h2 class="titre-section">À réserver <span>${ar.length ? 'du plus proche au plus lointain' : ''}</span></h2>
-          ${ar.length ? `<ul class="prochains">${ar.slice(0, 7).map((x) => `<li><span class="date-pastille ${x.urgent ? 'retard' : ''}"><b>${x.date ? versDate(x.date).getDate() : '?'}</b>${x.date ? fmt(x.date, { month: 'short' }).replace('.', '') : ''}</span><button class="lien-ligne" data-action="${x.type}" data-id="${x.id}"><b>${esc(x.titre)}</b><span>${{ nuit: 'Hébergement', transport: 'Transport', activite: 'Activité' }[x.type]}${x.montant ? ` · ${euros(x.montant)}` : ''}${x.urgent && x.joursAvant !== null ? ` · ${x.joursAvant < 0 ? 'date passée' : x.joursAvant === 0 ? 'aujourd\'hui' : `dans ${pluriel(x.joursAvant, 'jour')}`}` : ''}</span></button><button class="btn petit" data-action="marquer-reserve" data-type="${x.type}" data-id="${x.id}">Réservé</button></li>`).join('')}</ul>${ar.length > 7 ? `<p class="mention" style="margin-top:8px">Et ${ar.length - 7} autre(s) dans l'itinéraire et le jour par jour.</p>` : ''}` : '<div class="vide-etat petit"><h3>Tout est réservé</h3><p>Rien n\'attend de réservation dans ton plan.</p></div>'}
-          ${R.aPayer(E).length ? `<h2 class="titre-section">À payer sur place</h2><ul class="prochains">${R.aPayer(E).map((x) => `<li><span class="date-pastille"><b>${x.date ? versDate(x.date).getDate() : '?'}</b>${x.date ? fmt(x.date, { month: 'short' }).replace('.', '') : ''}</span><button class="lien-ligne" data-action="nuit" data-id="${x.id}"><b>${esc(x.nom)}</b><span>Reste après acompte</span></button><span class="nb">${euros(x.reste)}</span></li>`).join('')}</ul>` : ''}
+          ${groupe('a-reserver', 'À réserver', `${ar.length ? `<ul class="prochains">${ar.slice(0, 7).map((x) => `<li><span class="date-pastille ${x.urgent ? 'retard' : ''}"><b>${x.date ? versDate(x.date).getDate() : '?'}</b>${x.date ? fmt(x.date, { month: 'short' }).replace('.', '') : ''}</span><button class="lien-ligne" data-action="${x.type}" data-id="${x.id}"><b>${esc(x.titre)}</b><span>${{ nuit: 'Hébergement', transport: 'Transport', activite: 'Activité' }[x.type]}${x.montant ? ` · ${euros(x.montant)}` : ''}${x.urgent && x.joursAvant !== null ? ` · ${x.joursAvant < 0 ? 'date passée' : x.joursAvant === 0 ? 'aujourd\'hui' : `dans ${pluriel(x.joursAvant, 'jour')}`}` : ''}</span></button><button class="btn petit" data-action="marquer-reserve" data-type="${x.type}" data-id="${x.id}">Réservé</button></li>`).join('')}</ul>${ar.length > 7 ? `<p class="mention" style="margin-top:8px">Et ${ar.length - 7} autre(s) dans l'itinéraire et le jour par jour.</p>` : ''}` : '<div class="vide-etat petit"><h3>Tout est réservé</h3><p>Rien n\'attend de réservation dans ton plan.</p></div>'}`, ar.length ? 'du plus proche au plus lointain' : '')}
+          ${R.aPayer(E).length ? groupe('a-payer', 'À payer sur place', `<ul class="prochains">${R.aPayer(E).map((x) => `<li><span class="date-pastille"><b>${x.date ? versDate(x.date).getDate() : '?'}</b>${x.date ? fmt(x.date, { month: 'short' }).replace('.', '') : ''}</span><button class="lien-ligne" data-action="nuit" data-id="${x.id}"><b>${esc(x.nom)}</b><span>Reste après acompte</span></button><span class="nb">${euros(x.reste)}</span></li>`).join('')}</ul>`) : ''}
           ${blocPhotos()}
-          <h2 class="titre-section">Qui doit quoi</h2>
-          ${E.voyageurs.length < 2 ? '<p class="mention">Un seul voyageur : rien à partager.</p>' : rembours.length ? `<ul class="prochains">${rembours.map((x) => `<li><span class="pastille-rond"></span><span><b>${esc(nomVoyageur(x.de))}</b> doit <b>${euros(x.montant)}</b> à <b>${esc(nomVoyageur(x.a))}</b></span><button class="btn petit" data-action="rembourse" data-de="${x.de}" data-a="${x.a}" data-montant="${x.montant}">Fait</button></li>`).join('')}</ul>` : '<p class="mention">Personne ne doit rien : les comptes sont à zéro.</p>'}
+          ${groupe('qui-doit', 'Qui doit quoi', E.voyageurs.length < 2 ? '<p class="mention">Un seul voyageur : rien à partager.</p>' : rembours.length ? `<ul class="prochains">${rembours.map((x) => `<li><span class="pastille-rond"></span><span><b>${esc(nomVoyageur(x.de))}</b> doit <b>${euros(x.montant)}</b> à <b>${esc(nomVoyageur(x.a))}</b></span><button class="btn petit" data-action="rembourse" data-de="${x.de}" data-a="${x.a}" data-montant="${x.montant}">Fait</button></li>`).join('')}</ul>` : '<p class="mention">Personne ne doit rien : les comptes sont à zéro.</p>')}
         </div>
       </div>
       ${AVERTISSEMENT}`;
@@ -787,27 +951,85 @@
     const transports = [...E.transports].sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.heure || '').localeCompare(b.heure || ''));
     const it = R.itineraire(E, B.modes);
     const actions = `${bouton('nouvelle-etape', 'Étape', 'primaire petit')}${bouton('nouvelle-nuit', 'Hébergement', 'petit')}${bouton('nouveau-transport', 'Transport', 'petit')}`;
+    let numero = 0;
     const fil = it.length ? `<ol class="fil">${it.map((x) => x.type === 'etape'
-      ? `<li class="fil-etape"><span class="fil-point"></span><button class="lien-ligne" data-action="etape" data-id="${x.id}"><b>${esc(x.lieu)}</b><span>${dateCourte(x.date)} → ${dateCourte(x.depart)} · ${x.nuits ? nuitsTxt(x.nuits) : 'de passage'}${x.hebergements.length ? ` · ${x.hebergements.map((h) => esc(h.nom)).join(', ')}` : ''}</span></button>${x.photos ? lienPhotos(x.photos, 'Photos', 'btn petit') : ''}</li>`
-      : `<li class="fil-transport"><span class="fil-trait"></span><button class="lien-ligne" data-action="transport" data-id="${x.id}"><span>${esc(x.mode)} · ${dateCourte(x.date)}${x.heure ? ` à ${x.heure}` : ''} · ${esc(x.de || '?')} → ${esc(x.vers || '?')}</span></button>${etiquetteStatut(x.statut)}</li>`).join('')}</ol>` : '';
+      ? `<li class="fil-etape"><span class="fil-point">${++numero}</span><button class="lien-ligne" data-action="etape" data-id="${x.id}"><b>${esc(x.lieu)}</b><span>${dateCourte(x.date)} → ${dateCourte(x.depart)} · ${x.nuits ? nuitsTxt(x.nuits) : 'de passage'}${x.hebergements.length ? ` · ${x.hebergements.map((h) => esc(h.nom)).join(', ')}` : ''}</span></button><span class="act-fin">${x.photos ? lienPhotos(x.photos, 'Photos', 'btn petit') : ''}${pastilleNiveau(R.controlesDeLEtape(CTRL, x.id))}</span></li>`
+      : `<li class="fil-transport"><span class="fil-trait"></span><button class="lien-ligne" data-action="transport" data-id="${x.id}"><span>${esc(x.mode)} · ${dateCourte(x.date)}${x.heure ? ` à ${x.heure}` : ''} · ${esc(x.de || '?')} → ${esc(x.vers || '?')}</span></button><span class="act-fin">${etiquetteStatut(x.statut)}${pastilleNiveau(R.controlesDe(CTRL, 'transport', x.id))}</span></li>`).join('')}</ol>` : '';
+    const manquants = CTRL.filter((c) => c.type === 'transport' && !c.id);
     return `${enTete('Itinéraire', resumeVoyage(), actions)}
       ${R.cheminTexte(E, B.modes) ? `<p class="chemin">${esc(R.cheminTexte(E, B.modes))}</p>` : ''}
+      ${resumeControles('itineraire', true)}
       ${alertes()}
+      ${blocCarte()}
       <div class="colonnes-apercu">
         <div>
-          <h2 class="titre-section">Étapes et trajets <span>${pluriel(etapes.length, 'étape')}</span></h2>
-          ${etapes.length ? fil : videEtat('Aucune étape', 'Une étape est un lieu où tu dors une ou plusieurs nuits : sa date d\'arrivée et de départ.', bouton('nouvelle-etape', 'Ajouter une étape', 'primaire'))}
+          ${groupe('etapes', 'Étapes et trajets', `${etapes.length ? fil : videEtat('Aucune étape', 'Une étape est un lieu où tu dors une ou plusieurs nuits : sa date d\'arrivée et de départ.', bouton('nouvelle-etape', 'Ajouter une étape', 'primaire'))}${manquants.length ? `<ul class="controles petit">${manquants.map(ligneControle).join('')}</ul>` : ''}`, pluriel(etapes.length, 'étape'))}
         </div>
         <div>
-          <h2 class="titre-section">Nuit par nuit <span>${n.reserve} réservée(s) sur ${n.total}</span></h2>
-          ${n.total ? `<div class="defile"><table class="tableau petit nuits-table"><thead><tr><th>Nuit</th><th>Étape</th><th>Hébergement</th><th>État</th></tr></thead><tbody>${n.detail.map((x) => `<tr class="${x.date < t ? 'passe' : ''}"><td class="nb">${dateJour(x.date)}</td><td>${x.etape ? esc(x.etape.lieu) : '<span class="mention">–</span>'}</td><td>${x.hebergements.length ? x.hebergements.map((h) => `<button class="btn lien" data-action="nuit" data-id="${h.id}">${esc(h.nom)}</button>`).join(' + ') : `<button class="btn lien" data-action="nouvelle-nuit" data-date="${x.date}">Ajouter</button>`}</td><td>${etiquetteStatut(x.statut)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mention">Indique les dates du voyage pour voir chaque nuit.</p>'}
+          ${groupe('nuit-par-nuit', 'Nuit par nuit', n.total ? `<div class="defile"><table class="tableau petit nuits-table"><thead><tr><th>Nuit</th><th>Étape</th><th>Hébergement</th><th>État</th></tr></thead><tbody>${n.detail.map((x) => `<tr class="${x.date < t ? 'passe' : ''}"><td class="nb">${dateJour(x.date)}</td><td>${x.etape ? esc(x.etape.lieu) : '<span class="mention">–</span>'}</td><td>${x.hebergements.length ? x.hebergements.map((h) => `<button class="btn lien" data-action="nuit" data-id="${h.id}">${esc(h.nom)}</button>`).join(' + ') : `<button class="btn lien" data-action="nouvelle-nuit" data-date="${x.date}">Ajouter</button>`}</td><td>${etiquetteStatut(x.statut)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mention">Indique les dates du voyage pour voir chaque nuit.</p>', `${n.reserve} réservée(s) sur ${n.total}`)}
         </div>
       </div>
-      <h2 class="titre-section">Hébergements <span>${pluriel(E.nuits.length, 'hébergement')} · ${euros(E.nuits.reduce((s, h) => s + h.montant, 0))}</span></h2>
-      ${nuits.length ? `<ul class="lignes-fac">${nuits.map(ligneNuit).join('')}</ul>` : '<p class="mention">Aucun hébergement : ajoute le lieu de chaque nuit, réservé ou à réserver.</p>'}
-      <h2 class="titre-section">Transports <span>${pluriel(E.transports.length, 'trajet')} · ${euros(E.transports.reduce((s, x) => s + x.prix, 0))}</span></h2>
-      ${transports.length ? `<ul class="lignes-fac">${transports.map(ligneTransport).join('')}</ul>` : '<p class="mention">Aucun transport : ajoute l\'aller, le retour et les trajets entre deux étapes.</p>'}
+      ${groupe('hebergements', 'Hébergements', nuits.length ? `<ul class="lignes-fac">${nuits.map(ligneNuit).join('')}</ul>` : '<p class="mention">Aucun hébergement : ajoute le lieu de chaque nuit, réservé ou à réserver.</p>', `${pluriel(E.nuits.length, 'hébergement')} · ${euros(E.nuits.reduce((s, h) => s + h.montant, 0))}`)}
+      ${groupe('transports', 'Transports', transports.length ? `<ul class="lignes-fac">${transports.map(ligneTransport).join('')}</ul>` : '<p class="mention">Aucun transport : ajoute l\'aller, le retour et les trajets entre deux étapes.</p>', `${pluriel(E.transports.length, 'trajet')} · ${euros(E.transports.reduce((s, x) => s + x.prix, 0))}`)}
       ${AVERTISSEMENT}`;
+  }
+
+  // ---------- Carte de l'itinéraire (Leaflet, OpenStreetMap) ----------
+  const FORMES_CARTE = {
+    etape: (n, c) => `<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="15" y="19.5" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff">${n}</text></svg>`,
+    nuit: (c) => `<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="3" fill="${c}" stroke="#fff" stroke-width="2.5"/><path d="M6 14v-4h4v4M6 12h10v2" fill="none" stroke="#fff" stroke-width="1.6"/></svg>`,
+    activite: (c) => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 1.5 18.5 17h-17Z" fill="${c}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  };
+  const COULEURS_NIVEAU = { rouge: '#B85E48', orange: '#C9821F', ok: '#4E8A5E' };
+  function blocCarte() {
+    if (!E.etapes.length && !E.activites.length && !E.nuits.length) return '';
+    const sans = E.etapes.filter((e) => !R.aUnPoint(e)).length + E.activites.filter((a) => a.date && !R.aUnPoint(a)).length + E.nuits.filter((h) => !R.aUnPoint(h)).length;
+    const nb = (l) => l.filter(R.aUnPoint).length;
+    const corps = window.L
+      ? `<div id="carte-voyage" class="carte-voyage" role="region" aria-label="Carte du voyage : étapes, trajets à vol d'oiseau, hébergements et activités"></div>
+        <p class="legende-carte"><span>${FORMES_CARTE.etape('1', '#3F6A94')} Étape, dans l'ordre</span><span><i class="trait-carte"></i> Trajet à vol d'oiseau</span><span>${FORMES_CARTE.nuit('#DCA94A')} Hébergement</span><span>${FORMES_CARTE.activite('#B85E48')} Activité</span></p>
+        ${sans ? `<p class="mention">${pluriel(sans, 'lieu')} sans adresse choisie dans les propositions : ${sans > 1 ? 'ils ne sont' : 'il n\'est'} pas sur la carte. Ouvre la fiche et choisis une adresse proposée.</p>` : ''}`
+      : '<p class="mention">Carte indisponible hors connexion : les lieux restent dans les listes ci-dessous.</p>';
+    return groupe('carte', 'Carte du voyage', corps, `${pluriel(nb(E.etapes), 'étape')} · ${pluriel(nb(E.activites), 'activité')} placées`, 'bloc-carte');
+  }
+  let pointsCarte = [];
+  function cadrerCarte() {
+    if (!carte) return;
+    if (pointsCarte.length > 1) carte.fitBounds(L.latLngBounds(pointsCarte), { padding: [28, 28], maxZoom: 12 });
+    else if (pointsCarte.length === 1) carte.setView(pointsCarte[0], 11);
+    else carte.setView([46.6, 2.4], 5);
+  }
+  const ficheCarte = (surtitre, titre, detail, action, id, ctrl) => `<div class="fiche-carte"><p class="surtitre">${surtitre}</p><b>${esc(titre)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}<div class="rang">${pastilleNiveau(ctrl)}<button class="btn petit" data-action="${action}" data-id="${id}">Ouvrir la fiche</button></div></div>`;
+  function monterCarte() {
+    const zone = $('#carte-voyage');
+    if (!zone || !window.L) return;
+    carte = L.map(zone, { scrollWheelZoom: false, tap: false });
+    L.tileLayer(TUILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(carte);
+    pointsCarte = [];
+    const icone = (html, taille) => L.divIcon({ html, className: 'epingle', iconSize: [taille, taille], iconAnchor: [taille / 2, taille / 2], popupAnchor: [0, -taille / 2] });
+    const etapes = R.trierEtapes(E.etapes).filter((e) => e.arrivee);
+    const placees = etapes.filter(R.aUnPoint);
+    if (placees.length > 1) L.polyline(placees.map((e) => [e.lat, e.lon]), { color: '#3F6A94', weight: 3, opacity: 0.8, dashArray: '2 8', lineCap: 'round' }).addTo(carte);
+    for (const h of E.nuits.filter(R.aUnPoint)) {
+      const ctrl = R.controlesDe(CTRL, 'nuit', h.id);
+      L.marker([h.lat, h.lon], { icon: icone(FORMES_CARTE.nuit('#DCA94A'), 22), title: h.nom }).addTo(carte)
+        .bindPopup(ficheCarte(`Hébergement · ${h.arrivee ? `${dateCourte(h.arrivee)} → ${dateCourte(h.depart)}` : 'sans date'}`, h.nom, h.adresse, 'nuit', h.id, ctrl));
+      pointsCarte.push([h.lat, h.lon]);
+    }
+    for (const a of E.activites.filter(R.aUnPoint)) {
+      const ctrl = R.controlesDe(CTRL, 'activite', a.id);
+      L.marker([a.lat, a.lon], { icon: icone(FORMES_CARTE.activite(COULEURS_NIVEAU[R.pire(ctrl)] === COULEURS_NIVEAU.ok ? '#B85E48' : COULEURS_NIVEAU[R.pire(ctrl)]), 20), title: a.titre }).addTo(carte)
+        .bindPopup(ficheCarte(`Activité · ${a.date ? dateJour(a.date) : 'sans date'}${a.heure ? ` · ${a.heure}${a.fin ? `–${a.fin}` : ''}` : ''}`, a.titre, a.adresse || a.lieu, 'activite', a.id, ctrl));
+      pointsCarte.push([a.lat, a.lon]);
+    }
+    etapes.forEach((e, i) => {
+      if (!R.aUnPoint(e)) return;
+      const ctrl = R.controlesDeLEtape(CTRL, e.id);
+      L.marker([e.lat, e.lon], { icon: icone(FORMES_CARTE.etape(i + 1, COULEURS_NIVEAU[R.pire(ctrl)] === COULEURS_NIVEAU.ok ? '#3F6A94' : COULEURS_NIVEAU[R.pire(ctrl)]), 30), title: e.lieu, zIndexOffset: 500 }).addTo(carte)
+        .bindPopup(ficheCarte(`Étape ${i + 1} · ${dateCourte(e.arrivee)} → ${dateCourte(e.depart)}`, e.lieu, R.nuitsEtape(e) ? nuitsTxt(R.nuitsEtape(e)) : 'de passage', 'etape', e.id, ctrl));
+      pointsCarte.push([e.lat, e.lon]);
+    });
+    cadrerCarte();
   }
 
   // ---------- Jour par jour ----------
@@ -817,8 +1039,9 @@
     const hors = R.horsProgramme(E);
     const reste = [...hors.transports.map(puceTransport), ...hors.activites.map(puceActivite)];
     return `${enTete('Jour par jour', resumeVoyage(), `${bouton('nouvelle-activite', 'Activité', 'primaire petit')}<button class="btn petit" data-action="imprimer">Imprimer le programme</button><button class="btn petit" data-action="copier-itineraire">Copier en texte</button>`)}
-      ${p.length ? `<div class="jours">${p.map((j) => carteJour(j, t)).join('')}</div>` : videEtat('Pas de dates', 'Indique les dates du voyage pour obtenir le programme jour par jour.', '<button class="btn primaire" data-action="voyage">Modifier le voyage</button>')}
-      ${reste.length ? `<h2 class="titre-section">Sans date ou hors du voyage <span>À placer dans un jour</span></h2><ul class="activites hors">${reste.join('')}</ul>` : ''}
+      ${resumeControles('jours', true)}
+      ${p.length ? `<div class="rang plier-tout"><button class="btn petit" data-action="voir-tout-plier">Tout replier</button><button class="btn petit" data-action="voir-tout-deplier">Tout déplier</button></div><div class="jours">${p.map((j) => carteJour(j, t)).join('')}</div>` : videEtat('Pas de dates', 'Indique les dates du voyage pour obtenir le programme jour par jour.', '<button class="btn primaire" data-action="voyage">Modifier le voyage</button>')}
+      ${reste.length ? groupe('hors-programme', 'Sans date ou hors du voyage', `<ul class="activites hors">${reste.join('')}</ul>`, 'À placer dans un jour') : ''}
       ${AVERTISSEMENT}`;
   }
 
@@ -849,10 +1072,10 @@
         <div class="tuile" style="--c:var(--rouge)"><p class="surtitre">Écart</p><b>${b.ecart > 0 ? '+' : b.ecart < 0 ? '−' : ''}${eur0(Math.abs(b.ecart))}</b><span>${b.ecart > 0 ? 'au-dessus du prévu' : 'sous le prévu'}</span></div>
         <div class="tuile rond" style="--c:var(--vert)"><p class="surtitre">Déjà réservé</p><b>${eur0(b.engage)}</b><span>engagé dans le plan</span></div>
       </div>
-      <div class="vue-tete" style="margin:28px 0 12px"><h2 class="titre-section" style="margin:0">Par poste</h2><div class="actions"><button class="btn petit" data-action="prevus">Modifier le prévu</button></div></div>
+      ${groupe('budget-postes', 'Par poste', `<div class="rang" style="margin-bottom:12px"><button class="btn petit" data-action="prevus">Modifier le prévu</button></div>
       ${graph}
       <details class="tableau-details"><summary>Voir le tableau</summary><div class="defile"><table class="tableau"><thead><tr><th>Poste</th><th class="nb">Prévu</th><th class="nb">Réel</th><th class="nb">Écart</th></tr></thead><tbody>${b.lignes.map((l) => `<tr><td>${esc(l.nom)}</td><td class="nb">${euros(l.prevu)}</td><td class="nb">${euros(l.reel)}</td><td class="nb">${euros(l.ecart)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="nb">${euros(b.prevu)}</td><td class="nb">${euros(b.reel)}</td><td class="nb">${euros(b.ecart)}</td></tr><tr><td>Par personne</td><td class="nb">${euros(b.parPersonnePrevu)}</td><td class="nb">${euros(b.parPersonneReel)}</td><td></td></tr></tfoot></table></div></details>
-      <p class="aide" style="margin-top:16px">Le prévu des transports, hébergements et activités vient du plan (prix de chaque élément) ; ajoute les autres postes (repas, courses…) avec « Modifier le prévu ». Le réel, ce sont les dépenses saisies.</p>`;
+      <p class="aide" style="margin-top:16px">Le prévu des transports, hébergements et activités vient du plan (prix de chaque élément) ; ajoute les autres postes (repas, courses…) avec « Modifier le prévu ». Le réel, ce sont les dépenses saisies.</p>`)}`;
   }
 
   function budgetDepenses() {
@@ -868,8 +1091,7 @@
         <div class="ligne-droite"><span class="ligne-cout"><b>${euros(d.montant)}</b></span></div></li>`;
     };
     return `${filtres}
-      <p class="resume-liste">${pluriel(liste.length, 'dépense')} · ${euros(liste.reduce((s, d) => s + d.montant, 0))}</p>
-      ${liste.length ? `<ul class="lignes-fac">${liste.map(ligne).join('')}</ul>` : videEtat('Aucune dépense', 'Saisis chaque dépense pendant le voyage : qui a payé, combien, pour qui. Les éléments du plan (hébergements, transports, activités) s\'ajoutent aussi depuis leur fiche.', bouton('nouvelle-depense', 'Ajouter une dépense', 'primaire'))}
+      ${groupe('budget-depenses', 'Dépenses', liste.length ? `<ul class="lignes-fac">${liste.map(ligne).join('')}</ul>` : videEtat('Aucune dépense', 'Saisis chaque dépense pendant le voyage : qui a payé, combien, pour qui. Les éléments du plan (hébergements, transports, activités) s\'ajoutent aussi depuis leur fiche.', bouton('nouvelle-depense', 'Ajouter une dépense', 'primaire')), `${pluriel(liste.length, 'dépense')} · ${euros(liste.reduce((s, d) => s + d.montant, 0))}`)}
       <div class="rang" style="margin-top:16px"><button class="btn petit" data-action="csv">Exporter en CSV</button></div>`;
   }
 
@@ -878,13 +1100,10 @@
     const pv = R.parVoyageur(E);
     const rembours = R.quiDoitQuoi(E);
     const virements = [...E.virements].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    return `<h2 class="titre-section">Remboursements à faire <span>${rembours.length ? `${pluriel(rembours.length, 'virement')}, le minimum possible` : ''}</span></h2>
-      ${rembours.length ? `<ul class="prochains">${rembours.map((x) => `<li><span class="pastille-rond"></span><span><b>${esc(nomVoyageur(x.de))}</b> doit <b>${euros(x.montant)}</b> à <b>${esc(nomVoyageur(x.a))}</b></span><button class="btn petit" data-action="rembourse" data-de="${x.de}" data-a="${x.a}" data-montant="${x.montant}">Marquer remboursé</button></li>`).join('')}</ul>` : '<div class="vide-etat petit"><h3>Les comptes sont à zéro</h3><p>Personne ne doit rien à personne.</p></div>'}
-      <h2 class="titre-section">Par voyageur</h2>
-      <div class="defile"><table class="tableau"><thead><tr><th>Voyageur</th><th class="nb">A payé</th><th class="nb">Sa part</th><th class="nb">Solde</th></tr></thead><tbody>${pv.map((x) => `<tr><td>${esc(x.nom)}</td><td class="nb">${euros(x.paye)}</td><td class="nb">${euros(x.part)}</td><td class="nb"><b>${x.solde > 0 ? `on lui doit ${euros(x.solde)}` : x.solde < 0 ? `doit ${euros(-x.solde)}` : 'à zéro'}</b></td></tr>`).join('')}</tbody></table></div>
-      <p class="aide" style="margin-top:12px">Le solde tient compte des remboursements déjà faits. Calcul identique au template Gestion Dépenses Communes : répartition au centime, nombre minimal de virements.</p>
-      <h2 class="titre-section">Remboursements faits <span>${pluriel(virements.length, 'virement')}</span></h2>
-      ${virements.length ? `<ul class="journal">${virements.map((x) => `<li><span class="date-pastille"><b>${x.date ? versDate(x.date).getDate() : '?'}</b>${x.date ? fmt(x.date, { month: 'short' }).replace('.', '') : ''}</span><span>${esc(nomVoyageur(x.de))} → ${esc(nomVoyageur(x.a))} · <b>${euros(x.montant)}</b></span><button class="btn-suppr" data-action="suppr-virement" data-id="${x.id}" aria-label="Supprimer ce remboursement">×</button></li>`).join('')}</ul>` : '<p class="mention">Aucun remboursement enregistré.</p>'}
+    return `${groupe('remboursements', 'Remboursements à faire', rembours.length ? `<ul class="prochains">${rembours.map((x) => `<li><span class="pastille-rond"></span><span><b>${esc(nomVoyageur(x.de))}</b> doit <b>${euros(x.montant)}</b> à <b>${esc(nomVoyageur(x.a))}</b></span><button class="btn petit" data-action="rembourse" data-de="${x.de}" data-a="${x.a}" data-montant="${x.montant}">Marquer remboursé</button></li>`).join('')}</ul>` : '<div class="vide-etat petit"><h3>Les comptes sont à zéro</h3><p>Personne ne doit rien à personne.</p></div>', rembours.length ? `${pluriel(rembours.length, 'virement')}, le minimum possible` : '')}
+      ${groupe('par-voyageur', 'Par voyageur', `<div class="defile"><table class="tableau"><thead><tr><th>Voyageur</th><th class="nb">A payé</th><th class="nb">Sa part</th><th class="nb">Solde</th></tr></thead><tbody>${pv.map((x) => `<tr><td>${esc(x.nom)}</td><td class="nb">${euros(x.paye)}</td><td class="nb">${euros(x.part)}</td><td class="nb"><b>${x.solde > 0 ? `on lui doit ${euros(x.solde)}` : x.solde < 0 ? `doit ${euros(-x.solde)}` : 'à zéro'}</b></td></tr>`).join('')}</tbody></table></div>
+      <p class="aide" style="margin-top:12px">Le solde tient compte des remboursements déjà faits. Calcul identique au template Gestion Dépenses Communes : répartition au centime, nombre minimal de virements.</p>`)}
+      ${groupe('virements-faits', 'Remboursements faits', virements.length ? `<ul class="journal">${virements.map((x) => `<li><span class="date-pastille"><b>${x.date ? versDate(x.date).getDate() : '?'}</b>${x.date ? fmt(x.date, { month: 'short' }).replace('.', '') : ''}</span><span>${esc(nomVoyageur(x.de))} → ${esc(nomVoyageur(x.a))} · <b>${euros(x.montant)}</b></span><button class="btn-suppr" data-action="suppr-virement" data-id="${x.id}" aria-label="Supprimer ce remboursement">×</button></li>`).join('')}</ul>` : '<p class="mention">Aucun remboursement enregistré.</p>', pluriel(virements.length, 'virement'))}
       <div class="rang" style="margin-top:12px"><button class="btn petit" data-action="nouveau-virement">${ICONES.plus}Remboursement</button></div>`;
   }
 
@@ -897,19 +1116,18 @@
       const l = E.bagages.filter((b) => b.liste === id || (!id && !B.bagages.some((x) => x.id === b.liste)));
       if (!l.length) return '';
       const p = R.progression(l);
-      return `<section class="liste-cases"><h3>${esc(nom)} <span>${p.fait}/${p.total}</span></h3><ul>${l.map(caseHtml('bagage')).join('')}</ul></section>`;
+      const cle = `liste-${id || 'ajouts'}`;
+      return `<section class="liste-cases pli${plis.has(cle) ? ' ferme' : ''}" data-pli="${cle}"><h3 class="pli-tete">${boutonPli(cle, `<span class="pli-titre">${esc(nom)} <span>${p.fait}/${p.total}</span></span>`)}</h3><ul class="pli-corps">${l.map(caseHtml('bagage')).join('')}</ul></section>`;
     }).join('');
     const barre = (p) => `<span class="progres" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></span>`;
     return `${enTete('Préparer', 'Documents à prévoir et bagages, à cocher au fur et à mesure.', `${bouton('nouveau-bagage', 'Bagage', 'petit')}<button class="btn petit" data-action="listes">Ajouter une liste</button><button class="btn petit" data-action="decocher">Tout décocher</button>`)}
       <div class="colonnes-apercu">
         <div>
-          <h2 class="titre-section">Bagages <span>${pb.fait}/${pb.total} · ${pb.pct} %</span></h2>${barre(pb)}
-          ${E.bagages.length ? `<div class="grille-listes">${bagages}</div>` : videEtat('Aucune liste', 'Choisis un ou plusieurs types de séjour : la liste de bagages se prépare.', '<button class="btn primaire" data-action="listes">Ajouter une liste</button>')}
+          ${groupe('bagages', 'Bagages', `${barre(pb)}${E.bagages.length ? `<div class="grille-listes">${bagages}</div>` : videEtat('Aucune liste', 'Choisis un ou plusieurs types de séjour : la liste de bagages se prépare.', '<button class="btn primaire" data-action="listes">Ajouter une liste</button>')}`, `${pb.fait}/${pb.total} · ${pb.pct} %`)}
         </div>
         <div>
-          <h2 class="titre-section">Documents à prévoir <span>${pd.fait}/${pd.total}</span></h2>${barre(pd)}
-          <section class="liste-cases"><ul>${E.documents.map(caseHtml('document')).join('')}</ul>
-          <div class="rang" style="margin-top:8px"><button class="btn petit" data-action="nouveau-document">${ICONES.plus}Document</button></div></section>
+          ${groupe('documents', 'Documents à prévoir', `${barre(pd)}<section class="liste-cases"><ul>${E.documents.map(caseHtml('document')).join('')}</ul>
+          <div class="rang" style="margin-top:8px"><button class="btn petit" data-action="nouveau-document">${ICONES.plus}Document</button></div></section>`, `${pd.fait}/${pd.total}`)}
           <div class="rgpd"><h2>Formalités : les sources officielles</h2><p>Papiers acceptés, durée de validité, visa, vaccins et précautions de santé dépendent du pays et de ta nationalité, et changent : rien n'est intégré ici. Vérifie-les avant de réserver, puis de nouveau avant de partir.</p><ul class="sources">${B.sources.map(([lb, u]) => `<li>${esc(lb)}<br><small>${esc(u)}</small></li>`).join('')}</ul><p><small>Adresses vérifiées le ${fmt(B.sourcesVerifieesLe)}.</small></p></div>
         </div>
       </div>
@@ -980,6 +1198,170 @@
     return `<div class="groupe"><h3>Payé ?</h3><p class="aide">Ajoute ce montant aux dépenses partagées (réel du budget, qui doit quoi).</p><div class="rang"><label class="champ" style="flex:1 1 180px">Payé par<select id="payeur-plan">${E.voyageurs.map((v) => `<option value="${v.id}">${esc(v.nom)}</option>`).join('')}</select></label><button type="button" class="btn petit" style="align-self:flex-end" data-action="vers-depense" data-type="${type}" data-id="${el.id}">Ajouter aux dépenses</button></div></div>`;
   };
 
+  // ---------- Adresses : autocomplétion (France : IGN ; étranger : Photon, puis Nominatim) ----------
+  const champAdresse = (nom, libelle, valeur, x, { aide = '', placeholder = 'Adresse, lieu, ville…', max = 200, requis = false } = {}) => `<div class="champ champ-adresse">
+      <label for="ac-${nom}">${libelle}${aide ? `<small>${aide}</small>` : ''}</label>
+      <div class="autocompletion"><input id="ac-${nom}" name="${nom}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg-${nom}" aria-describedby="etat-${nom}" autocomplete="off" maxlength="${max}" ${requis ? 'required' : ''} value="${esc(valeur)}" placeholder="${esc(placeholder)}"><ul id="sugg-${nom}" class="suggestions" role="listbox" hidden></ul></div>
+      <input type="hidden" name="lat" value="${R.aUnPoint(x) ? x.lat : ''}"><input type="hidden" name="lon" value="${R.aUnPoint(x) ? x.lon : ''}">
+      <small class="etat-adresse ${R.aUnPoint(x) ? 'place' : ''}" id="etat-${nom}" aria-live="polite">${R.aUnPoint(x) ? 'Placé sur la carte.' : 'Tape 3 lettres puis choisis une proposition : le lieu se place sur la carte.'}</small>
+    </div>`;
+  const uniques = (l) => l.filter((x, i) => x && l.indexOf(x) === i);
+  async function chercherIgn(q) {
+    for (const base of API_IGN) {
+      try {
+        const r = await fetch(`${base}?q=${encodeURIComponent(q)}&limit=5&autocomplete=1`);
+        if (!r.ok) continue;
+        const j = await r.json();
+        return (j.features || []).map((f) => ({ nom: f.properties.name || f.properties.label, libelle: f.properties.label, contexte: `${f.properties.context || ''}, France`, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], score: Number(f.properties.score) || 0 }));
+      } catch { /* service suivant */ }
+    }
+    return null;
+  }
+  async function chercherPhoton(q) {
+    try {
+      const r = await fetch(`${API_PHOTON}?q=${encodeURIComponent(q)}&limit=6&lang=fr`);
+      if (!r.ok) return null;
+      const j = await r.json();
+      return (j.features || []).map((f) => {
+        const p = f.properties || {};
+        const rue = [p.housenumber, p.street].filter(Boolean).join(' ');
+        const ville = [p.postcode, p.city || p.town || p.village || p.district].filter(Boolean).join(' ');
+        const nom = p.name || rue || ville || p.state || '';
+        return { nom, libelle: uniques([nom, p.name ? rue : '', ville, p.country]).join(', '), contexte: uniques([p.county, p.state, p.country]).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], score: 0.75 };
+      });
+    } catch { return null; }
+  }
+  async function chercherNominatim(q) {
+    const r = await fetch(`${API_NOMINATIM}?format=jsonv2&limit=5&accept-language=fr&q=${encodeURIComponent(q)}`);
+    if (!r.ok) throw new Error('indisponible');
+    return (await r.json()).map((x) => ({ nom: x.name || x.display_name.split(',')[0], libelle: x.display_name, contexte: '', lat: Number(x.lat), lon: Number(x.lon), score: 0.7 }));
+  }
+  // Les adresses françaises bien reconnues par l'IGN passent devant ; sinon Photon (monde entier) d'abord.
+  async function chercherLieux(q) {
+    const [ign, photon] = await Promise.all([chercherIgn(q), chercherPhoton(q)]);
+    let res = [...(ign || []).filter((x) => x.score >= 0.8), ...(photon || []), ...(ign || []).filter((x) => x.score < 0.8)];
+    if (!ign && !photon) res = await chercherNominatim(q);
+    else if (!res.length) { try { res = await chercherNominatim(q); } catch { /* aucun résultat */ } }
+    const vus = new Set();
+    return res.filter((x) => { const k = `${x.lat.toFixed(3)},${x.lon.toFixed(3)}|${R.sansAccent(x.nom)}`; if (vus.has(k)) return false; vus.add(k); return Number.isFinite(x.lat) && Number.isFinite(x.lon); }).slice(0, 6);
+  }
+  // court : garde le nom du lieu (étape) plutôt que l'adresse complète.
+  function brancherAdresse(nom, { court = false } = {}) {
+    const champ = $(`#ac-${nom}`), liste = $(`#sugg-${nom}`), etat = $(`#etat-${nom}`);
+    if (!champ) return;
+    const f = champ.form;
+    let resultats = [], actif = -1, minuterie = null, demande = 0;
+    const fermer = () => { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant'); actif = -1; };
+    const montrer = () => {
+      liste.innerHTML = resultats.map((r, i) => `<li id="sugg-${nom}-${i}" role="option" aria-selected="${i === actif}" data-i="${i}"><b>${esc(court ? r.nom : r.libelle)}</b><small>${esc(court ? r.libelle : r.contexte)}</small></li>`).join('');
+      liste.hidden = !resultats.length;
+      champ.setAttribute('aria-expanded', String(!!resultats.length));
+      if (actif >= 0) champ.setAttribute('aria-activedescendant', `sugg-${nom}-${actif}`); else champ.removeAttribute('aria-activedescendant');
+    };
+    const choisir = (i) => {
+      const r = resultats[i];
+      if (!r) return;
+      champ.value = (court ? r.nom : r.libelle).slice(0, Number(champ.maxLength) || 200);
+      f.lat.value = r.lat; f.lon.value = r.lon;
+      etat.textContent = 'Placé sur la carte.'; etat.classList.add('place');
+      fermer();
+      champ.closest('.champ')?.classList.remove('a-completer');
+      champ.dispatchEvent(new Event('lieu-choisi', { bubbles: true }));
+    };
+    champ.addEventListener('input', () => {
+      f.lat.value = ''; f.lon.value = '';
+      etat.classList.remove('place');
+      etat.textContent = 'Choisis une proposition pour placer le lieu sur la carte.';
+      clearTimeout(minuterie);
+      const q = champ.value.trim();
+      if (q.length < 3) { resultats = []; return fermer(); }
+      minuterie = setTimeout(async () => {
+        const n = ++demande;
+        etat.textContent = 'Recherche…';
+        try {
+          const r = await chercherLieux(q);
+          if (n !== demande) return;
+          resultats = r; actif = -1; montrer();
+          etat.textContent = r.length ? `${pluriel(r.length, 'proposition')} : touche la bonne (ou flèches puis Entrée).` : 'Aucun lieu trouvé : précise la ville ou le pays. Le texte est gardé tel quel.';
+        } catch { if (n === demande) etat.textContent = 'Service d\'adresses indisponible (hors connexion ?) : le texte est gardé, sans placement sur la carte.'; }
+      }, 300);
+    });
+    champ.addEventListener('keydown', (e) => {
+      if (liste.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); actif = (actif + 1) % resultats.length; montrer(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); actif = (actif - 1 + resultats.length) % resultats.length; montrer(); }
+      else if (e.key === 'Enter') { e.preventDefault(); choisir(actif >= 0 ? actif : 0); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); }
+    });
+    liste.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choisir(Number(li.dataset.i)); } });
+    liste.addEventListener('touchend', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choisir(Number(li.dataset.i)); } });
+    champ.addEventListener('blur', () => setTimeout(fermer, 200));
+  }
+  const lirePoint = (fd) => ({ lat: fd.get('lat'), lon: fd.get('lon') });
+
+  // ---------- Image d'une activité : photo (appareil ou galerie) réduite en JPEG, ou lien ----------
+  function chargerImage(fichier) {
+    return new Promise((ok, ko) => {
+      const url = URL.createObjectURL(fichier);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('illisible')); };
+      img.src = url;
+    });
+  }
+  async function reduireImage(fichier) {
+    const img = await chargerImage(fichier);
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) throw new Error('illisible');
+    const toile = document.createElement('canvas');
+    const ctx = toile.getContext('2d');
+    for (const [cote, q] of [[720, 0.72], [640, 0.66], [560, 0.6], [480, 0.55], [400, 0.5], [320, 0.45]]) {
+      const k = Math.min(1, cote / Math.max(w, h));
+      toile.width = Math.round(w * k); toile.height = Math.round(h * k);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, toile.width, toile.height);
+      ctx.drawImage(img, 0, 0, toile.width, toile.height);
+      const d = toile.toDataURL('image/jpeg', q);
+      if (d.length <= R.IMAGE_MAX - 2000) return d;
+    }
+    throw new Error('trop lourde');
+  }
+  const champImage = (x) => {
+    const img = x?.image || '';
+    const estLien = img && !img.startsWith('data:');
+    return `<fieldset class="champ champ-image"><legend>Image</legend>
+      <div class="image-apercu" id="image-apercu">${img ? `<img src="${esc(img)}" alt="Image de l'activité" referrerpolicy="no-referrer">` : '<span>Aucune image</span>'}</div>
+      <input type="hidden" name="image" value="${img && !estLien ? esc(img) : ''}">
+      <div class="rang"><label class="btn petit fichier">Photo ou galerie<input type="file" accept="image/*" id="image-fichier"></label><button type="button" class="btn petit" id="image-retirer" ${img ? '' : 'hidden'}>Retirer l'image</button></div>
+      <label class="champ">Ou le lien d'une image<input type="url" name="imageLien" maxlength="500" inputmode="url" placeholder="https://…/photo.jpg" value="${estLien ? esc(img) : ''}"></label>
+      <small class="aide" id="image-etat">Une photo est réduite (environ 60 Ko) et enregistrée avec le voyage, sur tous tes appareils.</small>
+    </fieldset>`;
+  };
+  function brancherImage() {
+    const f = modale().querySelector('form');
+    const fichier = $('#image-fichier'), apercu = $('#image-apercu'), etat = $('#image-etat'), retirer = $('#image-retirer');
+    if (!fichier) return;
+    const montrer = (src) => { apercu.innerHTML = src ? `<img src="${esc(src)}" alt="Image de l'activité" referrerpolicy="no-referrer">` : '<span>Aucune image</span>'; retirer.hidden = !src; };
+    fichier.addEventListener('change', async () => {
+      const fi = fichier.files?.[0];
+      if (!fi) return;
+      etat.textContent = 'Réduction de la photo…';
+      try {
+        const d = await reduireImage(fi);
+        f.image.value = d; f.imageLien.value = '';
+        montrer(d);
+        etat.textContent = `Photo prête (${Math.round((d.length * 3) / 4 / 1024)} Ko). Elle sera enregistrée avec l'activité.`;
+      } catch { etat.textContent = 'Cette image ne peut pas être lue ici : essaie une autre photo, ou colle le lien d\'une image.'; }
+      fichier.value = '';
+    });
+    f.imageLien.addEventListener('input', () => {
+      const l = R.lireLien(f.imageLien.value);
+      f.image.value = '';
+      montrer(l || '');
+      etat.textContent = l ? 'Image affichée depuis ce lien (elle doit rester en ligne).' : f.imageLien.value.trim() ? LIEN_ILLISIBLE : 'Une photo est réduite (environ 60 Ko) et enregistrée avec le voyage, sur tous tes appareils.';
+    });
+    retirer.addEventListener('click', () => { f.image.value = ''; f.imageLien.value = ''; montrer(''); etat.textContent = 'Image retirée.'; });
+  }
+
   function modaleVoyage() {
     const v = E.voyage;
     const corps = `
@@ -1007,7 +1389,7 @@
     const derniere = R.trierEtapes(E.etapes).at(-1);
     const arrivee = x?.arrivee || derniere?.depart || E.voyage.debut;
     const corps = `
-      <label class="champ">Lieu<input name="lieu" maxlength="80" required value="${esc(x?.lieu || '')}" placeholder="Ville, région, parc…"></label>
+      ${champAdresse('lieu', 'Lieu', x?.lieu || '', x, { placeholder: 'Ville, village, parc…', max: 80, requis: true })}
       <div class="rang-champs"><label class="champ">Arrivée<input type="date" name="arrivee" value="${esc(arrivee)}"></label><label class="champ">Départ<small>Même jour : simple passage.</small><input type="date" name="depart" value="${esc(x?.depart || '')}"></label></div>
       <label class="champ">Note<textarea name="note" maxlength="500">${esc(x?.note || '')}</textarea></label>
       <label class="champ">Photos de l'étape<small>${AIDE_ALBUM}</small><input type="url" name="photos" maxlength="500" inputmode="url" placeholder="https://drive.google.com/…" value="${esc(x?.photos || '')}"></label>
@@ -1021,8 +1403,9 @@
       if (d < a) return 'Le départ est avant l\'arrivée.';
       const photos = R.lireLien(fd.get('photos'));
       if (photos === null) return LIEN_ILLISIBLE;
-      enregistrer('etape', R.normaliserEtape({ id: id || uid(), lieu, arrivee: a, depart: d, note: fd.get('note'), photos }), id, `Étape « ${lieu} » enregistrée.`);
+      enregistrer('etape', R.normaliserEtape({ id: id || uid(), lieu, ...lirePoint(fd), arrivee: a, depart: d, note: fd.get('note'), photos }), id, `Étape « ${lieu} » enregistrée.`);
     });
+    brancherAdresse('lieu', { court: true });
     const recap = () => { const f = modale().querySelector('form'); const a = f.arrivee.value, d = f.depart.value; $('#recap').textContent = R.estDate(a) && R.estDate(d) && d >= a ? `${nuitsTxt(R.ecart(a, d))} sur place.` : ''; };
     modale().querySelector('form').addEventListener('input', recap); recap();
   }
@@ -1034,7 +1417,7 @@
     const depart = x?.depart || (etapeNuit ? etapeNuit.depart : arrivee ? ajout(arrivee, 1) : '');
     const corps = `
       <label class="champ">Hébergement<input name="nom" maxlength="80" required value="${esc(x?.nom || '')}" placeholder="Ex. : Chambre d'hôtes, camping, chez des amis"></label>
-      <label class="champ">Adresse<small>Ou le quartier, en attendant de réserver.</small><input name="adresse" maxlength="200" value="${esc(x?.adresse || '')}"></label>
+      ${champAdresse('adresse', 'Adresse', x?.adresse || '', x, { aide: 'Ou le quartier, en attendant de réserver.' })}
       <div class="rang-champs"><label class="champ">Arrivée<input type="date" name="arrivee" value="${esc(arrivee)}"></label><label class="champ">Départ<input type="date" name="depart" value="${esc(depart)}"></label></div>
       ${choixStatut('statut', x?.statut || 'aReserver')}
       <div class="rang-champs"><label class="champ">Montant total (€)<input name="montant" inputmode="decimal" value="${R.saisieMontant(x?.montant)}" placeholder="0,00"></label><label class="champ">Acompte versé (€)<input name="acompte" inputmode="decimal" value="${R.saisieMontant(x?.acompte)}" placeholder="0,00"></label></div>
@@ -1052,7 +1435,7 @@
       const m = R.lireMontant(fd.get('montant')), ac = R.lireMontant(fd.get('acompte'));
       if (m === null || ac === null) return 'Montant illisible : écris par exemple 120,00.';
       if (ac > m) return 'L\'acompte dépasse le montant total.';
-      enregistrer('nuit', R.normaliserNuit({ id: id || uid(), nom, adresse: fd.get('adresse'), arrivee: a, depart: d, statut: fd.get('statut'), montant: m, acompte: ac, solde: !!fd.get('solde'), note: fd.get('note') }), id, `Hébergement « ${nom} » enregistré.`);
+      enregistrer('nuit', R.normaliserNuit({ id: id || uid(), nom, adresse: fd.get('adresse'), ...lirePoint(fd), arrivee: a, depart: d, statut: fd.get('statut'), montant: m, acompte: ac, solde: !!fd.get('solde'), note: fd.get('note') }), id, `Hébergement « ${nom} » enregistré.`);
     });
     const recap = () => {
       const f = modale().querySelector('form');
@@ -1061,12 +1444,13 @@
       $('#recap').textContent = n ? `${nuitsTxt(n)}${m ? ` · ${euros(Math.round(m / n))} la nuit` : ''}${m && f.statut.value === 'reserve' && !f.solde.checked ? ` · reste ${euros(Math.max(0, m - (ac || 0)))} à payer` : ''}` : '';
     };
     modale().querySelector('form').addEventListener('input', recap); recap();
+    brancherAdresse('adresse');
   }
 
-  function modaleTransport(id, date = '') {
+  function modaleTransport(id, date = '', pre = {}) {
     const x = id ? trouver('transport', id) : null;
     const corps = `
-      <div class="rang-champs"><label class="champ">De<input name="de" maxlength="80" value="${esc(x?.de || '')}"></label><label class="champ">Vers<input name="vers" maxlength="80" value="${esc(x?.vers || '')}"></label></div>
+      <div class="rang-champs"><label class="champ">De<input name="de" maxlength="80" value="${esc(x?.de || pre.de || '')}"></label><label class="champ">Vers<input name="vers" maxlength="80" value="${esc(x?.vers || pre.vers || '')}"></label></div>
       <div class="rang-champs"><label class="champ">Date<input type="date" name="date" value="${esc(x?.date || date)}"></label><label class="champ">Heure de départ<input type="time" name="heure" value="${esc(x?.heure || '')}"></label>
         <label class="champ">Mode<select name="mode">${B.modes.map(([k, l]) => `<option value="${k}" ${(x?.mode || 'train') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
       ${choixStatut('statut', x?.statut || 'aReserver')}
@@ -1087,8 +1471,13 @@
     const x = id ? trouver('activite', id) : null;
     const corps = `
       <label class="champ">Activité<input name="titre" maxlength="100" required value="${esc(x?.titre || '')}" placeholder="Visite, randonnée, restaurant…"></label>
-      <div class="rang-champs"><label class="champ">Jour<small>Vide : à placer plus tard.</small><input type="date" name="date" value="${esc(x?.date ?? date)}"></label><label class="champ">Heure<input type="time" name="heure" value="${esc(x?.heure || '')}"></label></div>
-      <label class="champ">Lieu<input name="lieu" maxlength="100" value="${esc(x?.lieu || '')}"></label>
+      <label class="champ">Jour<small>Vide : à placer plus tard.</small><input type="date" name="date" value="${esc(x?.date ?? date)}"></label>
+      <div class="rang-champs"><label class="champ">Début<input type="time" name="heure" value="${esc(x?.heure || '')}"></label><label class="champ">Fin<input type="time" name="fin" value="${esc(x?.fin || '')}"></label></div>
+      <p class="recap" id="recap"></p>
+      <label class="champ">Lieu<small>Nom court affiché dans le programme (facultatif).</small><input name="lieu" maxlength="100" value="${esc(x?.lieu || '')}"></label>
+      ${champAdresse('adresse', 'Adresse', x?.adresse || '', x, { aide: 'Choisis une proposition pour la placer sur la carte (France et étranger).' })}
+      <div class="champ champ-lien"><label for="champ-url">Site de référence<small>Le site du lieu, de la réservation ou de l'office de tourisme.</small></label><div class="rang-lien"><input id="champ-url" type="url" name="url" maxlength="500" inputmode="url" placeholder="https://…" value="${esc(x?.url || '')}"><a class="btn petit" id="ouvrir-url" target="_blank" rel="noopener noreferrer" ${x?.url ? `href="${esc(x.url)}"` : 'hidden'}>Ouvrir</a></div></div>
+      ${champImage(x)}
       ${choixStatut('statut', x?.statut || 'libre', R.STATUTS_ACTIVITE)}
       <label class="champ">Prix pour le groupe (€)<input name="prix" inputmode="decimal" value="${R.saisieMontant(x?.prix)}" placeholder="0,00"></label>
       <label class="champ">Note<textarea name="note" maxlength="500">${esc(x?.note || '')}</textarea></label>
@@ -1099,8 +1488,25 @@
       if (!titre) return 'Donne un nom à l\'activité.';
       const p = R.lireMontant(fd.get('prix'));
       if (p === null) return 'Prix illisible : écris par exemple 18,00.';
-      enregistrer('activite', R.normaliserActivite({ id: id || uid(), titre, date: lireDate(fd, 'date'), heure: fd.get('heure'), lieu: fd.get('lieu'), statut: fd.get('statut'), prix: p, note: fd.get('note') }), id, `« ${titre} » enregistrée.`);
+      if (fd.get('fin') && !fd.get('heure')) return 'Indique l\'heure de début avant l\'heure de fin.';
+      const url = R.lireLien(fd.get('url'));
+      if (url === null) return `Site de référence : ${LIEN_ILLISIBLE.toLowerCase()}`;
+      const lienImg = R.lireLien(fd.get('imageLien'));
+      if (lienImg === null) return `Image : ${LIEN_ILLISIBLE.toLowerCase()}`;
+      const donnee = String(fd.get('image') || '');
+      const image = donnee.startsWith('data:') ? donnee : lienImg;
+      if (image.startsWith('data:') && R.poidsImages(E, id) + image.length > R.IMAGES_TOTAL_MAX) return 'La place réservée aux photos du voyage est pleine : retire une photo d\'une autre activité, ou colle plutôt le lien d\'une image.';
+      enregistrer('activite', R.normaliserActivite({ id: id || uid(), titre, date: lireDate(fd, 'date'), heure: fd.get('heure'), fin: fd.get('heure') ? fd.get('fin') : '', lieu: fd.get('lieu'), adresse: fd.get('adresse'), ...lirePoint(fd), url, image, statut: fd.get('statut'), prix: p, note: fd.get('note') }), id, `« ${titre} » enregistrée.`);
     });
+    const f = modale().querySelector('form');
+    const recap = () => {
+      const du = R.duree({ heure: f.heure.value, fin: f.fin.value });
+      $('#recap').textContent = du !== null ? `Durée : ${R.dureeTexte(du)}${f.fin.value < f.heure.value ? ' (fin le lendemain)' : ''}.` : f.heure.value ? 'Ajoute l\'heure de fin pour voir la durée.' : '';
+    };
+    f.heure.addEventListener('input', recap); f.fin.addEventListener('input', recap); recap();
+    f.url.addEventListener('input', () => { const l = R.lireLien(f.url.value); const b = $('#ouvrir-url'); b.hidden = !l; if (l) b.href = l; else b.removeAttribute('href'); });
+    brancherAdresse('adresse');
+    brancherImage();
   }
 
   function modaleDepense(id) {
@@ -1295,12 +1701,13 @@
       ['rose', 'Des étapes et des nuits', `Ajoute tes étapes (où tu dors, combien de nuits), puis un hébergement pour chaque nuit et les transports entre deux étapes. L'outil vérifie chaque nuit du voyage&nbsp;: une nuit sans hébergement, ou avec deux, est signalée dans l'<b>Aperçu</b>.`],
       ['beurre', 'À réserver, puis réservé', `Hébergements, transports et activités passent de <b>À réserver</b> à <b>Réservé</b>. Ce qui reste à réserver est listé du plus proche au plus lointain, marqué urgent à ${R.URGENT_JOURS}&nbsp;jours ou moins de sa date. Rien n'est réservé à ta place&nbsp;: aucune plateforme n'est connectée.`],
       ['ciel', 'Le budget se construit seul', `Les prix de tes hébergements, transports et activités forment le prévu de leurs postes&nbsp;; ajoute à la main le prévu des repas, courses et autres postes. Chaque dépense saisie compte dans le réel, poste par poste.`],
+      ['vert', 'Rouge, orange ou coche verte', `Chaque jour, étape et activité porte une pastille&nbsp;: <b>rouge</b> s'il manque un trajet entre deux étapes ou l'hébergement d'une nuit, <b>orange</b> s'il manque une adresse, une heure ou une réservation, <b>coche verte</b> quand tout est complet. Le bouton <b>À compléter</b>, en bas de l'écran, liste ces points&nbsp;: touche-en un, la fiche s'ouvre sur le champ à remplir.`],
       ['sable', 'Les comptes entre voyageurs', `Chaque dépense a un payeur et se partage entre les voyageurs choisis&nbsp;: parts égales, en parts ou montants précis. <b>Qui doit quoi</b> calcule les remboursements, en nombre minimal&nbsp;; touche <b>Marquer remboursé</b> une fois l'argent rendu.`],
     ];
     const corps = `
       <p>L'outil assemble ton programme jour par jour, ton budget et les comptes entre voyageurs à partir de ce que tu saisis. Ton rôle&nbsp;: noter les étapes, les réservations et les dépenses au fil du voyage.</p>
-      <ol class="tuto">${blocs.map(([t, titre, texte]) => `<li style="--f:var(--${t});--t:var(--${t === 'sable' ? 'encre' : `${t}-texte`})"><b>${titre}</b><span>${texte}</span></li>`).join('')}</ol>
-      <p class="aide"><b>Jour par jour</b> montre le programme de chaque journée, <b>Préparer</b> les bagages et les documents à cocher. Une fois le voyage fini, archive-le dans les réglages pour en préparer un autre. ${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Tes données sont enregistrées en ligne avec ta clé&nbsp;: partage-la avec tes compagnons de route pour voir les mêmes données.'} Ce guide reste accessible avec le bouton&nbsp;<b>?</b> en haut de l'écran et dans les réglages.</p>`;
+      <ol class="tuto">${blocs.map(([t, titre, texte]) => `<li style="--f:var(--${t === 'vert' ? 'vert-fond' : t});--t:var(--${t === 'sable' ? 'encre' : `${t}-texte`})"><b>${titre}</b><span>${texte}</span></li>`).join('')}</ol>
+      <p class="aide"><b>Jour par jour</b> montre le programme de chaque journée sur une frise horaire (où tu dors en tête, puis chaque activité de son début à sa fin)&nbsp;; une activité peut avoir une adresse, le lien de son site et une photo. <b>Itinéraire</b> montre la carte des étapes, des hébergements et des activités. Chaque groupe se plie et se déplie d'un toucher sur son titre. <b>Préparer</b> les bagages et les documents à cocher. Une fois le voyage fini, archive-le dans les réglages pour en préparer un autre. ${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Tes données sont enregistrées en ligne avec ta clé&nbsp;: partage-la avec tes compagnons de route pour voir les mêmes données.'} Ce guide reste accessible avec le bouton&nbsp;<b>?</b> en haut de l'écran et dans les réglages.</p>`;
     const premier = auto && !E.etapes.length && !E.nuits.length;
     const pied = premier
       ? '<button class="btn primaire" value="etape">Ajouter ma première étape</button><button class="btn" value="ok">Fermer</button>'
@@ -1397,6 +1804,11 @@
     const { action, id } = el.dataset;
     switch (action) {
       case 'demo': ouvrirDemo(); break;
+      case 'deplier': basculerPli(el.dataset.cle); break;
+      case 'voir-tout-plier': toutPlier(true); break;
+      case 'voir-tout-deplier': toutPlier(false); break;
+      case 'voir-controles': modaleControles(); break;
+      case 'controle': allerControle(CTRL[Number(el.dataset.i)]); break;
       case 'photos-exemple': toast('Lien d\'exemple : dans ton voyage, colle ici le lien de ton dossier Google Drive (Partager, puis Copier le lien).'); break;
       case 'demo-reinit': if (confirm('Effacer les données de démo et repartir de l\'exemple ?')) { stock.suppr(CLE_DEMO); const vu = E.tutorielVu; E = donneesDemo(E.demoProfil || '', E.prenom || ''); E.tutorielVu = vu; cache(); rendre(); } break;
       case 'demarrage-masquer': if (E.premiersPas) { E.premiersPas.masque = true; sauver(); rendre(); } break;

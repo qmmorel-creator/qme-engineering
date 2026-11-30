@@ -6,7 +6,7 @@ Réglages à faire à la main dans l’éditeur Gumroad, pour chaque pack : bloc
 
 | Pack | Permalien | Prix | Templates en vente | Manquent |
 |---|---|---|---|---|
-| Pack Associations et clubs | pack-associations | 156 € | 7/7 | — |
+| Pack Associations et clubs | pack-associations | 171 € | 8/8 | — |
 | Pack Budget perso et famille | pack-budget-perso-famille | 47 € | 5/5 | — |
 | Pack Chef de projet BTP | pack-chef-de-projet-btp | 192 € | 8/8 | — |
 | Pack Commerçant et artisan | pack-commercant-artisan | 95 € | 5/5 | — |
@@ -17,10 +17,10 @@ Réglages à faire à la main dans l’éditeur Gumroad, pour chaque pack : bloc
 | Pack Freelance : chiffrer, facturer, encaisser | pack-freelance-gestion | 118 € | 7/7 | — |
 | Pack Freelance : trouver ses clients | pack-freelance-clients | 76 € | 6/6 | — |
 | Pack Ma voiture | pack-voiture | 28 € | 3/3 | — |
-| Pack Maison et famille | pack-famille | 67 € | 7/7 | — |
+| Pack Maison et famille | pack-famille | 69 € | 8/8 | — |
 | Pack Moyens généraux | pack-moyens-generaux | 223 € | 10/10 | — |
 | Pack Papiers et décisions d’argent | pack-argent | 60 € | 5/5 | — |
-| Pack Petite entreprise | pack-petite-entreprise | 164 € | 9/9 | — |
+| Pack Petite entreprise | pack-petite-entreprise | 178 € | 10/10 | — |
 | Pack Productivité perso | pack-productivite | 54 € | 5/5 | — |
 | Pack Propriétaire | pack-proprietaire | 131 € | 9/9 | — |
 | Pack Vie à deux | pack-vie-a-deux | 79 € | 6/6 | — |

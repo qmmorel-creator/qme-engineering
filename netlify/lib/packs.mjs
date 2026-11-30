@@ -17,6 +17,15 @@ export function remise(nombre) {
   return 0;
 }
 
+// Prix d'un pack donné : la formule, sauf prix imposé par Quentin (`prixImpose`, en centimes) pour ce pack seul.
+// Pack Maison et famille à 69 € avec le Suivi des colis (décision de Quentin du 30/11/2026, soit −30 %).
+export function prixDuPack(pack, prixCentimes) {
+  const calcul = prixPack(prixCentimes);
+  if (!pack?.prixImpose) return calcul;
+  const prix = pack.prixImpose;
+  return { valeur: calcul.valeur, pct: Math.round((1 - prix / calcul.valeur) * 100), prix, economie: calcul.valeur - prix };
+}
+
 // Prix en centimes (évite les erreurs d'arrondi des flottants) ; prix du pack arrondi à l'euro inférieur.
 export function prixPack(prixCentimes) {
   const valeur = prixCentimes.reduce((s, p) => s + p, 0);
@@ -37,17 +46,17 @@ export const PACKS = {
   PFG: { slug: 'freelance-gestion', nom: 'Pack Freelance : chiffrer, facturer, encaisser', produits: ['TJM', 'PRX', 'DVS', 'MCE', 'RCV', 'TRS', 'TMP'], gumroad: 'TdGXvyeaHjN_iKZ4zHr9gw==', permalien: 'pack-freelance-gestion' },
   PFC: { slug: 'freelance-clients', nom: 'Pack Freelance : trouver ses clients', produits: ['APD', 'CRM', 'PCM', 'KRF', 'CED', 'CAN'], gumroad: 'jE3iyCKKK07ALZrBhP7j_w==', permalien: 'pack-freelance-clients' },
   PBT: { slug: 'chef-de-projet-btp', nom: 'Pack Chef de projet BTP', produits: ['GNT', 'VSA', 'RSV', 'NCF', 'CRA', 'CHT', 'RDE', 'STR'], gumroad: 'Oi7gqrAFzTtGi5bCk205ZA==', permalien: 'pack-chef-de-projet-btp' },
-  PPE: { slug: 'petite-entreprise', nom: 'Pack Petite entreprise', produits: ['CNG', 'NDF', 'ARD', 'TRS', 'CRA', 'TDB', 'EQP', 'ENP', 'DRP'], gumroad: 'hHV1OaACgMmSJW0Vkv0SXQ==', permalien: 'pack-petite-entreprise' },
+  PPE: { slug: 'petite-entreprise', nom: 'Pack Petite entreprise', produits: ['CNG', 'NDF', 'ARD', 'TRS', 'CRA', 'TDB', 'EQP', 'ENP', 'DRP', 'RGN'], gumroad: 'hHV1OaACgMmSJW0Vkv0SXQ==', permalien: 'pack-petite-entreprise' },
   PMG: { slug: 'moyens-generaux', nom: 'Pack Moyens généraux', produits: ['PRC', 'VHC', 'ARD', 'GMA', 'VRF', 'SDR', 'BSC', 'CTR', 'ACH', 'EVT'], gumroad: '1CYQ2oN8TLxj6g8e44Kw9g==', permalien: 'pack-moyens-generaux' },
   PAR: { slug: 'argent', nom: 'Pack Papiers et décisions d’argent', produits: ['TDV', 'PTM', 'DCS', 'RBS', 'CPT'], gumroad: 'M6p4-RqavJe9FM9mxSsokw==', permalien: 'pack-argent' },
   PMR: { slug: 'vie-a-deux', nom: 'Pack Vie à deux', produits: ['EVT', 'BCM', 'BDG', 'DMN', 'VYG', 'CDX'], gumroad: 'C2H9t1xP_lZgL5YglwRfbA==', permalien: 'pack-vie-a-deux' },
   PPR: { slug: 'productivite', nom: 'Pack Productivité perso', produits: ['TCH', 'PHR', 'HBT', 'RDV', 'RVH'], gumroad: 'DGl_v1KCgWfTxbstgh_PWw==', permalien: 'pack-productivite' },
   PET: { slug: 'etudiant', nom: 'Pack Étudiant', produits: ['REV', 'PHR', 'HBT', 'PGS', 'NTS', 'CAN', 'MMR'], gumroad: 'YtS6AIhqXdCedt-AqQtjmw==', permalien: 'pack-etudiant' },
-  PAS: { slug: 'associations', nom: 'Pack Associations et clubs', produits: ['ASC', 'EVT', 'TRS', 'CMP', 'SBV', 'BNV', 'AGS'], gumroad: 'DhT6c4E8Oxyl2FLStzkI5A==', permalien: 'pack-associations' },
+  PAS: { slug: 'associations', nom: 'Pack Associations et clubs', produits: ['ASC', 'EVT', 'TRS', 'CMP', 'SBV', 'BNV', 'AGS', 'RGN'], gumroad: 'DhT6c4E8Oxyl2FLStzkI5A==', permalien: 'pack-associations' },
   PPB: { slug: 'proprietaire', nom: 'Pack Propriétaire', produits: ['SJR', 'TRV', 'ENT', 'GST', 'SNH', 'CPT', 'RNT', 'CPR', 'ETD'], gumroad: '6t2dFMV7m7ZFZi9WCufCbA==', permalien: 'pack-proprietaire' },
   PFM: { slug: 'forme', nom: 'Pack Forme', produits: ['NTR', 'HBT', 'RPS', 'MSC', 'CRS'], gumroad: 'tJE8UvI9P1QAjGsqyFFe2g==', permalien: 'pack-forme' },
   // Packs ouverts le 14/11/2026 ; ceux dont les templates sont encore en préparation n'ont pas de produits.
-  PFA: { slug: 'famille', nom: 'Pack Maison et famille', produits: ['BDG', 'ENT', 'RPS', 'GRD', 'BBE', 'ANM', 'PTG'], gumroad: '99eGWGaue9QqJFk_Rh_4SA==', permalien: 'pack-famille' },
+  PFA: { slug: 'famille', nom: 'Pack Maison et famille', produits: ['BDG', 'ENT', 'RPS', 'GRD', 'BBE', 'ANM', 'PTG', 'PQT'], gumroad: '99eGWGaue9QqJFk_Rh_4SA==', permalien: 'pack-famille', prixImpose: 6900 },
   // Retirés le 22/11/2026 (rationalisation, décision de Quentin) : entièrement contenus dans un plus grand pack.
   PVY: { slug: 'voyage', nom: 'Pack Voyage', produits: ['BCM', 'VYG'], gumroad: 'Kwfo3TDSuJWfngx4ZTJ4xQ==', permalien: 'pack-voyage', retire: '2026-11-22' },
   PNS: { slug: 'enseignant', nom: 'Pack Écoles et formateurs', produits: ['PRG', 'QZZ', 'CSE', 'EDT'], gumroad: 'ShSmzOm_zm-_El2YWLbgYg==', permalien: 'pack-enseignant' },

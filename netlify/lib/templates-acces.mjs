@@ -54,6 +54,8 @@ export const PRODUITS = {
   TRV: { nom: 'Pilote de travaux maison', url: '/templates/travaux/', gumroad: 'leplToyYwMtXCmdXZa9T4Q==' },
   SNT: { nom: 'Secret Santa', url: '/templates/secret-santa/', gumroad: 'fCyii9wIVdIfFc1YQdbZzQ==' },
   HBT: { nom: 'Suivi d\'habitudes et routines', url: '/templates/habitudes/', gumroad: 'DvjP1MxGl7bGDZiHfGgcfQ==' },
+  // Suivi des colis (30/11/2026) : fiche Gumroad à créer par l'agent Gumroad après accord de Quentin.
+  PQT: { nom: 'Suivi des colis', url: '/templates/colis/', gumroad: 'KzUlKLmi0KFcszkZ42YpYw==' },
   ENT: { nom: 'Entretien de la maison', url: '/templates/entretien/', gumroad: 'zVzaMLQH4U6jK-OgqPPpeA==' },
   DTT: { nom: 'Remboursement de dettes', url: '/templates/dettes/', gumroad: '-5-cTF1xpPORIx5P_zGn7w==' },
   ABN: { nom: 'Suivi des abonnements', url: '/templates/abonnements/', gumroad: '5wUF3mCVqbG3yAF-coM12A==' },
@@ -128,6 +130,7 @@ export const PRODUITS = {
   CRS: { nom: 'Plan d\'entraînement course à pied', url: '/templates/course-a-pied/', gumroad: 'AGzHi8ozc6S4vQwmvGmOPA==' },
   QZZ: { nom: 'Banque de questions et quiz', url: '/templates/quiz/', gumroad: 'LmF33uw6vlpiC0CrcqnQPQ==' },
   SVT: { nom: 'Vivre sans voiture', url: '/templates/sans-voiture/', gumroad: '1DfML3czjZu5bg95z3KuRg==' },
+  RGN: { nom: 'Organigramme', url: '/templates/organigramme/', gumroad: 'g5Jh3uKJOCfuSZdjYS0uhg==' },
 };
 // Templates privés (hors Gumroad, hors catalogue, hors espace /connexion/) : ouverts par code PRODUIT-… comme les
 // autres, mais absents de PRODUITS, que lisent le site, les essais et l'espace acheteurs. Préfixe sans O, I ni L

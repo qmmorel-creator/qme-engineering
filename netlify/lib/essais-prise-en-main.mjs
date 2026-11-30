@@ -9,6 +9,14 @@
 // citer de libellé de bouton non vérifié dans l'application.
 // Un template ouvert à l'essai sans fiche ici fait échouer `npm test` (outils/templates/essai.test.mjs).
 export const PRISE_EN_MAIN = {
+  RGN: {
+    commencer: 'choisissez un modèle de départ (entreprise, association, club, école ou équipe projet), puis inscrivez les noms : l\'organigramme se dessine tout seul.',
+    astuces: [
+      'une liste collée « nom ; poste ; responsable » ou un fichier CSV crée tout l\'organigramme d\'un coup ;',
+      'le mode présentation affiche une diapositive par service, et l\'organigramme s\'imprime en A4 ou A3 paysage.',
+    ],
+    aide: 'Une structure ou un type de lien que l\'organigramme représente mal ?',
+  },
   CSE: {
     commencer: 'choisissez trimestres ou semestres, créez une classe, collez la liste des élèves (prénom et initiale) et saisissez une première évaluation : les moyennes se calculent.',
     astuces: [
@@ -96,6 +104,14 @@ export const PRISE_EN_MAIN = {
       'le planning signale les interventions qui se chevauchent dans une même pièce, et les ordres inhabituels.',
     ],
     aide: 'Un devis qui ne rentre pas dans un poste ?',
+  },
+  PQT: {
+    commencer: 'ajoutez le colis que vous attendez : cochez « Point relais », choisissez le réseau et l\'adresse proposée, il apparaît sur la carte.',
+    astuces: [
+      'notez la date limite de retrait du relais : une alerte s\'affiche deux jours avant, avec un compte à rebours ;',
+      'le numéro de suivi ouvre directement la page du transporteur, et chaque changement de statut est daté pour les délais moyens.',
+    ],
+    aide: 'Un réseau de relais ou un statut qui manque à votre liste ?',
   },
   HBT: {
     commencer: 'choisissez une routine prête (matin, soir, bouger plus…) ou trois habitudes parmi les 50 proposées, puis cochez celles d\'aujourd\'hui.',

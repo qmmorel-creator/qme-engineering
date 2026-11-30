@@ -7,7 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { PRODUITS } from '../../netlify/lib/templates-acces.mjs';
-import { PACKS, prixPack } from '../../netlify/lib/packs.mjs';
+import { PACKS, prixDuPack } from '../../netlify/lib/packs.mjs';
 import { TEMPLATES } from '../packs/donnees.mjs';
 
 const racine = new URL('../../', import.meta.url);
@@ -41,7 +41,7 @@ export async function donneesEspace() {
   for (const [code, k] of Object.entries(PACKS)) {
     const l = k.produits.filter((x) => PRODUITS[x]);
     if (l.length < 2) continue;
-    packs[code] = { nom: k.nom, slug: k.slug, produits: l, prix: prixPack(l.map((x) => TEMPLATES[x]?.prix || 0)).prix,
+    packs[code] = { nom: k.nom, slug: k.slug, produits: l, prix: prixDuPack(k, l.map((x) => TEMPLATES[x]?.prix || 0)).prix,
       vente: Boolean(k.gumroad && k.permalien) && l.every((x) => PRODUITS[x].gumroad) };
   }
   return { produits, themes, packs };

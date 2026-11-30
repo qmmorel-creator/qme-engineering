@@ -62,12 +62,28 @@
     return /^https:\/\/[^\s<>"'`]+$/i.test(s) && s.length <= 500 ? s : null;
   }
   const lien = (v) => lireLien(v) || '';
+  // Coordonnées d'un lieu placé sur la carte (autocomplétion d'adresse) : nombres valides ou null.
+  const coord = (v, max) => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max ? Math.round(n * 1e6) / 1e6 : null; };
+  const point = (x = {}) => { const lat = coord(x.lat, 90), lon = coord(x.lon, 180); return lat === null || lon === null ? { lat: null, lon: null } : { lat, lon }; };
+  const aUnPoint = (x) => !!x && typeof x.lat === 'number' && typeof x.lon === 'number';
+  // Image d'une activité : photo réduite par l'application (data:image/jpeg|png|webp en base 64, 90 000 caractères
+  // au plus, soit environ 65 Ko) ou lien https vers une image. Tout le reste est écarté.
+  const IMAGE_MAX = 90000;
+  const IMAGES_TOTAL_MAX = 520000; // marge sous la limite d'environ 900 Ko des données synchronisées
+  function lireImage(v) {
+    const s = String(v ?? '').trim();
+    if (!s) return '';
+    if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s.length <= IMAGE_MAX ? s : null;
+    return lireLien(s);
+  }
+  const image = (v) => lireImage(v) || '';
+  const poidsImages = (etat, sauf = '') => (etat.activites || []).filter((a) => a.id !== sauf && String(a.image || '').startsWith('data:')).reduce((s, a) => s + a.image.length, 0);
 
   const normaliserVoyageur = (v = {}) => ({ id: texte(v.id, 40) || nouvelId(), nom: texte(v.nom, 40) || 'Voyageur', modifLe: horo(v.modifLe) });
   function normaliserEtape(e = {}) {
     let arrivee = date(e.arrivee), depart = date(e.depart);
     if (arrivee && depart && depart < arrivee) [arrivee, depart] = [depart, arrivee];
-    return { id: texte(e.id, 40) || nouvelId(), lieu: texte(e.lieu, 80) || 'Étape', arrivee, depart: depart || arrivee, note: texte(e.note, 500), photos: lien(e.photos), modifLe: horo(e.modifLe) };
+    return { id: texte(e.id, 40) || nouvelId(), lieu: texte(e.lieu, 80) || 'Étape', ...point(e), arrivee, depart: depart || arrivee, note: texte(e.note, 500), photos: lien(e.photos), modifLe: horo(e.modifLe) };
   }
   function normaliserNuit(h = {}) {
     let arrivee = date(h.arrivee), depart = date(h.depart);
@@ -75,7 +91,7 @@
     if (arrivee && (!depart || depart === arrivee)) depart = ajout(arrivee, 1);
     const m = montant(h.montant);
     return {
-      id: texte(h.id, 40) || nouvelId(), nom: texte(h.nom, 80) || 'Hébergement', adresse: texte(h.adresse, 200),
+      id: texte(h.id, 40) || nouvelId(), nom: texte(h.nom, 80) || 'Hébergement', adresse: texte(h.adresse, 200), ...point(h),
       arrivee, depart, statut: statut(h.statut), montant: m, acompte: Math.min(montant(h.acompte), m), solde: !!h.solde,
       note: texte(h.note, 500), modifLe: horo(h.modifLe),
     };
@@ -89,8 +105,9 @@
   }
   function normaliserActivite(a = {}) {
     return {
-      id: texte(a.id, 40) || nouvelId(), date: date(a.date), heure: heure(a.heure), titre: texte(a.titre, 100) || 'Activité',
-      lieu: texte(a.lieu, 100), statut: statut(a.statut, STATUTS_ACTIVITE, 'libre'), prix: montant(a.prix), note: texte(a.note, 500),
+      id: texte(a.id, 40) || nouvelId(), date: date(a.date), heure: heure(a.heure), fin: heure(a.fin), titre: texte(a.titre, 100) || 'Activité',
+      lieu: texte(a.lieu, 100), adresse: texte(a.adresse, 200), ...point(a), url: lien(a.url), image: image(a.image),
+      statut: statut(a.statut, STATUTS_ACTIVITE, 'libre'), prix: montant(a.prix), note: texte(a.note, 500),
       modifLe: horo(a.modifLe),
     };
   }
@@ -113,7 +130,7 @@
 
   function etatVide() {
     return {
-      version: 1,
+      version: 2,
       voyage: { nom: '', destination: '', debut: '', fin: '', note: '', album: '', modifLe: '' },
       budget: { prevus: {}, modifLe: '' },
       voyageurs: [], etapes: [], nuits: [], transports: [], activites: [], depenses: [], virements: [],
@@ -254,7 +271,7 @@
     for (const j of programme(etat)) {
       lignes.push(`Jour ${j.numero} · ${fmt(j.date)}${j.etapes.length ? ` · ${j.etapes.map((e) => e.lieu).join(' → ')}` : ''}`);
       for (const t of j.transports) lignes.push(`  ${t.heure || '--:--'} ${libMode(modes, t.mode)} ${t.de || ''} → ${t.vers || ''}${t.ref ? ` (réf. ${t.ref})` : ''} · ${LIB_STATUT[t.statut]}`);
-      for (const a of j.activites) lignes.push(`  ${a.heure || '--:--'} ${a.titre}${a.lieu ? `, ${a.lieu}` : ''}${a.statut !== 'libre' ? ` · ${LIB_STATUT[a.statut]}` : ''}`);
+      for (const a of j.activites) lignes.push(`  ${a.heure || '--:--'}${a.fin ? `-${a.fin}` : ''} ${a.titre}${a.lieu ? `, ${a.lieu}` : ''}${a.adresse ? ` (${a.adresse})` : ''}${a.statut !== 'libre' ? ` · ${LIB_STATUT[a.statut]}` : ''}${a.url ? ` · ${a.url}` : ''}`);
       const h = j.nuit.hebergements;
       if (!j.nuit.dernier) lignes.push(`  Nuit : ${h.length ? h.map((x) => `${x.nom}${x.adresse ? `, ${x.adresse}` : ''} (${LIB_STATUT[x.statut].toLowerCase()})`).join(' + ') : 'hébergement à trouver'}`);
     }
@@ -262,6 +279,105 @@
   }
 
   // ---------- À réserver, à payer ----------
+  // ---------- Horaires, durée et frise de la journée ----------
+  const minutes = (h) => (estHeure(h) ? Number(h.slice(0, 2)) * 60 + Number(h.slice(3)) : null);
+  // Durée d'une activité en minutes (fin le lendemain si la fin précède le début), null sans heure de début ou de fin.
+  function duree(a) {
+    const d = minutes(a.heure), f = minutes(a.fin);
+    if (d === null || f === null) return null;
+    return f > d ? f - d : f + 1440 - d;
+  }
+  function dureeTexte(min) {
+    if (min === null || min === undefined) return '';
+    const h = Math.floor(min / 60), m = min % 60;
+    return h ? `${h} h${m ? ` ${deux(m)}` : ''}` : `${m} min`;
+  }
+  // Frise horaire d'une journée : activités et transports placés à leur heure (minutes depuis minuit), sur des
+  // lignes distinctes quand ils se chevauchent. Sans heure de fin : 1 h pour une activité, 30 min pour un
+  // transport (dessinés « fin non précisée »). Axe : de l'heure pleine avant le premier début à l'heure pleine
+  // après la dernière fin, 8 h – 20 h au moins.
+  const DUREE_DEFAUT = { activite: 60, transport: 30 };
+  function frise(etat, d) {
+    const p = programmeJour(etat, d);
+    const blocs = [
+      ...p.transports.filter((t) => t.heure).map((t) => ({ type: 'transport', id: t.id, x: t })),
+      ...p.activites.filter((a) => a.heure).map((a) => ({ type: 'activite', id: a.id, x: a })),
+    ].map((b) => {
+      const debut = minutes(b.x.heure);
+      const du = b.type === 'activite' ? duree(b.x) : null;
+      return { type: b.type, id: b.id, debut, fin: debut + (du ?? DUREE_DEFAUT[b.type]), finConnue: du !== null, chevauche: false, ligne: 0 };
+    }).sort((a, b) => a.debut - b.debut || b.fin - a.fin);
+    const finsLignes = [];
+    for (const b of blocs) {
+      let l = finsLignes.findIndex((f) => f <= b.debut);
+      if (l < 0) { l = finsLignes.length; finsLignes.push(0); }
+      finsLignes[l] = b.fin; b.ligne = l;
+    }
+    const chevauchements = [];
+    for (let i = 0; i < blocs.length; i++) for (let k = i + 1; k < blocs.length; k++) {
+      const a = blocs[i], b = blocs[k];
+      if (b.debut < a.fin && a.debut < b.fin && (a.type === 'activite' || b.type === 'activite')) { a.chevauche = b.chevauche = true; chevauchements.push([a.id, b.id]); }
+    }
+    const debutAxe = Math.min(480, ...blocs.map((b) => Math.floor(b.debut / 60) * 60));
+    const finAxe = Math.max(1200, ...blocs.map((b) => Math.ceil(b.fin / 60) * 60));
+    return { date: d, blocs, lignes: Math.max(1, finsLignes.length), debut: debutAxe, fin: Math.min(finAxe, 2880), chevauchements, sansHeure: p.activites.filter((a) => !a.heure).map((a) => a.id), nuit: p.nuit };
+  }
+
+  // ---------- Contrôles : ce qui manque au voyage ----------
+  // rouge : trajet ou hébergement non défini ; orange : il manque une information importante. Chaque contrôle
+  // désigne l'élément et le champ à compléter (cible), et la date qu'il concerne (pour les jours).
+  const NIVEAUX = ['ok', 'orange', 'rouge'];
+  const pire = (liste) => liste.reduce((m, c) => (NIVEAUX.indexOf(c.niveau) > NIVEAUX.indexOf(m) ? c.niveau : m), 'ok');
+  function controles(etat) {
+    const res = [];
+    const add = (niveau, texte, cible, dateC = '', etape = '') => res.push({ niveau, texte, ...cible, date: dateC, etape });
+    const etapes = trierEtapes(etat.etapes).filter((e) => e.arrivee);
+    const etapeDe = (d) => (d ? (etapes.find((e) => e.arrivee <= d && d <= e.depart) || null) : null);
+    // Hébergement : chaque nuit du voyage.
+    for (const n of couverture(etat)) if (n.statut === 'sans') add('rouge', 'Hébergement non défini pour la nuit', { type: 'nuit', id: '', champ: 'nom' }, n.date, n.etape?.id || '');
+    // Trajet : entre deux étapes qui se suivent, un transport daté du départ de l'une à l'arrivée de la suivante.
+    for (let i = 1; i < etapes.length; i++) {
+      const a = etapes[i - 1], b = etapes[i];
+      const de = minDate(a.depart, b.arrivee), vers = maxDate(a.depart, b.arrivee);
+      if (!etat.transports.some((t) => t.date && t.date >= de && t.date <= vers)) add('rouge', `Trajet non défini : ${a.lieu} → ${b.lieu}`, { type: 'transport', id: '', champ: 'de', de: a.lieu, vers: b.lieu }, b.arrivee, b.id);
+    }
+    for (const e of etapes) if (!aUnPoint(e)) add('orange', 'Étape non placée sur la carte', { type: 'etape', id: e.id, champ: 'lieu' }, e.arrivee, e.id);
+    for (const h of etat.nuits) {
+      const etapeH = etapeDe(h.arrivee)?.id || '';
+      if (h.statut === 'aReserver') add('orange', `Hébergement à réserver : ${h.nom}`, { type: 'nuit', id: h.id, champ: 'statut' }, h.arrivee, etapeH);
+      if (!h.adresse) add('orange', `Adresse de l'hébergement manquante : ${h.nom}`, { type: 'nuit', id: h.id, champ: 'adresse' }, h.arrivee, etapeH);
+    }
+    for (const t of etat.transports) {
+      const nomT = `${t.de || '?'} → ${t.vers || '?'}`;
+      if (!t.date) add('orange', `Date du trajet manquante : ${nomT}`, { type: 'transport', id: t.id, champ: 'date' });
+      else if (!t.heure) add('orange', `Heure du trajet manquante : ${nomT}`, { type: 'transport', id: t.id, champ: 'heure' }, t.date, etapeDe(t.date)?.id || '');
+      if (t.statut === 'aReserver') add('orange', `Trajet à réserver : ${nomT}`, { type: 'transport', id: t.id, champ: 'statut' }, t.date, etapeDe(t.date)?.id || '');
+    }
+    for (const a of etat.activites) {
+      if (!a.date) continue; // idée à placer plus tard : pas un oubli
+      const etapeA = etapeDe(a.date)?.id || '';
+      if (!a.heure) add('orange', `Heure manquante : ${a.titre}`, { type: 'activite', id: a.id, champ: 'heure' }, a.date, etapeA);
+      else if (!a.fin) add('orange', `Heure de fin manquante : ${a.titre}`, { type: 'activite', id: a.id, champ: 'fin' }, a.date, etapeA);
+      if (!a.adresse && !aUnPoint(a)) add('orange', `Adresse manquante : ${a.titre}`, { type: 'activite', id: a.id, champ: 'adresse' }, a.date, etapeA);
+      if (a.statut === 'aReserver') add('orange', `Réservation à faire : ${a.titre}`, { type: 'activite', id: a.id, champ: 'statut' }, a.date, etapeA);
+    }
+    for (const d of dates(etat.voyage.debut, etat.voyage.fin)) {
+      for (const [x, y] of frise(etat, d).chevauchements) {
+        const ax = etat.activites.find((a) => a.id === x) || etat.transports.find((t) => t.id === x);
+        const ay = etat.activites.find((a) => a.id === y) || etat.transports.find((t) => t.id === y);
+        const nomX = ax?.titre || `trajet ${ax?.de || ''}`, nomY = ay?.titre || `trajet ${ay?.de || ''}`;
+        const cible = etat.activites.some((a) => a.id === y) ? y : x;
+        add('orange', `Horaires qui se chevauchent : ${nomX} et ${nomY}`, { type: 'activite', id: cible, champ: 'heure' }, d, etapeDe(d)?.id || '');
+      }
+    }
+    const ordre = (c) => NIVEAUX.length - NIVEAUX.indexOf(c.niveau);
+    return res.sort((a, b) => ordre(a) - ordre(b) || (a.date || '9').localeCompare(b.date || '9'));
+  }
+  // Niveau d'un jour, d'une étape ou d'un élément, d'après la liste des contrôles.
+  const controlesDuJour = (liste, d) => liste.filter((c) => c.date === d);
+  const controlesDeLEtape = (liste, id) => liste.filter((c) => c.etape === id || (c.type === 'etape' && c.id === id));
+  const controlesDe = (liste, type, id) => liste.filter((c) => c.type === type && c.id === id);
+
   function aReserver(etat, auj) {
     const l = [
       ...etat.nuits.filter((h) => h.statut === 'aReserver').map((h) => ({ type: 'nuit', id: h.id, date: h.arrivee, titre: h.nom, montant: h.montant })),
@@ -409,7 +525,8 @@
     STATUTS, LIB_STATUT, STATUTS_ACTIVITE, MAX_VOYAGEURS, URGENT_JOURS, COLLECTIONS,
     iso, versDate, ajout, ecart, estDate, estHeure, dates, maxDate, minDate,
     lireMontant, saisieMontant, euros, versCentimes, nouvelId, sansAccent,
-    lireLien, normaliserVoyageur, normaliserEtape, normaliserNuit, normaliserTransport, normaliserActivite, normaliserDepense, normaliserVirement, normaliserCase,
+    lireLien, lireImage, IMAGE_MAX, IMAGES_TOTAL_MAX, poidsImages, aUnPoint, minutes, duree, dureeTexte, frise, controles, pire, controlesDuJour, controlesDeLEtape, controlesDe, NIVEAUX,
+    normaliserVoyageur, normaliserEtape, normaliserNuit, normaliserTransport, normaliserActivite, normaliserDepense, normaliserVirement, normaliserCase,
     etatVide, normaliser, nbJours, nbNuits, phase,
     nuitsHebergement, couvre, resteAPayer, couverture, horsVoyage, resumeNuits,
     trierEtapes, nuitsEtape, etapeDeLaNuit, etapesDuJour, etapesChevauchantes,

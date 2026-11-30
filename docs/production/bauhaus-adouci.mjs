@@ -31,8 +31,14 @@ for (const slug of process.argv.slice(2)) {
   if (deja) { writeFileSync(`${d}/app.css`, css.replace(/\n*$/, '\n\n') + CSS + propre); console.log(`${slug} : bloc régénéré, ${sels.size} sélecteurs arrondis`); continue; }
   let js = readFileSync(`${d}/app.js`, 'utf8');
   const ong = js.match(/const ONGLETS = \[(.*?)\];/s);
-  if (!ong) throw new Error(`${slug} : ONGLETS introuvable`);
-  const ids = [...ong[1].matchAll(/\['([\w-]+)'/g)].map((m) => m[1]);
+  let ids = ong ? [...ong[1].matchAll(/\['([\w-]+)'/g)].map((m) => m[1]) : [];
+  // Quelques templates construisent leurs onglets à l'exécution (modes ou vocabulaire variable).
+  // Dans ce cas, les clés de leur table ICONES donnent la liste complète des marqueurs à remplacer.
+  if (!ids.length) {
+    const icones = js.match(/const ICONES = \{([\s\S]*?)^\s*\};/m);
+    if (!icones) throw new Error(`${slug} : ONGLETS et table ICONES introuvables`);
+    ids = [...icones[1].matchAll(/^\s*([\w-]+):\s*'<svg/gm)].map((m) => m[1]);
+  }
   const rempl = Object.fromEntries(ids.map((id, i) => [id, FORMES[i % FORMES.length]]));
   Object.assign(rempl, TRAIT);
   const vus = [];

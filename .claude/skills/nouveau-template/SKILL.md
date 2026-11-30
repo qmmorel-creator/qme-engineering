@@ -16,8 +16,9 @@ description: Développer un nouveau template QME vendu sur Gumroad (application 
 > 7 jours d'avance par plateforme, problème posé puis résolu, accroche, rétention, couleur d'accent Bauhaus en rotation,
 > aucune vidéo muette) et les heures de `docs/templates/communication/HEURES.md`. Elles priment sur ce skill.
 
-Référence vivante : le **planning de révision** (`templates/revision/`, préfixe `REV`). Tout nouveau
-template en reprend l'architecture, la charte et le niveau de finition. Avant de coder, lire
+Référence vivante : le **planning de révision** (`templates/revision/`, préfixe `REV`) pour l'architecture, et le
+**suivi d'habitudes** (`templates/habitudes/`) pour la charte Bauhaus adoucie « Papier ». Tout nouveau template en reprend
+l'architecture, la charte et le niveau de finition. Avant de coder, lire
 `reference.md` (architecture, contrats, pièges déjà rencontrés) dans ce dossier.
 
 Langue : français partout (interface, commits, messages à Quentin). Tutoiement dans l'application,
@@ -83,8 +84,14 @@ le template n'entre pas dans l'essai). Ajouter sa fiche dans `netlify/lib/essais
 fonctions peu visibles, question d'aide ; tirées de la page catalogue, sans libellé de bouton non vérifié) : elle nourrit
 l'e-mail J+2, l'e-mail d'achat direct et l'accompagnement J+3 après achat (24/11/2026) ; sans elle, `npm test` échoue.
 
-Charte : **Bauhaus « Pastel »** (filets de 1 px, grands arrondis, fonds teintés, aucune ombre dure),
-jetons et composants dans `reference.md` § Charte ; partir du socle copié, qui l'applique déjà. Graphiques : charger le skill `dataviz`,
+Charte : **Bauhaus adoucie, variante D « Papier »** (décision de Quentin du 30/11/2026, obligatoire pour tout nouveau
+template, dès le premier commit) : la base « Pastel » (filets de 1 px, fonds teintés, aucune ombre dure) **plus** le bloc
+« Papier » en fin d'`app.css` (arrondis `var(--r-doux)` de 4 px, onglets soulignés avec marqueurs géométriques, couleurs
+adoucies `--rouge #B85E48`, `--jaune #DCA94A`, `--bleu #3F6A94`, `--vert #4E8A5E`, icônes aide et réglages au trait fin,
+formes en filigrane, logo QME rouge `#D9302A` conservé). Référence : `templates/habitudes/` (PR #326) et
+`docs/production/bauhaus-adouci.md` ; partir de la copie de `templates/habitudes/app.css`, qui l'applique déjà (ou
+`node docs/production/bauhaus-adouci.mjs <slug>` sur un socle Pastel). Jetons et composants dans `reference.md` § Charte.
+Exemple complet : `templates/colis/` (30/11/2026). Graphiques : charger le skill `dataviz`,
 valider la palette avec son script et compenser ce qui échoue (contours, légende, tableau accessible).
 
 ## 2. Tester
@@ -126,6 +133,9 @@ complète dans `reference.md` § « Mise à jour du site » ; aucune PR de templ
    `outils/templates/connexion.test.mjs`). L'application charge `/assets/mes-templates.js` (balise
    `<script src="/assets/mes-templates.js?v=…" defer></script>` avant `</body>`) : son logo d'en-tête
    (`.barre .marque`) ouvre le panneau « Mes templates » (autres templates de l'appareil, badges Acheté / Essai).
+   **Compte admin de Quentin (règle du 30/11/2026)** : cette régénération ajoute le template à son compte
+   administrateur (code `ADM-…`, `etendreAdmin`) dès la mise en ligne, même avant la vente ; vérifier sa présence dans
+   `PRODUITS` de `connexion/index.html` après fusion.
 3. Gumroad (outils `mcp__Gumroad__*`) : **confirmer nom et prix avec Quentin** (prix minimum 12 €, règle de
    Quentin du 13/11/2026 : aucun template vendu moins cher, hors gratuit), puis
    `create_draft_product`, `update_product` (permalien, catégorie, résumé, tags, détails, texte du reçu,
