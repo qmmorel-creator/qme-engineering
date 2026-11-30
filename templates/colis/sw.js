@@ -1,8 +1,8 @@
 // Service worker du suivi des colis : garde l'interface disponible hors ligne.
 // Les appels à l'API ne sont jamais mis en cache (données personnelles, toujours fraîches).
 // Seuls les anciens caches de CE template sont supprimés : d'autres templates partagent le domaine.
-const VERSION = 'colis-20261130z';
-const COQUILLE = ['./', 'app.css?v=20261130z', 'donnees.js?v=20261130z', 'regles.js?v=20261130z', 'app.js?v=20261130z', 'vendor/leaflet.css?v=1.9.4', 'vendor/MarkerCluster.css?v=1.5.3', 'vendor/leaflet.js?v=1.9.4', 'vendor/leaflet.markercluster.js?v=1.5.3', 'icone.svg', 'icone-180.png', 'manifest.webmanifest', '/assets/fonts/outfit.css?v=20261113f', '/assets/essai.js?v=20261119a', '/assets/mes-templates.js?v=20261123b'];
+const VERSION = 'colis-20261130cal';
+const COQUILLE = ['./', 'app.css?v=20261130cal', 'donnees.js?v=20261130cal', 'regles.js?v=20261130cal', 'app.js?v=20261130cal', 'vendor/leaflet.css?v=1.9.4', 'vendor/MarkerCluster.css?v=1.5.3', 'vendor/leaflet.js?v=1.9.4', 'vendor/leaflet.markercluster.js?v=1.5.3', 'icone.svg', 'icone-180.png', 'manifest.webmanifest', '/assets/fonts/outfit.css?v=20261113f', '/assets/essai.js?v=20261119a', '/assets/mes-templates.js?v=20261123b'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting()));
