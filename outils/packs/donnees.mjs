@@ -47,7 +47,7 @@ export const TEMPLATES = {
   EQP: { slug: 'planning-equipe', prix: 3500, phrase: 'Qui fait quoi cette semaine, charge et conflits visibles.', permalien: 'planning-equipe-staffing', pour: 'pro' },
   VRF: { slug: 'verifications', prix: 3500, phrase: 'Contrôles périodiques, échéances et preuves rangées.', permalien: 'verifications-reglementaires', pour: 'pro' },
   CTR: { slug: 'contrats', prix: 2500, phrase: 'Dates limites de résiliation calculées, plus de tacite reconduction subie.', permalien: 'contrats-fournisseurs', pour: 'pro' },
-  PQT: { slug: 'colis', prix: 1200, phrase: 'Colis reçus et envoyés, relais sur la carte, alerte avant la date limite de retrait.', pour: 'perso' },
+  PQT: { slug: 'colis', prix: 900, phrase: 'Colis reçus et envoyés, relais sur la carte, alerte avant la date limite de retrait.', pour: 'perso' },
   RVH: { slug: 'revue-hebdo', prix: 1200, phrase: 'Le rituel du vendredi : journal d’une ligne, revue guidée, 3 priorités.', permalien: 'revue-hebdomadaire', pour: 'perso' },
   CHT: { slug: 'suivi-chantier', prix: 4000, phrase: 'Jalons, avenants, situations, journal et risques par lot.', permalien: 'suivi-chantier-lot', pour: 'pro' },
   TDB: { slug: 'pilotage-pme', prix: 3900, phrase: 'Vos indicateurs du mois, objectifs et écarts.', permalien: 'tableau-de-bord-pme', pour: 'pro' },
