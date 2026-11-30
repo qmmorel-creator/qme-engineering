@@ -125,3 +125,15 @@ test('export CSV : en-tête, point-virgule, champs échappés', () => {
   assert.match(csv[0], /^Sens;Contenu;/);
   assert.match(csv[1], /^Envoyé;"Sac; ""rouge""";;;12,5;À rembourser;À préparer;non/);
 });
+
+test('Pack Maison et famille : PQT inclus, prix imposé de 69 € (−30 %), les autres packs gardent la formule', async () => {
+  const { PACKS, prixDuPack, prixPack } = await import('../../netlify/lib/packs.mjs');
+  const { TEMPLATES } = await import('../packs/donnees.mjs');
+  const pfa = PACKS.PFA;
+  assert.ok(pfa.produits.includes('PQT'));
+  assert.equal(TEMPLATES.PQT.prix, 900);
+  const p = prixDuPack(pfa, pfa.produits.map((x) => TEMPLATES[x].prix));
+  assert.deepEqual(p, { valeur: 9900, pct: 30, prix: 6900, economie: 3000 });
+  const autres = Object.values(PACKS).filter((k) => k !== pfa && !k.retire);
+  for (const k of autres) assert.deepEqual(prixDuPack(k, [1200, 1300]), prixPack([1200, 1300]));
+});

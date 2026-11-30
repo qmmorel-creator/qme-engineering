@@ -357,7 +357,7 @@ export const PAGES = {
       ['PTG', 'Semez à la bonne date et suivez la rotation des planches du potager.'],
     ],
     arguments: ['Une clé partagée entre les deux parents', 'Les mêmes données sur vos deux téléphones', 'Le suivi du bébé partagé entre les deux parents'],
-    prevus: ['PQT'],
+    prevus: [],
   },
   PVY: {
     couleur: 'bleu', cibles: ['voyageurs', 'couples'],

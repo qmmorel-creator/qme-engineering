@@ -17,6 +17,15 @@ export function remise(nombre) {
   return 0;
 }
 
+// Prix d'un pack donné : la formule, sauf prix imposé par Quentin (`prixImpose`, en centimes) pour ce pack seul.
+// Pack Maison et famille à 69 € avec le Suivi des colis (décision de Quentin du 30/11/2026, soit −30 %).
+export function prixDuPack(pack, prixCentimes) {
+  const calcul = prixPack(prixCentimes);
+  if (!pack?.prixImpose) return calcul;
+  const prix = pack.prixImpose;
+  return { valeur: calcul.valeur, pct: Math.round((1 - prix / calcul.valeur) * 100), prix, economie: calcul.valeur - prix };
+}
+
 // Prix en centimes (évite les erreurs d'arrondi des flottants) ; prix du pack arrondi à l'euro inférieur.
 export function prixPack(prixCentimes) {
   const valeur = prixCentimes.reduce((s, p) => s + p, 0);
@@ -47,7 +56,7 @@ export const PACKS = {
   PPB: { slug: 'proprietaire', nom: 'Pack Propriétaire', produits: ['SJR', 'TRV', 'ENT', 'GST', 'SNH', 'CPT', 'RNT', 'CPR', 'ETD'], gumroad: '6t2dFMV7m7ZFZi9WCufCbA==', permalien: 'pack-proprietaire' },
   PFM: { slug: 'forme', nom: 'Pack Forme', produits: ['NTR', 'HBT', 'RPS', 'MSC', 'CRS'], gumroad: 'tJE8UvI9P1QAjGsqyFFe2g==', permalien: 'pack-forme' },
   // Packs ouverts le 14/11/2026 ; ceux dont les templates sont encore en préparation n'ont pas de produits.
-  PFA: { slug: 'famille', nom: 'Pack Maison et famille', produits: ['BDG', 'ENT', 'RPS', 'GRD', 'BBE', 'ANM', 'PTG'], gumroad: '99eGWGaue9QqJFk_Rh_4SA==', permalien: 'pack-famille' },
+  PFA: { slug: 'famille', nom: 'Pack Maison et famille', produits: ['BDG', 'ENT', 'RPS', 'GRD', 'BBE', 'ANM', 'PTG', 'PQT'], gumroad: '99eGWGaue9QqJFk_Rh_4SA==', permalien: 'pack-famille', prixImpose: 6900 },
   // Retirés le 22/11/2026 (rationalisation, décision de Quentin) : entièrement contenus dans un plus grand pack.
   PVY: { slug: 'voyage', nom: 'Pack Voyage', produits: ['BCM', 'VYG'], gumroad: 'Kwfo3TDSuJWfngx4ZTJ4xQ==', permalien: 'pack-voyage', retire: '2026-11-22' },
   PNS: { slug: 'enseignant', nom: 'Pack Écoles et formateurs', produits: ['PRG', 'QZZ', 'CSE', 'EDT'], gumroad: 'ShSmzOm_zm-_El2YWLbgYg==', permalien: 'pack-enseignant' },
