@@ -97,6 +97,14 @@ export const PRISE_EN_MAIN = {
     ],
     aide: 'Un devis qui ne rentre pas dans un poste ?',
   },
+  PQT: {
+    commencer: 'ajoutez le colis que vous attendez : cochez « Point relais », choisissez le réseau et l\'adresse proposée, il apparaît sur la carte.',
+    astuces: [
+      'notez la date limite de retrait du relais : une alerte s\'affiche deux jours avant, avec un compte à rebours ;',
+      'le numéro de suivi ouvre directement la page du transporteur, et chaque changement de statut est daté pour les délais moyens.',
+    ],
+    aide: 'Un réseau de relais ou un statut qui manque à votre liste ?',
+  },
   HBT: {
     commencer: 'choisissez une routine prête (matin, soir, bouger plus…) ou trois habitudes parmi les 50 proposées, puis cochez celles d\'aujourd\'hui.',
     astuces: [
