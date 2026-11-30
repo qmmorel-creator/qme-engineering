@@ -1,0 +1,44 @@
+[
+ {
+  "id": "v01",
+  "texte": "Huit cadeaux commandés. Noël, c'est dans dix jours.",
+  "debut_prise": 0.0,
+  "fin_prise": 2.78
+ },
+ {
+  "id": "v02",
+  "texte": "Celui de Mamie ? En point relais.",
+  "debut_prise": 3.0,
+  "fin_prise": 4.539
+ },
+ {
+  "id": "v03",
+  "texte": "Lequel ? Aucune idée.",
+  "debut_prise": 4.759,
+  "fin_prise": 6.099
+ },
+ {
+  "id": "v04",
+  "texte": "Celui de Papa ? Retour à l'expéditeur.",
+  "debut_prise": 6.319,
+  "fin_prise": 8.369
+ },
+ {
+  "id": "v05",
+  "texte": "Les avis de passage s'empilent.",
+  "debut_prise": 8.589,
+  "fin_prise": 10.149
+ },
+ {
+  "id": "v06",
+  "texte": "La carte épingle tout. Léo : retrait demain.",
+  "debut_prise": 10.369,
+  "fin_prise": 13.307
+ },
+ {
+  "id": "v07",
+  "texte": "Huit cadeaux. Huit épingles. Noël peut venir.",
+  "debut_prise": 13.667,
+  "fin_prise": 16.584
+ }
+]

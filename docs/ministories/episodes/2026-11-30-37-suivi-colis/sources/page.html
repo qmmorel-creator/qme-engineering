@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les cadeaux en relais · Mini-story QME</title>
+<!-- Projet d'animation de l'épisode. Rendu : node docs/videos/rendu.mjs <ce fichier> 28 --muet --taille-max 14
+     Toute l'image est fonction du temps : window.placer(ms) dessine l'image exacte de l'instant ms (rendu déterministe).
+     Données : timeline.js (généré depuis timeline.json, voix réelles mesurées). -->
+<style>
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212;}
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4;}
+:root{--creme:#F1EEE6;--noir:#141414;--jaune:#FFBE00;--jaune-pale:#FBEBC2;--bleu:#23528B;--rouge:#DE2D27;--moutarde:#EDB43A;--vert:#2E7D50}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--creme);font-family:'Outfit',sans-serif;color:var(--noir)}
+#scene{position:absolute;inset:0}
+#st{position:absolute;left:60px;right:130px;top:1350px;display:flex;justify-content:center;text-align:center}
+#st span{display:inline;background:var(--jaune-pale);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:6px 22px;border-radius:18px;font-weight:800;font-size:56px;line-height:1.45;letter-spacing:-.5px}
+#carton{position:absolute;inset:0;background:#141414;display:none}
+#carton img{position:absolute;left:0;width:1080px;top:50%;transform:translateY(-50%)}
+.pre{position:absolute;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="st"></div>
+<div id="carton"><img src="../assets/qme-carton-final-9x16-official.png" alt=""></div>
+<img class="pre" src="../assets/templates-colis-carte.webp" alt=""><img class="pre" src="../assets/templates-colis-fiche.webp" alt="">
+<script src="timeline.js"></script>
+<script src="carreau.js"></script>
+<script>
+const C = {creme:'#F1EEE6', noir:'#141414', jaune:'#FFBE00', pale:'#FBEBC2', bleu:'#23528B', rouge:'#DE2D27', moutarde:'#EDB43A', vert:'#2E7D50', blanc:'#FFFFFF'};
+const PAS_POSE = 1000 / 12;              // poses tenues 2 images à 24 i/s : rendu « stop-motion » de la charte MiniStories
+const pose = (ms) => Math.floor(ms / PAS_POSE) * PAS_POSE;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const sortie = (x) => 1 - Math.pow(1 - x, 3);
+const rebond = (x) => { const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const euros = (v) => v.toLocaleString('fr-FR').replace(/\u202f|\s/g, '\u2009') + '\u00a0€';
+const T = window.TL;
+// Temps vidéo -> temps du montage de référence (scènes recalées sur la voix réelle), interpolation linéaire par morceaux.
+const recaler = (t) => { const M = T.montage; if (!M) return t; for (let i = 1; i < M.length; i++) if (t <= M[i][0]) return M[i - 1][1] + (t - M[i - 1][0]) * (M[i][1] - M[i - 1][1]) / (M[i][0] - M[i - 1][0]); return M[M.length - 1][1] + t - M[M.length - 1][0]; };
+
+// ---------- Mascotte : post-it jaune « A1 » (référence qme-mascot-original-reference.jpeg) ----------
+// Une seule fonction pour tout l'épisode : mêmes proportions, couleurs et traits d'un plan à l'autre.
+function mascotte({x, y, s = 1, expr = 'neutre', bras = 'bas', rot = 0, ecrase = 1}) {
+  // Module officiel docs/templates/communication/formats-test/mascotte/carreau.js (copié sans « export » dans carreau.js)
+  const expression = {joie: 'soulage', blase: 'neutre', inquiet: 'inquiet', choc: 'inquiet', panique: 'panique', fier: 'fier', neutre: 'neutre'}[expr];
+  const p = {montrer: 'montre', pouce: 'montre', haut: 'court', tete: 'court'}[bras] || 'debout';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s} ${s * ecrase}) translate(-160 -350)">${carreau({expression, pose: p, taille: 320})}</g>`;
+}
+
+// ---------- Décor Bauhaus (formes de la charte) ----------
+function decor(t, variante = 0) {
+  const d = Math.sin(pose(t) / 900) * 6;
+  const v = [
+    `<circle cx="${-40 + d}" cy="220" r="260" fill="${C.rouge}"/><circle cx="930" cy="420" r="90" fill="${C.noir}"/><rect x="820" y="1100" width="200" height="200" fill="${C.noir}"/><rect x="800" y="1080" width="200" height="200" fill="${C.bleu}" stroke="${C.noir}" stroke-width="10"/>`,
+    `<path d="M1080 0 v380 a380 380 0 0 1 -380 -380z" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><circle cx="120" cy="${1180 + d}" r="70" fill="${C.rouge}"/><path d="M0 1330 h260 l-130 -190z" fill="${C.noir}" opacity=".9"/>`,
+    `<circle cx="1000" cy="250" r="200" fill="${C.bleu}"/><rect x="40" y="200" width="120" height="120" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/>`,
+  ][variante];
+  return `<rect width="1080" height="1920" fill="${C.creme}"/>${v}`;
+}
+const sol = (y = 1300) => `<rect x="0" y="${y}" width="1080" height="12" fill="${C.noir}"/>`;
+
+// ---------- Accessoires (forme et couleur fixes dans tout l'épisode) ----------
+const etiquette = (x, y, txt, fond = C.noir, coul = '#fff', taille = 40) => { const w = txt.length * taille * .64 + 40; return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-taille * .8}" width="${w}" height="${taille * 1.3}" fill="${fond}"/><text y="${taille * .3}" font-size="${taille}" font-weight="800" letter-spacing="2" text-anchor="middle" fill="${coul}">${txt}</text></g>`; };
+// Cadeau : boîte colorée, ruban croisé, nœud ; couleurs fixes par cadeau (index 0-7)
+const COUL = [C.rouge, C.bleu, C.vert, C.jaune, C.bleu, C.rouge, C.jaune, C.vert];
+const RUB = [C.jaune, C.jaune, C.rouge, C.rouge, C.rouge, C.jaune, C.bleu, C.jaune];
+function cadeau(x, y, s = 1, i = 0, rot = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><rect x="-70" y="-60" width="140" height="120" fill="${C.noir}" transform="translate(9 9)"/><rect x="-70" y="-60" width="140" height="120" fill="${COUL[i]}" stroke="${C.noir}" stroke-width="8"/><rect x="-12" y="-60" width="24" height="120" fill="${RUB[i]}" stroke="${C.noir}" stroke-width="6"/><rect x="-70" y="-12" width="140" height="24" fill="${RUB[i]}" stroke="${C.noir}" stroke-width="6"/><path d="M0 -60 q-40 -40 -45 -10 q0 20 45 10 q40 -40 45 -10 q0 20 -45 10" fill="${RUB[i]}" stroke="${C.noir}" stroke-width="6" stroke-linejoin="round"/></g>`;
+}
+// Épingle de carte (goutte), couleur du statut
+const epingle = (x, y, s = 1, c = C.rouge) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C-10 -20 -40 -45 -40 -75 A40 40 0 0 1 40 -75 C40 -45 10 -20 0 0z" fill="${c}" stroke="${C.noir}" stroke-width="7"/><circle cy="-75" r="15" fill="#fff" stroke="${C.noir}" stroke-width="5"/></g>`;
+// Point relais : petite devanture (auvent rayé, vitrine, enseigne générique « RELAIS »)
+function relais(x, y, s = 1, c = C.bleu, nom = 'RELAIS') {
+  let rayures = ''; for (let i = 0; i < 6; i++) rayures += `<rect x="${-150 + i * 50}" y="-120" width="25" height="50" fill="#fff"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-150" y="-120" width="300" height="260" fill="${C.noir}" transform="translate(10 10)"/><rect x="-150" y="-70" width="300" height="210" fill="${C.creme}" stroke="${C.noir}" stroke-width="8"/><rect x="-150" y="-120" width="300" height="50" fill="${c}"/>${rayures}<rect x="-150" y="-120" width="300" height="50" fill="none" stroke="${C.noir}" stroke-width="8"/><rect x="-120" y="-40" width="140" height="150" fill="${C.bleu}" opacity=".35" stroke="${C.noir}" stroke-width="7"/><rect x="45" y="-20" width="80" height="160" fill="${KRAFT}" stroke="${C.noir}" stroke-width="7"/><text x="0" y="-150" font-size="40" font-weight="800" letter-spacing="3" text-anchor="middle">${nom}</text></g>`;
+}
+const KRAFT = '#D9A35B';
+// Avis de passage : feuillet jaune pâle, titre noir
+const avis = (x, y, r = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-120" y="-80" width="240" height="160" fill="${C.noir}" transform="translate(7 7)"/><rect x="-120" y="-80" width="240" height="160" fill="${C.pale}" stroke="${C.noir}" stroke-width="7"/><text y="-30" font-size="26" font-weight="800" text-anchor="middle" letter-spacing="1">AVIS DE PASSAGE</text><rect x="-90" y="0" width="180" height="10" fill="${C.noir}" opacity=".35"/><rect x="-90" y="25" width="130" height="10" fill="${C.noir}" opacity=".35"/><rect x="-90" y="50" width="160" height="10" fill="${C.noir}" opacity=".35"/></g>`;
+// Camion de livraison générique (aucune marque)
+const camion = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-200" y="-150" width="260" height="170" fill="${C.jaune}" stroke="${C.noir}" stroke-width="9"/><path d="M60 -100 h80 l60 60 v60 h-140z" fill="${C.bleu}" stroke="${C.noir}" stroke-width="9" stroke-linejoin="round"/><circle cx="-130" cy="30" r="38" fill="${C.noir}"/><circle cx="130" cy="30" r="38" fill="${C.noir}"/><circle cx="-130" cy="30" r="14" fill="#fff"/><circle cx="130" cy="30" r="14" fill="#fff"/></g>`;
+const sapin = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -330 L150 -60 H-150z M0 -220 L190 60 H-190z" fill="${C.vert}" stroke="${C.noir}" stroke-width="9" stroke-linejoin="round"/><rect x="-25" y="60" width="50" height="60" fill="${KRAFT}" stroke="${C.noir}" stroke-width="8"/><path d="M0 -380 l14 30 h32 l-26 20 l10 32 l-30 -18 l-30 18 l10 -32 l-26 -20 h32z" fill="${C.jaune}" stroke="${C.noir}" stroke-width="6"/></g>`;
+const calendrier = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-110" y="-110" width="220" height="220" fill="${C.noir}" transform="translate(10 10)"/><rect x="-110" y="-110" width="220" height="220" fill="#fff" stroke="${C.noir}" stroke-width="9"/><rect x="-110" y="-110" width="220" height="60" fill="${C.rouge}" stroke="${C.noir}" stroke-width="9"/><text y="-68" font-size="34" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="2">NOËL</text><text y="70" font-size="88" font-weight="800" text-anchor="middle">J-10</text></g>`;
+const POS = [[150, 1230], [300, 1230], [450, 1230], [225, 1110], [375, 1110], [300, 990], [620, 1230], [770, 1230]];
+
+// Téléphone avec les vraies captures de Suivi des colis (démo, données fictives de cadeaux)
+function telephone(x, y, s, contenu) {
+  const W = 700, H = 1300;
+  return `<g transform="translate(${x} ${y}) scale(${s}) translate(${-W / 2} ${-H / 2})"><rect x="16" y="16" width="${W}" height="${H}" rx="60" fill="${C.noir}"/><rect width="${W}" height="${H}" rx="60" fill="${C.noir}"/><rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="40" fill="#FAF7F0"/>${contenu}</g>`;
+}
+
+// ---------- Scènes (temps vidéo, calés sur la voix réelle) ----------
+const S = {};
+S.S1 = (t, l) => {                       // Accroche : 8 cadeaux commandés, Noël à J-10
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="980" cy="560" r="150" fill="${C.bleu}"/>` + sol();
+  for (let i = 0; i < 8; i++) { const p = rebond(prog(pose(l), i * 140, i * 140 + 300)); if (p > 0) g += cadeau(POS[i][0], POS[i][1] - (1 - p) * 120, .9 * p, i); }
+  g += calendrier(800, 760, 1 + Math.sin(pose(l) / 160) * .02);
+  g += mascotte({x: 900, y: 1300, s: .62, expr: l < 1600 ? 'neutre' : 'inquiet', bras: 'bas'});
+  return g;
+};
+S.S2 = (t, l) => {                       // Celui de Mamie ? En point relais.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="100" cy="420" r="170" fill="${C.jaune}"/>` + sol();
+  g += cadeau(540, 520, 1.3, 0, Math.sin(pose(l) / 200) * 6);
+  g += etiquette(540, 340, 'MAMIE', C.noir, '#fff', 56);
+  const p = rebond(prog(pose(l), 700, 1050));
+  if (p > 0) g += relais(540, 1100, .95 * p, C.bleu);
+  g += mascotte({x: 900, y: 1300, s: .6, expr: 'inquiet', bras: 'bas'});
+  return g;
+};
+S.S3 = (t, l) => {                       // Lequel ? Aucune idée.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/>` + sol();
+  const k = Math.floor(l / 300) % 3;
+  [[200, C.bleu], [540, C.rouge], [880, C.vert]].forEach(([x, c], i) => { g += relais(x, 1020, .7, c); if (i === k) g += `<text x="${x}" y="760" font-size="140" font-weight="800" text-anchor="middle" fill="${C.rouge}">?</text>`; });
+  g += mascotte({x: 540, y: 1300, s: .62, expr: t > 5.8 ? 'panique' : 'inquiet', bras: 'tete', rot: (hash(pose(l)) - .5) * 6});
+  return g;
+};
+S.S4 = (t, l) => {                       // Celui de Papa ? Retour à l'expéditeur.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="960" cy="380" r="170" fill="${C.rouge}"/>` + sol();
+  g += etiquette(540, 330, 'PAPA', C.noir, '#fff', 56);
+  const dep = prog(pose(l), 1100, 2000);
+  const x = 560 - sortie(dep) * 900;
+  g += camion(x, 1180, 1.2);
+  if (dep < .15) g += cadeau(x - 70, 1000, .8, 2);
+  if (l > 1000) g += etiquette(540, 620, 'RETOUR À L’EXPÉDITEUR', C.rouge, '#fff', 46);
+  g += mascotte({x: 880, y: 1300, s: .6, expr: l > 1000 ? 'choc' : 'inquiet', bras: l > 1000 ? 'tete' : 'bas'});
+  return g;
+};
+S.S5 = (t, l) => {                       // Les avis de passage s'empilent.
+  let g = `<rect width="1080" height="1920" fill="${Math.floor(l / 330) % 2 && l > 900 ? '#F6D7D0' : C.creme}"/>` + sol();
+  const n = Math.min(9, 1 + Math.floor(l / 170));
+  for (let i = 0; i < n; i++) g += avis(390 + (hash(i + 3) - .5) * 240, 1150 - i * 70, (hash(i + 9) - .5) * 30, 1.05);
+  g += mascotte({x: 850, y: 1300, s: .66, expr: 'panique', bras: 'tete', rot: (hash(pose(l)) - .5) * 8});
+  return g;
+};
+S.S6 = (t, l) => {                       // La carte épingle tout (vraie capture de la carte, démo)
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="1000" cy="260" r="200" fill="${C.jaune}"/>`;
+  const ap = rebond(prog(pose(l), 0, 420)), k = 920 / 732;
+  g += `<g transform="translate(540 760) scale(${ap}) translate(-460 -520)"><rect x="14" y="14" width="920" height="1043" fill="${C.noir}"/><rect width="920" height="1043" fill="#fff" stroke="${C.noir}" stroke-width="10"/><g transform="scale(${k})"><image href="../assets/templates-colis-carte.webp" width="732" height="830"/></g></g>`;
+  g += etiquette(540, 160, 'CARTE DES COLIS', C.noir, '#fff', 50);
+  return g;
+};
+S.S7 = (t, l) => {                       // Léo : retrait demain (vraie capture de la fiche, alerte de retrait)
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="1000" cy="260" r="200" fill="${C.jaune}"/><rect x="0" y="1150" width="220" height="220" fill="${C.bleu}"/>`;
+  const k = 940 / 732, ox = 70, oy = 300;
+  g += `<g transform="translate(${ox} ${oy})"><rect x="14" y="14" width="940" height="${698 * k}" fill="${C.noir}"/><g transform="scale(${k})"><image href="../assets/templates-colis-fiche.webp" width="732" height="698"/></g></g>`;
+  const p = rebond(prog(pose(l), 300, 600));
+  g += `<rect x="${ox + 30 * k}" y="${oy + 338 * k}" width="${600 * k}" height="${66 * k}" rx="18" fill="none" stroke="${C.rouge}" stroke-width="${10 * p}"/>`;
+  if (l > 500) g += etiquette(540, 210, 'LÉO : DEMAIN', C.noir, C.jaune, 54);
+  g += mascotte({x: 970, y: 1310, s: .42, expr: 'fier', bras: 'montrer'});
+  return g;
+};
+S.S8 = (t, l) => {                       // Payoff : les 8 cadeaux, chacun son épingle ; Noël peut venir
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="980" cy="560" r="150" fill="${C.bleu}"/>` + sol();
+  g += sapin(850, 1180, 1);
+  for (let i = 0; i < 8; i++) { const x = i === 6 ? 720 : i === 7 ? 980 : POS[i][0], y = POS[i][1]; g += cadeau(x, y, .9, i); const p = rebond(prog(pose(l), 300 + i * 110, 300 + i * 110 + 280)); if (p > 0) g += epingle(x, y - 60, .7 * p, [C.vert, C.rouge, C.vert, C.jaune, C.vert, C.rouge, C.vert, C.jaune][i]); }
+  const fin = t >= 15.9;
+  g += mascotte({x: 575, y: 1300, s: .5, expr: fin ? 'fier' : 'joie', bras: fin ? 'pouce' : 'bas'});
+  if (fin) g += etiquette(540, 420, 'NOËL PEUT VENIR', C.noir, '#fff', 56);
+  return g;
+};
+
+const scene = document.getElementById('scene'), st = document.getElementById('st'), carton = document.getElementById('carton');
+// Sous-titres : une réplique = un sous-titre, calé sur la voix réelle, deux lignes au plus.
+const COUPES = { v01: 'Huit cadeaux commandés.<br>Noël, c’est dans dix jours.', v04: 'Celui de Papa ?<br>Retour à l’expéditeur.', v06: 'La carte épingle tout.<br>Léo : retrait demain.', v07: 'Huit cadeaux. Huit épingles.<br>Noël peut venir.' };
+// Accroche v2 : texte à l'écran dès la première image, lisible sans le son
+const ACCROCHE = (tv) => tv < 2.6 ? `<g><rect x="72" y="132" width="936" height="300" fill="${C.noir}" transform="translate(14 14)"/><rect x="72" y="132" width="936" height="300" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><text x="540" y="262" font-size="92" font-weight="800" text-anchor="middle" fill="${C.noir}">8 cadeaux en route.</text><text x="540" y="372" font-size="64" font-weight="800" text-anchor="middle" fill="${C.rouge}">Aucune idée d’où ils sont.</text></g>` : '';
+window.placer = (ms) => {
+  const tv = ms / 1000; const t = tv; window.__t = ms;
+  const fin = tv >= T.carton.debut;
+  carton.style.display = fin ? 'block' : 'none';
+  if (fin) { scene.innerHTML = ''; st.innerHTML = ''; return; }
+  const sc = T.scenes.find((s) => t >= s.debut && t < s.fin) || T.scenes[0];
+  scene.innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${S[sc.id](t, ms - sc.debut * 1000)}${ACCROCHE(tv)}</svg>`;
+  const v = T.voix.find((r) => tv >= r.t - .05 && tv < Math.min(r.fin + .12, T.carton.debut));
+  const cp = v && COUPES[v.id]; st.innerHTML = v ? `<span>${cp || v.texte.replace(/'/g, '’')}</span>` : '';
+};
+window.placer(0);
+</script>
+</body>
+</html>

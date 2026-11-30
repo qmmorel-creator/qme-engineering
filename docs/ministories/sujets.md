@@ -52,5 +52,6 @@ Chaque bénéfice cité vient de la fiche `catalogue/<produit>/` ; les montants 
 | 34 | - | proposé | Vingt pages par jour | Suivi d'habitudes et routines | « Cette année je lis 20 pages par jour. » Le 12 janvier, Grillon ne sait plus s'il a lu hier. Cochage en quelques secondes, série visible : la série tient, et la pile baisse. (Janvier, résolutions.) |
 | 35 | - | proposé | Les heures de scroll | Temps de vie | Grillon scrolle « juste cinq minutes » chaque soir. Converti sur un an, en heures de vie : le chiffre s'affiche, le téléphone glisse de ses mains. Pas de morale, juste le chiffre. |
 | 36 | - | proposé | Le semi de printemps | Plan d'entraînement course à pied | Grillon s'inscrit au semi-marathon d'avril, en janvier, plein d'élan. Février : il pleut. Plan semaine par semaine et allures calculées depuis son chrono : la séance de ce soir est écrite, il sort quand même. (Janvier-avril.) |
+| 37 | - | produit | Les cadeaux en relais | Suivi des colis | Demandé en priorité par Quentin (via la session GOD) le 30/11/2026 : huit cadeaux de Noël commandés en ligne, un en relais introuvable, un retourné à l'expéditeur, les avis de passage s'empilent ; la carte épingle tout et l'alerte de retrait tombe la veille. |
 
 Écartés le 27/11/2026 par Quentin (« écarte ce qui est tendancieux », audit § 4) : n° 11 (fonds d'urgence) et n° 12 (dettes).
