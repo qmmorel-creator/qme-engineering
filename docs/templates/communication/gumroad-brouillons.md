@@ -111,7 +111,7 @@ versions « Pack » et « Pack évolutif » (prix ci-dessous), à ajouter par Qu
 | PET | Pack Étudiant | YtS6AIhqXdCedt-AqQtjmw== | /l/pack-etudiant | 69 € | 87 € | **en vente** (clé, versions et publication le 17/11/2026) |
 | PFG | Pack Freelance : chiffrer, facturer, encaisser | TdGXvyeaHjN_iKZ4zHr9gw== | /l/pack-freelance-gestion | 118 € | 148 € | **en vente** (clé, versions et publication le 17/11/2026) |
 
-| PVY | Pack Voyage | Kwfo3TDSuJWfngx4ZTJ4xQ== | /l/pack-voyage | 25 € | 34 € | **en vente** (clé, versions et publication le 17/11/2026) |
+| PVY | Pack Voyage | Kwfo3TDSuJWfngx4ZTJ4xQ== | /l/pack-voyage | 25 € | 34 € | **retiré le 22/11/2026** (fiche dépubliée, `retire` dans `packs.mjs`) ; en vente du 17 au 22/11 |
 | PVT | Pack Ma voiture | nVivzNvD6qcdSi5wf1UqXQ== | /l/pack-voiture | 22 € | 31 € | **en vente** (clé, versions et publication le 17/11/2026) |
 
 PVY et PVT créés à 10 h 54 UTC. **Limite Gumroad atteinte** sur Stocks et inventaire (STK) : prochaine création
@@ -155,11 +155,11 @@ Hors de cette session : deux brouillons « Vivre sans voiture » créés le 18/1
 
 | Préfixe | Slug | Identifiant Gumroad | Permalien | Prix | Statut |
 |---------|------|---------------------|-----------|------|--------|
-| PRS | prospection | 7Ie2c3Qgcxkl1coobiiNXg== | /l/pipeline-prospection | 25 € | **en vente** (19/11/2026) |
+| PRS | prospection | 7Ie2c3Qgcxkl1coobiiNXg== | /l/pipeline-prospection | 25 € | **fusionné dans CRM le 22/11/2026** (`vers: CRM`, fiche dépubliée) ; en vente du 19 au 22/11 |
 | PCM | propositions | N9GYtihcDeqRncRUYwVwew== | /l/propositions-commerciales | 19 € | **en vente** (19/11/2026) |
 | KRF | references-plaquette | Y_zjhtlT4nxXqSdqeT_mEA== | /l/kit-references-plaquette | 19 € | **en vente** (19/11/2026) |
 | CED | calendrier-editorial | qUwb0nm4TaFmXgiSoc2aJA== | /l/calendrier-editorial | 15 € | **en vente** (19/11/2026) |
-| CND | appels-offres | q9_HDtnCNGmEe4PrNEOQyA== | /l/suivi-appels-offres | 15 € | **en vente** (19/11/2026) |
+| CND | appels-offres | q9_HDtnCNGmEe4PrNEOQyA== | /l/suivi-appels-offres | 15 € | **fusionné dans Suivi de candidatures (CAN) le 22/11/2026** (`vers: CAN`, fiche dépubliée) ; en vente du 19 au 22/11 |
 | CHT | suivi-chantier | 78_8FuKW6L-Dk5kT50W8-Q== | /l/suivi-chantier-lot | 40 € | **en vente** (19/11/2026) |
 | RDE | doe | rusN6tG2fwT6JE_JZMEZIA== | /l/registre-doe | 29 € | **en vente** (19/11/2026) |
 | STR | sous-traitants | 6skYhUNcKgwFwua1a56TVw== | /l/conformite-sous-traitants | 29 € | **en vente** (19/11/2026) |
