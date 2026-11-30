@@ -13,3 +13,13 @@ Dossier `docs/` non servi par Netlify (404).
 | Date | Produit | Code | Id (révocation) | Destinataire | Statut |
 |---|---|---|---|---|---|
 | 13/11/2026 | HBT | `HBT-QK5A-C4M8-HYQE-WV5X` | `QK5AC4M8` | Floriane Jolliot | actif |
+
+## Codes de réduction Gumroad offerts
+
+Créés par l'agent Gumroad (seul habilité). Révoquer : expirer le code sur Gumroad (`expire_discount_code`) et passer
+le statut à `expiré`.
+
+| Date | Produit Gumroad | Code | Id Gumroad | Remise | Destinataire | Statut |
+|---|---|---|---|---|---|---|
+| 30/11/2026 | Suivi d'un animal de compagnie | `ANGELIQUE-ANM-VFB25` | `KViiZbxU-ehmDPqcXpqUlQ==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), via le CR de la visio du 30/11 envoyé par Quentin | actif |
+| 30/11/2026 | Carnet de voiture | `ANGELIQUE-CAR-59SMA` | `8VmF4IQe0TsrQvt7_ljGbA==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), via le CR de la visio du 30/11 envoyé par Quentin | actif |
