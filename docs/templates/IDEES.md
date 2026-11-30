@@ -1394,6 +1394,16 @@ Fiche détaillée rédigée le 14/11/2026 sur délégation de Quentin : `fiches/
 
 Fiche rédigée et appliquée sans validation intermédiaire (décisions de cadrage déléguées par Quentin).
 
+- **Version 2 « Road trip » (30/11/2026, réunion de Quentin avec Angélique Benoit, transmise par le GOD)** : heure de fin et
+  durée des activités ; mini Gantt horaire de chaque journée (hébergement du soir en tête, chevauchements en orange) ;
+  adresse, lien du site et image (photo de l'appareil ou de la galerie réduite à environ 60 Ko et synchronisée, 520 000
+  caractères d'images au plus par voyage, ou lien) pour chaque activité ; groupes pliables partout, état retenu sur
+  l'appareil (`qme-vyg-plis`) ; carte OpenStreetMap (Leaflet) des étapes, trajets à vol d'oiseau, hébergements et
+  activités, avec autocomplétion des adresses (IGN pour la France, Photon puis Nominatim pour l'étranger) ; code
+  couleur rouge (trajet ou hébergement manquant), orange (adresse, heure, réservation…), coche verte, résumé en tête,
+  bouton volant « À compléter » et liste cliquable qui ouvre le champ à remplir. Données version 2, migration sans perte
+  (tests `outils/templates/voyage.test.mjs`).
+
 - **Promesse** : « Le voyage tient dans ta poche. » L'itinéraire par étapes, le toit de chaque nuit, les
   activités jour par jour, le budget prévu puis réel et, au retour, qui doit quoi à qui.
 - **Pour qui** : voyageurs, familles et groupes d'amis (usage `perso`, catalogue « Vie personnelle » ·
