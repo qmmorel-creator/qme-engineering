@@ -330,6 +330,11 @@ copie est gardée dans le navigateur pour le hors-ligne. Pages non indexées (`X
   Netlify Blobs à Francfort (magasin `secret-santa`), code personnel haché (scrypt), effacement de
   l'échange 60 jours après sa date (180 jours sans date). Page `catalogue/secret-santa/`, démo
   `/templates/secret-santa/?demo`.
+- 30/11/2026, prêt, « Mise en vente prochaine » (démo libre, fiche Gumroad à créer par l'agent Gumroad après accord de
+  Quentin) : `templates/colis/` (PQT) **suivi des colis** reçus et envoyés (points relais, date limite de retrait avec
+  alerte, carte OpenStreetMap avec regroupement des épingles, statuts réglables, délais par transporteur et par relais).
+  Page `catalogue/colis/`, démo `/templates/colis/?demo`. Premier template développé directement à la charte Bauhaus
+  adoucie (variante D « Papier »).
 - Lot du 13/11/2026, prêts, « Mise en vente prochaine » (démo libre, pas encore de fiche Gumroad ;
   fiches à créer dans `docs/templates/communication/gumroad-a-creer.json`) : `templates/habitudes/` (HBT)
   **suivi d'habitudes et routines** (cochées ou chiffrées, jours non applicables, séries, grille du mois) ;

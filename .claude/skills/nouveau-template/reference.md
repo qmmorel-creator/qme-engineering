@@ -83,7 +83,15 @@ Décision de Quentin (15/11/2026) : chaque template explique ses grands principe
 - Si l'écran de bienvenue crée déjà des données, seulement « C'est parti » ; sinon le bouton principal
   lance la première saisie et remplace toute ouverture automatique d'une saisie après la bienvenue.
 
-## Charte (application) : Bauhaus « Pastel »
+## Charte (application) : Bauhaus adoucie, variante D « Papier »
+
+**Depuis le 30/11/2026 (décision de Quentin), tout nouveau template est développé directement à la variante D « Papier »** :
+les jetons « Pastel » ci-dessous, puis le bloc `docs/production/bauhaus-adouci.css` en fin d'`app.css` (arrondis
+`var(--r-doux)`, onglets soulignés, marqueurs géométriques à la place des icônes d'onglets, couleurs adoucies, logo rouge
+conservé). Modèle : `templates/habitudes/` (PR #326), suivi : `docs/production/bauhaus-adouci.md`. Les arrondis « grands »
+et onglets en pilule décrits plus bas sont **remplacés** par ce bloc ; ne jamais livrer un template en « Pastel » seul.
+
+### Base « Pastel » (13/11/2026)
 
 Décision de Quentin (13/11/2026) : site et templates passent à la variante « Pastel » (maquette
 interactive, variante 2). Toujours Bauhaus (formes géométriques, Outfit, couleurs primaires), mais plus doux.

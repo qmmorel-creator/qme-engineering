@@ -8,9 +8,10 @@ sont validés par Quentin (via le GOD) avant toute fusion.
 
 | Sujet | Avant | Après |
 |---|---|---|
-| Médias | livres (papier, numérique, audio) | livres, livres audio, films, séries (saisons, épisodes), podcasts |
+| Médias | livres (papier, numérique, audio) | livres, livres audio, films, séries (saisons, épisodes), podcasts, jeux vidéo |
 | Saisie | tout à la main | recherche au fil de la frappe (Open Library, Wikidata, iTunes), tolérante aux accents et aux fautes ; saisie à la main toujours possible |
 | Objectifs | livres, pages | livres (audio compris), pages, films, séries, podcasts, épisodes |
+| Jeux et durée des sessions | pas de jeux ; quantité suivie seulement | jeux vidéo avec console, progression manuelle, note et avis daté ; durée pour chaque session, histogrammes jour/semaine/mois et répartition par média |
 | Nom | Suivi de lecture | **Suivi culturel** (retenu le 28/11/2026) |
 | Code, fiche Gumroad, URL, prix | PGS, `cfXnYcVohgvMwrn0ONglsQ==`, `/templates/lecture/`, 12 € | **inchangés** (licences et données des acheteurs valables), reste dans le Pack Étudiant |
 
@@ -25,6 +26,13 @@ s'écrit dans `templates/lecture/donnees.js` (`nom`), `netlify/lib/templates-acc
 `node outils/seo/donnees-structurees.mjs`.
 
 ## 2. Données et migration
+
+### Jeux vidéo et temps passé (29/11/2026)
+
+- Média `jeu`, conservé dans le tableau historique `livres` : autocomplétion Wikidata (CC0, classe Q7889), développeur et année si connus ; la plateforme suggérée reste modifiable en texte libre.
+- L'avancement de 0 à 100 % est manuel ; note sur 5, avis personnel et date de l'avis sont stockés avec la fiche. Aucune progression de jeu n'est déduite du temps passé.
+- Chaque session demande une durée saisie. Les anciennes sessions restent valides avec 0 minute connue et aucune durée extrapolée. Les totaux par œuvre et par média viennent des sessions ; graphiques annuels par jour (14 jours), semaine (12 semaines), mois et part du temps.
+- Le proxy `/api/oeuvres` interroge Wikidata pour le jeu à partir des mots recherchés uniquement ; aucune bibliothèque, note, durée ou autre donnée personnelle ne part dans les requêtes.
 
 - Les œuvres restent dans le tableau `livres` (nom historique), chacune avec un champ `media`. Une donnée v1 est une
   donnée v2 valide : le média se déduit du format (`audio` → livre audio, sinon livre). Aucun champ n'est retiré.

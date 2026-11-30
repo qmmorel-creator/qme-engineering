@@ -100,7 +100,8 @@
     "verifications": "templates-verifications-tableau.webp",
     "visa": "templates-visa-bord.webp",
     "voiture": "templates-voiture-depenses.webp",
-    "voyage": "templates-voyage-tableau.webp"
+    "voyage": "templates-voyage-tableau.webp",
+    "colis": "templates-colis-carte.webp"
   },
   "abonnements": [
     "money",
@@ -652,6 +653,12 @@
     "life",
     "Trip planner",
     "Stops, nights, day-by-day activities, planned and actual budget, and who owes what when you get back.",
+    0
+  ],
+  "colis": [
+    "life",
+    "Parcel tracker",
+    "Incoming and outgoing parcels, pickup points on a map, a warning before the pickup deadline and a direct link to carrier tracking.",
     0
   ]
 }

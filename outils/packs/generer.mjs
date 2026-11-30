@@ -6,7 +6,7 @@ import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { genererParties } from '../parties/generer.mjs';
 import { PRODUITS } from '../../netlify/lib/templates-acces.mjs';
-import { PACKS, REMISES, prixPack, ACHAT_SUR_MESURE } from '../../netlify/lib/packs.mjs';
+import { PACKS, REMISES, prixPack, prixDuPack, ACHAT_SUR_MESURE } from '../../netlify/lib/packs.mjs';
 import { TEMPLATES, PREVUS, CIBLES, PAGES, publics, pourPartie, phrasePour } from './donnees.mjs';
 import { avecDonnees } from '../seo/donnees-structurees.mjs';
 import { PRODUITS_ESSAI } from '../../netlify/lib/essais.mjs';
@@ -47,7 +47,7 @@ export function calculerPack(code) {
     .map((p) => (PRODUITS[p] ? { ...infoTemplate(p), statut: 'prevu' } : { pre: p, ...PREVUS[p] }));
   // Moins de deux templates prêts : prix prévu, calculé sur le pack complet (templates prêts et à venir).
   const indicatif = templates.length < 2;
-  const prix = prixPack([...templates, ...(indicatif ? prevus : [])].map((t) => t.prix));
+  const prix = prixDuPack(pack, [...templates, ...(indicatif ? prevus : [])].map((t) => t.prix));
   const enVente = Boolean(pack.gumroad && pack.permalien) && templates.every((t) => t.statut === 'vente');
   return { code, ...pack, ...page, templates, prevus, indicatif, nombre: indicatif ? templates.length + prevus.length : templates.length, ...prix, enVente: enVente && !indicatif };
 }
@@ -236,14 +236,14 @@ function pageListe(packs) {
   const groupe = (pour) => packs.filter((p) => pourPack(p) === pour);
   return tete({
     titre: 'Packs de templates · QME',
-    description: 'Les packs de templates QME, par métier et par situation : contenu détaillé, prix, remise jusqu’à 25 %, templates ajoutés plus tard inclus. Ou composez votre pack sur mesure.',
+    description: 'Les packs de templates QME, par métier et par situation : contenu détaillé, prix, remise jusqu’à 30 %, templates ajoutés plus tard inclus. Ou composez votre pack sur mesure.',
     canonical: '/packs/',
   }) + `<nav class="fil" aria-label="Fil d'Ariane"><a href="/templates/">Templates</a><span>›</span><b>Packs</b></nav>
 <section class="hero packs-hero">
   <div class="hero-copy">
     <p class="eyebrow">Packs de templates · une seule clé</p>
     <h1>Les outils qui vont ensemble, <mark>au prix d’un pack.</mark></h1>
-    <p class="lead">Chaque pack réunit les templates d’un même métier ou d’une même situation. <strong>Plus il y a de templates, plus la remise monte</strong>, jusqu’à −25 %, et tout s’ouvre avec une seule clé, sur tous vos appareils.</p>
+    <p class="lead">Chaque pack réunit les templates d’un même métier ou d’une même situation. <strong>Plus il y a de templates, plus la remise monte</strong>, jusqu’à −30 %, et tout s’ouvre avec une seule clé, sur tous vos appareils.</p>
     <div class="actions"><a class="btn primary" href="#tous-les-packs">Voir les ${packs.length} packs</a><a class="btn" href="/packs/composer/">Composer mon pack</a></div>
   </div>
   <div class="bareme-bloc">

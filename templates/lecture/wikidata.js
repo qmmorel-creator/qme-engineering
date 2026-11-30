@@ -8,7 +8,7 @@
 // choisi par Quentin le 28/11/2026. Dans le navigateur, il part dans l'en-tête Api-User-Agent (User-Agent non modifiable).
 export const UA = 'QME-SuiviCulturel/1.0 (https://qm-engineering.fr; quentin.morel@qm-engineering.fr)';
 export const WIKIDATA = 'https://query.wikidata.org/sparql';
-export const CLASSES = { film: 'Q11424', serie: 'Q5398426' };
+export const CLASSES = { film: 'Q11424', serie: 'Q5398426', jeu: 'Q7889' };
 
 const plat = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const mots = (t) => plat(t).split(/[^a-z0-9]+/).filter(Boolean);
@@ -27,7 +27,7 @@ function fiche(media, s, id, { titre, auteur, annee: a }) {
 export const termeWikidata = (q) => String(q).replace(/[^\p{L}\p{N}'’* -]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 export function requeteWikidata(media, q, { libelleSeul = false } = {}) {
   const classe = CLASSES[media];
-  const createur = media === 'film' ? 'wdt:P57' : 'wdt:P170';
+  const createur = media === 'film' ? 'wdt:P57' : media === 'jeu' ? 'wdt:P178' : 'wdt:P170';
   // hint:optimizer "None" : la recherche passe avant le filtre de classe ; sans lui, la requête prenait plus de 10 s.
   // wikibase:limit "once" : une seule page de résultats (50). Sans lui, le service enchaîne toutes les pages
   // (« Inception » : 1 509 résultats, 9 s), dépasse le délai de 5 s et rend la recherche indisponible (28/11/2026).
@@ -39,7 +39,7 @@ export function requeteWikidata(media, q, { libelleSeul = false } = {}) {
   // avec l'anglais, sans recherche plein texte (titres français comme « La Haine »). Titre : fr, sinon « mul » (libellé commun à toutes les
   // langues, seul libellé d'Avatar ou de Titanic depuis 2025), sinon en. Classement : trierWikidata().
   const terme = termeWikidata(q);
-  return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?tm) AS ?titreMul) (SAMPLE(?te) AS ?titreEn) (MAX(?sl) AS ?liens) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
+  return `SELECT ?o (SAMPLE(?tf) AS ?titreFr) (SAMPLE(?tm) AS ?titreMul) (SAMPLE(?te) AS ?titreEn) (MAX(?sl) AS ?liens) (MIN(?a) AS ?annee) (GROUP_CONCAT(DISTINCT ?nc; separator=", ") AS ?createurs) (GROUP_CONCAT(DISTINCT ?nomPlateforme; separator=" | ") AS ?consoles) (MAX(?sec) AS ?secondes) (MAX(?s) AS ?saisons) (MAX(?e) AS ?episodes) (MIN(?rang) AS ?ordre) WHERE {
   hint:Query hint:optimizer "None" .
 ${libelleSeul ? '' : `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "Search"; wikibase:endpoint "www.wikidata.org"; mwapi:srsearch "${terme}"; mwapi:srlimit "50"; wikibase:limit "once". ?titre wikibase:apiOutput mwapi:title. ?rang wikibase:apiOrdinal true. }
     BIND(IRI(CONCAT(STR(wd:), ?titre)) AS ?o) }
@@ -59,6 +59,7 @@ ${libelleSeul ? '' : `  { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api 
   OPTIONAL { ?o p:P2047/psn:P2047/wikibase:quantityAmount ?sec }
   OPTIONAL { ?o wdt:P2437 ?s }
   OPTIONAL { ?o wdt:P1113 ?e }
+  ${media === 'jeu' ? 'OPTIONAL { ?o wdt:P400 ?plateforme . ?plateforme rdfs:label ?nomPlateforme FILTER(LANG(?nomPlateforme) = "fr") }' : ''}
 } GROUP BY ?o ORDER BY ?ordre LIMIT 60`;
 }
 // Classement des candidats Wikidata : notoriété (nombre de liens de site, + 1), doublée si un titre (fr, mul ou en)
@@ -78,6 +79,7 @@ export function ficheWikidata(media, x) {
   if (!id || !titre) return null;
   const f = fiche(media, 'wd', id, { titre, auteur: x.createurs, annee: annee(x.annee) });
   if (!f) return null;
+  if (media === 'jeu' && x.consoles) f.console = txt(x.consoles.split(' | ')[0], 60);
   if (media === 'film') { const min = Math.round(Number(x.secondes) / 60); if (min > 0 && min < 2000) f.total = min; }
   else { const e = entier(x.episodes, 100000); if (e) f.total = e; const n = entier(x.saisons, 500); if (n) f.nbSaisons = n; }
   return f;
