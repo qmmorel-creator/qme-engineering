@@ -449,6 +449,38 @@ After: your phone. Sample data in my maintenance tool (French interface): 4 jobs
 Want one for your workshop? qm-engineering.fr/x
 ```
 
+### X-20 · 07/12 · Image · question directe · maintenance et conformité
+
+```
+Who on your team is below the required level on a critical safety skill?
+
+My skills tool shows it on one grid. Sample data: 12 people, 44 skills, and a logistics agent at level 0 on fire evacuation, a skill marked critical.
+
+Want one for your team? qm-engineering.fr/x
+```
+
+### X-21 · 08/12 · Post · coulisses · automatisation et IA
+
+```
+Behind the scenes: before I automate anything, I ask one question. What do you copy by hand every week?
+
+The same numbers pasted into three files. The same report rebuilt every Monday. Start there, not with a chatbot.
+
+An automation like that: 2-3 days.
+
+qm-engineering.fr/en/custom/#method
+```
+
+### X-22 · 09/12 · Image · chiffre vrai · facturation et relances
+
+```
+A client paid you €2,800. You lost €916 on it.
+
+Sample data in my cost price tool: 64 hours at a cost of €58.06 an hour, a website signed at a fixed fee that was too low.
+
+Know your floor price before you quote. qm-engineering.fr/x
+```
+
 ### Vidéos : scénarios
 
 Chaque vidéo : accroche lisible dès la première seconde, 2 ou 3 plans de démo réels, sous-titres anglais, carton final

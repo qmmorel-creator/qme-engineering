@@ -91,3 +91,7 @@ Fins de calendrier : Instagram 2027-04-21, LinkedIn 2027-04-02, YouTube 2027-02-
 | dim. 31/01 | 19:00 · IG-101 · Sur mesure · D'une épreuve écrite à un spot de 30 secondes | — | 10:00 · LI-29 · Une boîte mail qui se vide toute seule, sans IA |
 
 Au-delà du 31/01/2027 : les plannings (Sheets) font foi.
+
+## Contrôles de l'agent contenu
+
+- **Lundi 30/11/2026** : aucun doublon du 01/12 au 29/01 sur Instagram, YouTube, LinkedIn et X ; Instagram et LinkedIn couverts chaque jour jusqu'au 29/01, YouTube jusqu'au 10/12 (premiers jours vides : 11 et 12/12), X complété jusqu'au 09/12 (X-20 à X-22). Tableau ci-dessus inchangé (aucune ligne Instagram, YouTube ou LinkedIn déplacée). IG-222 (08/12) et IG-223 (11/12) restent « À produire » : ils dépendent de la clôture du concours (06/12) et du choix des 3 finalistes par Quentin. Série « calcul » produite jusqu'au n°4 (15/12) ; le n°5 du 22/12 tombe sur IG-211 (Reel du soir, 21:00) : à arbitrer le 14/12. Pas de nouveauté ajoutée sur la semaine du 07 au 13/12 : elle ne porte que des contenus prioritaires (démo, concours, calcul n°3, F9, deux Reels de référence), aucune publication classique à remplacer.
