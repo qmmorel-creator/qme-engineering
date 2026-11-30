@@ -172,3 +172,15 @@ test('calendrier : semaines du lundi au dimanche, colis rangés par jour de livr
   assert.deepEqual(simple(Object.keys(j)), ['2026-12-02']);
   assert.deepEqual(simple(j['2026-12-02'].map((c) => c.contenu)), ['A', 'B']);
 });
+
+test('Kanban : une colonne par statut dans l\'ordre des réglages, dernière colonne marquée finale, tri par livraison', () => {
+  const e = etat([
+    { id: 'a', sens: 'recu', statut: 'livraison', contenu: 'B', livraison: '2026-12-03' },
+    { id: 'b', sens: 'recu', statut: 'livraison', contenu: 'A', livraison: '2026-12-01' },
+    { id: 'c', sens: 'recu', statut: 'termine', contenu: 'C' },
+    { id: 'd', sens: 'envoye', statut: 'depose', contenu: 'D' },
+  ]);
+  const cols = R.colonnesKanban(e, 'recu', e.colis);
+  assert.deepEqual(simple(cols.map((c) => [c.statut.id, c.colis.map((x) => x.id), c.final])), [['commande', [], false], ['livraison', ['b', 'a'], false], ['retrait', [], false], ['termine', ['c'], true]]);
+  assert.equal(R.colonnesKanban(e, 'envoye', e.colis)[1].colis[0].id, 'd', 'chaque couloir ne prend que son sens');
+});

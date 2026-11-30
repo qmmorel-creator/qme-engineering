@@ -625,3 +625,35 @@ td.auj .jour-num{background:var(--encre);color:var(--papier)}
   .nav-calendrier .btn{margin-left:0}
 }
 .liste-jour li span.statut{flex-direction:row;align-items:center}
+
+/* ============ Kanban par statut (30/11/2026) ============ */
+.kanban{display:flex;flex-direction:column;gap:22px}
+.couloir-titre{display:flex;align-items:center;gap:8px;font-size:18px;margin-bottom:8px}
+.colonnes{display:grid;grid-template-columns:repeat(var(--nb),minmax(0,1fr));gap:10px;align-items:start}
+.colonne{background:color-mix(in srgb,var(--p) 45%,var(--surface));border:1px solid var(--trait);border-top:3px solid var(--c);border-radius:var(--r-doux);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s}
+.colonne.cible{box-shadow:inset 0 0 0 2px var(--c);background:var(--p)}
+.colonne.repliee{min-height:0;opacity:.85}
+.colonne-tete{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.compteur-col{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:var(--r-doux);background:var(--surface);border:1px solid var(--trait);font-size:13px}
+.cartes-kanban{display:flex;flex-direction:column;gap:8px}
+.vide-col{color:var(--discret);font-size:13px;text-align:center;padding:12px 4px;border:1px dashed var(--trait);border-radius:var(--r-doux)}
+.carte-kanban{background:var(--surface);border:1px solid var(--trait);border-left:3px solid var(--c);border-radius:var(--r-doux);padding:8px 10px;display:flex;flex-direction:column;gap:3px;cursor:grab;min-width:0}
+.carte-kanban.glisse{opacity:.45}
+.ck-tete{display:flex;align-items:flex-start;gap:6px}
+.ck-tete svg{flex:none;margin-top:2px}
+.ck-tete .lien-colis{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.ck-ligne{font-size:12.5px;color:var(--texte-2);overflow-wrap:anywhere}
+.ck-ligne .badge-retard{font-size:11px;padding:0 6px}
+.carte-kanban .deplacer{align-self:flex-start;min-height:32px;padding:0 10px;font-size:12.5px;margin-top:4px}
+.choix-statuts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.statut.grand{min-height:48px;font-size:15px;padding:0 14px;border:1px solid transparent;cursor:pointer;justify-content:flex-start}
+.statut.grand:hover:not(:disabled){border-color:var(--c)}
+.statut.grand:disabled{opacity:.55;cursor:default}
+@media (max-width:720px){
+  .couloir{margin:0 -12px}
+  .couloir-titre{padding:0 12px}
+  .colonnes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:0 12px 8px;scroll-padding:0 12px;-webkit-overflow-scrolling:touch}
+  .colonne{flex:0 0 78%;scroll-snap-align:start}
+  .colonne.repliee{flex-basis:44%}
+  .carte-kanban .deplacer{min-height:40px}
+}

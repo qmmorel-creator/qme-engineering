@@ -48,8 +48,8 @@
   let vue = 'colis';
   let annulation = null;
   // Préférences d'affichage propres à cet appareil (jamais enregistrées dans les données).
-  const affichage = Object.assign({ liste: 'tous', carte: 'tous', calendrier: 'tous', masquerClos: false, recherche: '' }, stock.lire(CLE_VUE_CARTE) || {});
-  const garderAffichage = () => stock.ecrire(CLE_VUE_CARTE, { liste: affichage.liste, carte: affichage.carte, calendrier: affichage.calendrier, masquerClos: affichage.masquerClos });
+  const affichage = Object.assign({ mode: 'liste', liste: 'tous', carte: 'tous', calendrier: 'tous', masquerClos: false, recherche: '' }, stock.lire(CLE_VUE_CARTE) || {});
+  const garderAffichage = () => stock.ecrire(CLE_VUE_CARTE, { mode: affichage.mode, liste: affichage.liste, carte: affichage.carte, calendrier: affichage.calendrier, masquerClos: affichage.masquerClos });
   let moisCal = R.premierDuMois(auj());
 
   const etatVide = () => R.normaliserEtat(null, auj(), B);
@@ -392,7 +392,7 @@
     $('#vue').innerHTML = { colis: vueColis, carte: vueCarte, calendrier: vueCalendrier, stats: vueStats, reglages: vueReglages }[vue]();
     if (vue === 'carte') monterCarte();
     if (vue === 'reglages') brancherReglages();
-    if (vue === 'colis') brancherRecherche();
+    if (vue === 'colis') { brancherRecherche(); brancherKanban(); }
   }
 
   function changerVue(v) {
@@ -411,8 +411,6 @@
   function vueColis() {
     const t = auj();
     const alertes = R.trier(E, E.colis.filter((c) => { const a = R.alerteRetrait(E, c, t, B.alerteJours); return a && a.niveau !== 'ok'; }), t);
-    const q = R.cleNom(affichage.recherche);
-    const liste = R.trier(E, R.colisVisibles(E, affichage.liste, affichage.masquerClos).filter((c) => !q || R.cleNom([c.contenu, c.tiers, c.plateforme, c.relaisNom, c.adresse.libelle, c.numero].join(' ')).includes(q)), t);
     const tot = R.totaux(E);
     const bonjour = E.prenom ? `Bonjour ${esc(E.prenom)}` : 'Tes colis';
     if (!E.colis.length) {
@@ -425,11 +423,76 @@
         <div class="actions"><button class="btn primaire" data-action="nouveau" data-sens="recu">Je reçois un colis</button><button class="btn" data-action="nouveau" data-sens="envoye">J'envoie un colis</button></div></div>
       ${alertes.length ? `<section class="alertes" aria-label="Retraits à faire"><h2>${alertes.length > 1 ? `${alertes.length} colis à retirer vite` : 'Un colis à retirer vite'}</h2><ul>${alertes.map((c) => { const a = R.alerteRetrait(E, c, t, B.alerteJours); return `<li class="alerte-ligne ${a.niveau}"><b class="rebours">${a.jours < 0 ? 'Dépassée' : a.jours === 0 ? 'Aujourd\'hui' : `J-${a.jours}`}</b><span><b>${esc(c.contenu || 'Colis')}</b> · ${esc(c.relaisNom || c.reseau)} · ${esc(R.compteRebours(a.jours))} (${fmt(c.limite, { weekday: 'long', day: 'numeric', month: 'long' })})</span><button class="btn petit" data-action="voir-lieu" data-id="${c.id}">Voir sur la carte</button></li>`; }).join('')}</ul></section>` : ''}
       <div class="outils-liste">
+        <div class="segments" role="group" aria-label="Affichage des colis">${[['liste', 'Liste'], ['kanban', 'Kanban']].map(([v, l]) => `<button type="button" class="segment" data-action="filtre-mode" data-valeur="${v}" aria-pressed="${affichage.mode === v}">${l}</button>`).join('')}</div>
         ${filtreSens('Sens des colis affichés', 'filtre-liste', affichage.liste)}
         <label class="champ recherche"><span class="sr-only">Rechercher un colis</span><input type="search" id="recherche" placeholder="Rechercher : contenu, relais, numéro…" value="${esc(affichage.recherche)}"></label>
         <label class="case"><input type="checkbox" data-action="filtre-clos" ${affichage.masquerClos ? 'checked' : ''}> Masquer les colis terminés ou livrés</label>
       </div>
-      <ul class="liste-colis" id="liste-colis">${liste.length ? liste.map(carteColis).join('') : '<li class="vide-liste">Aucun colis ne correspond à ces filtres.</li>'}</ul>`;
+      <div id="zone-colis">${contenuColis()}</div>`;
+  }
+
+  // Colis filtrés par sens et recherche ; `avecClos` garde les colis clos (le Kanban les replie dans sa colonne).
+  function colisFiltres(avecClos = false) {
+    const q = R.cleNom(affichage.recherche);
+    return R.colisVisibles(E, affichage.liste, affichage.masquerClos && !avecClos).filter((c) => !q || R.cleNom([c.contenu, c.tiers, c.plateforme, c.relaisNom, c.adresse.libelle, c.numero].join(' ')).includes(q));
+  }
+  function contenuColis() {
+    if (affichage.mode === 'kanban') return vueKanban();
+    const liste = R.trier(E, colisFiltres(), auj());
+    return `<ul class="liste-colis" id="liste-colis">${liste.length ? liste.map(carteColis).join('') : '<li class="vide-liste">Aucun colis ne correspond à ces filtres.</li>'}</ul>`;
+  }
+
+  // ---------- Kanban ----------
+  // Une colonne par statut ; en « Les deux », un couloir Reçus et un couloir Envoyés, colonnes alignées par rang.
+  // Glisser une carte dans une autre colonne du même couloir change son statut ; « Déplacer vers… » fait de même au
+  // clavier et sur téléphone. « Masquer les terminés » replie la dernière colonne (son compteur reste visible).
+  function vueKanban() {
+    const t = auj();
+    const tous = colisFiltres(true);
+    const sens = affichage.liste === 'tous' ? ['recu', 'envoye'] : [affichage.liste];
+    const nbCol = Math.max(...sens.map((x) => R.statutsDe(E, x).length));
+    return `<div class="kanban" style="--nb:${nbCol}">${sens.map((x) => `
+      <section class="couloir" aria-label="${x === 'recu' ? 'Colis reçus' : 'Colis envoyés'}">
+        ${sens.length > 1 ? `<h2 class="couloir-titre">${svgForme(x === 'recu' ? 'goutte' : 'carre', 'var(--encre)', 0, 0.6)} ${x === 'recu' ? 'Reçus' : 'Envoyés'}</h2>` : ''}
+        <div class="colonnes">${R.colonnesKanban(E, x, tous).map((col) => {
+          const replie = col.final && affichage.masquerClos;
+          return `<section class="colonne ${replie ? 'repliee' : ''}" style="${styleStatut(col.statut)}" data-sens="${x}" data-statut="${col.statut.id}" aria-label="${esc(col.statut.nom)} : ${pluriel(col.colis.length, 'colis', 'colis')}">
+            <h3 class="colonne-tete"><span class="statut" style="${styleStatut(col.statut)}"><i></i>${esc(col.statut.nom)}</span><b class="compteur-col">${col.colis.length}</b></h3>
+            ${replie ? `<button type="button" class="btn petit lien" data-action="filtre-clos-afficher">Afficher</button>` : `<ul class="cartes-kanban">${col.colis.map((c) => carteKanban(c, t)).join('') || '<li class="vide-col">Aucun colis</li>'}</ul>`}
+          </section>`;
+        }).join('')}</div>
+      </section>`).join('')}</div>`;
+  }
+
+  function carteKanban(c, t) {
+    const retard = R.retardLivraison(E, c, t);
+    const a = R.alerteRetrait(E, c, t, B.alerteJours);
+    const lieu = c.relais ? (c.relaisNom || c.reseau) : (c.adresse.ville || c.adresse.libelle || '');
+    return `<li class="carte-kanban" draggable="true" data-id="${c.id}" style="${styleStatut(R.statutDe(E, c))}">
+      <div class="ck-tete">${svgForme(formeColis(c), teinte(R.statutDe(E, c)?.couleur).hex, 0, 0.55)}<button type="button" class="lien-colis" data-action="detail-colis" data-id="${c.id}">${esc(c.contenu || 'Colis')}</button></div>
+      <p class="ck-ligne">${c.sens === 'recu' ? 'De' : 'Pour'} ${esc(c.tiers || '—')}${lieu ? ` · ${esc(lieu)}` : ''}</p>
+      ${c.livraison ? `<p class="ck-ligne">Livraison ${fmt(c.livraison)}${retard ? ` <span class="badge-retard">+${retard} j</span>` : ''}</p>` : ''}
+      ${a && !R.estTermine(E, c) ? `<p class="ck-ligne limite ${a.niveau}">Retrait avant le ${fmt(c.limite)}</p>` : ''}
+      <button type="button" class="btn petit deplacer" data-action="deplacer" data-id="${c.id}" aria-label="Déplacer « ${esc(c.contenu || 'Colis')} » vers un autre statut">Déplacer vers…</button>
+    </li>`;
+  }
+
+  function modaleDeplacer(c) {
+    const statuts = R.statutsDe(E, c.sens);
+    const corps = `<p>« ${esc(c.contenu || 'Colis')} » (${SENS_NOM[c.sens].toLowerCase()}) est au statut <b>${esc(R.statutDe(E, c)?.nom || '')}</b>. Choisis le nouveau statut : le changement est daté dans l'historique.</p>
+      <div class="choix-statuts">${statuts.map((st) => `<button type="button" class="statut grand" style="${styleStatut(st)}" data-action="deplacer-vers" data-id="${c.id}" data-statut="${st.id}" ${st.id === c.statut ? 'disabled aria-current="true"' : ''}><i></i>${esc(st.nom)}</button>`).join('')}</div>`;
+    ouvrirModale('Déplacer vers…', corps, '<button class="btn" value="annuler">Annuler</button>');
+  }
+
+  // Glisser-déposer (souris) : seulement dans le couloir du même sens.
+  let glisse = null;
+  function brancherKanban() {
+    const k = $('.kanban');
+    if (!k) return;
+    k.addEventListener('dragstart', (e) => { const li = e.target.closest('.carte-kanban'); if (!li) return; glisse = colis(li.dataset.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.dataset.id); li.classList.add('glisse'); });
+    k.addEventListener('dragend', () => { glisse = null; k.querySelectorAll('.glisse,.cible').forEach((x) => x.classList.remove('glisse', 'cible')); });
+    k.addEventListener('dragover', (e) => { const col = e.target.closest('.colonne'); if (!col || !glisse || col.dataset.sens !== glisse.sens) return; e.preventDefault(); k.querySelectorAll('.cible').forEach((x) => x !== col && x.classList.remove('cible')); col.classList.add('cible'); });
+    k.addEventListener('drop', (e) => { const col = e.target.closest('.colonne'); if (!col || !glisse || col.dataset.sens !== glisse.sens) return; e.preventDefault(); const c = glisse; glisse = null; changerStatutColis(c, col.dataset.statut); });
   }
 
   function carteColis(c) {
@@ -470,20 +533,22 @@
     $('#recherche')?.addEventListener('input', (e) => {
       affichage.recherche = e.target.value;
       clearTimeout(minuterieRecherche);
-      minuterieRecherche = setTimeout(() => {
-        const t = auj();
-        const q = R.cleNom(affichage.recherche);
-        const liste = R.trier(E, R.colisVisibles(E, affichage.liste, affichage.masquerClos).filter((c) => !q || R.cleNom([c.contenu, c.tiers, c.plateforme, c.relaisNom, c.adresse.libelle, c.numero].join(' ')).includes(q)), t);
-        $('#liste-colis').innerHTML = liste.length ? liste.map(carteColis).join('') : '<li class="vide-liste">Aucun colis ne correspond à cette recherche.</li>';
-      }, 150);
+      minuterieRecherche = setTimeout(() => { $('#zone-colis').innerHTML = contenuColis(); brancherKanban(); }, 150);
     });
   }
 
+
   // Passe un colis à l'étape suivante ; un colis qui arrive au relais reçoit une date limite estimée s'il n'en a pas.
   function etapeSuivante(c) {
+    const suivant = R.statutsDe(E, c.sens)[R.rangStatut(E, c) + 1];
+    if (suivant) changerStatutColis(c, suivant.id);
+  }
+
+  // Change le statut (historique daté, annulable) ; un colis reçu qui arrive au relais reçoit une date limite estimée.
+  function changerStatutColis(c, statutId) {
     const statuts = R.statutsDe(E, c.sens);
-    const suivant = statuts[R.rangStatut(E, c) + 1];
-    if (!suivant) return;
+    const suivant = statuts.find((x) => x.id === statutId);
+    if (!suivant || c.statut === statutId) return;
     retenir();
     R.changerStatut(c, suivant.id, maintenant());
     let extra = '';
@@ -1136,6 +1201,10 @@
       case 'etape': if (c) etapeSuivante(c); break;
       case 'colis-suppr': if (c && confirm(`Supprimer « ${c.contenu || 'ce colis'} » et son historique ?`)) { retenir(); E.colis = E.colis.filter((x) => x.id !== c.id); modale().close(); sauver(); rendre(); toast('Colis supprimé.', { libelle: 'Annuler', faire: annuler }); } break;
       case 'filtre-liste': affichage.liste = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'filtre-mode': affichage.mode = el.dataset.valeur === 'kanban' ? 'kanban' : 'liste'; garderAffichage(); rendre(); break;
+      case 'filtre-clos-afficher': affichage.masquerClos = false; garderAffichage(); rendre(); break;
+      case 'deplacer': if (c) modaleDeplacer(c); break;
+      case 'deplacer-vers': if (c) { modale().close(); changerStatutColis(c, el.dataset.statut); } break;
       case 'filtre-carte': affichage.carte = el.dataset.valeur; garderAffichage(); document.querySelectorAll('[data-action="filtre-carte"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.valeur === affichage.carte))); majCarte(true); break;
       case 'filtre-clos': affichage.masquerClos = el.checked; garderAffichage(); if (vue === 'carte') majCarte(true); else rendre(); break;
       case 'voir-tout': recadrerCarte(); break;
