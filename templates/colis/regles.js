@@ -109,6 +109,13 @@
     return jours;
   }
 
+  // ---------- Kanban ----------
+  // Une colonne par statut du sens, dans l'ordre des réglages ; colis triés par livraison estimée puis contenu.
+  function colonnesKanban(etat, sens, liste) {
+    const tri = (a, b) => (a.livraison || '9999').localeCompare(b.livraison || '9999') || a.contenu.localeCompare(b.contenu, 'fr');
+    return statutsDe(etat, sens).map((statut, rang) => ({ statut, rang, final: rang === statutsDe(etat, sens).length - 1, colis: liste.filter((c) => c.sens === sens && c.statut === statut.id).sort(tri) }));
+  }
+
   // ---------- Suivi ----------
   function lienSuivi(transporteur, numero) {
     if (!transporteur?.lien) return '';
@@ -262,7 +269,7 @@
     ajouterNom, deplacer, couleurDuRang,
     statutsDe, statutDe, rangStatut, statutFinal, estTermine, enAttenteDeRetrait, changerStatut,
     joursRestants, alerteRetrait, compteRebours, lienSuivi,
-    retardLivraison, premierDuMois, moisSuivant, grilleMois, colisParJour,
+    colonnesKanban, retardLivraison, premierDuMois, moisSuivant, grilleMois, colisParJour,
     delai, statsDelais, nomRelais, totaux,
     aUnPoint, cleLieu, colisVisibles, grouperParLieu, formeGroupe, colisPrioritaire,
     normaliserColis, normaliserEtat, trier, versCsv,
