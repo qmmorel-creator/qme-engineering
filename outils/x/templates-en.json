@@ -101,7 +101,8 @@
     "visa": "templates-visa-bord.webp",
     "voiture": "templates-voiture-depenses.webp",
     "voyage": "templates-voyage-tableau.webp",
-    "colis": "templates-colis-carte.webp"
+    "colis": "templates-colis-carte.webp",
+    "organigramme": "templates-organigramme-arbre.webp"
   },
   "abonnements": [
     "money",
@@ -659,6 +660,12 @@
     "life",
     "Parcel tracker",
     "Incoming and outgoing parcels, pickup points on a map, a warning before the pickup deadline and a direct link to carrier tracking.",
+    0
+  ],
+  "organigramme": [
+    "business",
+    "Org chart",
+    "Who reports to whom: people, open positions, dotted-line managers, four layouts, full-screen presentation and clean A4/A3 printing.",
     0
   ]
 }
