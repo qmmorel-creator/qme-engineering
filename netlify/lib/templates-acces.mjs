@@ -55,7 +55,7 @@ export const PRODUITS = {
   SNT: { nom: 'Secret Santa', url: '/templates/secret-santa/', gumroad: 'fCyii9wIVdIfFc1YQdbZzQ==' },
   HBT: { nom: 'Suivi d\'habitudes et routines', url: '/templates/habitudes/', gumroad: 'DvjP1MxGl7bGDZiHfGgcfQ==' },
   // Suivi des colis (30/11/2026) : fiche Gumroad à créer par l'agent Gumroad après accord de Quentin.
-  PQT: { nom: 'Suivi des colis', url: '/templates/colis/' },
+  PQT: { nom: 'Suivi des colis', url: '/templates/colis/', gumroad: 'KzUlKLmi0KFcszkZ42YpYw==' },
   ENT: { nom: 'Entretien de la maison', url: '/templates/entretien/', gumroad: 'zVzaMLQH4U6jK-OgqPPpeA==' },
   DTT: { nom: 'Remboursement de dettes', url: '/templates/dettes/', gumroad: '-5-cTF1xpPORIx5P_zGn7w==' },
   ABN: { nom: 'Suivi des abonnements', url: '/templates/abonnements/', gumroad: '5wUF3mCVqbG3yAF-coM12A==' },
