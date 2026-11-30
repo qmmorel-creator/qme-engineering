@@ -369,7 +369,7 @@
     if (ONGLETS().some(([id]) => id === depuisUrl)) vue = depuisUrl;
     const bandeau = session.lecture
       ? `<div class="bandeau-demo"><div><b>Lecture seule</b><span>Organigramme partagé${session.lectureLe ? ` le ${esc(dateLongue(session.lectureLe))}` : ''} : rien n'est modifiable ni enregistré.</span><a class="bientot-demo" href="/catalogue/organigramme/">Créer le mien</a></div></div>`
-      : session.demo ? `<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d'exemple, gardées sur cet appareil.</span><span class="exemples" role="group" aria-label="Exemple affiché">${Object.entries({ pme: 'PME (35 postes)', association: 'Association' }).map(([id, n]) => `<button data-action="demo-exemple" data-id="${id}" aria-pressed="${profilDemo() === id}">${n}</button>`).join('')}</span><button data-action="demo-reinit">Recommencer</button><button data-action="deconnexion">J'ai un code d'accès</button><a class="bientot-demo" href="/catalogue/organigramme/">Bientôt en vente · Être prévenu de la sortie</a></div></div>` : '';
+      : session.demo ? `<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d'exemple, gardées sur cet appareil.</span><span class="exemples" role="group" aria-label="Exemple affiché">${Object.entries({ pme: 'PME (35 postes)', association: 'Association' }).map(([id, n]) => `<button data-action="demo-exemple" data-id="${id}" aria-pressed="${profilDemo() === id}">${n}</button>`).join('')}</span><button data-action="demo-reinit">Recommencer</button><button data-action="deconnexion">J'ai un code d'accès</button></div></div>` : '';
     $('#racine').innerHTML = `
       ${bandeau}
       <header class="barre"><div class="barre-int">
