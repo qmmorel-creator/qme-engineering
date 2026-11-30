@@ -91,6 +91,10 @@ livraison (correctif, évolution) ajoute une ligne de version.
 3. Écarts de nom (domaine de l'agent Gumroad, sans effet sur les licences) : fiche CRM nommée « CRM freelance » sur
    Gumroad contre « CRM et prospection » sur le site.
 
+4. **Odélia (Yuzu Agency), 30/11/2026** : décision de Quentin, « on ouvre aucune licence de + à Odélia pour
+   maintenant ». Aucun code (ni pack sur mesure SMP, ni code par produit) n'est généré pour elle, malgré l'accès gratuit
+   annoncé à Eva le 22/11 et rappelé le 30/11 ; ses accès existants restent inchangés ; `codes-gratuits.md` inchangé.
+
 ## 7. Annonces de version
 
 | Date | Produit | Annonce | Destinataires externes | Suite |
