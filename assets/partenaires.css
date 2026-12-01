@@ -11,7 +11,7 @@
 .pt-visuels{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pt-photo,.pt-logo{display:grid;place-items:center;object-fit:cover;flex:none}
 .pt-photo{width:112px;height:112px;border-radius:50%;border:2px solid var(--encre,#24221F)}
-.pt-logo{width:72px;height:72px;border-radius:var(--r-doux,4px);border:1.5px solid var(--encre,#24221F)}
+.pt-logo{width:72px;height:72px;object-fit:contain}
 .pt-texte h2{margin:4px 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.15}
 .pt-texte p{margin:0 0 10px;color:var(--texte-2,#514C44)}
 .pt-texte .pt-role{color:var(--encre,#24221F);font-weight:600}

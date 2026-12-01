@@ -9,25 +9,29 @@
       "court": "Le Van à la Française",
       "personne": "Angélique Benoit",
       "compte": "Le van à la française",
-      "role": "Méthode d'aménagement co-construite avec Angélique Benoit, créatrice du « Van à la française »",
+      "role": "Méthode d'aménagement co-construite avec Angélique Benoit, créatrice du « Van à la française » (aménagement de vans et homologation VASP)",
       "texte": [
         "Le modèle proposé par défaut reprend la méthode d'aménagement d'Angélique, avec son accord écrit : 10 étapes, 270 tâches, un calendrier de 87 jours et 26 liens vers ses vidéos pour les gestes clés.",
         "L'outil est construit avec elle, à partir de son propre planning d'aménagement et de sa liste de contrôle. Un second modèle, plus court, rédigé par QME, reste au choix."
       ],
       "mention": "Partenariat",
       "mentionDetail": "Angélique Benoit est partenaire de QME pour ce template. Elle n'a pas accès à vos données.",
-      "photo": null,
-      "logo": null,
-      "photoAlt": "Angélique Benoit",
+      "photo": "/assets/partenaires/van-a-la-francaise-photo.webp",
+      "logo": "/assets/partenaires/van-a-la-francaise-logo.webp",
+      "photoAlt": "Angélique Benoit et ses deux chiens",
       "logoAlt": "Logo Le Van à la Française",
       "reseaux": [
+        {
+          "nom": "Site",
+          "url": "https://www.levanalafrancaise.com/"
+        },
         {
           "nom": "YouTube",
           "url": "https://www.youtube.com/@levanalafrancaise"
         },
         {
           "nom": "Instagram",
-          "url": null
+          "url": "https://www.instagram.com/le_van_a_la_francaise/"
         },
         {
           "nom": "Patreon",
@@ -35,7 +39,8 @@
         }
       ],
       "debut": "2026-12-01",
-      "actif": true
+      "actif": true,
+      "sourcesImages": "Photo de profil de la chaîne YouTube @levanalafrancaise et logo du site levanalafrancaise.com, récupérés le 01/12/2026 à la demande de Quentin"
     }
   ]
 }

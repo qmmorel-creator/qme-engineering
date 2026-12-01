@@ -19,12 +19,14 @@ relancer les trois générateurs ci-dessous (le test l'exige dès que `catalogue
 
 ## Droits à l'image
 
-`photo` et `logo` restent `null` tant que la personne n'a pas donné son **accord écrit pour ses images** : le bloc
-s'affiche alors **sans aucun visuel ni emplacement** (décision de Quentin du 01/12/2026), les champs restent prévus. L'accord d'Angélique du 01/12/2026 (message `1a2310a2bf325766`)
-porte sur la construction de l'outil « Aménagement de Van », **pas sur sa photo ni son logo**. Fichiers reçus :
-`assets/partenaires/<id>-photo.webp` et `<id>-logo.webp` (carrés, 400 px), chemins à mettre dans le JSON.
-Réseaux : seuls les liens publics vérifiés sont mis (`url: null` = non affiché). Vérifié : YouTube
-`https://www.youtube.com/@levanalafrancaise`. Instagram et Patreon : liens exacts à demander à Angélique.
+`photo` et `logo` à `null` : le bloc s'affiche sans aucun visuel. Le Van à la Française (01/12/2026, à la demande de
+Quentin) : photo = photo de profil de sa chaîne YouTube `@levanalafrancaise`, logo = logo « LVAF » de son site
+`levanalafrancaise.com`, enregistrés dans `assets/partenaires/` (`van-a-la-francaise-photo.webp` 400 px,
+`van-a-la-francaise-logo.webp` 256 px). Son accord écrit du 01/12 (message `1a2310a2bf325766`) porte sur l'outil, pas
+explicitement sur ses images : le lui faire confirmer par écrit. En cas de refus, remettre `photo` et `logo` à `null`
+et relancer les générateurs.
+Réseaux (relevés sur son site le 01/12/2026) : site, YouTube, Instagram `le_van_a_la_francaise`. Patreon : présent dans
+le menu de son site mais sans adresse lisible, `url: null` tant qu'elle ne l'a pas donnée.
 
 ## Mention de transparence (décision de Quentin du 01/12/2026)
 
