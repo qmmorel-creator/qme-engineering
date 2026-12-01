@@ -49,6 +49,7 @@ export const TEMPLATES = {
   CTR: { slug: 'contrats', prix: 2500, phrase: 'Dates limites de résiliation calculées, plus de tacite reconduction subie.', permalien: 'contrats-fournisseurs', pour: 'pro' },
   PQT: { slug: 'colis', prix: 900, phrase: 'Colis reçus et envoyés, relais sur la carte, alerte avant la date limite de retrait.', permalien: 'suivi-colis', pour: 'perso' },
   VAN: { slug: 'amenagement-van', prix: 2900, phrase: 'Étapes du chantier dans l\'ordre, planning, budget prévu et réel, homologation guidée.', pour: 'perso' },
+  PJT: { slug: 'projets', prix: 7900, phrase: 'Tous tes projets, du planning au budget : liste, Kanban, Gantt, équipe et comptes rendus.', pour: 'pro' },
   RGN: { slug: 'organigramme', prix: 1900, phrase: 'Qui répond à qui : postes à pourvoir, liens fonctionnels, présentation et impression.', permalien: 'organigramme', pour: 'pro' },
   RVH: { slug: 'revue-hebdo', prix: 1200, phrase: 'Le rituel du vendredi : journal d’une ligne, revue guidée, 3 priorités.', permalien: 'revue-hebdomadaire', pour: 'perso' },
   CHT: { slug: 'suivi-chantier', prix: 4000, phrase: 'Jalons, avenants, situations, journal et risques par lot.', permalien: 'suivi-chantier-lot', pour: 'pro' },
