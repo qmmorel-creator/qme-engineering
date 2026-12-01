@@ -743,3 +743,6 @@ button.g-nom:hover{background:var(--sable)}
   .tache .deplacer .btn-icone.petit{width:32px;height:26px;min-height:26px}
   .statut-tache{width:36px;height:36px;margin-left:2px}
 }
+.bandeau-demo .bientot-demo{display:inline-flex;align-items:center;gap:8px;color:var(--encre);font-weight:600;text-decoration:none}
+.bandeau-demo .bientot-demo strong{padding:2px 10px;border-radius:var(--r-doux);background:var(--encre);color:var(--papier);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.bandeau-demo .bientot-demo span{text-decoration:underline;text-underline-offset:3px}
