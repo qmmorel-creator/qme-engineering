@@ -1,0 +1,33 @@
+/* Partenariats influenceurs : pastille « QME × <nom> » et bloc « Partenariat » de la page de détail.
+   Données : assets/partenaires.json ; générateur : outils/partenaires/generer.mjs. Charte Bauhaus adoucie « Papier ». */
+.pastille-partenaire{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;max-width:100%;padding:4px 11px 4px 9px;border:1.5px solid var(--encre,#24221F);border-radius:999px;background:var(--jaune,#E8B93A);color:var(--encre,#24221F);font:700 12.5px/1.2 Outfit,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pastille-partenaire::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--rouge,#B84A34)}
+.carte .pastille-partenaire,.outil .pastille-partenaire{margin:0 0 8px}
+.t-pack .pastille-partenaire{margin:10px 0 0}
+.section-head .pastille-partenaire{grid-column:1/-1;justify-self:start;margin:0 0 4px;font-size:14px;padding:6px 14px 6px 11px}
+
+.partenariat{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start;margin:0 0 40px;padding:28px;border:2px solid var(--encre,#24221F);border-radius:var(--r-doux,4px);background:var(--surface,#fff);box-shadow:6px 6px 0 var(--jaune,#E8B93A)}
+.pt-visuels{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pt-photo,.pt-logo{display:grid;place-items:center;object-fit:cover;flex:none}
+.pt-photo{width:112px;height:112px;border-radius:50%;border:2px solid var(--encre,#24221F)}
+.pt-logo{width:72px;height:72px;border-radius:var(--r-doux,4px);border:1.5px solid var(--encre,#24221F)}
+.pt-vide{background:var(--papier,#FBF7F1);color:var(--texte-2,#514C44);font:700 30px/1 Outfit,system-ui,sans-serif;letter-spacing:.04em;border-style:dashed}
+.pt-logo.pt-vide{font-size:20px}
+.pt-texte h2{margin:4px 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.15}
+.pt-texte p{margin:0 0 10px;color:var(--texte-2,#514C44)}
+.pt-texte .pt-role{color:var(--encre,#24221F);font-weight:600}
+.pt-mention{display:inline-block;margin:0 0 4px!important;padding:3px 10px;border-radius:999px;background:var(--encre,#24221F);color:var(--papier,#FBF7F1)!important;font:700 12px/1.3 Outfit,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pt-reseaux{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px!important}
+.pt-reseau{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:1.5px solid var(--encre,#24221F);border-radius:999px;background:var(--papier,#FBF7F1);color:var(--encre,#24221F);font-weight:700;text-decoration:none}
+.pt-reseau:hover{background:var(--encre,#24221F);color:var(--papier,#FBF7F1)}
+.pt-detail{margin-top:14px!important;padding-top:12px;border-top:1px solid rgba(36,34,31,.18);font-size:14px}
+@media (max-width:640px){
+  .partenariat{grid-template-columns:1fr;gap:18px;padding:20px;box-shadow:4px 4px 0 var(--jaune,#E8B93A)}
+  .pt-visuels{flex-direction:row}
+  .pt-photo{width:84px;height:84px}.pt-logo{width:56px;height:56px}
+  .pt-reseau{flex:1 1 auto;justify-content:center}
+}
+/* Mon espace : pastille dans les tuiles et sous l'icône (grille). */
+.esp-tuile .pastille-partenaire{margin:0 0 4px;font-size:11.5px}
+.app .pastille-partenaire.court{margin:4px auto 0;max-width:100%;font-size:10.5px;padding:2px 8px 2px 6px}
+.app .pastille-partenaire.court::before{width:6px;height:6px}

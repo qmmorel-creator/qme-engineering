@@ -104,11 +104,13 @@
     const vignette = (p) => (p.img ? `<img src="${esc(p.img)}" alt="" width="96" height="60" loading="lazy" decoding="async">` : '<span class="vign-vide" aria-hidden="true"></span>');
 
     // Lanceur : icône de l'application, nom, badge ; étoile discrète.
+    // Pastille « QME × <nom> » d'un template en partenariat (champ partenaire, assets/partenaires.json).
+    const partenaire = (p, court) => p.partenaire ? `<span class="pastille-partenaire${court ? ' court' : ''}" title="${esc(p.partenaire)}">${esc(p.partenaire)}</span>` : '';
     function icone(k, ep) {
       const p = P(k), t = theme(p.theme), estEp = ep.includes(k);
       return `<li class="app" style="--c:var(--${t.c})"><a href="${esc(p.url)}" data-pre="${esc(k)}" title="${esc(p.nom)}">`
         + `<span class="app-icone">${p.icone ? `<img src="${esc(p.icone)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}${marque ? marque(k) || '' : ''}</span>`
-        + `<span class="app-nom">${esc(nom(k))}</span>${marque ? '' : badge ? badge(k) || '' : ''}</a>`
+        + `<span class="app-nom">${esc(nom(k))}</span>${partenaire(p, true)}${marque ? '' : badge ? badge(k) || '' : ''}</a>`
         + `<button type="button" class="epingle app-etoile" data-epingle="${esc(k)}" aria-pressed="${estEp}" aria-label="${estEp ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(nom(k))}" title="${estEp ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${ETOILE}</button></li>`;
     }
     function tuile(k, ep, zone = '') {
@@ -127,7 +129,7 @@
       }
       const extra = actions ? actions(k) || '' : '';
       return `<li class="esp-tuile${extra ? ' a-action' : ''}" style="--c:var(--${t.c})"><a href="${esc(p.url)}" data-pre="${esc(k)}">${vignette(p)}` +
-        `<span class="t-txt"><b>${esc(nom(k))}</b><small>${esc(renomme ? p.nom : (p.phrase || t.nom))}</small>${badge ? badge(k) || '' : ''}</span></a><span class="t-actions">${extra}${etoile}</span></li>`;
+        `<span class="t-txt">${partenaire(p)}<b>${esc(nom(k))}</b><small>${esc(renomme ? p.nom : (p.phrase || t.nom))}</small>${badge ? badge(k) || '' : ''}</span></a><span class="t-actions">${extra}${etoile}</span></li>`;
     }
     function rendre() {
       const masq = masquees();

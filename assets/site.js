@@ -275,3 +275,7 @@ function menuMonEspace(){try{
   }
 }catch{/* stockage indisponible : menu inchangé */}}
 menuMonEspace();
+
+// Pastilles « QME × <nom> » des templates en partenariat (assets/partenaires.json → assets/partenaires.js),
+// chargées seulement sur les pages qui montrent des cartes de templates.
+if(document.querySelector('.carte[data-slug],.t-pack,[data-tuiles],#tous')){const s=document.createElement('script');s.src='/assets/partenaires.js?v=2026120101';s.defer=true;document.head.appendChild(s);}

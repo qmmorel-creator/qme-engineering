@@ -41,3 +41,9 @@ Vocabulaire attendu : van, aire de camping-car, spot, bivouac, vidange, plein d'
   dans la fiche T21 de `docs/templates/IDEES.md`, sans promesse de date.
 - **Sur-mesure proposé** : carnet de route de ses voyages pour son audience, suivi des dépenses de la vie en
   van, organisation de ses tournages et partenariats.
+
+## Partenariat « QME × Le Van à la Française » (01/12/2026)
+
+Pastille et bloc « Partenariat » sur le Planificateur de voyage, données dans `assets/partenaires.json`, procédure et
+proposition Gumroad : `partenariats/README.md`. Photo et logo en attente de son accord écrit (initiales en attendant) ;
+liens Instagram et Patreon à lui demander.

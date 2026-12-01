@@ -1,0 +1,34 @@
+{
+  "_lisez-moi": "Source unique des partenariats influenceurs (templates sponsorisés). Après toute modification : node outils/partenaires/generer.mjs puis node outils/connexion/generer.mjs et node outils/packs/generer.mjs. Procédure : docs/templates/communication/affiliation/partenariats/README.md. photo et logo : null tant que l'accord écrit de la personne pour ses images n'est pas reçu (des initiales s'affichent à la place). Un réseau sans url n'est pas affiché.",
+  "partenariats": [
+    {
+      "id": "van-a-la-francaise",
+      "slug": "voyage",
+      "produit": "VYG",
+      "nom": "QME × Le Van à la Française",
+      "court": "Le Van à la Française",
+      "personne": "Angélique Benoit",
+      "compte": "Le van à la française",
+      "initiales": "VF",
+      "role": "Méthode co-construite avec Angélique Benoit, créatrice du « Van à la française »",
+      "texte": [
+        "Angélique voyage et vit en van. Elle a testé le planificateur sur la préparation d'un vrai road trip de cinq jours en Catalogne, au départ du Barcarès.",
+        "Ses retours de terrain ont donné la version 2 : une prise en main en trois gestes, l'heure de fin et la frise de chaque journée, l'adresse, le lien et l'image de chaque activité, la carte des étapes, et un code couleur pour voir d'un coup d'œil ce qui reste à réserver."
+      ],
+      "remunere": true,
+      "mention": "Partenariat rémunéré",
+      "mentionDetail": "Angélique Benoit est rémunérée par QME sur les ventes de ce template. Elle n'a pas accès à vos données.",
+      "photo": null,
+      "logo": null,
+      "photoAlt": "Angélique Benoit",
+      "logoAlt": "Logo Le Van à la Française",
+      "reseaux": [
+        { "nom": "YouTube", "url": "https://www.youtube.com/@levanalafrancaise" },
+        { "nom": "Instagram", "url": null },
+        { "nom": "Patreon", "url": null }
+      ],
+      "debut": "2026-12-01",
+      "actif": true
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+// Partenariats influenceurs : source unique assets/partenaires.json, pages générées à jour, mention de transparence.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { lirePartenariats, actifs, appliquerPage, scriptCartes } from '../partenaires/generer.mjs';
+import { donneesEspace } from '../connexion/generer.mjs';
+
+const racine = new URL('../../', import.meta.url);
+const lire = (f) => readFile(new URL(f, racine), 'utf8');
+
+test('partenaires.json : champs obligatoires et mention de transparence', async () => {
+  const liste = await lirePartenariats();
+  assert.ok(liste.length >= 1);
+  for (const p of liste) {
+    assert.match(p.nom, /^QME × /);
+    if (p.remunere) assert.equal(p.mention, 'Partenariat rémunéré');
+    for (const r of p.reseaux || []) if (r.url) assert.match(r.url, /^https:\/\//);
+  }
+});
+
+test('pages de détail et script des cartes générés à jour', async () => {
+  const liste = await lirePartenariats();
+  assert.equal(await lire('assets/partenaires.js'), scriptCartes(liste));
+  for (const p of actifs(liste)) {
+    const page = await lire(`catalogue/${p.slug}/index.html`);
+    assert.equal(appliquerPage(page, p), page, `relancer node outils/partenaires/generer.mjs (${p.slug})`);
+    assert.ok(page.includes(p.nom) && page.includes(p.mention) && page.includes('id="partenariat"'));
+    if (!p.photo) assert.match(page, /pt-photo pt-vide/, 'sans accord écrit, aucune photo réelle');
+  }
+});
+
+test('Mon espace porte la pastille des templates en partenariat', async () => {
+  const { produits } = await donneesEspace();
+  for (const p of actifs(await lirePartenariats())) {
+    const pr = Object.values(produits).find((x) => x.slug === p.slug);
+    assert.equal(pr?.partenaire, p.nom);
+  }
+});
+
+test('appliquerPage retire le bloc d\'un partenariat inactif', () => {
+  const page = '<section>\n  <div class="section-head">\n    <h1>X</h1>\n  </div>\n</section>';
+  const p = { id: 'x', slug: 'x', nom: 'QME × Test', court: 'Test', personne: 'Jean Test', role: 'r', texte: ['t'], mention: 'Partenariat', reseaux: [] };
+  const avec = appliquerPage(page, p);
+  assert.match(avec, /QME × Test/);
+  assert.equal(appliquerPage(avec, p), avec);
+  assert.equal(appliquerPage(avec, null), page);
+});
