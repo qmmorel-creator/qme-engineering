@@ -10,7 +10,7 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
 | 2 | Organigramme projet et organisation (moteur RGN de l'Organigramme), lots, charge ; budget prévu / engagé / réel, alertes, courbe, CSV, PDF | `claude/t103-lot2-equipe-budget` | #423 | fait, validé par Quentin le 01/12 (lots en plus des phases compris) |
 | 3 | Gantt : vue projet et portefeuille, liens FD/DD/FF/DF avec décalage, chemin critique, recalage, ligne de base et écarts, PDF | `claude/t103-lot3-gantt` | #424 | fait, à valider par Quentin (démo : deploy-preview-424) |
 | 4 | Charge (carte de chaleur, absences), risques (matrice), réunions (actions → tâches) | `claude/t103-lot4-charge-risques-reunions` | #425 | fait, à valider par Quentin (démo : deploy-preview-425) |
-| 5 | Calendrier, tableau de bord, 8 modèles de projets, préparation de la vente | `claude/t103-lot5` | voir PR | fait, à valider par Quentin |
+| 5 | Calendrier, tableau de bord, 8 modèles de projets, préparation de la vente | `claude/t103-lot5` | #426 | fait, à valider par Quentin |
 | 6 | Mise en vente (Gumroad, page publiée, essai, pack) | | | après décisions de Quentin (`MISE-EN-VENTE.md`) |
 
 ## Lot 3 · Gantt (fait le 01/12/2026)
