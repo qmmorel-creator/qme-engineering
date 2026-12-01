@@ -277,6 +277,9 @@ test('compte : plusieurs organigrammes, ancien format repris comme premier organ
   assert.equal(c.organigrammes[0].nom, 'Ancien');
   assert.equal(c.actif, c.organigrammes[0].id);
   assert.equal(c.tutorielVu, true, 'le guide déjà vu le reste');
+  assert.equal(c.style, 'encadree', 'rendu des cases par défaut : Encadrée');
+  assert.equal(R.normaliserCompte({ organigrammes: [], style: 'blocs' }, B).style, 'blocs');
+  assert.equal(R.normaliserCompte({ organigrammes: [], style: 'officielle' }, B).style, 'encadree', 'rendu retiré : retour à Encadrée');
   assert.equal(c.majLe, '2026-11-30T10:00:00Z', 'la version du serveur est gardée (conflits)');
   assert.equal(c.organigrammes[0].majLe, undefined);
   const d = R.normaliserCompte({ organigrammes: [{ id: 'o1', nom: 'A' }, { id: 'o1', nom: 'B' }], actif: 'o1' }, B);

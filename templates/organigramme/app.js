@@ -1,5 +1,5 @@
-// Organigramme QME : personnes, postes et unités, liens hiérarchiques et fonctionnels, arbres (vertical,
-// horizontal, compact, liste), fiches modifiables sur place, alertes, présentation plein écran, impression,
+// Organigramme QME : personnes, postes et unités, liens hiérarchiques et fonctionnels, arbres (horizontal,
+// compact, éventail, liste), fiches modifiables sur place, alertes, présentation plein écran, impression,
 // image PNG et lien de partage en lecture seule. Données synchronisées par clé de licence.
 (() => {
   'use strict';
@@ -44,12 +44,13 @@
   const session = { code: null, jeton: null, demo: false, base: null, memoriser: true, lecture: false, lectureLe: null };
   let vue = 'organigramme';
   let annulation = null;
-  // Rendus des cartes à l'essai (demande de Quentin du 01/12/2026) : sélecteur temporaire, aussi par ?style=1 à 5.
-  const STYLES = [['', 'Actuel'], ['v1', '1 · Encadrée'], ['v2', '2 · Officielle'], ['v3', '3 · Annuaire'], ['v4', '4 · Blocs'], ['v5', '5 · Impression A3']];
-  const HAUTEUR_STYLE = { v1: 26, v4: 4 };
-  const styleDepart = (() => { const n = new URLSearchParams(location.search).get('style'); if (n && STYLES[Number(n)]) return STYLES[Number(n)][0]; try { return JSON.parse(localStorage.getItem('qme-rgn-style')) || ''; } catch { return ''; } })();
+  // Rendus des cases (décision de Quentin du 01/12/2026) : « Encadrée » (par défaut) ou « Blocs », réglage du compte.
+  // L'impression, le PDF et l'image utilisent toujours le rendu « Impression » du SVG (regles.js).
+  const STYLES = [['encadree', 'Encadrée'], ['blocs', 'Blocs']];
+  const HAUTEUR_STYLE = { encadree: 26, blocs: 4 };
+  const styleCases = () => (STYLES.some(([id]) => id === C?.style) ? C.style : 'encadree');
   const ui = {
-    style: styleDepart,
+    filtresOuverts: false,
     disposition: estTel() ? 'liste' : 'compacte',
     plies: new Set(),
     filtre: { texte: '', unite: '', statut: '', vacants: false },
@@ -380,6 +381,8 @@
     moins: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 11h16v2H4z" fill="currentColor"/></svg>',
     gauche: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     droite: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    pleinEcran: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M8 9.5h3M8 9.5v3M16 14.5h-3M16 14.5v-3"/></svg>',
+    organigrammes: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8.5" y="3" width="7" height="5" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><path d="M12 8v4M6.5 16v-4h11v4"/></svg>',
     ajuster: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
   const ONGLETS = () => [['organigramme', 'Organigramme'], ['unites', majuscule(E.vocab.unites)], ['personnes', 'Personnes'], ['alertes', 'Alertes']];
@@ -397,7 +400,7 @@
       <header class="barre"><div class="barre-int">
         <span class="marque">${MARQUE}</span>
         <span class="titre-produit">Organi-<br>gramme</span>
-        ${session.lecture ? '' : `<label class="choix-org"><span class="sr-only">Organigramme affiché</span><select data-org>${C.organigrammes.map((o) => `<option value="${o.id}" ${o.id === E.id ? 'selected' : ''}>${esc(o.nom || 'Sans nom')}</option>`).join('')}<option value="+">＋ Nouvel organigramme…</option></select></label>`}
+        ${session.lecture ? '' : `<details class="menu menu-org"><summary title="Organigramme affiché : ${esc(E.nom || 'Sans nom')}" aria-label="Changer d'organigramme (affiché : ${esc(E.nom || 'Sans nom')})">${ICONES.organigrammes}<span class="nom-org-court">${esc(E.nom || 'Sans nom')}</span></summary><div class="menu-liste">${C.organigrammes.map((o) => `<button data-action="voir-organigramme" data-id="${o.id}" ${o.id === E.id ? 'aria-current="true"' : ''}>${esc(o.nom || 'Sans nom')}<small>${pluriel(o.personnes.length, 'poste')}</small></button>`).join('')}${ecriture() ? '<hr><button data-action="org-nouveau">＋ Nouvel organigramme…</button>' : ''}</div></details>`}
         <nav class="onglets" aria-label="Sections">${ONGLETS().map(([id, nom]) => `<button class="onglet" data-action="vue" data-vue="${id}">${ICONES[id]}<span>${esc(nom)}</span>${id === 'alertes' ? '<i class="pastille-nb" hidden></i>' : ''}</button>`).join('')}</nav>
         <span class="sync" data-etat="ok" role="status"><i></i><b>Enregistré</b></span>
         <button class="btn-icone" data-action="tutoriel" aria-label="Comment ça marche" title="Comment ça marche">${ICONES.aide}</button>
@@ -449,31 +452,36 @@
   }
 
   // ---------- Vue Organigramme ----------
-  const DISPOSITIONS = [['verticale', 'Verticale'], ['horizontale', 'Horizontale'], ['compacte', 'Compacte'], ['eventail', 'Éventail'], ['liste', 'Liste']];
+  const DISPOSITIONS = [['horizontale', 'Horizontale'], ['compacte', 'Compacte'], ['eventail', 'Éventail'], ['liste', 'Liste']];
   function vueOrganigramme() {
     if (!E.personnes.length) return `<div class="vue-tete"><div><h1>${esc(E.nom || 'Organigramme')}</h1></div></div>
       <div class="vide-etat">${FORME_VIDE}<div><h3>L'organigramme est vide.</h3><p>Ajoute une première personne (la tête de la structure), ou colle d'un coup une liste « nom;poste;responsable ».</p>
       ${ecriture() ? '<div class="actions"><button class="btn primaire" data-action="ajouter-personne">Ajouter une personne</button><button class="btn" data-action="coller-liste">Coller une liste</button></div>' : ''}</div></div>`;
+    const f = ui.filtre;
+    const nbFiltres = [f.unite, f.statut, f.vacants].filter(Boolean).length;
     return `
-      <div class="vue-tete"><div><h1>${esc(E.nom || 'Organigramme')}</h1><p class="recit">${esc(R.recitStructure(E, B))}</p></div>
-        <div class="actions">
-          ${ecriture() ? `<button class="btn primaire" data-action="ajouter-personne">${ICONES.plus} Personne</button><button class="btn" data-action="coller-liste">Coller une liste</button>` : ''}
-          <button class="btn" data-action="voir-presentation">Présenter</button>
-          <details class="menu"><summary class="btn">Exporter</summary><div class="menu-liste">
-            <button data-action="imprimer-pdf-options">Fichier PDF (A4 ou A3)…</button>
-            <button data-action="imprimer-a4">Imprimer · A4 paysage</button>
-            <button data-action="imprimer-a3">Imprimer · A3 paysage</button>
-            <button data-action="voir-image-png">Image PNG</button>
-            ${ecriture() ? '<button data-action="partager">Lien de partage en lecture seule</button>' : ''}
-            <button data-action="csv-export">Tableau CSV</button>
-          </div></details>
-        </div></div>
-      ${outilsFiltre()}
-      <div class="outils-arbre">
+      <div class="barre-org" role="toolbar" aria-label="Outils de l'organigramme">
+        <label class="recherche"><span class="sr-only">Rechercher</span><input type="search" id="recherche" value="${esc(f.texte)}" placeholder="Rechercher…" autocomplete="off"></label>
+        <details class="menu menu-filtres" ${ui.filtresOuverts ? 'open' : ''}><summary class="btn petit" title="Filtrer et plier">Filtres${nbFiltres ? ` <i class="pastille-nb">${nbFiltres}</i>` : ''}</summary><div class="menu-liste">
+          <label class="champ">${esc(majuscule(E.vocab.unite))}<select data-filtre="unite"><option value="">Tous</option>${R.unitesOrdonnees(E).map(({ unite: u, prof }) => `<option value="${u.id}" ${f.unite === u.id ? 'selected' : ''}>${'\u00A0\u00A0'.repeat(prof)}${prof ? '› ' : ''}${esc(u.nom)}</option>`).join('')}</select></label>
+          <label class="champ">Statut<select data-filtre="statut"><option value="">Tous</option>${B.statuts.filter((s) => E.personnes.some((p) => p.statut === s.id)).map((s) => `<option value="${s.id}" ${f.statut === s.id ? 'selected' : ''}>${esc(s.nom)}</option>`).join('')}</select></label>
+          <label class="case"><input type="checkbox" data-filtre="vacants" ${f.vacants ? 'checked' : ''}> Postes à pourvoir seulement</label>
+          ${nbFiltres || f.texte ? '<button data-action="filtres-effacer">Effacer les filtres</button>' : ''}
+          <hr><button data-action="voir-tout-deplier">Tout déplier</button><button data-action="voir-tout-plier">Plier sous la direction</button>
+        </div></details>
         <div class="segment" role="group" aria-label="Disposition">${DISPOSITIONS.map(([id, nom]) => `<button data-action="voir-disposition" data-mode="${id}" aria-pressed="${ui.disposition === id}">${nom}</button>`).join('')}</div>
-        <div class="zoom" ${ui.disposition === 'liste' ? 'hidden' : ''}><button class="btn-icone petit" data-action="voir-zoom-moins" aria-label="Dézoomer">${ICONES.moins}</button><span class="zoom-val" aria-live="polite">${Math.round(ui.zoom.z * 100)} %</span><button class="btn-icone petit" data-action="voir-zoom-plus" aria-label="Zoomer">${ICONES.plus}</button><button class="btn-icone petit" data-action="voir-ajuster" aria-label="Tout voir" title="Tout voir">${ICONES.ajuster}</button><button class="btn petit" data-action="voir-plein-ecran" title="Afficher l'organigramme sur tout l'écran">Plein écran</button></div>
-        <label class="choix-style">Style des cases <small>(essai)</small><select data-filtre-style>${STYLES.map(([id, nom]) => `<option value="${id}" ${ui.style === id ? 'selected' : ''}>${nom}</option>`).join('')}</select></label>
-        <div class="rang-plier"><button class="btn lien petit" data-action="voir-tout-deplier">Tout déplier</button><button class="btn lien petit" data-action="voir-tout-plier">Plier sous la direction</button></div>
+        <div class="zoom" ${ui.disposition === 'liste' ? 'hidden' : ''}><button class="btn-icone petit" data-action="voir-zoom-moins" aria-label="Dézoomer">${ICONES.moins}</button><span class="zoom-val" aria-live="polite">${Math.round(ui.zoom.z * 100)} %</span><button class="btn-icone petit" data-action="voir-zoom-plus" aria-label="Zoomer">${ICONES.plus}</button><button class="btn-icone petit" data-action="voir-ajuster" aria-label="Tout voir" title="Tout voir">${ICONES.ajuster}</button><button class="btn-icone petit" data-action="voir-plein-ecran" aria-label="Plein écran" title="Plein écran">${ICONES.pleinEcran}</button></div>
+        <span class="barre-org-espace"></span>
+        ${ecriture() ? `<button class="btn petit primaire" data-action="ajouter-personne">${ICONES.plus}<span>Personne</span></button><button class="btn petit" data-action="coller-liste" title="Coller une liste">Coller</button>` : ''}
+        <button class="btn petit" data-action="voir-presentation">Présenter</button>
+        <details class="menu"><summary class="btn petit">Exporter</summary><div class="menu-liste">
+          <button data-action="imprimer-pdf-options">Fichier PDF (A4 ou A3)…</button>
+          <button data-action="imprimer-a4">Imprimer · A4 paysage</button>
+          <button data-action="imprimer-a3">Imprimer · A3 paysage</button>
+          <button data-action="voir-image-png">Image PNG</button>
+          ${ecriture() ? '<button data-action="partager">Lien de partage en lecture seule</button>' : ''}
+          <button data-action="csv-export">Tableau CSV</button>
+        </div></details>
       </div>
       <div id="zone"></div>
       <p class="legende-org"><span><i class="l-plein"></i>Responsable hiérarchique</span><span><i class="l-pointille"></i>Lien fonctionnel</span><span><i class="l-vacant"></i>Poste à pourvoir</span>${ecriture() && !estTel() ? '<span>Glisse une carte sur une autre pour la rattacher.</span>' : ''}</p>`;
@@ -492,7 +500,10 @@
     const zone = zoneIsoles(iso.filter((p) => !filtre || filtre.trouves.has(p.id)));
     if (ui.disposition === 'liste') { z.innerHTML = listeArbre(filtre, visibles) + zone; return; }
     z.innerHTML = `<div class="espace-arbre ${zone ? 'avec-zone' : ''}"><div class="toile" id="toile"><div class="plan" id="plan"></div></div>${zone}</div>`;
+    hauteurToile();
     dessinerArbre(filtre, visibles);
+    // Le bandeau commun « Mes templates » arrive après le premier rendu : la hauteur est recalculée ensuite.
+    setTimeout(() => { const h = $('#toile')?.style.height; hauteurToile(); if ($('#toile')?.style.height !== h && ui.zoom.auto) ajuster(); }, 450);
   }
 
   // Personnes sans responsable (ni équipe) : rangées à part, jamais seules dans l'arbre. Glisser une carte sur
@@ -508,8 +519,8 @@
 
   let layoutCourant = null;
   function dessinerArbre(filtre, visibles) {
-    document.body.dataset.style = ui.style;
-    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles, extraH: HAUTEUR_STYLE[ui.style] || 0 });
+    document.body.dataset.style = styleCases();
+    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles, extraH: HAUTEUR_STYLE[styleCases()] || 0 });
     layoutCourant = lay;
     const plan = $('#plan');
     plan.style.width = `${lay.largeur}px`; plan.style.height = `${lay.hauteur}px`;
@@ -575,6 +586,14 @@
     plan.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
     const v = $('.zoom-val');
     if (v) v.textContent = `${Math.round(z * 100)} %`;
+  }
+  // La zone d'affichage prend toute la hauteur restante de l'écran, sous la barre d'outils (01/12/2026).
+  function hauteurToile() {
+    const t = $('#toile');
+    if (!t || document.fullscreenElement) return;
+    const haut = t.getBoundingClientRect().top + window.scrollY;
+    const bas = ($('.legende-org')?.offsetHeight || 0) + 22 + (estTel() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 68 : 0);
+    t.style.height = `${Math.max(380, Math.round(window.innerHeight - haut - bas))}px`;
   }
   const SEUIL_LISIBLE = 0.65;
   function ajuster() {
@@ -659,7 +678,7 @@
     if (e.ctrlKey || e.metaKey) zoomer(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
     else { ui.zoom.tx -= e.deltaX; ui.zoom.ty -= e.deltaY; ui.zoom.auto = false; appliquerZoom(); }
   }, { passive: false });
-  window.addEventListener('resize', () => { if (ui.zoom.auto && $('#toile')) ajuster(); });
+  window.addEventListener('resize', () => { hauteurToile(); if (ui.zoom.auto && $('#toile')) ajuster(); });
 
   // ---------- Glisser-déposer : rattacher une personne à une autre ----------
   let enGlisse = null;
@@ -1032,6 +1051,8 @@
         <div class="rang-champs"><label class="champ">Un membre s'appelle<input name="membre" maxlength="30" value="${esc(v.membre)}"></label><label class="champ">Au pluriel<input name="membres" maxlength="30" value="${esc(v.membres)}"></label></div>
         <div class="rang">${B.modeles.map((m) => `<button class="btn petit" type="button" data-action="vocab-modele" data-id="${m.id}">${esc(m.nom)}</button>`).join('')}</div></div>
       <p class="erreur" role="alert"></p>
+      <div class="groupe"><h3>Affichage</h3><p class="aide">Style des cases de l'arbre à l'écran. L'impression, le PDF et l'image utilisent toujours un rendu sobre, noir sur blanc.</p>
+        <div class="pastilles-texte">${STYLES.map(([id, nom]) => `<label class="case"><input type="radio" name="style" value="${id}" ${styleCases() === id ? 'checked' : ''}> ${nom}</label>`).join('')}</div></div>
       <div class="groupe"><h3>Organigrammes</h3><p class="aide">${pluriel(C.organigrammes.length, 'organigramme')} dans ce compte. Le nom ci-dessus est celui de l'organigramme affiché.</p>
         <div class="rang"><button class="btn petit" type="button" data-action="org-nouveau">Nouvel organigramme</button><button class="btn petit danger" type="button" data-action="org-supprimer" ${C.organigrammes.length < 2 ? 'disabled' : ''}>Supprimer celui-ci</button></div></div>
       <div class="groupe"><h3>Sauvegarde et partage</h3><p class="aide">${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Ton organigramme est enregistré en ligne avec ta clé. Tu peux aussi garder une copie sur ton ordinateur.'}</p>
@@ -1048,6 +1069,7 @@
       if (!val('unite') || !val('unites') || !val('membre') || !val('membres')) return 'Les quatre mots du vocabulaire sont nécessaires.';
       E.nom = val('nom');
       E.vocab = { unite: val('unite'), unites: val('unites'), membre: val('membre'), membres: val('membres') };
+      if (f.get('style')) C.style = f.get('style');
       sauver(); demarrer(); toast('Réglages enregistrés.');
     });
     $('#import').addEventListener('change', async (e) => {
@@ -1083,11 +1105,13 @@
   // ---------- Sorties : impression, image, présentation, lien de partage ----------
   // Pour l'impression et l'image, la liste est rendue en arbre vertical (compact si l'arbre est large).
   // Pour une page (impression), la disposition qui donne le plus grand texte sur la feuille est retenue.
+  const EXTRA_SORTIE = 12;
   function dispositionSortie(page = null, ids = null) {
     const filtre = ids ? null : R.filtrer(E, ui.filtre);
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const visibles = new Set(E.personnes.filter((p) => !iso.has(p.id) && (!filtre || filtre.visibles.has(p.id))).map((p) => p.id));
-    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids });
+    // extraH : le rendu « Impression » (nom en 16 px, pastille d'unité) demande un peu plus de hauteur.
+    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids, extraH: EXTRA_SORTIE });
     if (page) {
       const echelle = (l) => Math.min(page[0] / (l.largeur + 48), page[1] / (l.hauteur + 104));
       return ['compacte', 'verticale', 'horizontale'].map(calcul).sort((x, y) => echelle(y) - echelle(x))[0];
@@ -1260,11 +1284,11 @@
     const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id).length]));
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1 && !iso.has(p.id)).map((p) => p.id);
-    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts }) });
+    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE }) });
     for (const { unite: u } of R.unitesOrdonnees(E)) {
       const ids = R.membres(E, u.id, true).map((p) => p.id).filter((id) => !iso.has(id));
       if (!ids.length) continue;
-      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids }), couleur: teinte(u.couleur).hex });
+      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids, extraH: EXTRA_SORTIE }), couleur: teinte(u.couleur).hex });
     }
     res[0].chiffres = [[c.occupes, 'personnes'], [c.vacants, 'postes à pourvoir'], [E.unites.length, E.vocab.unites], ...(c.etp != null && c.avecTemps === c.occupes ? [[R.nombreTexte(c.etp), 'équivalents temps plein']] : [])];
     return res;
@@ -1354,7 +1378,7 @@
       ['rose', 'Des personnes et des postes', `Chaque carte est une personne, ou un poste <b>à pourvoir</b> (cadre en tirets) quand le nom manque. Elle a un responsable hiérarchique (trait plein) et, si besoin, des responsables fonctionnels (pointillés). Un intérim se note sur le poste à pourvoir.`],
       ['beurre', `Des ${esc(v.unites)} en couleur`, `Rattache chaque personne à un(e) ${esc(v.unite)} : son liseré prend la couleur de l'unité. Une même personne peut appartenir à plusieurs unités (un comité de direction, un bureau). L'onglet <b>${esc(majuscule(v.unites))}</b> raconte chacune en une phrase.`],
       ['ciel', 'Construire vite', `Le <b>+</b> d'une carte ajoute quelqu'un dessous ; glisser une carte sur une autre la rattache (sur ordinateur). <b>Coller une liste</b> crée tout d'un coup : une ligne «&nbsp;nom ; poste ; responsable&nbsp;» par personne. Toute modification s'annule depuis le message en bas de l'écran.`],
-      ['sable', 'Lire et montrer', `Cinq dispositions : verticale, horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
+      ['sable', 'Lire et montrer', `Quatre dispositions : horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
       ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Corrige-les depuis la fiche qui s'ouvre.`],
     ];
     const corps = `
@@ -1477,6 +1501,7 @@
       case 'coller-liste': modaleColler(); break;
       case 'org-nouveau': if (modale().open) modale().close(); setTimeout(modaleNouvelOrganigramme, 0); break;
       case 'org-supprimer': supprimerOrganigramme(); break;
+      case 'voir-organigramme': $('details.menu-org')?.removeAttribute('open'); if (id !== E.id) changerOrganigramme(id); break;
       case 'photo-retirer': photoEnCours = ''; $('.apercu-photo').innerHTML = avatar({ nom: modale().querySelector('[name=nom]').value, unites: [], vacant: false }, 'grand'); el.hidden = true; break;
       case 'vocab-modele': { const m = B.modeles.find((x) => x.id === id); const f = modale().querySelector('form'); for (const k of ['unite', 'unites', 'membre', 'membres']) f.elements[k].value = m.vocab[k]; break; }
       case 'voir-disposition': ui.disposition = el.dataset.mode; ui.zoom.auto = true; rendre(); break;
@@ -1513,9 +1538,8 @@
       if (v === '+') { e.target.value = E.id; if (ecriture()) modaleNouvelOrganigramme(); return; }
       changerOrganigramme(v); return;
     }
-    if (e.target.matches?.('[data-filtre-style]')) { ui.style = e.target.value; try { localStorage.setItem('qme-rgn-style', JSON.stringify(ui.style)); } catch { /* stockage indisponible */ } ui.zoom.auto = true; rendreZone(); return; }
     const f = e.target.dataset?.filtre;
-    if (f) { ui.filtre[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; ui.zoom.auto = true; rendre(); $(`[data-filtre="${f}"]`)?.focus(); return; }
+    if (f) { ui.filtre[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; ui.filtresOuverts = !!e.target.closest('.menu-filtres'); ui.zoom.auto = true; rendre(); $(`[data-filtre="${f}"]`)?.focus(); return; }
     if (e.target.id === 'import-csv' && e.target.files[0]) {
       e.target.files[0].text().then((t) => { const err = importerTexte(t, false); if (err) toast(err); });
     }
@@ -1523,7 +1547,7 @@
   document.addEventListener('click', (e) => {
     if (e.target === modale()) modale().close();
     const m = $('details.menu[open]');
-    if (m && !e.target.closest('details.menu')) m.removeAttribute('open');
+    if (m && !e.target.closest('details.menu')) { m.removeAttribute('open'); ui.filtresOuverts = false; }
   });
   MQ_TEL.addEventListener('change', () => { if (E && $('#vue')) { if (estTel() && ui.disposition !== 'liste') ui.disposition = 'liste'; rendre(); } });
 
