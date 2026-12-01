@@ -127,55 +127,127 @@
   const racines = (e) => e.personnes.filter((p) => !p.manager);
   const sousUnites = (e, id) => e.unites.filter((u) => u.parent === id);
 
-  // Rattachement par défaut (décision de Quentin du 01/12/2026) : une personne sans responsable hiérarchique est
-  // rattachée au responsable de son unité principale, ou à défaut à celui de l'unité mère, en remontant. Rien n'est
-  // enregistré : le lien est déduit à chaque affichage (trait fin pointillé) et disparaît dès qu'un responsable est choisi.
-  // Renvoie Map(id de la personne → { manager, unite }).
-  function rattachementsParDefaut(e) {
-    const res = new Map();
+  // ---------- Hiérarchie affichée : rattachements par défaut et blocs de lots ----------
+  // Chaque unité de type « lot » forme un bloc (identifiant `lot:<unité>`) où sont rangées ses personnes (décision de
+  // Quentin du 01/12/2026). Dans un lot : une personne sans responsable du lot va sous le responsable du lot (ou de
+  // son équipe dans le lot), à défaut directement sous le bloc ; le bloc se place sous le responsable hors lot, le
+  // supérieur hors lot de ses membres, ou le responsable de l'unité mère. Hors lot : une personne sans supérieur est
+  // rattachée au responsable de son unité, à défaut de l'unité mère (décision du 01/12/2026).
+  const PREFIXE_BLOC = 'lot:';
+  const estBloc = (id) => typeof id === 'string' && id.startsWith(PREFIXE_BLOC);
+  const idBloc = (uniteId) => PREFIXE_BLOC + uniteId;
+  function hierarchie(e) {
     const parId = new Map(e.personnes.map((p) => [p.id, p]));
     const unites = new Map(e.unites.map((u) => [u.id, u]));
-    const chef = (id) => parId.get(id)?.manager || res.get(id)?.manager || null;
-    const remonteA = (depart, cible) => { const vus = new Set(); for (let x = depart; x && !vus.has(x); x = chef(x)) { if (x === cible) return true; vus.add(x); } return false; };
+    const lotDe = (p) => {
+      const vus = new Set();
+      for (let u = unites.get(p?.unites[0]); u && !vus.has(u.id); u = unites.get(u.parent)) { if (u.type === 'lot') return u.id; vus.add(u.id); }
+      return null;
+    };
+    const lotP = new Map(e.personnes.map((p) => [p.id, lotDe(p)]));
+    const parent = new Map(), defaut = new Map(), implicites = new Set();
+    const remonteA = (depart, cible) => { const vus = new Set(); for (let x = depart; x && !vus.has(x); x = parent.get(x) ?? parId.get(x)?.manager ?? null) { if (x === cible) return true; vus.add(x); } return false; };
+    const valide = (id) => !!id && parId.has(id);
+    // 1. Personnes rangées dans un lot.
     for (const p of e.personnes) {
-      if (p.manager) continue;
+      const L = lotP.get(p.id);
+      if (!L) continue;
+      const m = valide(p.manager) ? p.manager : null;
+      if (m && lotP.get(m) === L) { parent.set(p.id, m); continue; }
+      if (m) { parent.set(p.id, idBloc(L)); continue; }
+      const vus = new Set();
+      let fait = false;
+      for (let u = unites.get(p.unites[0]); u && !vus.has(u.id); u = unites.get(u.parent)) {
+        vus.add(u.id);
+        const r = u.responsable;
+        if (valide(r) && r !== p.id && lotP.get(r) === L && !remonteA(r, p.id)) { parent.set(p.id, r); defaut.set(p.id, { manager: r, unite: u.id }); implicites.add(p.id); fait = true; break; }
+        if (u.id === L) break;
+      }
+      if (!fait) { parent.set(p.id, idBloc(L)); defaut.set(p.id, { manager: null, unite: L, bloc: true }); }
+    }
+    // 2. Personnes hors lot : leur supérieur, sinon le responsable de leur unité ou d'une unité mère.
+    for (const p of e.personnes) {
+      if (lotP.get(p.id)) continue;
+      if (valide(p.manager)) { parent.set(p.id, p.manager); continue; }
       const vus = new Set();
       for (let u = unites.get(p.unites[0]); u && !vus.has(u.id); u = unites.get(u.parent)) {
         vus.add(u.id);
         const r = u.responsable;
-        if (r && r !== p.id && parId.has(r) && !remonteA(r, p.id)) { res.set(p.id, { manager: r, unite: u.id }); break; }
+        if (valide(r) && r !== p.id && !remonteA(r, p.id)) { parent.set(p.id, r); defaut.set(p.id, { manager: r, unite: u.id }); implicites.add(p.id); break; }
+      }
+      if (!parent.has(p.id)) parent.set(p.id, null);
+    }
+    // 3. Blocs de lots (même vides) et leur place.
+    const blocs = [];
+    for (const u of e.unites) {
+      if (u.type !== 'lot') continue;
+      const id = idBloc(u.id);
+      const membres = e.personnes.filter((p) => lotP.get(p.id) === u.id);
+      const R = valide(u.responsable) ? u.responsable : null;
+      let cand = null;
+      if (R && lotP.get(R) !== u.id) cand = R;
+      else if (R && valide(parId.get(R).manager) && lotP.get(parId.get(R).manager) !== u.id) cand = parId.get(R).manager;
+      if (!cand) {
+        const compte = new Map();
+        for (const p of membres) if (valide(p.manager) && lotP.get(p.manager) !== u.id) compte.set(p.manager, (compte.get(p.manager) || 0) + 1);
+        cand = [...compte].sort((x, y) => y[1] - x[1])[0]?.[0] || null;
+      }
+      if (!cand) {
+        const vus = new Set([u.id]);
+        for (let m = unites.get(u.parent); m && !vus.has(m.id); m = unites.get(m.parent)) {
+          vus.add(m.id);
+          if (m.type === 'lot') { cand = idBloc(m.id); break; }
+          if (valide(m.responsable) && lotP.get(m.responsable) !== u.id) { cand = m.responsable; break; }
+        }
+      }
+      parent.set(id, cand);
+      blocs.push({ id, unite: u.id, responsable: R, membres: membres.length });
+    }
+    // 4. Un bloc ne peut pas se retrouver sous lui-même : sa place est alors coupée.
+    for (const b of blocs) {
+      const vus = new Set([b.id]);
+      for (let x = parent.get(b.id); x; x = parent.get(x)) {
+        if (x === b.id) { parent.set(b.id, null); break; }
+        if (vus.has(x)) break;
+        vus.add(x);
       }
     }
-    return res;
+    return { parent, defaut, implicites, blocs, lotDe: lotP };
   }
-  // Responsable effectif de chaque personne : le sien, sinon celui de son unité (ci-dessus).
-  function managersEffectifs(e) {
-    const def = rattachementsParDefaut(e);
-    return new Map(e.personnes.map((p) => [p.id, p.manager || def.get(p.id)?.manager || null]));
-  }
+  // Personnes sans supérieur désigné : { manager (ou null), unite, bloc (rangée directement dans le bloc du lot) }.
+  const rattachementsParDefaut = (e) => hierarchie(e).defaut;
+  // Place de chaque personne et de chaque bloc de lot dans l'arbre affiché (Map id → id parent ou null).
+  const managersEffectifs = (e) => hierarchie(e).parent;
 
   // Responsables hiérarchiques au-dessus d'une personne, du plus proche au plus haut (arrêt sur boucle).
-  // `mgr` (facultatif) : Map des responsables effectifs, pour suivre aussi les rattachements par défaut.
+  // `mgr` (facultatif) : Map des places effectives (managersEffectifs), blocs de lots traversés sans être comptés.
   function chaine(e, id, mgr = null) {
     const res = [];
     const vus = new Set([id]);
-    const chef = (p) => (mgr ? mgr.get(p.id) : p.manager);
+    if (mgr) {
+      for (let x = mgr.get(id); x && !vus.has(x); x = mgr.get(x)) { vus.add(x); const p = personne(e, x); if (p) res.push(p); }
+      return res;
+    }
     let p = personne(e, id);
-    while (p && chef(p) && !vus.has(chef(p))) {
-      vus.add(chef(p));
-      p = personne(e, chef(p));
+    while (p && p.manager && !vus.has(p.manager)) {
+      vus.add(p.manager);
+      p = personne(e, p.manager);
       if (p) res.push(p);
     }
     return res;
   }
 
+  // Toutes les personnes sous `id` (personne ou bloc), sans boucle infinie.
   function descendants(e, id, mgr = null) {
     const res = [];
     const vus = new Set([id]);
     const pile = [id];
+    let enf = null;
+    if (mgr) { enf = new Map(); for (const [k, v] of mgr) if (v) { if (!enf.has(v)) enf.set(v, []); enf.get(v).push(k); } }
     while (pile.length) {
       const x = pile.pop();
-      for (const c of (mgr ? e.personnes.filter((p) => mgr.get(p.id) === x) : enfants(e, x))) if (!vus.has(c.id)) { vus.add(c.id); res.push(c); pile.push(c.id); }
+      const cs = enf ? (enf.get(x) || []) : enfants(e, x).map((c) => c.id);
+      for (const c of cs) if (!vus.has(c)) { vus.add(c); const p = personne(e, c); if (p) res.push(p); pile.push(c); }
     }
     return res;
   }
@@ -291,10 +363,16 @@
     poste: p.vacant ? `À pourvoir${p.interimPar && personne(e, p.interimPar) ? ` · intérim : ${personne(e, p.interimPar).nom}` : ''}` : p.poste,
     unite: (() => { const u = unite(e, p.unites[0]); return u ? `${u.nom}${p.unites.length > 1 ? ` +${p.unites.length - 1}` : ''}` : ''; })(),
   });
+  // Texte d'un bloc de lot (mêmes trois lignes qu'une carte) : nom du lot, responsable, effectif.
+  const texteBloc = (e, b) => {
+    const u = unite(e, b.unite), r = personne(e, b.responsable);
+    return { nom: u?.nom || 'Lot', poste: r ? `Responsable : ${r.vacant ? r.poste || 'à pourvoir' : r.nom || r.poste}` : 'Sans responsable de lot', unite: `Lot · ${pluriel(b.membres, 'personne')}` };
+  };
+  const PAD_BLOC = 10;
   const MARGE_TEXTE = 96; // liseré, avatar, espaces et boutons de la carte
   // Largeur commune la plus petite (232 à 320 px) où chaque nom tient sur une ligne ; la hauteur suit le nombre de lignes.
-  function tailleCartes(e, liste = e.personnes) {
-    const textes = liste.map((p) => texteCarte(e, p));
+  function tailleCartes(e, liste = e.personnes, autres = []) {
+    const textes = [...liste.map((p) => texteCarte(e, p)), ...autres];
     const besoin = (w) => {
       const l = w - MARGE_TEXTE;
       let n = 1, po = 0, un = 0;
@@ -325,6 +403,8 @@
     for (const p of racines(e)) {
       if (t.has(p.id) || enBoucle.has(p.id)) continue;
       const d = def.get(p.id);
+      if (d?.bloc && unite(e, d.unite)?.responsable === p.id) continue; // responsable de son lot : à sa place
+      if (d?.bloc) { res.push({ type: 'rattache-par-defaut', gravite: 1, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : sans responsable, rangé(e) dans le bloc du lot ${unite(e, d.unite).nom}.`, personne: p.id }); continue; }
       if (d) { res.push({ type: 'rattache-par-defaut', gravite: 1, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : sans responsable, rattaché(e) par défaut à ${titre(personne(e, d.manager))} (${unite(e, d.unite).nom}).`, personne: p.id }); continue; }
       res.push({ type: 'sans-responsable', gravite: 2, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : aucun responsable hiérarchique${seuls.has(p.id) ? ' (rangé(e) dans « Sans rattachement »)' : ''}.`, personne: p.id });
     }
@@ -375,18 +455,24 @@
     const retrait = 26, ecartPile = 12;
     const permis = o.ids ? new Set(o.ids) : null;
     const garde = (p) => (!permis || permis.has(p.id)) && (!o.visibles || o.visibles.has(p.id));
-    const parId = new Map(e.personnes.map((p) => [p.id, p]));
-    const mgrEff = managersEffectifs(e);
-    const implicite = (id) => !parId.get(id)?.manager && !!mgrEff.get(id);
+    const hi = hierarchie(e);
+    const mgrEff = hi.parent;
+    const implicite = (id) => hi.implicites.has(id);
+    // Blocs de lots : visibles s'ils contiennent une personne affichée (ou vides, sans filtre).
+    const gardees = new Set(e.personnes.filter(garde).map((p) => p.id));
+    const blocs = hi.blocs.filter((b) => {
+      const d = descendants(e, b.id, mgrEff);
+      return d.some((p) => gardees.has(p.id)) || (!d.length && (o.blocsVides || (!permis && !o.visibles)));
+    }).map((b) => ({ ...b, bloc: true }));
+    const affiches = new Set([...gardees, ...blocs.map((b) => b.id)]);
     const fils = new Map();
-    for (const p of e.personnes) {
-      if (!garde(p)) continue;
+    for (const p of [...e.personnes.filter(garde), ...blocs]) {
       const mp = mgrEff.get(p.id);
-      const m = mp && parId.has(mp) && garde(parId.get(mp)) ? mp : null;
+      const m = mp && affiches.has(mp) ? mp : null;
       if (!fils.has(m)) fils.set(m, []);
       fils.get(m).push(p);
     }
-    const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(garde));
+    const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(garde), blocs.map((b) => texteBloc(e, b)));
     // extraH : hauteur ajoutée par certains rendus de cartes (bandeau d'unité).
     const W = taille.w, H = taille.h + (o.extraH || 0);
     const plies = o.plies || new Set();
@@ -405,7 +491,8 @@
       cs.forEach((c) => vus.add(c.id));
       if (!cs.length) { n.b = debut; n.d = posProf; return [B, posProf + D]; }
       // Compacte : sous le premier niveau, toute l'équipe est empilée en retrait (comme une liste indentée).
-      if (mode === 'compacte' && (prof >= 1 || cs.every((c) => !enfantsDe(c.id).length))) {
+      // Les blocs de lots restent côte à côte, une colonne par lot (01/12/2026).
+      if (mode === 'compacte' && !cs.some((c) => c.bloc) && (prof >= 1 || p.bloc || cs.every((c) => !enfantsDe(c.id).length))) {
         n.b = debut; n.d = posProf;
         let y = posProf + D + ecartPile, maxB = debut + B;
         const empiler = (parent, liste, b, niv) => {
@@ -426,9 +513,10 @@
       const places = [];
       for (const c of cs) {
         vus.delete(c.id);
-        const [taille, f] = placer(c, curseur, prof + 1, posProf + D + ecartNiveau);
+        const marge = c.bloc ? PAD_BLOC : 0;
+        const [taille, f] = placer(c, curseur + marge, prof + 1, posProf + D + ecartNiveau);
         places.push(noeuds.find((x) => x.id === c.id));
-        curseur += taille + ecartFrere;
+        curseur += taille + 2 * marge + ecartFrere;
         fin = Math.max(fin, f);
         liens.push({ de: p.id, a: c.id });
       }
@@ -451,6 +539,24 @@
         liens.filter((l) => l.de === id).forEach((l) => pile.push(l.a));
       }
     }
+
+    // Cadre teinté de chaque bloc de lot : le bloc et tout ce qui est placé dessous (marge PAD_BLOC - 2).
+    function cadres(pos) {
+      const res = [];
+      for (const b of blocs) {
+        const n = pos.get(b.id);
+        if (!n) continue;
+        const ids = [b.id, ...descendants(e, b.id, mgrEff).map((p) => p.id).filter((id) => pos.has(id))];
+        for (const sb of blocs) if (sb.id !== b.id && pos.has(sb.id) && chaineIds(sb.id).includes(b.id)) ids.push(sb.id);
+        const ns = ids.map((id) => pos.get(id));
+        const m = PAD_BLOC - 2;
+        const x0 = Math.min(...ns.map((k) => k.x)) - m, y0 = Math.min(...ns.map((k) => k.y)) - m;
+        const x1 = Math.max(...ns.map((k) => k.x + k.w)) + m, y1 = Math.max(...ns.map((k) => k.y + k.h)) + m;
+        res.push({ id: b.id, unite: b.unite, x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+      }
+      return res.sort((a, c) => c.w * c.h - a.w * a.h);
+    }
+    const chaineIds = (id) => { const r = [], vus = new Set([id]); for (let x = mgrEff.get(id); x && !vus.has(x); x = mgrEff.get(x)) { vus.add(x); r.push(x); } return r; };
 
     // Personnes prises dans une boucle (aucune racine) : la première rencontrée sert de point d'entrée.
     const enBoucle = new Set(boucles(e));
@@ -485,28 +591,31 @@
       let y = 0;
       const placerE = (p, d) => {
         vus.add(p.id); prof.set(p.id, d); ordre.push(p.id);
+        if (p.bloc) y += PAD_BLOC;
         const cs = enfantsDe(p.id);
         cs.forEach((c) => vus.add(c.id));
         enfantsArbre.set(p.id, cs.map((c) => c.id));
-        if (!cs.length) { posY.set(p.id, y + H / 2); y += H + ECART; return; }
+        if (!cs.length) { posY.set(p.id, y + H / 2); y += H + ECART + (p.bloc ? PAD_BLOC : 0); return; }
         const y0 = y;
         const ys = cs.map((c) => { vus.delete(c.id); placerE(c, d + 1); return posY.get(c.id); });
         posY.set(p.id, (ys[0] + ys[ys.length - 1]) / 2);
-        y = Math.max(y, y0 + H + ECART) + GAP;
+        y = Math.max(y, y0 + H + ECART) + GAP + (p.bloc ? PAD_BLOC : 0);
       };
       const tetesArbre = [];
       for (const r of fils.get(null) || []) if (!vus.has(r.id)) { tetesArbre.push(r.id); placerE(r, 0); y += GAP * 2; }
       for (let r = restants()[0]; r; r = restants()[0]) { tetesArbre.push(r.id); placerE(r, 0); y += GAP * 2; }
-      const orbe = tetesArbre.length === 1 && enfantsArbre.get(tetesArbre[0]).length ? tetesArbre[0] : null;
+      const orbe = tetesArbre.length === 1 && !estBloc(tetesArbre[0]) && enfantsArbre.get(tetesArbre[0]).length ? tetesArbre[0] : null;
       const col0 = orbe ? ORBE : W;
       const colX = (d) => (d === 0 ? 0 : col0 + GX + (d - 1) * (W + GX));
       const pos = new Map();
       for (const id of ordre) {
         const d = prof.get(id), cy = posY.get(id), rond = id === orbe;
-        pos.set(id, { id, x: colX(d), y: cy - (rond ? ORBE : H) / 2, w: rond ? ORBE : W, h: rond ? ORBE : H, prof: d, orbe: rond || undefined });
+        pos.set(id, { id, x: colX(d), y: cy - (rond ? ORBE : H) / 2, w: rond ? ORBE : W, h: rond ? ORBE : H, prof: d, orbe: rond || undefined, bloc: estBloc(id) ? id.slice(PREFIXE_BLOC.length) : undefined });
       }
-      const minY = Math.min(...[...pos.values()].map((n) => n.y));
+      const cadresE = cadres(pos);
+      const minY = Math.min(...[...pos.values()].map((n) => n.y), ...cadresE.map((c) => c.y));
       for (const n of pos.values()) n.y -= minY;
+      for (const c of cadresE) c.y -= minY;
       const f = (n) => Math.round(n * 10) / 10;
       const liensE = [];
       for (const [id, cs] of enfantsArbre) {
@@ -517,15 +626,16 @@
         }
       }
       const tous = [...pos.values()];
-      return { noeuds: tous, liens: liensE, fonctionnels: liensFonctionnels(pos), largeur: Math.max(W, ...tous.map((n) => n.x + n.w)), hauteur: Math.max(H, ...tous.map((n) => n.y + n.h)), W, H, orbe };
+      return { noeuds: tous, liens: liensE, fonctionnels: liensFonctionnels(pos), cadres: cadresE, largeur: Math.max(W, ...tous.map((n) => n.x + n.w), ...cadresE.map((c) => c.x + c.w)), hauteur: Math.max(H, ...tous.map((n) => n.y + n.h), ...cadresE.map((c) => c.y + c.h)), W, H, orbe };
     }
 
     let curseur = 0, profMax = 0;
     const premieres = [...(fils.get(null) || [])];
     for (const r of premieres) {
       if (vus.has(r.id)) continue;
-      const [t, f] = placer(r, curseur, 0, 0);
-      curseur += t + ecartFrere * 2; profMax = Math.max(profMax, f);
+      const marge = r.bloc ? PAD_BLOC : 0;
+      const [t, f] = placer(r, curseur + marge, 0, marge);
+      curseur += t + 2 * marge + ecartFrere * 2; profMax = Math.max(profMax, f + marge);
     }
     for (let r = restants()[0]; r; r = restants()[0]) {
       const [t, f] = placer(r, curseur, 0, 0);
@@ -537,7 +647,7 @@
     for (const n of noeuds) {
       const x = mode === 'horizontale' ? n.d : n.b;
       const y = mode === 'horizontale' ? n.b : n.d;
-      pos.set(n.id, { id: n.id, x, y, w: W, h: H, prof: n.prof });
+      pos.set(n.id, { id: n.id, x, y, w: W, h: H, prof: n.prof, bloc: estBloc(n.id) ? n.id.slice(PREFIXE_BLOC.length) : undefined });
     }
     const chemins = liens.map((l) => {
       const a = pos.get(l.de), b = pos.get(l.a);
@@ -556,7 +666,8 @@
     });
     const largeur = mode === 'horizontale' ? profMax : etendue;
     const hauteur = mode === 'horizontale' ? etendue : profMax;
-    return { noeuds: [...pos.values()], liens: chemins, fonctionnels: liensFonctionnels(pos), largeur: Math.max(W, largeur), hauteur: Math.max(H, hauteur), W, H };
+    const cadresT = cadres(pos);
+    return { noeuds: [...pos.values()], liens: chemins, fonctionnels: liensFonctionnels(pos), cadres: cadresT, largeur: Math.max(W, largeur, ...cadresT.map((c) => c.x + c.w)), hauteur: Math.max(H, hauteur, ...cadresT.map((c) => c.y + c.h)), W, H };
   }
 
   // ---------- Comptes et récits ----------
@@ -753,10 +864,27 @@
     parts.push(`<rect width="${larg}" height="${haute}" fill="${fond}"/>`);
     if (titre) parts.push(`<text x="${marge}" y="${marge + 22}" font-size="24" font-weight="800" fill="#24221F">${esc(titre)}</text>${lignesSous.map((l, i) => `<text x="${marge}" y="${marge + 44 + i * 17}" font-size="13" fill="#6E685F">${esc(l)}</text>`).join('')}`);
     parts.push(`<g transform="translate(${marge} ${marge + haut})">`);
-    const couleurDe = (id) => coul(unite(e, personne(e, id)?.unites[0])?.couleur).hex;
+    const couleurDe = (id) => coul(unite(e, estBloc(id) ? id.slice(PREFIXE_BLOC.length) : personne(e, id)?.unites[0])?.couleur).hex;
+    for (const k of lay.cadres || []) parts.push(`<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="8" fill="${coul(unite(e, k.unite)?.couleur).hex}" fill-opacity=".07" stroke="${coul(unite(e, k.unite)?.couleur).hex}" stroke-width="1.2"/>`);
     parts.push(`<g fill="none" stroke="#24221F" stroke-width="1.3">${lay.liens.map((l) => `<path d="${l.d}"${l.implicite ? ' stroke="#8F877A" stroke-width="1.2" stroke-dasharray="2 3"' : l.courbe ? ` stroke="${couleurDe(l.a)}" stroke-opacity=".7" stroke-width="2"` : ''}/>`).join('')}</g>`);
     parts.push(`<g fill="none" stroke="#3F6A94" stroke-width="1.5" stroke-dasharray="5 4">${lay.fonctionnels.map((l) => `<path d="${l.d}"/>`).join('')}</g>`);
     for (const n of lay.noeuds) {
+      if (n.bloc) {
+        // Bloc de lot : bandeau plein à la couleur du lot, nom du lot en grand, même sans responsable.
+        const u = unite(e, n.bloc), c = coul(u?.couleur);
+        const b = { unite: n.bloc, responsable: u?.responsable && personne(e, u.responsable) ? u.responsable : null, membres: hierarchie(e).blocs.find((x) => x.unite === n.bloc)?.membres || 0 };
+        const t = texteBloc(e, b), l = W - 28;
+        const ln = lignes(t.nom.toUpperCase(), l, CAR.nom + 1.4), lp = lignes(t.poste, l, CAR.poste);
+        const hT = 15 + ln.length * 21 + lp.length * 16.5;
+        let y = (H - hT) / 2;
+        parts.push(`<g transform="translate(${n.x} ${n.y})"><rect width="${W}" height="${H}" rx="4" fill="${c.hex}"/>`);
+        parts.push(`<text x="14" y="${y + 11}" font-size="11" font-weight="700" letter-spacing="1.2" fill="${c.texte}" fill-opacity=".85">${esc(t.unite.toUpperCase())}</text>`);
+        y += 15;
+        for (const x of ln) { y += 21; parts.push(`<text x="14" y="${y - 4}" font-size="17" font-weight="800" letter-spacing=".4" fill="${c.texte}">${esc(x)}</text>`); }
+        for (const x of lp) { y += 16.5; parts.push(`<text x="14" y="${y - 4}" font-size="13" fill="${c.texte}">${esc(x)}</text>`); }
+        parts.push('</g>');
+        continue;
+      }
       const p = personne(e, n.id);
       const c = coul(unite(e, p.unites[0])?.couleur);
       const t = texteCarte(e, p);
@@ -803,7 +931,7 @@
   racine.RGN = {
     nouvelId, sansAccent, cleNom, esc, initiales, nombreTexte, pluriel,
     normaliserPersonne, normaliserUnite, normaliserEtat,
-    normaliserCompte, rattachementsParDefaut, managersEffectifs, personne, unite, enfants, racines, sousUnites, chaine, descendants, creeBoucle, rattacher,
+    normaliserCompte, hierarchie, estBloc, idBloc, rattachementsParDefaut, managersEffectifs, personne, unite, enfants, racines, sousUnites, chaine, descendants, texteBloc, creeBoucle, rattacher,
     supprimerPersonne, supprimerUnite, arbreUnite, membres, unitesOrdonnees,
     boucles, tetes, isoles, alertes, filtrer, disposition, tailleCartes, texteCarte, lignes,
     comptes, repartitionTexte, recitUnite, recitStructure,

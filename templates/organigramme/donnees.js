@@ -173,6 +173,37 @@
           ['Hugo Ferrand', 'Ateliers du samedi', 'anim', null, 'benevole', {}],
         ],
       },
+      // Projet découpé en lots (blocs de lots, décision du 01/12/2026) : un lot sans responsable, des membres sans
+      // supérieur désigné, rangés dans leur lot.
+      projet: {
+        nom: 'Médiathèque des Tilleuls · rénovation', modele: 'projet',
+        unites: [
+          ['copil', 'Comité de pilotage', 'comite', null, 'bleu', 'Maîtrise d\'ouvrage et financeurs, une réunion par mois.'],
+          ['equipe', 'Équipe projet', 'equipe', 'copil', 'prune', 'Pilotage, planning, budget et coordination des lots.'],
+          ['archi', 'Architecture', 'lot', 'equipe', 'rouge', 'Conception, permis, suivi architectural.'],
+          ['structure', 'Structure et gros œuvre', 'lot', 'equipe', 'jaune', 'Diagnostic, renforcements, maçonnerie.'],
+          ['fluides', 'Fluides et énergie', 'lot', 'equipe', 'vert', 'Chauffage, ventilation, électricité, sobriété.'],
+          ['interieur', 'Aménagement intérieur', 'lot', 'equipe', 'ciel', 'Mobilier, signalétique, espaces de lecture.'],
+        ],
+        responsables: { copil: 'Nadia Perrin', equipe: 'Julien Morand', archi: 'Élise Garnier', structure: 'Karim Haddad', interieur: 'Sophie Valette' },
+        personnes: [
+          ['Nadia Perrin', 'Directrice du patrimoine, ville', 'copil', null, 'salarie', {}],
+          ['Julien Morand', 'Chef de projet', 'equipe', 'Nadia Perrin', 'salarie', {}],
+          ['Inès Bouvier', 'Assistante de projet', 'equipe', 'Julien Morand', 'salarie', {}],
+          ['Élise Garnier', 'Architecte, responsable du lot', 'archi', null, 'prestataire', {}],
+          ['Romane Petit', 'Architecte d\'intérieur', 'archi', null, 'prestataire', {}],
+          ['Lucas Faure', 'Dessinateur', 'archi', null, 'alternant', {}],
+          ['Karim Haddad', 'Ingénieur structure, responsable du lot', 'structure', null, 'prestataire', {}],
+          ['Camille Roux', 'Diagnostic du bâti', 'structure', null, 'prestataire', {}],
+          ['Bruno Lefèvre', 'Conducteur de travaux', 'structure', 'Karim Haddad', 'prestataire', {}],
+          ['Aurélie Masson', 'Thermicienne', 'fluides', null, 'prestataire', {}],
+          ['Thomas Royer', 'Électricité', 'fluides', null, 'prestataire', {}],
+          ['Léon Barbier', 'Ventilation', 'fluides', null, 'prestataire', {}],
+          ['Sophie Valette', 'Responsable des espaces publics, médiathèque', 'interieur', 'Julien Morand', 'salarie', {}],
+          ['Mathis Colin', 'Signalétique', 'interieur', null, 'prestataire', {}],
+          ['', 'Mobilier et agencement', 'interieur', null, 'prestataire', { v: true }],
+        ],
+      },
     },
   };
 })();
