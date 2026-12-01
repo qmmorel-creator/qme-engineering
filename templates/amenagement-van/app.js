@@ -174,17 +174,28 @@
     if (E && E.etapes.length) { cache(false); demarrer(); } else ecranAccueil();
   }
 
+  // Démo personnalisée : `?demo=angelique&prenom=…` (lien court /demo/angelique-van). Le profil est mémorisé avec la
+  // démo ; un changement de profil ou `&reinit` repart des données de départ.
+  const CLE_DEMO_PROFIL = CLE_DEMO + '-profil';
   let demoDemandee = null;
   function lireDemoDemandee() {
     const p = new URLSearchParams(location.search);
     if (!p.has('demo')) return;
-    demoDemandee = { reinit: p.has('reinit') };
+    const profil = p.get('demo') === 'angelique' ? 'angelique' : null;
+    demoDemandee = { profil, prenom: String(p.get('prenom') || '').trim().slice(0, 40), reinit: p.has('reinit') };
   }
 
   function ouvrirDemo(memoriser = true) {
     session.demo = true; session.code = null; session.jeton = null;
     if (memoriser) stock.ecrire(CLE_CODE, CODE_DEMO);
-    if (demoDemandee) { if (demoDemandee.reinit) stock.suppr(CLE_DEMO); demoDemandee = null; }
+    if (demoDemandee) {
+      const voulu = demoDemandee.profil ? { profil: demoDemandee.profil, prenom: demoDemandee.prenom } : null;
+      if (demoDemandee.reinit || JSON.stringify(stock.lire(CLE_DEMO_PROFIL)) !== JSON.stringify(voulu)) {
+        stock.suppr(CLE_DEMO);
+        if (voulu) stock.ecrire(CLE_DEMO_PROFIL, voulu); else stock.suppr(CLE_DEMO_PROFIL);
+      }
+      demoDemandee = null;
+    }
     E = stock.lire(CLE_DEMO) ? normaliser(stock.lire(CLE_DEMO)) : donneesDemo();
     cache();
     demarrer();
@@ -206,15 +217,16 @@
     const t = auj();
     const D = etatVide();
     D.tutorielVu = false;
-    D.projet = { ...D.projet, nom: 'Notre van « Le Hérisson »', vehicule: 'Fourgon L2H2 de 2019 (exemple fictif)', debut: R.lundi(ajout(t, -70)), jours: [false, false, true, false, false, true, true], imprevus: 10, modele: 'qme' };
+    const profil = stock.lire(CLE_DEMO_PROFIL);
+    const prenom = profil?.profil === 'angelique' ? (profil.prenom || 'Angélique') : '';
+    D.projet = { ...D.projet, nom: prenom ? `Démo pour ${prenom} : van « Le Hérisson »` : 'Notre van « Le Hérisson »', vehicule: 'Fourgon L2H2 de 2019 (exemple fictif)', debut: R.lundi(ajout(t, -70)), jours: [false, false, true, false, false, true, true], imprevus: 10, modele: 'qme' };
     D.etapes = R.appliquerModele(B.modeles[0], uid);
     const parCode = (c) => D.etapes.find((e) => e.code === c);
-    const budgets = { plans: 60, mecanique: 900, preparation: 150, decoupes: 1400, isolation: 700, menuiserie: 1800, electricite: 2200, 'eau-gaz': 900, 'mise-en-service': 150, homologation: 450 };
+    const budgets = { plans: 60, mecanique: 900, preparation: 150, decoupes: 1400, isolation: 700, menuiserie: 1800, electricite: 2200, 'eau-gaz': 900, gaz: 400, 'mise-en-service': 150, homologation: 450 };
     D.etapes.forEach((e) => { e.budget = budgets[e.code] || 0; });
-    // Pas de gaz dans ce projet : chauffage au gazole, cuisson à induction.
-    parCode('eau-gaz').groupes.splice(2, 1);
-    parCode('eau-gaz').notes = 'Pas de gaz : chauffage au gazole, cuisson à induction.';
-    // Avancement simulé avec les vraies règles : on coche dans l'ordre en datant au fil des jours de chantier.
+    // Pas de gaz dans ce projet : chauffage au gazole, cuisson à induction (étape masquée).
+    const gazE = D.etapes.find((e) => e.code === 'gaz');
+    if (gazE) { gazE.masquee = true; gazE.notes = 'Pas de gaz : chauffage au gazole, cuisson à induction.'; }
     // Tâches dont la date prévue est passée : faites à leur date, sauf une laissée en retard ; la suivante en cours.
     const ordre = R.tachesOrdonnees(D).map((x) => x.t);
     const ref = R.planning(D, t).taches;
@@ -226,9 +238,11 @@
     if (enCours) { enCours.statut = 'en-cours'; enCours.commenceLe = ref.get(enCours.id).reference.debut <= t ? ref.get(enCours.id).reference.debut : t; enCours.notes = 'Commencé, à terminer.'; }
     const dec = parCode('decoupes');
     const td = R.tachesEtape(dec);
-    td[3].realisation = 'artisan'; td[3].artisan = 'Carrosserie du Pont (fictif)'; td[3].pasAvant = ajout(t, 9);
+    const baie = td.find((x) => x.statut === 'a-faire' && /baie/i.test(x.nom)) || td[td.length - 1];
+    baie.realisation = 'artisan'; baie.artisan = 'Carrosserie du Pont (fictif)'; baie.pasAvant = ajout(t, 9);
     const elec = parCode('electricite');
-    elec.groupes[0].taches[1].realisation = 'artisan'; elec.groupes[0].taches[1].artisan = 'Volt Nomade (fictif)';
+    const coffre = R.tachesEtape(elec).find((x) => /batterie|coffre|équipements électriques/i.test(x.nom)) || R.tachesEtape(elec)[0];
+    coffre.realisation = 'artisan'; coffre.artisan = 'Volt Nomade (fictif)';
     // Budget
     D.devis = [
       { id: uid(), etapeId: dec.id, artisan: 'Carrosserie du Pont (fictif)', objet: 'Découpe et pose de deux baies', ht: 520, ttc: 624, date: ajout(t, -12), retenu: true, assurance: true, notes: '' },

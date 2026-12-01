@@ -392,7 +392,7 @@
       id: uid(), code: e.code || '', nom: e.nom, masquee: false, budget: 0, notes: '',
       groupes: e.groupes.map((gr) => ({
         id: uid(), nom: gr.nom || '',
-        taches: gr.taches.map((t) => normaliserTache({ id: uid(), nom: t.nom, duree: t.duree, realisation: t.artisan ? 'artisan' : 'moi', video: t.video || '' })),
+        taches: gr.taches.map((t) => normaliserTache({ id: uid(), nom: t.nom, duree: t.duree, avecPrecedente: !!t.avec, realisation: t.artisan ? 'artisan' : 'moi', video: t.video || '' })),
       })),
     }));
   }

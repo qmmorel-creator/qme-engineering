@@ -37,7 +37,13 @@ modèle de données ; J3 étapes, planning et budget ; J4 homologation guidée e
 facture et note de faisabilité ; J6 tests, captures, intégration au site, PR (vers le 15/12) ; J7 bascule sur les étapes
 d'Angélique et démo `/demo/angelique-van` (dès son accord écrit).
 
-## 0. Condition bloquante : droits d'Angélique
+## 0. Condition bloquante : droits d'Angélique (levée le 01/12/2026)
+
+**Accord écrit reçu le 01/12/2026 à 10 h 57** (Gmail `1a2310a2bf325766`, fil `1a22bfe58f1935cd`, à Quentin, Floriane en
+copie), en réponse à la demande de « s'appuyer sur tes étapes d'aménagement et tes vidéos pour construire l'outil », avec
+une page des sources : « Oui tu as bien sur mon autorisation d'appui pour construire l'outil, afin qu'on travaille dessus
+tous les 2 ». Ses étapes (270 tâches, 10 étapes, calendrier de 87 jours, 26 liens vidéo) sont le modèle par défaut depuis
+ce jour ; page « D'où viennent ces informations » dans l'onglet Fiches (texte à valider par Quentin et Angélique).
 
 Ses deux PDF portent : « © 2024 Angélique BENOIT. Ce document […] ne peut être diffusé ou reproduit sans son
 autorisation écrite ». Quentin lui demande cette autorisation par écrit (brouillon du 01/12).

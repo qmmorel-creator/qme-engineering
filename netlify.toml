@@ -1279,6 +1279,13 @@
   status = 302
   force = true
 
+# Démo d'Aménagement de Van pour Angélique Benoit (01/12/2026, après son accord écrit) : sa méthode, van fictif.
+[[redirects]]
+  from = "/demo/angelique-van"
+  to = "/templates/amenagement-van/?demo=angelique&prenom=Ang%C3%A9lique"
+  status = 302
+  force = true
+
 # Démo du road trip d'Angélique (27/11/2026, feu vert de Quentin), mise à son itinéraire réel en Catalogne le même jour
 # (profil « catalogne » : une version gardée sur l'appareil n'est pas rouverte). Albums photos en liens d'exemple. Placée avant toute règle plus large sur /demo/*.
 [[redirects]]

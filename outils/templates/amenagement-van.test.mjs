@@ -17,20 +17,41 @@ const uid = () => `x${++n}`;
 
 const projet = (o = {}) => {
   const E = R.normaliserEtat({ projet: { debut: '2026-12-07', imprevus: 10 } }, AUJ);
-  E.etapes = R.appliquerModele(B.modeles[0], uid);
+  E.etapes = R.appliquerModele(B.modeles.find((m) => m.id === 'qme'), uid);
   return Object.assign(E, o);
 };
 
-test('base intégrée : codes d\'étapes uniques, durées entières, aucun lien vidéo tiers', () => {
-  const m = B.modeles[0];
-  const codes = m.etapes.map((e) => e.code);
-  assert.equal(new Set(codes).size, codes.length);
-  assert.equal(m.etapes.length, 10);
-  for (const e of m.etapes) for (const gr of e.groupes) for (const t of gr.taches) {
-    assert.ok(Number.isInteger(t.duree) && t.duree >= 1, t.nom);
-    assert.ok(!t.video, `${t.nom} : pas de lien vidéo tant que l'accord des droits n'est pas reçu`);
+test('base intégrée : deux modèles de 10 étapes, codes uniques, vidéos YouTube du seul modèle d\'Angélique', () => {
+  assert.deepEqual(B.modeles.map((m) => m.id), ['angelique', 'qme']);
+  for (const m of B.modeles) {
+    const codes = m.etapes.map((e) => e.code);
+    assert.equal(new Set(codes).size, codes.length, m.id);
+    assert.equal(m.etapes.length, 10, m.id);
+    for (const e of m.etapes) for (const gr of e.groupes) {
+      assert.ok(gr.nom && gr.taches.length, `${m.id} : groupe vide dans ${e.nom}`);
+      for (const t of gr.taches) {
+        assert.ok(Number.isInteger(t.duree) && t.duree >= 1, t.nom);
+        if (m.id === 'qme') assert.ok(!t.video, `${t.nom} : le modèle QME n'a pas de vidéo`);
+        else if (t.video) assert.match(t.video, /^https:\/\/youtu\.be\/[\w-]{11}$/);
+      }
+    }
   }
-  for (const p of B.pieces) assert.ok(!p.code || codes.includes(p.code), p.id);
+  const ang = B.modeles[0];
+  assert.equal(ang.etapes.reduce((s, e) => s + e.groupes.reduce((x, g) => x + g.taches.length, 0), 0), 270);
+  assert.equal(ang.etapes.flatMap((e) => e.groupes.flatMap((g) => g.taches)).filter((t) => t.video).length, 26);
+  const tous = new Set(B.modeles.flatMap((m) => m.etapes.map((e) => e.code)));
+  for (const p of B.pieces) assert.ok(!p.code || tous.has(p.code), p.id);
+  for (const s of B.parcours) for (const id of s.sources) assert.ok(B.sourcesVasp.some((x) => x.id === id), id);
+});
+
+test('modèle d\'Angélique : le calendrier type tient en jours de chantier, tâches du même jour en parallèle', () => {
+  const E = R.normaliserEtat({ projet: { debut: '2026-12-07', jours: [true, true, true, true, true, true, true] } }, AUJ);
+  E.etapes = R.appliquerModele(B.modeles[0], uid);
+  const T = R.tachesOrdonnees(E).map((x) => x.t);
+  assert.ok(T.some((t) => t.avecPrecedente));
+  const P = R.planning(E, AUJ);
+  const jours = R.ecart(P.debut, P.fin) + 1;
+  assert.ok(jours >= 60 && jours <= 120, `durée totale ${jours} jours`);
 });
 
 test('jours de chantier : week-ends seulement', () => {
