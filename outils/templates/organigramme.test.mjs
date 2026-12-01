@@ -316,3 +316,57 @@ test('compte : plusieurs organigrammes, ancien format repris comme premier organ
   assert.equal(e2.actif, 'z', 'organigramme actif inconnu : le premier');
   eq(R.normaliserCompte(null, B).organigrammes, []);
 });
+
+test('blocs de lots : chaque lot est un bloc titré, même sans responsable, ses personnes rangées dessous', () => {
+  const e = R.normaliserEtat({
+    nom: 'Projet', modele: 'projet',
+    unites: [
+      { id: 'eq', nom: 'Équipe projet', type: 'equipe', responsable: 'q' },
+      { id: 'h', nom: 'Hydraulique', type: 'lot', parent: 'eq', responsable: 'a', couleur: 'bleu' },
+      { id: 'g', nom: 'Géotechnique et GC', type: 'lot', parent: 'eq', couleur: 'orange' },
+      { id: 'v', nom: 'Environnement', type: 'lot', parent: 'eq', couleur: 'vert' },
+    ],
+    personnes: [
+      { id: 'q', nom: 'Quentin', unites: ['eq'] },
+      { id: 'c', nom: 'Coralie', unites: ['eq'], manager: 'q' },
+      { id: 'a', nom: 'Axelle', unites: ['h'] },
+      { id: 'd', nom: 'Damien', unites: ['h'] },
+      { id: 'r', nom: 'Romain', unites: ['g'] },
+      { id: 'm', nom: 'Mathieu', unites: ['g'], manager: 'q' },
+    ],
+  }, B);
+  const mgr = R.managersEffectifs(e);
+  assert.equal(mgr.get('a'), 'lot:h', 'la responsable du lot est en tête de son bloc');
+  assert.equal(mgr.get('d'), 'a', 'un membre sans supérieur va sous la responsable du lot');
+  assert.equal(mgr.get('r'), 'lot:g', 'lot sans responsable : directement dans le bloc');
+  assert.equal(mgr.get('m'), 'lot:g', 'supérieur hors du lot : la personne reste rangée dans son lot');
+  assert.equal(mgr.get('lot:h'), 'q', 'le bloc se place sous le responsable de l\'unité mère');
+  assert.equal(mgr.get('lot:g'), 'q');
+  eq(R.chaine(e, 'd', mgr).map((p) => p.id), ['a', 'q'], 'la chaîne traverse le bloc sans le compter');
+  eq(R.descendants(e, 'q', mgr).map((p) => p.id).sort(), ['a', 'c', 'd', 'm', 'r']);
+  assert.equal(R.isoles(e).length, 0);
+  for (const mode of ['horizontale', 'compacte', 'eventail']) {
+    const lay = R.disposition(e, { mode });
+    const blocs = lay.noeuds.filter((n) => n.bloc).map((n) => n.bloc).sort();
+    eq(blocs, ['g', 'h', 'v'], `${mode} : un bloc par lot, le lot vide compris`);
+    sansChevauchement(lay);
+    const cadre = lay.cadres.find((k) => k.unite === 'g');
+    const dans = (id) => { const n = lay.noeuds.find((k) => k.id === id); return n.x >= cadre.x && n.y >= cadre.y && n.x + n.w <= cadre.x + cadre.w && n.y + n.h <= cadre.y + cadre.h; };
+    assert.ok(dans('lot:g') && dans('r') && dans('m'), `${mode} : le cadre du lot entoure ses personnes`);
+    assert.ok(!dans('c') && !dans('a'), `${mode} : et seulement elles`);
+  }
+  const lay = R.disposition(e, { mode: 'eventail' });
+  assert.equal(lay.orbe, 'q', 'l\'orbe reste une personne');
+  // Filtre : le bloc ne s'affiche que s'il contient une personne visible.
+  eq(R.disposition(e, { mode: 'horizontale', visibles: new Set(['q', 'r']) }).noeuds.map((n) => n.id).sort(), ['lot:g', 'q', 'r']);
+  const svg = R.svgOrganigramme(e, lay, B, { titre: 'Projet' });
+  assert.ok(svg.includes('GÉOTECHNIQUE ET GC') && svg.includes('Sans responsable de lot') && svg.includes('Responsable : Axelle'));
+  // Alertes : la responsable de son lot n'est pas signalée ; un membre rangé dans un lot sans responsable l'est (info).
+  const al = R.alertes(e);
+  assert.ok(!al.some((x) => x.personne === 'a'));
+  assert.ok(al.some((x) => x.personne === 'r' && x.gravite === 1 && /bloc du lot Géotechnique/.test(x.texte)));
+  // Garde-fou : deux lots qui se désignent mutuellement par leurs responsables ne bouclent pas.
+  const f = R.normaliserEtat({ unites: [{ id: 'l1', nom: 'L1', type: 'lot', responsable: 'y' }, { id: 'l2', nom: 'L2', type: 'lot', responsable: 'x' }], personnes: [{ id: 'x', nom: 'X', unites: ['l1'] }, { id: 'y', nom: 'Y', unites: ['l2'] }] }, B);
+  const lf = R.disposition(f, { mode: 'horizontale' });
+  eq(lf.noeuds.map((n) => n.id).sort(), ['lot:l1', 'lot:l2', 'x', 'y']);
+});
