@@ -1,8 +1,8 @@
 // Service worker de l'organigramme : garde l'interface disponible hors ligne.
 // Les appels à l'API ne sont jamais mis en cache (données personnelles, toujours fraîches).
 // Seuls les anciens caches de CE template sont supprimés : d'autres templates partagent le domaine.
-const VERSION = 'organigramme-20261201e';
-const COQUILLE = ['./', 'app.css?v=20261201e', 'donnees.js?v=20261201e', 'regles.js?v=20261201e', 'app.js?v=20261201e', 'icone.svg', 'icone-180.png', 'manifest.webmanifest', '/assets/fonts/outfit.css?v=20261113f', '/assets/essai.js?v=20261119a', '/assets/mes-templates.js?v=20261123b'];
+const VERSION = 'organigramme-20261201f';
+const COQUILLE = ['./', 'app.css?v=20261201f', 'donnees.js?v=20261201f', 'regles.js?v=20261201f', 'app.js?v=20261201f', 'icone.svg', 'icone-180.png', 'manifest.webmanifest', '/assets/fonts/outfit.css?v=20261113f', '/assets/essai.js?v=20261119a', '/assets/mes-templates.js?v=20261123b'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting()));

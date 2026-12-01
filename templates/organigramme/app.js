@@ -1158,7 +1158,7 @@
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const visibles = new Set(E.personnes.filter((p) => !iso.has(p.id) && (!filtre || filtre.visibles.has(p.id))).map((p) => p.id));
     // extraH : le rendu « Impression » (nom en 16 px, pastille d'unité) demande un peu plus de hauteur.
-    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids, extraH: EXTRA_SORTIE });
+    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids, extraH: EXTRA_SORTIE, panneaux: true });
     if (page) {
       const echelle = (l) => Math.min(page[0] / (l.largeur + 48), page[1] / (l.hauteur + 104));
       return ['compacte', 'verticale', 'horizontale'].map(calcul).sort((x, y) => echelle(y) - echelle(x))[0];
@@ -1167,7 +1167,7 @@
     if (ui.disposition === 'liste' && lay.largeur > lay.hauteur * 3.2) lay = calcul('compacte');
     return lay;
   }
-  const sousTitreSortie = () => `Organigramme au ${dateLongue(auj())} · ${R.comptes(E).occupes} personnes${R.comptes(E).vacants ? ` · ${R.comptes(E).vacants} postes à pourvoir` : ''}`;
+  const sousTitreSortie = () => `Organigramme au ${dateLongue(auj())} · ${R.comptes(E).occupes} personnes${R.comptes(E).vacants ? ` · ${pluriel(R.comptes(E).vacants, 'poste')} à pourvoir` : ''}`;
 
   // ---------- Export PDF : un vrai fichier, sans boîte d'impression (01/12/2026) ----------
   // Chaque page est l'organigramme en SVG (police Outfit intégrée), rendu sur un canevas à 300 dpi (220 en A3), puis
@@ -1332,11 +1332,11 @@
     const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id, mgrE).length]));
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1 && !iso.has(p.id)).map((p) => p.id);
-    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE }) });
+    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE, panneaux: true }) });
     for (const { unite: u } of R.unitesOrdonnees(E)) {
       const ids = R.membres(E, u.id, true).map((p) => p.id).filter((id) => !iso.has(id));
       if (!ids.length) continue;
-      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids, extraH: EXTRA_SORTIE }), couleur: teinte(u.couleur).hex });
+      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids, extraH: EXTRA_SORTIE, panneaux: true }), couleur: teinte(u.couleur).hex });
     }
     res[0].chiffres = [[c.occupes, 'personnes'], [c.vacants, 'postes à pourvoir'], [E.unites.length, E.vocab.unites], ...(c.etp != null && c.avecTemps === c.occupes ? [[R.nombreTexte(c.etp), 'équivalents temps plein']] : [])];
     return res;
