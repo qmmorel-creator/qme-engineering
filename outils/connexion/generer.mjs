@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { PRODUITS } from '../../netlify/lib/templates-acces.mjs';
 import { PACKS, prixDuPack } from '../../netlify/lib/packs.mjs';
 import { TEMPLATES } from '../packs/donnees.mjs';
+import { lirePartenariats, actifs } from '../partenaires/generer.mjs';
 
 const racine = new URL('../../', import.meta.url);
 const ent = (s) => s.replace(/&#x27;/g, '\'').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -27,6 +28,8 @@ export async function donneesEspace() {
     // Template des deux parties (data-theme="thème-perso thème-pro") : le premier thème range la carte dans l'espace.
     cartes[slug] = { theme: (attr('data-theme') || '').split(/\s+/)[0], vignette: attr('data-vignette') || '', phrase: ent((m[2].match(/<span class="phrase">(.*?)<\/span>/) || [])[1] || '') };
   }
+  // Pastille « QME × <nom> » des templates en partenariat (assets/partenaires.json).
+  const partenaires = Object.fromEntries(actifs(await lirePartenariats()).map((x) => [x.slug, x.nom]));
   const produits = {};
   for (const [pre, p] of Object.entries(PRODUITS)) {
     const slug = p.url.split('/').filter(Boolean).pop();
@@ -34,6 +37,7 @@ export async function donneesEspace() {
     // prix (centimes) et vente : suggestions de l'espace ; slug : page catalogue.
     produits[pre] = { nom: p.nom, url: p.url, cle: `qme-${pre.toLowerCase()}-code`, theme: themes.some((t) => t.id === c.theme) ? c.theme : 'autres', phrase: c.phrase || '', img: c.vignette || '',
       slug, prix: TEMPLATES[pre]?.prix ?? null, vente: Boolean(p.gumroad), icone: `${p.url}icone.svg` };
+    if (partenaires[slug]) produits[pre].partenaire = partenaires[slug];
   }
   if (Object.values(produits).some((p) => p.theme === 'autres')) themes.push({ id: 'autres', nom: 'Autres', pour: '', c: 'encre' });
   // Packs (suggestions « compléter un pack ») : templates en ligne, prix du barème, en vente si tout l'est.

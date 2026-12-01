@@ -199,7 +199,7 @@
     if (E) { cache(false); demarrer(); } else ecranAccueil();
   }
 
-  // Démo : `?demo` ouvre la PME d'exemple, `?demo=association` l'association. `&reinit` repart de l'exemple.
+  // Démo : `?demo` ouvre la PME d'exemple, `?demo=association` l'association, `?demo=projet` le projet en lots. `&reinit` repart de l'exemple.
   let demoDemandee = null;
   function lireDemoDemandee() {
     const p = new URLSearchParams(location.search);
@@ -394,7 +394,7 @@
     if (ONGLETS().some(([id]) => id === depuisUrl)) vue = depuisUrl;
     const bandeau = session.lecture
       ? `<div class="bandeau-demo"><div><b>Lecture seule</b><span>Organigramme partagé${session.lectureLe ? ` le ${esc(dateLongue(session.lectureLe))}` : ''} : rien n'est modifiable ni enregistré.</span><a class="bientot-demo" href="/catalogue/organigramme/">Créer le mien</a></div></div>`
-      : session.demo ? `<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d'exemple, gardées sur cet appareil.</span><span class="exemples" role="group" aria-label="Exemple affiché">${Object.entries({ pme: 'PME (35 postes)', association: 'Association' }).map(([id, n]) => `<button data-action="demo-exemple" data-id="${id}" aria-pressed="${E.id === `demo-${id}`}">${n}</button>`).join('')}</span><button data-action="demo-reinit">Recommencer</button><button data-action="deconnexion">J'ai un code d'accès</button></div></div>` : '';
+      : session.demo ? `<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d'exemple, gardées sur cet appareil.</span><span class="exemples" role="group" aria-label="Exemple affiché">${Object.entries({ pme: 'PME (35 postes)', association: 'Association', projet: 'Projet en lots' }).map(([id, n]) => `<button data-action="demo-exemple" data-id="${id}" aria-pressed="${E.id === `demo-${id}`}">${n}</button>`).join('')}</span><button data-action="demo-reinit">Recommencer</button><button data-action="deconnexion">J'ai un code d'accès</button></div></div>` : '';
     $('#racine').innerHTML = `
       ${bandeau}
       <header class="barre"><div class="barre-int">
@@ -484,7 +484,7 @@
         </div></details>
       </div>
       <div id="zone"></div>
-      <p class="legende-org"><span><i class="l-plein"></i>Responsable hiérarchique</span><span><i class="l-pointille"></i>Lien fonctionnel</span><span><i class="l-vacant"></i>Poste à pourvoir</span>${ecriture() && !estTel() ? '<span>Glisse une carte sur une autre pour la rattacher.</span>' : ''}</p>`;
+      <p class="legende-org"><span><i class="l-plein"></i>Responsable hiérarchique</span><span><i class="l-pointille"></i>Lien fonctionnel</span><span><i class="l-vacant"></i>Poste à pourvoir</span><span><i class="l-defaut"></i>Rattachement par défaut (responsable de l'unité)</span>${E.unites.some((u) => u.type === 'lot') ? '<span><i class="l-lot"></i>Bloc de lot</span>' : ''}${ecriture() && !estTel() ? '<span>Glisse une carte sur une autre pour la rattacher.</span>' : ''}</p>`;
   }
 
   // Zone sous la barre d'outils : rendue seule à chaque frappe de recherche (le champ garde le focus).
@@ -520,17 +520,20 @@
   let layoutCourant = null;
   function dessinerArbre(filtre, visibles) {
     document.body.dataset.style = styleCases();
-    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles, extraH: HAUTEUR_STYLE[styleCases()] || 0 });
+    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles, blocsVides: !filtre, extraH: HAUTEUR_STYLE[styleCases()] || 0 });
     layoutCourant = lay;
     const plan = $('#plan');
     plan.style.width = `${lay.largeur}px`; plan.style.height = `${lay.hauteur}px`;
-    const caches = (id) => R.descendants(E, id).length;
-    const sousIds = new Set(E.personnes.filter((p) => p.manager).map((p) => p.manager));
+    const mgr = R.managersEffectifs(E);
+    const caches = (id) => R.descendants(E, id, mgr).length;
+    const sousIds = new Set([...mgr.values()].filter(Boolean));
     plan.innerHTML = `<svg class="liens" width="${lay.largeur}" height="${lay.hauteur}" aria-hidden="true">
       ${lay.orbe ? (() => { const o = lay.noeuds.find((k) => k.orbe); return `<circle cx="${o.x + o.w / 2}" cy="${o.y + o.h / 2}" r="${o.w * 1.25}" fill="${couleurPersonne(P(o.id)).hex}" fill-opacity=".08"/>`; })() : ''}
-      ${lay.liens.map((l) => (l.courbe ? `<path class="courbe" d="${l.d}" style="stroke:${couleurPersonne(P(l.a)).hex}"/>` : `<path d="${l.d}"/>`)).join('')}
+      ${(lay.cadres || []).map((k) => `<rect class="cadre-lot" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="8" style="--c:${teinte(U(k.unite)?.couleur).hex}"/>`).join('')}
+      ${lay.liens.map((l) => (l.implicite ? `<path class="implicite" d="${l.d}"/>` : l.courbe ? `<path class="courbe" d="${l.d}" style="stroke:${couleurId(l.a).hex}"/>` : `<path d="${l.d}"/>`)).join('')}
       ${lay.fonctionnels.map((l) => `<path class="fonctionnel" d="${l.d}"/>`).join('')}</svg>
       ${lay.noeuds.map((n) => {
+        if (n.bloc) return noeudBloc(n, sousIds, caches);
         const p = P(n.id);
         const u = U(p.unites[0]);
         const c = couleurPersonne(p);
@@ -549,32 +552,61 @@
     if (ui.zoom.auto) ajuster(); else appliquerZoom();
   }
 
+  // Couleur d'une carte ou d'un bloc de lot (identifiant « lot:<unité> »).
+  const couleurId = (id) => (R.estBloc(id) ? teinte(U(id.slice(4))?.couleur) : couleurPersonne(P(id)));
+  // Bloc de lot : le nom du lot toujours affiché en grand, même sans responsable (décision de Quentin du 01/12/2026).
+  function infosBloc(uid) {
+    const b = R.hierarchie(E).blocs.find((x) => x.unite === uid) || { unite: uid, responsable: null, membres: 0 };
+    return R.texteBloc(E, b);
+  }
+  function noeudBloc(n, sousIds, caches) {
+    const u = U(n.bloc), c = teinte(u?.couleur), t = infosBloc(n.bloc);
+    const plie = ui.plies.has(n.id) && sousIds.has(n.id);
+    return `<div class="noeud bloc-lot" data-action="voir-unite" data-id="${n.bloc}" data-bloc="${n.id}" role="button" tabindex="0" aria-label="${esc(`Lot ${t.nom}, ${t.unite.replace('Lot · ', '')}, ${t.poste}${plie ? `. ${caches(n.id)} personnes masquées` : ''}`)}" title="${esc(`${t.nom} · ${t.poste}`)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--t:${c.texte}">
+      <span class="bloc-texte"><small>${esc(t.unite)}</small><b>${esc(t.nom)}</b><span>${esc(t.poste)}</span></span>
+      ${sousIds.has(n.id) ? `<button class="plier" data-action="deplier" data-id="${n.id}" aria-label="${plie ? 'Déplier' : 'Plier'} le lot ${esc(t.nom)}" aria-expanded="${!plie}">${plie ? `+${caches(n.id)}` : '−'}</button>` : ''}
+      ${ecriture() ? `<button class="ajout" data-action="ajouter-dans-lot" data-id="${n.bloc}" aria-label="Ajouter une personne dans le lot ${esc(t.nom)}" title="Ajouter dans le lot">${ICONES.plus}</button>` : ''}
+    </div>`;
+  }
+
   // Liste indentée (téléphone, lecteurs d'écran) : même arbre, mêmes plis et filtres.
   function listeArbre(filtre, ensemble) {
-    const visible = (p) => ensemble.has(p.id);
+    const mgr = R.managersEffectifs(E);
+    const blocs = R.hierarchie(E).blocs.filter((b) => { const d = R.descendants(E, b.id, mgr); return d.some((p) => ensemble.has(p.id)) || (!d.length && !filtre); });
+    const visibleId = (id) => (R.estBloc(id) ? blocs.some((b) => b.id === id) : ensemble.has(id));
+    const items = [...E.personnes.filter((p) => ensemble.has(p.id)).map((p) => p.id), ...blocs.map((b) => b.id)];
     const vus = new Set();
-    const enfantsVisibles = (id) => E.personnes.filter((c) => c.manager === id && visible(c) && !vus.has(c.id));
-    const ligne = (p, niv) => {
-      vus.add(p.id);
-      const cs = enfantsVisibles(p.id);
-      cs.forEach((c) => vus.add(c.id));
-      const plie = ui.plies.has(p.id) && cs.length;
+    const enfantsVisibles = (id) => items.filter((c) => mgr.get(c) === id && !vus.has(c));
+    const ligne = (id, niv) => {
+      vus.add(id);
+      const cs = enfantsVisibles(id);
+      cs.forEach((c) => vus.add(c));
+      const plie = ui.plies.has(id) && cs.length;
+      const sous = plie ? '' : cs.map((c) => { vus.delete(c); return ligne(c, niv + 1); }).join('');
+      const plier = cs.length ? `<button class="plier" data-action="deplier" data-id="${id}" aria-label="${plie ? 'Déplier' : 'Plier'}">${plie ? `+${R.descendants(E, id, mgr).length}` : '−'}</button>` : '<span class="plier-vide"></span>';
+      if (R.estBloc(id)) {
+        const uid = id.slice(4), t = infosBloc(uid), c = teinte(U(uid)?.couleur);
+        return `<li role="treeitem" aria-level="${niv + 1}" ${cs.length ? `aria-expanded="${!plie}"` : ''} data-id="${id}">
+        <div class="ligne-org ligne-lot" style="--niv:${niv};--c:${c.hex};--t:${c.texte}" data-id="${uid}" data-bloc="${id}">
+          ${plier}<button class="nom-org" data-action="voir-unite" data-id="${uid}"><small>${esc(t.unite)}</small><b>${esc(t.nom)}</b><span>${esc(t.poste)}</span></button>
+          ${ecriture() ? `<button class="btn-icone petit" data-action="ajouter-dans-lot" data-id="${uid}" aria-label="Ajouter dans le lot ${esc(t.nom)}">${ICONES.plus}</button>` : ''}
+        </div>${sous ? `<ul role="group">${sous}</ul>` : ''}</li>`;
+      }
+      const p = P(id);
       const u = U(p.unites[0]);
       const etat = filtre ? (filtre.trouves.has(p.id) ? 'trouve' : 'chemin') : '';
-      const sous = plie ? '' : cs.map((c) => { vus.delete(c.id); return ligne(c, niv + 1); }).join('');
       return `<li role="treeitem" aria-level="${niv + 1}" ${cs.length ? `aria-expanded="${!plie}"` : ''} data-id="${p.id}">
         <div class="ligne-org ${p.vacant ? 'vacant' : ''} ${etat}" style="--niv:${niv};--c:${couleurPersonne(p).hex}" ${ecriture() ? `draggable="true" data-id="${p.id}"` : ''}>
-          ${cs.length ? `<button class="plier" data-action="deplier" data-id="${p.id}" aria-label="${plie ? 'Déplier' : 'Plier'}">${plie ? `+${R.descendants(E, p.id).length}` : '−'}</button>` : '<span class="plier-vide"></span>'}
+          ${plier}
           ${avatar(p, 'petit')}
           <button class="nom-org" data-action="voir-personne" data-id="${p.id}"><b>${esc(titrePersonne(p))}</b><span>${esc([sousTitrePersonne(p), u?.nom].filter(Boolean).join(' · '))}</span></button>
           ${ecriture() ? `<button class="btn-icone petit" data-action="ajouter-sous" data-id="${p.id}" aria-label="Ajouter sous ${esc(titrePersonne(p))}">${ICONES.plus}</button>` : ''}
         </div>${sous ? `<ul role="group">${sous}</ul>` : ''}</li>`;
     };
-    const tetes = E.personnes.filter((p) => visible(p) && (!p.manager || !P(p.manager) || !visible(P(p.manager))));
-    let html = tetes.map((p) => (vus.has(p.id) ? '' : ligne(p, 0))).join('');
+    const tetes = items.filter((id) => !mgr.get(id) || !visibleId(mgr.get(id)));
+    let html = tetes.map((id) => (vus.has(id) ? '' : ligne(id, 0))).join('');
     // Boucle hiérarchique : les personnes jamais atteintes sont listées à part.
-    const restes = E.personnes.filter((p) => visible(p) && !vus.has(p.id) && R.boucles(E).includes(p.id));
-    html += restes.map((p) => (vus.has(p.id) ? '' : ligne(p, 0))).join('');
+    html += items.filter((id) => !vus.has(id)).map((id) => (vus.has(id) ? '' : ligne(id, 0))).join('');
     return `<ul class="liste-org" role="tree" aria-label="Organigramme">${html}</ul>`;
   }
 
@@ -695,7 +727,7 @@
     const c = e.target.closest?.('.noeud, .ligne-org');
     if (!enGlisse || !c || c.dataset.id === enGlisse) return;
     e.preventDefault();
-    const bloque = R.creeBoucle(E, enGlisse, c.dataset.id);
+    const bloque = !c.dataset.bloc && R.creeBoucle(E, enGlisse, c.dataset.id);
     e.dataTransfer.dropEffect = bloque ? 'none' : 'move';
     document.querySelectorAll('.cible, .refus').forEach((x) => { if (x !== c) x.classList.remove('cible', 'refus'); });
     c.classList.add(bloque ? 'refus' : 'cible');
@@ -705,6 +737,7 @@
     if (!enGlisse || !c) return;
     e.preventDefault();
     const id = enGlisse, cible = c.dataset.id;
+    if (c.dataset.bloc) { rangerDansLot(id, cible); return; }
     if (id === cible || P(id).manager === cible) return;
     retenir();
     const err = R.rattacher(E, id, cible);
@@ -713,6 +746,18 @@
     toast(`${titrePersonne(P(id))} rend compte à ${titrePersonne(P(cible))}.`, { libelle: 'Annuler', faire: annuler });
   });
 
+  // Déposer une carte sur un bloc de lot : la personne passe dans ce lot (unité principale) ; sans supérieur dans le
+  // lot, elle se range sous son responsable, ou directement dans le bloc.
+  function rangerDansLot(id, uid) {
+    const p = P(id), u = U(uid);
+    if (!p || !u || p.unites[0] === uid) return;
+    retenir();
+    p.unites = [uid, ...p.unites.filter((x) => x !== uid)];
+    if (p.manager && R.hierarchie(E).lotDe.get(p.manager) !== uid) p.manager = null;
+    sauver(); rendreZone();
+    toast(`${titrePersonne(p)} est rangé(e) dans le lot ${u.nom}.`, { libelle: 'Annuler', faire: annuler });
+  }
+
   // ---------- Clavier sur les cartes ----------
   document.addEventListener('keydown', (e) => {
     if (e.target.classList?.contains('carte-isolee') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ouvrirPersonne(e.target.dataset.id); }
@@ -720,6 +765,7 @@
   document.addEventListener('keydown', (e) => {
     const n = e.target.closest?.('.noeud');
     if (!n || e.target !== n) return;
+    if (n.dataset.bloc) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); modaleUnite(n.dataset.id); } return; }
     const id = n.dataset.id;
     const p = P(id);
     const voisins = () => {
@@ -880,10 +926,11 @@
     photoEnCours = p.photo;
     const exclus = new Set(id ? [id, ...R.descendants(E, id).map((x) => x.id)] : []);
     const chaine = id ? R.chaine(E, id).reverse() : [];
+    const parDefaut = id && !p.manager ? R.rattachementsParDefaut(E).get(id) : null;
     const equipe = id ? R.enfants(E, id) : [];
     const autres = new Set(p.unites.slice(1));
     const corps = `
-      ${id ? `<div class="fiche-tete">${avatar(p, 'grand')}<div>${chaine.length ? `<span class="chaine">${chaine.map((c) => `<button class="btn lien petit" type="button" data-action="voir-personne" data-id="${c.id}">${esc(titrePersonne(c))}</button>`).join('<span aria-hidden="true">›</span>')}</span>` : '<span class="chaine">Tête de l\'organigramme</span>'}
+      ${id ? `<div class="fiche-tete">${avatar(p, 'grand')}<div>${chaine.length ? `<span class="chaine">${chaine.map((c) => `<button class="btn lien petit" type="button" data-action="voir-personne" data-id="${c.id}">${esc(titrePersonne(c))}</button>`).join('<span aria-hidden="true">›</span>')}</span>` : parDefaut?.bloc ? `<span class="chaine">${U(parDefaut.unite)?.responsable === id ? 'Responsable' : 'Sans responsable : rangé(e) dans le bloc'} du lot <button class="btn lien petit" type="button" data-action="voir-unite" data-id="${parDefaut.unite}">${esc(U(parDefaut.unite)?.nom)}</button></span>` : parDefaut ? `<span class="chaine">Sans responsable : rattaché(e) par défaut à <button class="btn lien petit" type="button" data-action="voir-personne" data-id="${parDefaut.manager}">${esc(titrePersonne(P(parDefaut.manager)))}</button>, responsable de ${esc(U(parDefaut.unite)?.nom)}</span>` : '<span class="chaine">Tête de l\'organigramme</span>'}
         <span>${equipe.length ? `Encadre ${pluriel(equipe.length, 'personne')} en direct, ${pluriel(R.descendants(E, id).length, 'personne')} en tout.` : 'N\'encadre personne.'}</span></div></div>` : ''}
       <div class="rang-champs">
         <label class="champ">Nom<input name="nom" value="${esc(p.nom)}" maxlength="80" autocomplete="off" placeholder="Prénom Nom"></label>
@@ -1111,7 +1158,7 @@
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const visibles = new Set(E.personnes.filter((p) => !iso.has(p.id) && (!filtre || filtre.visibles.has(p.id))).map((p) => p.id));
     // extraH : le rendu « Impression » (nom en 16 px, pastille d'unité) demande un peu plus de hauteur.
-    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids, extraH: EXTRA_SORTIE });
+    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids, extraH: EXTRA_SORTIE, panneaux: true });
     if (page) {
       const echelle = (l) => Math.min(page[0] / (l.largeur + 48), page[1] / (l.hauteur + 104));
       return ['compacte', 'verticale', 'horizontale'].map(calcul).sort((x, y) => echelle(y) - echelle(x))[0];
@@ -1120,7 +1167,7 @@
     if (ui.disposition === 'liste' && lay.largeur > lay.hauteur * 3.2) lay = calcul('compacte');
     return lay;
   }
-  const sousTitreSortie = () => `Organigramme au ${dateLongue(auj())} · ${R.comptes(E).occupes} personnes${R.comptes(E).vacants ? ` · ${R.comptes(E).vacants} postes à pourvoir` : ''}`;
+  const sousTitreSortie = () => `Organigramme au ${dateLongue(auj())} · ${R.comptes(E).occupes} personnes${R.comptes(E).vacants ? ` · ${pluriel(R.comptes(E).vacants, 'poste')} à pourvoir` : ''}`;
 
   // ---------- Export PDF : un vrai fichier, sans boîte d'impression (01/12/2026) ----------
   // Chaque page est l'organigramme en SVG (police Outfit intégrée), rendu sur un canevas à 300 dpi (220 en A3), puis
@@ -1281,14 +1328,15 @@
   function construireDiapos() {
     const c = R.comptes(E);
     const res = [{ type: 'couverture' }];
-    const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id).length]));
+    const mgrE = R.managersEffectifs(E);
+    const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id, mgrE).length]));
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1 && !iso.has(p.id)).map((p) => p.id);
-    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE }) });
+    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE, panneaux: true }) });
     for (const { unite: u } of R.unitesOrdonnees(E)) {
       const ids = R.membres(E, u.id, true).map((p) => p.id).filter((id) => !iso.has(id));
       if (!ids.length) continue;
-      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids, extraH: EXTRA_SORTIE }), couleur: teinte(u.couleur).hex });
+      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids, extraH: EXTRA_SORTIE, panneaux: true }), couleur: teinte(u.couleur).hex });
     }
     res[0].chiffres = [[c.occupes, 'personnes'], [c.vacants, 'postes à pourvoir'], [E.unites.length, E.vocab.unites], ...(c.etp != null && c.avecTemps === c.occupes ? [[R.nombreTexte(c.etp), 'équivalents temps plein']] : [])];
     return res;
@@ -1379,7 +1427,7 @@
       ['beurre', `Des ${esc(v.unites)} en couleur`, `Rattache chaque personne à un(e) ${esc(v.unite)} : son liseré prend la couleur de l'unité. Une même personne peut appartenir à plusieurs unités (un comité de direction, un bureau). L'onglet <b>${esc(majuscule(v.unites))}</b> raconte chacune en une phrase.`],
       ['ciel', 'Construire vite', `Le <b>+</b> d'une carte ajoute quelqu'un dessous ; glisser une carte sur une autre la rattache (sur ordinateur). <b>Coller une liste</b> crée tout d'un coup : une ligne «&nbsp;nom ; poste ; responsable&nbsp;» par personne. Toute modification s'annule depuis le message en bas de l'écran.`],
       ['sable', 'Lire et montrer', `Quatre dispositions : horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
-      ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Corrige-les depuis la fiche qui s'ouvre.`],
+      ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Une personne sans responsable est rattachée par défaut au responsable de son unité (trait fin pointillé) ; un lot peut rester sans responsable. Corrige-les depuis la fiche qui s'ouvre.`],
     ];
     const corps = `
       <p>L'organigramme se dessine seul à partir des fiches : ton rôle est de dire qui occupe quel poste et qui répond à qui. Rien n'est relié à un logiciel de paie ou d'annuaire.</p>
@@ -1472,7 +1520,7 @@
   }
 
   // ---------- Actions ----------
-  const MODIFIENT = new Set(['org-nouveau', 'org-supprimer', 'ajouter-personne', 'ajouter-sous', 'ajouter-unite', 'coller-liste', 'partager', 'partager-creer', 'vocab-modele', 'photo-retirer']);
+  const MODIFIENT = new Set(['org-nouveau', 'org-supprimer', 'ajouter-personne', 'ajouter-sous', 'ajouter-dans-lot', 'ajouter-unite', 'coller-liste', 'partager', 'partager-creer', 'vocab-modele', 'photo-retirer']);
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
@@ -1495,6 +1543,7 @@
       case 'fermer': modale().close(); break;
       case 'voir-personne': if (id && P(id)) ouvrirPersonne(id); break;
       case 'voir-unite': if (id && U(id)) modaleUnite(id); break;
+      case 'ajouter-dans-lot': if (id && U(id) && ecriture()) { const r = U(id).responsable; modalePersonne(null, { manager: r && P(r) ? r : null, unites: [id] }); } break;
       case 'ajouter-personne': modalePersonne(null, el.dataset.unite ? { unites: [el.dataset.unite], manager: U(el.dataset.unite)?.responsable || null } : {}); break;
       case 'ajouter-sous': { const chef = P(id); modalePersonne(null, { manager: id, unites: chef ? chef.unites.slice(0, 1) : [] }); break; }
       case 'ajouter-unite': modaleUnite(null); break;
@@ -1511,7 +1560,7 @@
       case 'voir-plein-ecran': { const z = $('.espace-arbre'); if (document.fullscreenElement) document.exitFullscreen?.(); else if (z?.requestFullscreen) z.requestFullscreen().then(() => setTimeout(ajuster, 60)).catch(() => toast('Le plein écran n\'est pas disponible dans ce navigateur.')); else toast('Le plein écran n\'est pas disponible dans ce navigateur.'); break; }
       case 'deplier': if (ui.plies.has(id)) ui.plies.delete(id); else ui.plies.add(id); rendreZone(); document.querySelector(`[data-action="deplier"][data-id="${id}"]`)?.focus({ preventScroll: true }); break;
       case 'voir-tout-deplier': ui.plies.clear(); ui.zoom.auto = true; rendreZone(); break;
-      case 'voir-tout-plier': ui.plies = new Set(E.personnes.filter((p) => R.chaine(E, p.id).length === 1 && R.enfants(E, p.id).length).map((p) => p.id)); ui.zoom.auto = true; rendreZone(); break;
+      case 'voir-tout-plier': { const mgr = R.managersEffectifs(E); const chefs = new Set(mgr.values()); ui.plies = new Set(E.personnes.filter((p) => R.chaine(E, p.id, mgr).length === 1 && chefs.has(p.id)).map((p) => p.id)); } ui.zoom.auto = true; rendreZone(); break;
       case 'filtres-effacer': ui.filtre = { texte: '', unite: '', statut: '', vacants: false }; ui.zoom.auto = true; rendre(); break;
       case 'voir-presentation': presenter(); break;
       case 'voir-diapo-suiv': if (diapo < diapos.length - 1) { diapo++; afficherDiapo(); } break;
