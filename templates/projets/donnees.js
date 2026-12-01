@@ -32,6 +32,27 @@ window.BASE = {
   ],
   etiquettes: ['Client', 'Interne', 'Achat', 'Validation', 'Communication', 'Administratif'],
   roles: ['Chef de projet', 'Responsable', 'Membre de l\'équipe', 'Prestataire', 'Bénévole'],
+  // Rôles dans un projet (organigramme du projet).
+  rolesProjet: ['Chef de projet', 'Responsable de lot', 'Membre de l\'équipe', 'Expert ou appui', 'Prestataire', 'Validation (direction)'],
   // Capacité par défaut d'une personne, en heures par semaine.
   capaciteDefaut: 35,
+  // Catégories budgétaires proposées (modifiables dans Réglages).
+  categoriesBudget: ['Main-d\'œuvre externe', 'Matériel et fournitures', 'Sous-traitance', 'Location', 'Déplacements', 'Logiciels et licences', 'Communication', 'Divers'],
+  statutsDepense: [
+    { id: 'engagee', nom: 'Engagée', aide: 'Commande passée ou devis signé, pas encore facturé', couleur: 'bleu' },
+    { id: 'facturee', nom: 'Facturée', aide: 'Facture reçue, à payer', couleur: 'ocre' },
+    { id: 'payee', nom: 'Payée', aide: 'Facture réglée', couleur: 'vert' },
+  ],
+};
+// Paramètres pour le moteur de l'Organigramme QME (window.RGN, chargé depuis /templates/organigramme/regles.js) :
+// mêmes couleurs que ce template ; texte posé sur la couleur pleine (bandeau d'un lot).
+window.BASE.org = {
+  couleurs: window.BASE.couleurs.map((c) => ({ id: c.id, nom: c.nom, hex: c.hex, teinte: c.teinte, texte: c.id === 'ocre' ? '#24221F' : '#FFFFFF' })),
+  statuts: [{ id: 'membre', nom: 'Membre', pluriel: 'Membres' }],
+  typesUnite: [
+    { id: 'direction', nom: 'Projet', article: 'Le ', f: false },
+    { id: 'equipe', nom: 'Équipe', article: 'L\'', f: true },
+    { id: 'lot', nom: 'Lot', article: 'Le ', f: false },
+  ],
+  modeles: [{ id: 'entreprise', nom: 'Projet', vocab: { unite: 'équipe', unites: 'équipes', membre: 'membre', membres: 'membres' } }],
 };

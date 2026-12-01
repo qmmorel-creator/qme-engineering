@@ -187,6 +187,154 @@ test('fusion : réglages de la version la plus récente, guide vu conservé', ()
 test('export CSV : en-tête, sous-tâche nommée, point-virgule échappé', () => {
   const e = etat({ taches: [{ id: 'p', projet: 'p1', titre: 'Parent' }, { id: 'f', projet: 'p1', parent: 'p', titre: 'A;B', responsable: 'a' }] });
   const l = R.versCsv(e).split('\n');
-  assert.match(l[0], /^Projet;Phase;Tâche/);
+  assert.match(l[0], /^Projet;Phase;Lot;Tâche/);
   assert.ok(l.some((x) => x.includes('"A;B";Parent') && x.includes('Alice')));
+});
+
+// ---------- Lot 2 : équipe, organigramme, budget ----------
+// Le moteur de l'Organigramme QME est chargé tel quel, comme dans le navigateur.
+const ctxOrg = { window: {} };
+vm.createContext(ctxOrg);
+vm.runInContext(readFileSync(new URL('../../templates/organigramme/regles.js', import.meta.url), 'utf8'), ctxOrg);
+const RGN = ctxOrg.window.RGN;
+
+const etat2 = (d = {}) => R.normaliserEtat({
+  personnes: [{ id: 'chef', nom: 'Claire', cout: 50 }, { id: 'h', nom: 'Hugo', cout: 40, capacite: 35 }, { id: 's', nom: 'Sarah' }, { id: 'l', nom: 'Lucas' }],
+  projets: [{ id: 'p1', nom: 'Salon', responsable: 'chef', debut: '2026-11-01', fin: '2026-12-31', phases: [{ id: 'ph1', nom: 'Préparation' }], lots: [{ id: 'L1', nom: 'Stand', responsable: 'h' }], membres: [{ personne: 'l', role: 'Menuisier', lot: 'L1' }], budget: 10000 }],
+  taches: [
+    { id: 't1', projet: 'p1', titre: 'Plans', responsable: 'h', lot: 'L1', phase: 'ph1', charge: 10, debut: '2026-12-01', echeance: '2026-12-10' },
+    { id: 't2', projet: 'p1', titre: 'Affiches', responsable: 's', charge: 4, echeance: '2026-11-20' },
+  ],
+  postes: [{ id: 'po1', projet: 'p1', nom: 'Mobilier', categorie: 'Matériel et fournitures', phase: 'ph1', lot: 'L1', prevu: 5000 }, { id: 'po2', projet: 'p1', nom: 'Impression', categorie: 'Communication', prevu: 1000 }],
+  depenses: [
+    { id: 'd1', projet: 'p1', poste: 'po1', libelle: 'Comptoir', montant: 3000, statut: 'payee', date: '2026-11-10', dateFacture: '2026-11-12' },
+    { id: 'd2', projet: 'p1', poste: 'po1', libelle: 'Écran', montant: 2500, statut: 'engagee', date: '2026-11-25' },
+    { id: 'd3', projet: 'p1', poste: 'po2', libelle: 'Flyers', montant: 920, statut: 'facturee', date: '2026-11-15', dateFacture: '2026-11-18' },
+    { id: 'd4', projet: 'p1', poste: '', libelle: 'Badges', montant: 80, statut: 'payee', date: '2026-11-05' },
+    { id: 'd5', projet: 'zz', libelle: 'Orpheline', montant: 10 },
+  ],
+  ...d,
+}, AUJ, B);
+
+test('normalisation lot 2 : lots, membres, postes et dépenses gardés ; orphelins et références inconnues retirés', () => {
+  const e = etat2({ equipes: [{ id: 'q', nom: 'Atelier', responsable: 'inconnu' }] });
+  assert.equal(e.projets[0].lots.length, 1);
+  assert.equal(e.projets[0].membres.length, 1);
+  assert.equal(e.depenses.length, 4);
+  assert.equal(e.equipes[0].responsable, '');
+  assert.equal(e.seuilBudget, 90);
+  assert.ok(e.categoriesBudget.includes('Sous-traitance'));
+  const f = etat2({ taches: [{ id: 'x', projet: 'p1', titre: 'X', lot: 'inconnu' }] });
+  assert.equal(f.taches[0].lot, '');
+});
+
+test('membres effectifs : déclarés, chef de projet, responsables de lot et de tâches, sans doublon', () => {
+  const m = R.membresProjet(etat2(), 'p1');
+  assert.deepEqual(simple(m.map((x) => [x.personne, x.role, x.lot])), [['l', 'Menuisier', 'L1'], ['chef', 'Chef de projet', ''], ['h', 'Responsable de lot', 'L1'], ['s', 'Membre de l\'équipe', '']]);
+});
+
+test('rattachement de membre : boucle refusée, sous-tâche héritant du lot', () => {
+  const e = etat2();
+  assert.ok(R.definirMembre(e, 'p1', { personne: 's', role: 'Graphiste', rattache: 'l' }));
+  assert.equal(R.definirMembre(e, 'p1', { personne: 'l', role: 'Menuisier', rattache: 's' }), false);
+  const st = R.nouvelleTache(e, { titre: 'Sous', parent: 't1' }, AUJ);
+  assert.equal(st.lot, 'L1');
+  assert.ok(R.retirerMembre(e, 'p1', 's'));
+  assert.equal(e.projets[0].membres.find((x) => x.personne === 'l').rattache, '');
+});
+
+test('charge : heures restantes réparties sur 4 semaines, tâche échue comptée en entier, capacité', () => {
+  const e = etat2();
+  const h = R.chargePersonne(e, 'h', { auj: AUJ });
+  assert.equal(h.ouvertes, 1);
+  assert.equal(h.periode, 10);
+  assert.equal(h.capacite, 140);
+  const s = R.chargePersonne(e, 's', { auj: AUJ });
+  assert.equal(s.retard, 1);
+  assert.equal(s.periode, 4);
+});
+
+test('organigramme du projet par le moteur de l\'Organigramme : lot en bloc sous le chef, membres sous le responsable du lot', () => {
+  const e = etat2();
+  const O = RGN.normaliserEtat(R.donneesOrganigramme(e, 'p1'), B.org);
+  const mgr = RGN.managersEffectifs(O);
+  assert.equal(mgr.get('h'), 'lot:L1');
+  assert.equal(mgr.get('lot:L1'), 'chef');
+  assert.equal(mgr.get('l'), 'h');
+  assert.equal(mgr.get('s'), 'chef');
+  assert.equal(RGN.hierarchie(O).blocs.length, 1);
+  for (const mode of ['horizontale', 'compacte', 'eventail', 'verticale']) {
+    const lay = RGN.disposition(O, { mode });
+    assert.equal(lay.noeuds.filter((n) => !n.bloc).length, 4, mode);
+  }
+  const svg = RGN.svgOrganigramme(O, RGN.disposition(O, { mode: 'compacte', panneaux: true, extraH: 12 }), B.org, { titre: 'Salon' });
+  assert.match(svg, /^<svg[^>]*viewBox="0 0 [\d.]+ [\d.]+"/);
+  assert.ok(svg.includes('STAND'));
+  const org = RGN.normaliserEtat(R.donneesOrganigramme(etat2({ personnes: [{ id: 'a', nom: 'A' }, { id: 'b', nom: 'B', manager: 'a', equipe: 'q' }], equipes: [{ id: 'q', nom: 'Atelier', responsable: 'a' }] }), 'organisation'), B.org);
+  assert.equal(RGN.managersEffectifs(org).get('b'), 'a');
+});
+
+test('budget : prévu, engagé, réel, payé, écart, dépassement par poste et hors poste', () => {
+  const e = etat2();
+  const s = R.syntheseBudget(e, 'p1');
+  const mob = s.lignes.find((l) => l.id === 'po1');
+  assert.deepEqual([mob.prevu, mob.engage, mob.reel, mob.paye, mob.ecart, mob.etat], [5000, 5500, 3000, 3000, 500, 'depasse']);
+  const imp = s.lignes.find((l) => l.id === 'po2');
+  assert.equal(imp.etat, 'vigilance');
+  assert.equal(s.lignes.find((l) => l.type === 'hors').engage, 80);
+  assert.deepEqual([s.total.prevu, s.total.engage, s.total.reel, s.aPayer], [6000, 6500, 4000, 920]);
+  const a = R.alertesBudget(e, 'p1');
+  assert.equal(a[0].niveau, 'depasse');
+  assert.ok(a.some((x) => x.niveau === 'info' && x.texte.includes('à payer')));
+});
+
+test('budget : regroupements par catégorie, phase et lot ; main-d\'œuvre interne au prorata de l\'avancement', () => {
+  const e = etat2();
+  const s = R.syntheseBudget(e, 'p1');
+  assert.deepEqual(simple(R.regrouperBudget(e, 'p1', s.lignes, 'lot').map((g) => [g.nom, g.prevu, g.engage])), [['Stand', 5000, 5500], ['Sans lot', 1000, 1000]]);
+  assert.deepEqual(simple(R.regrouperBudget(e, 'p1', s.lignes, 'phase').map((g) => g.nom)), ['Préparation', 'Sans phase']);
+  e.projets[0].moInterne = true;
+  e.taches[0].checklist = [{ id: 'c1', texte: 'a', fait: true }, { id: 'c2', texte: 'b', fait: false }];
+  const mo = R.lignesBudget(e, 'p1').find((l) => l.type === 'mo');
+  assert.equal(mo.prevu, 400);
+  assert.equal(mo.engage, 200);
+  assert.equal(mo.sansCout, 1);
+});
+
+test('courbe de consommation : prévu cumulé jusqu\'au total, engagé et réel en marches jusqu\'à aujourd\'hui', () => {
+  const c = R.courbeBudget(etat2(), 'p1', AUJ);
+  assert.equal(c.total, 6000);
+  assert.equal(c.points[c.points.length - 1].prevu, 6000);
+  const a = c.points.find((x) => x.date === AUJ);
+  assert.deepEqual([a.engage, a.reel], [6500, 4000]);
+  assert.equal(c.points.filter((x) => x.date > AUJ).every((x) => x.engage === null), true);
+  for (let i = 1; i < c.points.length; i++) assert.ok(c.points[i].prevu >= c.points[i - 1].prevu);
+});
+
+test('fusion lot 2 : dépenses et postes fusionnés un par un, suppression du projet retire son budget', () => {
+  const a = etat2(), b = etat2();
+  a.depenses.find((d) => d.id === 'd2').montant = 2600; a.depenses.find((d) => d.id === 'd2').maj = 10;
+  b.postes.find((x) => x.id === 'po2').prevu = 1200; b.postes.find((x) => x.id === 'po2').maj = 10;
+  const f = R.fusionner(a, b);
+  assert.equal(f.depenses.find((d) => d.id === 'd2').montant, 2600);
+  assert.equal(f.postes.find((x) => x.id === 'po2').prevu, 1200);
+  R.supprimerProjet(a, 'p1', 20);
+  assert.equal(a.postes.length + a.depenses.length, 0);
+  assert.ok(a.supprimes.d1 && a.supprimes.po1);
+});
+
+test('suppression d\'une personne : retirée des membres, des lots, des équipes et des rattachements', () => {
+  const e = etat2({ equipes: [{ id: 'q', nom: 'Atelier', responsable: 'h' }] });
+  e.personnes.find((p) => p.id === 's').manager = 'h';
+  R.supprimerPersonne(e, 'h');
+  assert.equal(e.projets[0].lots[0].responsable, '');
+  assert.equal(e.equipes[0].responsable, '');
+  assert.equal(e.personnes.find((p) => p.id === 's').manager, '');
+});
+
+test('export CSV du budget : postes chiffrés puis dépenses, montants à la française', () => {
+  const l = R.versCsvBudget(etat2(), 'p1').split('\n');
+  assert.match(l[0], /^Projet;Poste;Catégorie/);
+  assert.ok(l.some((x) => x.startsWith('Salon;Mobilier;Matériel et fournitures;Préparation;Stand;5000;5500;3000')));
+  assert.ok(l.some((x) => x.includes('Badges') && x.includes('Hors poste')));
 });
