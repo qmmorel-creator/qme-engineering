@@ -18,34 +18,32 @@ Planificateur de voyage (`VYG`, `templates/voyage/`).
 ## Droits à l'image
 
 `photo` et `logo` restent `null` tant que la personne n'a pas donné son **accord écrit pour ses images** : le bloc
-affiche ses initiales dans un cadre en pointillés. L'accord d'Angélique du 01/12/2026 (message `1a2310a2bf325766`)
+s'affiche alors **sans aucun visuel ni emplacement** (décision de Quentin du 01/12/2026), les champs restent prévus. L'accord d'Angélique du 01/12/2026 (message `1a2310a2bf325766`)
 porte sur la construction de l'outil « Aménagement de Van », **pas sur sa photo ni son logo**. Fichiers reçus :
 `assets/partenaires/<id>-photo.webp` et `<id>-logo.webp` (carrés, 400 px), chemins à mettre dans le JSON.
 Réseaux : seuls les liens publics vérifiés sont mis (`url: null` = non affiché). Vérifié : YouTube
 `https://www.youtube.com/@levanalafrancaise`. Instagram et Patreon : liens exacts à demander à Angélique.
 
-## Mention de transparence (loi n° 2023-451 du 9 juin 2023 sur l'influence commerciale)
+## Mention de transparence (décision de Quentin du 01/12/2026)
 
-- Sur le site (proposée, appliquée dans l'exemple) : étiquette **« Partenariat rémunéré »** en tête du bloc et sous la
-  pastille (infobulle), et la phrase : « Partenariat rémunéré : Angélique Benoit est rémunérée par QME sur les ventes de
-  ce template. Elle n'a pas accès à vos données. » Aucun taux.
-- Si le partenariat n'est pas rémunéré (aucune commission ni avantage) : `remunere: false`, mention « Partenariat ».
-  Attention : des codes d'accès offerts sont un avantage en nature ; dans ce cas « Partenariat rémunéré » reste la
-  formulation prudente.
+- Étiquette **« Partenariat »** seulement, **jamais « Partenariat rémunéré »**, ni le mot « rémunéré » dans les textes
+  (contrôlé par le générateur et le test).
+- Phrase lisible en pied de bloc : « Partenariat : Angélique Benoit est partenaire de QME pour ce template. Elle n'a pas
+  accès à vos données. »
 - Côté créatrice : ses publications qui présentent le template portent la mention « Publicité » ou « Collaboration
-  commerciale » (obligation de l'influenceur, art. 5 de la loi), de façon claire et pendant toute la publication.
+  commerciale » (loi n° 2023-451 du 9 juin 2023 sur l'influence commerciale).
 
 ## Proposition pour Gumroad (à appliquer par l'agent Gumroad après accord de Quentin)
 
 1. **Nom** : suffixe « Planificateur de voyage · QME × Le Van à la Française » (le nom du template reste en tête pour
    la recherche Gumroad).
 2. **Bloc en tête de description** :
-   > **QME × Le Van à la Française** · *Partenariat rémunéré*
+   > **QME × Le Van à la Française** · *Partenariat*
    > Méthode co-construite avec Angélique Benoit, créatrice du « Van à la française ». Testée sur la préparation d'un
    > vrai road trip de cinq jours en Catalogne, ses retours de terrain ont donné la version 2 (prise en main en trois
    > gestes, frise de chaque journée, carte des étapes, code couleur de ce qui reste à réserver).
-   > Angélique Benoit est rémunérée par QME sur les ventes de ce template.
-3. **Couverture 1280 × 720** : pastille en haut à droite, exemple `voyage-couverture-gumroad-exemple.png`, rendu par
+   > Angélique Benoit est partenaire de QME pour ce template.
+3. **Couverture 1280 × 720** : pastille « QME × Le Van à la Française » et étiquette « Partenariat » en haut à droite, sans photo ni logo, exemple `voyage-couverture-gumroad-exemple.png`, rendu par
    `couverture-gumroad.html` (paramètres `img`, `nom`, `mention`) avec Playwright à 1280 × 720.
 
 ## Captures (01/12/2026)

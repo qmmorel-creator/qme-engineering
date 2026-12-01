@@ -45,5 +45,5 @@ Vocabulaire attendu : van, aire de camping-car, spot, bivouac, vidange, plein d'
 ## Partenariat « QME × Le Van à la Française » (01/12/2026)
 
 Pastille et bloc « Partenariat » sur le Planificateur de voyage, données dans `assets/partenaires.json`, procédure et
-proposition Gumroad : `partenariats/README.md`. Photo et logo en attente de son accord écrit (initiales en attendant) ;
+proposition Gumroad : `partenariats/README.md`. Mention « Partenariat » (jamais « rémunéré »), bloc sans visuel tant que son accord écrit pour photo et logo manque ;
 liens Instagram et Patreon à lui demander.

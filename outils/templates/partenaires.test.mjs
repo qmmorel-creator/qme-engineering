@@ -13,7 +13,8 @@ test('partenaires.json : champs obligatoires et mention de transparence', async 
   assert.ok(liste.length >= 1);
   for (const p of liste) {
     assert.match(p.nom, /^QME × /);
-    if (p.remunere) assert.equal(p.mention, 'Partenariat rémunéré');
+    assert.equal(p.mention, 'Partenariat');
+    assert.doesNotMatch(JSON.stringify(p), /rémunér/i);
     for (const r of p.reseaux || []) if (r.url) assert.match(r.url, /^https:\/\//);
   }
 });
@@ -25,7 +26,9 @@ test('pages de détail et script des cartes générés à jour', async () => {
     const page = await lire(`catalogue/${p.slug}/index.html`);
     assert.equal(appliquerPage(page, p), page, `relancer node outils/partenaires/generer.mjs (${p.slug})`);
     assert.ok(page.includes(p.nom) && page.includes(p.mention) && page.includes('id="partenariat"'));
-    if (!p.photo) assert.match(page, /pt-photo pt-vide/, 'sans accord écrit, aucune photo réelle');
+    assert.doesNotMatch(page, /rémunér/i);
+    if (!p.photo && !p.logo) assert.match(page, /partenariat sans-visuel/, 'sans accord écrit, aucun visuel ni emplacement');
+    assert.doesNotMatch(page, /pt-vide/);
   }
 });
 

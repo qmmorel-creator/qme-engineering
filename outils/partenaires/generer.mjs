@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 const racine = new URL('../../', import.meta.url);
 const VERSION = '2026120101'; // à changer avec assets/partenaires.css
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const initiales = (s) => s.split(/[\s-]+/).filter(Boolean).map((m) => m[0].toUpperCase()).slice(0, 2).join('');
 
 export async function lirePartenariats() {
   const { partenariats } = JSON.parse(await readFile(new URL('assets/partenaires.json', racine), 'utf8'));
@@ -20,8 +19,9 @@ export async function lirePartenariats() {
       if (p[c] === undefined || p[c] === '' || p[c] === null) throw new Error(`partenaires.json : champ « ${c} » manquant (${p.id || '?'})`);
     }
     if (!/^QME × /.test(p.nom)) throw new Error(`partenaires.json : le nom affiché commence par « QME × » (${p.id})`);
-    if (!['Partenariat rémunéré', 'Partenariat'].includes(p.mention)) throw new Error(`partenaires.json : mention « Partenariat rémunéré » ou « Partenariat » (${p.id})`);
-    if (p.remunere && p.mention !== 'Partenariat rémunéré') throw new Error(`partenaires.json : partenariat rémunéré sans la mention « Partenariat rémunéré » (${p.id})`);
+    // Décision de Quentin du 01/12/2026 : étiquette « Partenariat » seulement, jamais « rémunéré ».
+    if (p.mention !== 'Partenariat') throw new Error(`partenaires.json : la mention est « Partenariat » (${p.id})`);
+    if (/rémunér/i.test(JSON.stringify(p))) throw new Error(`partenaires.json : pas de « rémunéré » dans les textes (${p.id})`);
   }
   return partenariats;
 }
@@ -33,14 +33,14 @@ export function pastilleHtml(p) {
 }
 
 export function blocHtml(p) {
-  const visuel = (src, alt, txt, classe) => src
-    ? `<img class="${classe}" src="${esc(src)}" alt="${esc(alt)}" width="96" height="96" loading="lazy">`
-    : `<span class="${classe} pt-vide" role="img" aria-label="${esc(alt)} (image à venir)">${esc(txt)}</span>`;
+  const visuel = (src, alt, _txt, classe) => `<img class="${classe}" src="${esc(src)}" alt="${esc(alt)}" width="96" height="96" loading="lazy">`;
   const reseaux = (p.reseaux || []).filter((r) => r.url)
     .map((r) => `<a class="pt-reseau" href="${esc(r.url)}" target="_blank" rel="noopener" data-goatcounter-click="partenaire-${esc(p.id)}-${esc(r.nom.toLowerCase())}">${esc(r.nom)} <span aria-hidden="true">↗</span></a>`).join('');
+  // Sans photo ni logo (accord écrit non reçu), le bloc n'a aucun emplacement d'image.
+  const visuels = p.photo || p.logo ? `<div class="pt-visuels">${p.photo ? visuel(p.photo, p.photoAlt || p.personne, '', 'pt-photo') : ''}${p.logo ? visuel(p.logo, p.logoAlt || p.court, '', 'pt-logo') : ''}</div>` : '';
   return `<link rel="stylesheet" href="/assets/partenaires.css?v=${VERSION}">
-  <aside class="partenariat" id="partenariat" aria-labelledby="partenariat-titre">
-    <div class="pt-visuels">${visuel(p.photo, p.photoAlt || p.personne, initiales(p.personne), 'pt-photo')}${visuel(p.logo, p.logoAlt || p.court, p.initiales || initiales(p.court), 'pt-logo')}</div>
+  <aside class="partenariat${visuels ? '' : ' sans-visuel'}" id="partenariat" aria-labelledby="partenariat-titre">
+    ${visuels}
     <div class="pt-texte">
       <p class="pt-mention">${esc(p.mention)}</p>
       <h2 id="partenariat-titre">${esc(p.nom)}</h2>
