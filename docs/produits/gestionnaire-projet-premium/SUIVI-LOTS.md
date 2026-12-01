@@ -10,8 +10,8 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
 | 2 | Organigramme projet et organisation (moteur RGN de l'Organigramme), lots, charge ; budget prévu / engagé / réel, alertes, courbe, CSV, PDF | `claude/t103-lot2-equipe-budget` | #423 | fait, validé par Quentin le 01/12 (lots en plus des phases compris) |
 | 3 | Gantt : vue projet et portefeuille, liens FD/DD/FF/DF avec décalage, chemin critique, recalage, ligne de base et écarts, PDF | `claude/t103-lot3-gantt` | #424 | fait, à valider par Quentin (démo : deploy-preview-424) |
 | 4 | Charge (carte de chaleur, absences), risques (matrice), réunions (actions → tâches) | `claude/t103-lot4-charge-risques-reunions` | #425 | fait, à valider par Quentin (démo : deploy-preview-425) |
-| 5 | Tableau de bord, modèles de projets | | | à faire |
-| 6 | Mise en vente (fiche, page, packs) | | | à faire |
+| 5 | Calendrier, tableau de bord, 8 modèles de projets, préparation de la vente | `claude/t103-lot5` | voir PR | fait, à valider par Quentin |
+| 6 | Mise en vente (Gumroad, page publiée, essai, pack) | | | après décisions de Quentin (`MISE-EN-VENTE.md`) |
 
 ## Lot 3 · Gantt (fait le 01/12/2026)
 
@@ -50,6 +50,28 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
 - Collections `risques` et `reunions` ajoutées à `COLLECTIONS` (fusion), nettoyées à la suppression d'un projet ou
   d'une personne. Au téléphone, l'onglet Réglages sort de la barre du bas (accès depuis « Compte et sauvegarde »).
 - 3 tests ajoutés (36 au total). Versions de cache : `20261201d`.
+
+## Lot 5 · Calendrier, tableau de bord, modèles, préparation de la vente (fait le 01/12/2026)
+
+- **Calendrier** (onglet entre Gantt et Mes tâches) : vue mois (tâches à leur échéance, jalons, réunions, absences en
+  semaine, fériés hachurés, « +N » ouvre la semaine) et vue semaine (tâches en cours chaque jour) ; filtres projet et
+  personne. Glisser-déposer (ordinateur) : `R.deplacerAuCalendrier` décale la tâche en jours calendaires en gardant sa
+  durée, puis recale les suivantes si le projet le prévoit ; une réunion change de date. Au téléphone, pas de glisser.
+- **Tableau de bord** : premier sous-onglet de Pilotage (portefeuille ou projet) ; `R.tableauDeBord` : avancement
+  pondéré, retards, fin prévue face à la cible, budget prévu / engagé / réel / enveloppe, risques ouverts et critiques,
+  jalons (en retard et à venir), réunions à venir, charge de la semaine et surcharges sur 4 semaines. Tuiles cliquables.
+- **8 modèles** (`modeles.js`, `window.PJT_MODELES`) : événement, chantier, lancement de produit, déménagement, projet
+  associatif, projet client, site web, recrutement ; 21 à 27 tâches liées (FD), jalons, postes de budget, risques types,
+  réunion de lancement. `R.instancierModele` : dates en jours ouvrés depuis le début ou à rebours depuis la date cible.
+  « Nouveau projet » ouvre le choix (projet vierge ou modèle), puis le Gantt du projet créé.
+- **Recalage automatique** : déjà actif par défaut depuis le lot 3 (`recalageAuto`), désactivable dans la fiche du
+  projet ; inchangé. Quentin doit confirmer ce réglage par défaut.
+- Barre du bas au téléphone : 5 colonnes × 2 rangées (10 sections), onglet actif surligné. En-tête resserré de 1021 à
+  1400 px.
+- Guide intégré réécrit (9 blocs : modèles, Gantt, calendrier, charge, budget, pilotage…).
+- **Vente** : voir `MISE-EN-VENTE.md` (page catalogue en `noindex`, captures, couverture, fiche Gumroad proposée, code
+  T02, pack 113 €). `outils/templates/couvertures-gumroad.cjs` accepte `SANS_SERVEUR=1`.
+- 5 tests ajoutés (41 au total). Versions de cache : `20261201e`.
 
 ## Repères techniques pour reprendre (lot 5 : tableau de bord, modèles, préparation de la vente)
 

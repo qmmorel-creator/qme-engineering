@@ -46,7 +46,7 @@
   let vue = 'projets';
   let annulation = null;
   // Préférences d'affichage propres à cet appareil (jamais enregistrées dans les données).
-  const affichage = Object.assign({ projet: 'tous', personne: '', echeance: '', masquerClos: false, mes: '', archives: false, org: '', orgMode: 'compacte', orgStyle: 'encadree', budget: 'tous', budgetVue: 'postes', depFiltre: '', gantt: '', ganttZoom: 'semaine', equipeVue: 'org', chargeProjet: '', chargeSemaines: 12, chargeDecal: 0, pilotage: 'risques', pilotageProjet: '', risquesClos: false, risqueCase: '' }, stock.lire(CLE_AFFICHAGE) || {});
+  const affichage = Object.assign({ projet: 'tous', personne: '', echeance: '', masquerClos: false, mes: '', archives: false, org: '', orgMode: 'compacte', orgStyle: 'encadree', budget: 'tous', budgetVue: 'postes', depFiltre: '', gantt: '', ganttZoom: 'semaine', equipeVue: 'org', chargeProjet: '', chargeSemaines: 12, chargeDecal: 0, pilotage: 'tableau', pilotageProjet: '', calMode: 'mois', calDate: '', calPersonne: '', risquesClos: false, risqueCase: '' }, stock.lire(CLE_AFFICHAGE) || {});
   const garderAffichage = () => stock.ecrire(CLE_AFFICHAGE, affichage);
 
   const etatVide = () => R.normaliserEtat(null, auj(), B);
@@ -480,6 +480,7 @@
     mes: MARQUEUR('rond', 'var(--vert)'),
     equipe: MARQUEUR('rond', 'var(--rouge)'),
     gantt: MARQUEUR('carre', 'var(--bleu)'),
+    calendrier: MARQUEUR('triangle', 'var(--rouge)'),
     budget: MARQUEUR('carre', 'var(--jaune)'),
     pilotage: MARQUEUR('quart', 'var(--vert)'),
     reglages: MARQUEUR('triangle', 'var(--jaune)'),
@@ -495,11 +496,13 @@
     crayon: trait('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>'),
     colonnes: trait('<rect x="3.5" y="4" width="5" height="16" rx="1"/><rect x="10.5" y="4" width="5" height="11" rx="1"/><rect x="17.5" y="4" width="3" height="7" rx="1"/>'),
     haut: trait('<path d="m6 15 6-6 6 6"/>', 18),
+    gauche: trait('<path d="m15 6-6 6 6 6"/>', 18),
+    droite: trait('<path d="m9 6 6 6-6 6"/>', 18),
     bas: trait('<path d="m6 9 6 6 6-6"/>', 18),
     suppr: trait('<path d="M6 6l12 12M18 6 6 18"/>', 18),
   };
-  const ONGLETS = [['projets', 'Projets'], ['liste', 'Liste'], ['kanban', 'Kanban'], ['gantt', 'Gantt'], ['mes', 'Mes tâches'], ['equipe', 'Équipe'], ['budget', 'Budget'], ['pilotage', 'Pilotage'], ['reglages', 'Réglages']];
-  const TITRES = { projets: 'Projets', liste: 'Liste des tâches', kanban: 'Kanban', gantt: 'Gantt', mes: 'Mes tâches', equipe: 'Équipe', budget: 'Budget', pilotage: 'Pilotage', reglages: 'Réglages' };
+  const ONGLETS = [['projets', 'Projets'], ['liste', 'Liste'], ['kanban', 'Kanban'], ['gantt', 'Gantt'], ['calendrier', 'Calendrier'], ['mes', 'Mes tâches'], ['equipe', 'Équipe'], ['budget', 'Budget'], ['pilotage', 'Pilotage'], ['reglages', 'Réglages']];
+  const TITRES = { projets: 'Projets', liste: 'Liste des tâches', kanban: 'Kanban', gantt: 'Gantt', calendrier: 'Calendrier', mes: 'Mes tâches', equipe: 'Équipe', budget: 'Budget', pilotage: 'Pilotage', reglages: 'Réglages' };
 
   function demarrer() {
     document.body.classList.add('app');
@@ -529,11 +532,12 @@
     document.querySelectorAll('.onglet').forEach((b) => { if (b.dataset.vue === vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     document.title = `${TITRES[vue]} · Gestionnaire de projets`;
     $('#vue').className = `vue vue-${vue}`;
-    $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, gantt: vueGantt, mes: vueMes, equipe: () => basculeEquipe() + (affichage.equipeVue === 'charge' ? vueCharge() : vueEquipe()), budget: vueBudget, pilotage: vuePilotage, reglages: vueReglages }[vue]();
+    $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, gantt: vueGantt, calendrier: vueCalendrier, mes: vueMes, equipe: () => basculeEquipe() + (affichage.equipeVue === 'charge' ? vueCharge() : vueEquipe()), budget: vueBudget, pilotage: vuePilotage, reglages: vueReglages }[vue]();
     if (vue === 'kanban') brancherKanban();
     if (vue === 'equipe' && affichage.equipeVue !== 'charge') brancherOrg();
     if (vue === 'budget') brancherBudget();
     if (vue === 'gantt') brancherGantt();
+    if (vue === 'calendrier') brancherCalendrier();
     if (vue === 'reglages') brancherReglages();
   }
 
@@ -1691,7 +1695,9 @@
   function placerGantt(g) {
     const cle = `${g.dataset.projet || 'tous'}|${g.dataset.dpx}`;
     if (defilGantt.cle === cle) { g.scrollLeft = defilGantt.x; g.scrollTop = defilGantt.y; } else {
-      const d0 = g.dataset.d0, cible = auj() > d0 ? R.ajout(auj(), -7) : d0;
+      const pg = g.dataset.projet ? projet(g.dataset.projet) : null;
+      const ref = pg?.debut && pg.debut > auj() ? pg.debut : auj();
+      const d0 = g.dataset.d0, cible = ref > d0 ? R.ajout(ref, -7) : d0;
       g.scrollLeft = Math.max(0, R.ecart(d0, cible) * Number(g.dataset.dpx));
       defilGantt = { cle, x: g.scrollLeft, y: 0 };
     }
@@ -1761,6 +1767,80 @@
 
 
   // ---------- Charge des ressources (lot 4) : carte de chaleur personne × semaine ----------
+  // ---------- Calendrier (lot 5) : mois et semaine, glisser-déposer pour changer la date ----------
+  const JOURS_COURTS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  const NOMS_TYPE_CAL = { tache: 'Tâche', jalon: 'Jalon', reunion: 'Réunion', absence: 'Absence' };
+  function bornesCalendrier() {
+    const ref = R.versDate(affichage.calDate || auj());
+    if (affichage.calMode === 'semaine') { const d = R.lundi(R.iso(ref)); return { debut: d, fin: R.ajout(d, 6), titre: `Semaine du ${fmt(d, { day: 'numeric', month: 'long' })}`, mois: null }; }
+    const premier = R.iso(new Date(ref.getFullYear(), ref.getMonth(), 1)), dernier = R.iso(new Date(ref.getFullYear(), ref.getMonth() + 1, 0));
+    const debut = R.lundi(premier), fin = R.ajout(R.lundi(dernier), 6);
+    return { debut, fin, titre: ref.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), mois: premier.slice(0, 7) };
+  }
+  function elementCal(x, d, mode) {
+    const pj = projet(x.projet);
+    const glissable = !estTel() && (x.type === 'reunion' || ((x.type === 'tache' || x.type === 'jalon') && !x.close));
+    const libelle = x.type === 'absence' ? `${x.titre.split(' ')[0]} absent${x.motif ? ` (${x.motif.toLowerCase()})` : ''}` : x.titre;
+    const debutFin = x.type === 'tache' && mode === 'duree' && x.debut !== x.fin ? (d === x.debut ? ' debut' : d === x.fin ? ' fin' : ' milieu') : '';
+    const titre = `${NOMS_TYPE_CAL[x.type]} · ${x.titre}${pj ? ` · ${pj.nom}` : ''}${x.type === 'tache' && x.debut !== x.fin ? ` · du ${fmt(x.debut)} au ${fmt(x.fin)}` : ''}${x.retard ? ' · en retard' : ''}`;
+    return `<li><button type="button" class="cal-el cal-${x.type}${x.close ? ' close' : ''}${x.retard ? ' retard' : ''}${debutFin}" style="${x.type === 'absence' ? '' : styleCouleur(pj?.couleur)}" data-action="cal-voir" data-type="${x.type}" data-id="${esc(x.type === 'absence' ? x.personne : x.id)}" data-jour="${d}" ${glissable ? 'draggable="true"' : ''} title="${esc(titre)}">${x.type === 'jalon' ? '<i class="losange"></i>' : x.type === 'reunion' ? `<b>${x.heure || ''}</b>` : '<i></i>'}<span>${esc(libelle)}</span></button></li>`;
+  }
+  function vueCalendrier() {
+    if (!R.projetsActifs(E).length) return `<div class="vide-etat">${FORME_VIDE}<div><h2>Crée d'abord un projet</h2><p>Le calendrier montre ses tâches, jalons, réunions et les absences de l'équipe.</p><button class="btn primaire" data-action="nouveau-projet">Créer un projet</button></div></div>`;
+    const b = bornesCalendrier(), mode = affichage.calMode === 'semaine' ? 'semaine' : 'mois';
+    const l = R.elementsCalendrier(E, { debut: b.debut, fin: b.fin, projet: affichage.projet !== 'tous' ? affichage.projet : '', personne: affichage.calPersonne || '' }, auj());
+    const a = auj();
+    const tete = `<div class="vue-tete"><div><h1>Calendrier</h1><p>Tâches, jalons, réunions et absences. ${estTel() ? 'Touche un élément pour l\'ouvrir.' : 'Glisse un élément sur un autre jour pour changer sa date : la tâche garde sa durée et, si le projet le prévoit, les tâches qui suivent sont décalées.'}</p></div>
+      <div class="actions"><button class="btn primaire" data-action="nouvelle-tache">${ICONES.plus}Tâche</button></div></div>
+      <div class="outils filtres">${selectProjet()}
+        <label class="champ">Personne<select data-action="cal-personne"><option value="">Toute l'équipe</option>${E.personnes.map((p) => `<option value="${p.id}" ${affichage.calPersonne === p.id ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></label>
+        <div class="segments" role="group" aria-label="Affichage">${[['mois', 'Mois'], ['semaine', 'Semaine']].map(([v, n]) => `<button type="button" class="segment" data-action="cal-mode" data-valeur="${v}" aria-pressed="${mode === v}">${n}</button>`).join('')}</div>
+      </div>
+      <div class="cal-nav"><button class="btn-icone" data-action="cal-pas" data-valeur="-1" aria-label="Période précédente">${ICONES.gauche}</button><h2>${esc(b.titre)}</h2><button class="btn-icone" data-action="cal-pas" data-valeur="1" aria-label="Période suivante">${ICONES.droite}</button><button class="btn petit" data-action="cal-aujourdhui">Aujourd'hui</button></div>`;
+    const jours = []; for (let d = b.debut; d <= b.fin; d = R.ajout(d, 1)) jours.push(d);
+    const ferie = (d) => window.REGLES?.calendrier ? !window.REGLES.calendrier({ ouvres: true }).estOuvre(d) && R.versDate(d).getDay() % 6 !== 0 : false;
+    if (mode === 'mois') {
+      const max = estTel() ? 3 : 4;
+      const cases = jours.map((d) => {
+        const dd = R.versDate(d);
+        const el = R.elementsDuJour(l, d, 'echeance').filter((x) => x.type !== 'absence' || dd.getDay() % 6 !== 0);
+        return `<div class="cal-jour${d.slice(0, 7) !== b.mois ? ' hors' : ''}${dd.getDay() % 6 === 0 ? ' we' : ''}${ferie(d) ? ' ferie' : ''}${d === a ? ' auj' : ''}" data-jour="${d}"><button type="button" class="num" data-action="cal-jour" data-valeur="${d}" aria-label="${esc(fmtLong(d))} : ${pluriel(el.length, 'élément')}">${dd.getDate()}</button>
+          <ul>${el.slice(0, max).map((x) => elementCal(x, d, 'echeance')).join('')}${el.length > max ? `<li><button type="button" class="cal-plus" data-action="cal-jour" data-valeur="${d}">+${el.length - max}</button></li>` : ''}</ul></div>`;
+      }).join('');
+      return `${tete}<div class="cal cal-mois" role="grid">${JOURS_COURTS.map((j) => `<div class="cal-entete" role="columnheader">${j}</div>`).join('')}${cases}</div>
+        <p class="legende-cal"><span><i class="cal-pastille cp-tache"></i>Tâche (à son échéance)</span><span><i class="cal-pastille cp-jalon"></i>Jalon</span><span><i class="cal-pastille cp-reunion"></i>Réunion</span><span><i class="cal-pastille cp-absence"></i>Absence</span><span><i class="cal-pastille cp-retard"></i>En retard</span></p>`;
+    }
+    const cols = jours.map((d) => {
+      const dd = R.versDate(d);
+      const el = R.elementsDuJour(l, d, 'duree').filter((x) => (x.type !== 'absence' || dd.getDay() % 6 !== 0) && (!x.close || x.type !== 'tache' || x.fin === d));
+      return `<section class="cal-col${dd.getDay() % 6 === 0 ? ' we' : ''}${ferie(d) ? ' ferie' : ''}${d === a ? ' auj' : ''}" data-jour="${d}"><h3><span>${JOURS_COURTS[(dd.getDay() + 6) % 7]}</span><b>${dd.getDate()}</b>${ferie(d) ? '<small>Férié</small>' : ''}</h3>
+        <ul>${el.map((x) => elementCal(x, d, 'duree')).join('') || '<li class="cal-vide">—</li>'}</ul></section>`;
+    }).join('');
+    return `${tete}<div class="cal cal-semaine">${cols}</div>
+      <p class="legende-cal"><span><i class="cal-pastille cp-tache"></i>Tâche en cours ce jour-là</span><span><i class="cal-pastille cp-jalon"></i>Jalon</span><span><i class="cal-pastille cp-reunion"></i>Réunion</span><span><i class="cal-pastille cp-absence"></i>Absence</span></p>`;
+  }
+  function brancherCalendrier() {
+    const c = $('.cal');
+    if (!c || estTel()) return;
+    let g = null;
+    c.addEventListener('dragstart', (e) => { const b = e.target.closest('.cal-el[draggable]'); if (!b) return; g = { type: b.dataset.type, id: b.dataset.id, jour: b.dataset.jour }; b.classList.add('glisse'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', g.id); });
+    c.addEventListener('dragend', () => { g = null; c.querySelectorAll('.glisse,.survol').forEach((x) => x.classList.remove('glisse', 'survol')); });
+    c.addEventListener('dragover', (e) => { const j = e.target.closest('[data-jour].cal-jour, [data-jour].cal-col'); if (!j || !g) return; e.preventDefault(); c.querySelectorAll('.survol').forEach((x) => x !== j && x.classList.remove('survol')); j.classList.add('survol'); });
+    c.addEventListener('drop', (e) => {
+      const j = e.target.closest('[data-jour].cal-jour, [data-jour].cal-col');
+      if (!j || !g) return;
+      e.preventDefault();
+      const { type, id, jour } = g;
+      if (j.dataset.jour === jour) return;
+      retenir();
+      const r = R.deplacerAuCalendrier(E, type, id, j.dataset.jour, jour, undefined, ms());
+      if (!r.deplace) return;
+      sauver(); rendre();
+      const nom = type === 'reunion' ? E.reunions.find((x) => x.id === id)?.titre : tache(id)?.titre;
+      toast(`« ${nom} » déplacée au ${fmtLong(j.dataset.jour)}${r.recales.length ? ` ; ${pluriel(r.recales.length, 'tâche suivante décalée', 'tâches suivantes décalées')}` : ''}.`, { libelle: 'Annuler', faire: annuler });
+    });
+  }
+
   const NB_SEMAINES = [[8, '8 sem.'], [12, '12 sem.'], [26, '6 mois']];
   const NOMS_NIVEAU_CHARGE = { vide: 'Libre', leger: 'Moins de 40 %', moyen: '40 à 85 %', plein: '85 à 100 %', surcharge: 'Surcharge' };
   const basculeEquipe = () => `<div class="sous-onglets" role="tablist" aria-label="Équipe">${[['org', 'Organigramme'], ['charge', 'Charge']].map(([id, nom]) => `<button type="button" role="tab" class="sous-onglet" data-action="equipe-vue" data-valeur="${id}" aria-selected="${(affichage.equipeVue || 'org') === id}">${nom}</button>`).join('')}</div>`;
@@ -1802,7 +1882,7 @@
   }
 
   // ---------- Pilotage (lot 4) : risques et réunions ----------
-  const SOUS_PILOTAGE = [['risques', 'Risques'], ['reunions', 'Réunions']];
+  const SOUS_PILOTAGE = [['tableau', 'Tableau de bord'], ['risques', 'Risques'], ['reunions', 'Réunions']];
   const PROBAS = ['Rare', 'Possible', 'Probable', 'Quasi certain'];
   const IMPACTS = ['Faible', 'Modéré', 'Fort', 'Majeur'];
   const NOMS_NIVEAU_RISQUE = { faible: 'Faible', moyen: 'Moyen', fort: 'Fort', critique: 'Critique' };
@@ -1811,14 +1891,54 @@
   const NOMS_ETAT_ACTION = { faite: 'Faite', retard: 'En retard', ouverte: 'À faire' };
   const projetPilotage = () => { const p = projet(affichage.pilotageProjet); return p && !p.archive ? p : null; };
   const puceRisque = (s) => { const n = R.niveauRisque(s); return `<span class="puce-risque ${n}" title="Probabilité × impact = ${s}">${s} · ${NOMS_NIVEAU_RISQUE[n]}</span>`; };
+  // ---------- Tableau de bord (lot 5) : portefeuille ou projet ----------
+  function jaugeBudget(b) {
+    const ref = Math.max(b.prevu, b.enveloppe || 0, b.engage, b.reel, 1);
+    const pc = (v) => `${Math.min(100, (v / ref) * 100).toFixed(1)}%`;
+    return `<div class="jauge-budget" role="img" aria-label="Prévu ${eur(b.prevu)}, engagé ${eur(b.engage)}, réel ${eur(b.reel)}">
+      <div><span>Prévu</span><i class="prevu" style="width:${pc(b.prevu)}"></i><b>${eur(b.prevu)}</b></div>
+      <div><span>Engagé</span><i class="engage${b.engage > Math.max(b.prevu, b.enveloppe || 0) + 0.5 ? ' depasse' : ''}" style="width:${pc(b.engage)}"></i><b>${eur(b.engage)}</b></div>
+      <div><span>Réel</span><i class="reel" style="width:${pc(b.reel)}"></i><b>${eur(b.reel)}</b></div>
+      ${b.enveloppe != null ? `<p class="aide">Enveloppe : ${eur(b.enveloppe)} · reste à engager : ${eur(Math.max(0, Math.max(b.enveloppe, b.prevu) - b.engage))}</p>` : ''}</div>`;
+  }
+  function vueTableau(p, choix) {
+    const tb = R.tableauDeBord(E, p?.id || '', auj());
+    const T = tb.totaux;
+    const tete = `<div class="vue-tete"><div><h1>${p ? esc(p.nom) : 'Tableau de bord du portefeuille'}</h1><p>${p ? 'Avancement, retard, budget, risques, charge et prochains jalons du projet.' : 'Tous les projets en cours d\'un coup d\'œil : avancement, retard, budget, risques, charge et prochains jalons.'}</p></div></div><div class="outils filtres">${choix}</div>`;
+    const tuile = (val, nom, detail = '', classe = '', action = '') => `<div class="tuile-tb${classe ? ` ${classe}` : ''}">${action ? `<button type="button" ${action}>` : '<div>'}<b>${val}</b><span>${nom}</span>${detail ? `<small>${detail}</small>` : ''}${action ? '</button>' : '</div>'}</div>`;
+    const tuiles = `<div class="tuiles-tb">
+      ${tuile(`${Math.round(T.avancement * 100)} %`, 'Avancement', `${T.faites} / ${pluriel(T.taches, 'tâche')} terminée${T.faites > 1 ? 's' : ''}`)}
+      ${tuile(T.retard, T.retard > 1 ? 'Tâches en retard' : 'Tâche en retard', p ? (tb.lignes[0]?.depassementFin ? `fin prévue ${pluriel(tb.lignes[0].depassementFin, 'jour')} après la cible` : 'fin prévue dans la cible') : `${pluriel(T.enRetard, 'projet')} en retard`, T.retard ? 'alerte' : '', T.retard ? `data-action="voir-retard" data-id="${p?.id || ''}"` : '')}
+      ${tuile(eur(T.engage), 'Engagé', `sur ${eur(Math.max(T.prevu, T.enveloppe || 0))} prévus · réel ${eur(T.reel)}`, T.depassementsBudget ? 'alerte' : '', `data-action="budget-voir" data-id="${p?.id || 'tous'}"`)}
+      ${tuile(T.risques, T.risques > 1 ? 'Risques ouverts' : 'Risque ouvert', T.critiques ? `dont ${T.critiques} critique${T.critiques > 1 ? 's' : ''}` : 'aucun critique', T.critiques ? 'alerte' : '', 'data-action="pilotage-vue" data-valeur="risques"')}
+      ${tuile(tb.surcharges.length, tb.surcharges.length > 1 ? 'Surcharges' : 'Surcharge', 'personne × semaine, 4 semaines', tb.surcharges.length ? 'alerte' : '', 'data-action="voir-charge"')}
+    </div>`;
+    const sante = (l) => `<span class="sante ${l.sante}"><i></i>${NOMS_SANTE[l.sante]}</span>`;
+    const tableau = p ? '' : `<h2 class="titre-section">Projets</h2><div class="defile"><table class="tableau tableau-tb"><thead><tr><th>Projet</th><th>Santé</th><th>Avancement</th><th>Fin prévue</th><th class="nb">Engagé / prévu</th><th class="nb">Risques</th></tr></thead><tbody>
+      ${tb.lignes.map((l) => `<tr style="${styleCouleur(l.p.couleur)}"><th><button type="button" class="lien-projet" data-action="pilotage-choisir" data-id="${l.p.id}"><i></i>${esc(l.p.nom)}</button></th><td>${sante(l)}</td>
+        <td><span class="barre-av"><i style="width:${Math.round(l.resume.ratio * 100)}%"></i></span> ${Math.round(l.resume.ratio * 100)} %</td>
+        <td>${l.resume.finPrevue ? fmt(l.resume.finPrevue) : '—'}${l.depassementFin ? ` <small class="retard-txt">+${l.depassementFin} j</small>` : ''}</td>
+        <td class="nb ${l.budget.etat === 'depasse' ? 'retard-txt' : ''}">${l.budget.actif ? `${eur(l.budget.engage)} / ${eur(Math.max(l.budget.prevu, l.budget.enveloppe || 0))}` : '—'}</td>
+        <td class="nb">${l.risques}${l.critiques ? ` <small class="retard-txt">(${l.critiques} crit.)</small>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    const ligneJalon = (t) => { const pj = projet(t.projet); return `<li style="${styleCouleur(pj?.couleur)}"><button type="button" data-action="detail-tache" data-id="${t.id}"><i class="losange"></i><span><b>${esc(t.titre)}</b>${p ? '' : `<small>${esc(pj?.nom || '')}</small>`}</span><em class="${t.echeance < auj() ? 'retard-txt' : ''}">${fmt(t.echeance)}</em></button></li>`; };
+    const jalons = `<section class="bloc-tb"><h2>Prochains jalons</h2>${tb.jalonsRetard.length || tb.jalons.length ? `<ul class="liste-tb">${tb.jalonsRetard.map(ligneJalon).join('')}${tb.jalons.map(ligneJalon).join('')}</ul>` : '<p class="aide">Aucun jalon à venir. Coche « Jalon » dans la fiche d\'une tâche pour marquer une étape clé.</p>'}</section>`;
+    const budget = `<section class="bloc-tb"><h2>Budget</h2>${T.prevu || T.engage || T.enveloppe != null ? jaugeBudget({ prevu: T.prevu, engage: T.engage, reel: T.reel, enveloppe: T.enveloppe }) : '<p class="aide">Aucun budget saisi. Ajoute des postes dans l\'onglet Budget.</p>'}</section>`;
+    const risques = `<section class="bloc-tb"><h2>Risques ouverts</h2>${tb.risques.length ? `<ul class="liste-tb">${tb.risques.map((r) => { const s = R.scoreRisque(r), n = R.niveauRisque(s); return `<li><button type="button" data-action="risque-voir" data-id="${r.id}"><span class="score-risque ${n}">${s}</span><span><b>${esc(r.titre)}</b><small>${NOMS_NIVEAU_RISQUE[n]}${p ? '' : ` · ${esc(projet(r.projet)?.nom || '')}`}</small></span></button></li>`; }).join('')}</ul>` : '<p class="aide">Aucun risque ouvert.</p>'}</section>`;
+    const charge = `<section class="bloc-tb"><h2>Charge de la semaine</h2>${tb.chargeEquipe.length ? `<ul class="liste-tb charge-tb">${tb.chargeEquipe.map((L) => `<li><button type="button" data-action="voir-charge"><span class="avatar" style="${styleCouleur(L.couleur)}">${esc(initiales(L.nom))}</span><span><b>${esc(L.nom)}</b><span class="barre-av ${L.taux > 1.001 ? 'surcharge' : ''}"><i style="width:${Math.min(100, Math.round(L.taux * 100))}%"></i></span></span><em class="${L.taux > 1.001 ? 'retard-txt' : ''}">${String(Math.round(L.heures * 10) / 10).replace('.', ',')} h / ${String(L.capacite).replace('.', ',')} h</em></button></li>`).join('')}</ul>` : '<p class="aide">Aucune charge planifiée cette semaine.</p>'}
+      ${tb.surcharges.length ? `<p class="aide retard-txt">${tb.surcharges.slice(0, 3).map((s) => `${esc(s.nom)} : ${Math.round(s.taux * 100)} % la semaine du ${fmt(s.lundi)}`).join(' · ')}</p>` : ''}</section>`;
+    const reunions = tb.reunions.length ? `<section class="bloc-tb"><h2>Prochaines réunions</h2><ul class="liste-tb">${tb.reunions.map((r) => `<li><button type="button" data-action="reunion-voir" data-id="${r.id}"><span class="date-mini">${R.versDate(r.date).getDate()}<small>${fmt(r.date, { month: 'short' })}</small></span><span><b>${esc(r.titre)}</b><small>${r.heure || ''}${p ? '' : ` ${esc(projet(r.projet)?.nom || '')}`}</small></span></button></li>`).join('')}</ul></section>` : '';
+    return `${tete}${tuiles}${tableau}<div class="grille-tb">${jalons}${budget}${risques}${charge}${reunions}</div>`;
+  }
+
   function vuePilotage() {
-    const sv = SOUS_PILOTAGE.some(([id]) => id === affichage.pilotage) ? affichage.pilotage : 'risques';
+    const sv = SOUS_PILOTAGE.some(([id]) => id === affichage.pilotage) ? affichage.pilotage : 'tableau';
     const bascule = `<div class="sous-onglets" role="tablist" aria-label="Pilotage">${SOUS_PILOTAGE.map(([id, nom]) => `<button type="button" role="tab" class="sous-onglet" data-action="pilotage-vue" data-valeur="${id}" aria-selected="${sv === id}">${nom}</button>`).join('')}</div>`;
     const actifs = R.projetsActifs(E);
     const p = projetPilotage();
     const choix = `<label class="champ">Projet<select data-action="pilotage-projet"><option value="">Tous les projets</option>${actifs.map((x) => `<option value="${x.id}" ${p?.id === x.id ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>`;
-    if (!actifs.length) return `${bascule}<div class="vide-etat">${FORME_VIDE}<div><h2>Crée d'abord un projet</h2><p>Risques et réunions se rattachent à un projet.</p><button class="btn primaire" data-action="nouveau-projet">Créer un projet</button></div></div>`;
-    return bascule + (sv === 'reunions' ? vueReunions(p, choix) : vueRisques(p, choix));
+    if (!actifs.length) return `${bascule}<div class="vide-etat">${FORME_VIDE}<div><h2>Crée d'abord un projet</h2><p>Tableau de bord, risques et réunions se rattachent à un projet.</p><button class="btn primaire" data-action="nouveau-projet">Créer un projet</button></div></div>`;
+    return bascule + (sv === 'reunions' ? vueReunions(p, choix) : sv === 'tableau' ? vueTableau(p, choix) : vueRisques(p, choix));
   }
 
   function vueRisques(p, choix) {
@@ -2082,6 +2202,39 @@
   }
   const options = (liste, choisi, vide) => `${vide !== undefined ? `<option value="">${vide}</option>` : ''}${liste.map((x) => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}" ${v === choisi ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}`;
   const pastillesCouleurs = (nom, choisie) => `<div class="pastilles-couleurs" role="radiogroup" aria-label="Couleur">${B.couleurs.map((c) => `<label title="${c.nom}"><input type="radio" name="${nom}" value="${c.id}" ${c.id === choisie ? 'checked' : ''}><span style="--c:${c.hex}"></span><span class="sr-only">${c.nom}</span></label>`).join('')}</div>`;
+
+  // ---------- Modèles de projet (lot 5) ----------
+  const MODELES = window.PJT_MODELES || [];
+  function modaleChoixModele() {
+    const carte = (m) => { const pl = R.planModele(m); return `<li><button type="button" class="carte-modele" style="${styleCouleur(m.couleur)}" data-action="modele-choisir" data-id="${m.id}"><i></i><b>${esc(m.nom)}</b><span>${esc(m.phrase)}</span><small>${pluriel(m.taches.length, 'tâche')} · ${pluriel(m.taches.filter((t) => t[2] === 0).length, 'jalon')} · environ ${Math.max(1, Math.round(pl.total / 5))} semaines</small></button></li>`; };
+    ouvrirModale('Nouveau projet', `<p class="aide">Pars d'un modèle prêt : phases, tâches liées, jalons, postes de budget, risques types et réunion de lancement, datés depuis ton début ou à rebours depuis ta date cible. Tout se modifie ensuite.</p>
+      <ul class="grille-modeles"><li><button type="button" class="carte-modele vierge" data-action="projet-vierge"><i></i><b>Projet vierge</b><span>Tu ajoutes toi-même phases et tâches.</span><small>Aucune tâche</small></button></li>${MODELES.map(carte).join('')}</ul>`, '<button class="btn" value="annuler">Annuler</button>');
+  }
+  function modaleModele(idModele) {
+    const m = MODELES.find((x) => x.id === idModele);
+    if (!m) return;
+    const semaines = Math.max(1, Math.round(R.planModele(m).total / 5));
+    const corps = `<div class="grille-champs">
+      <p class="aide large">${esc(m.phrase)} Durée type : environ ${pluriel(semaines, 'semaine')} en jours ouvrés.</p>
+      <label class="champ large">Nom du projet<input name="nom" required maxlength="80" value="${esc(m.nom)}"></label>
+      <fieldset class="champ large" style="border:0;padding:0;margin:0"><legend>Dater le projet</legend><div class="segments" role="radiogroup">
+        <label class="segment-radio"><input type="radio" name="sens" value="debut" checked><span>Depuis la date de début</span></label>
+        <label class="segment-radio"><input type="radio" name="sens" value="fin"><span>À rebours depuis la date cible</span></label></div></fieldset>
+      <label class="champ">Date<input type="date" name="date" required value="${R.ajout(auj(), 7)}"></label>
+      <label class="champ">Responsable<select name="responsable">${options(E.personnes.map((x) => [x.id, x.nom]), '', 'Personne')}</select></label>
+      <details class="large apercu-modele"><summary>Voir les phases et les jalons</summary><ol>${m.phases.map((ph, i) => `<li><b>${esc(ph)}</b> : ${m.taches.filter((t) => t[0] === i).map((t) => (t[2] === 0 ? `<em>◆ ${esc(t[1])}</em>` : esc(t[1]))).join(', ')}</li>`).join('')}</ol></details>
+      <p class="erreur large" role="alert"></p></div>`;
+    ouvrirModale(`Modèle « ${esc(m.nom)} »`, corps, '<button class="btn primaire" value="ok">Créer le projet</button><button class="btn" type="button" data-action="nouveau-projet">Autre modèle</button>', (f) => {
+      const nom = String(f.get('nom') || '').trim(), d = String(f.get('date') || '');
+      if (!nom) return 'Donne un nom au projet.';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return 'Choisis une date.';
+      retenir();
+      const p = R.instancierModele(E, m, { nom, date: d, sens: f.get('sens') === 'fin' ? 'fin' : 'debut', responsable: String(f.get('responsable') || ''), couleurs: B.couleurs }, auj(), undefined, ms());
+      affichage.projet = p.id; affichage.gantt = p.id; garderAffichage();
+      sauver(); changerVue('gantt');
+      toast(`« ${p.nom} » créé : ${pluriel(R.tachesDuProjet(E, p.id).length, 'tâche')} du ${fmt(p.debut)} au ${fmt(p.fin)}.`, { libelle: 'Annuler', faire: annuler });
+    });
+  }
 
   // Fiche d'un projet : création ou modification. Les phases se gèrent ligne par ligne (une phase vidée est retirée ;
   // ses tâches passent « Sans phase »).
@@ -2361,23 +2514,25 @@
   // ---------- Comment ça marche ----------
   function modaleTutoriel(auto = false) {
     const blocs = [
-      ['rose', 'Tes projets', 'L\'onglet <b>Projets</b> montre chaque projet : avancement (part des tâches terminées, pondérée par leur charge estimée), tâches en retard, prochaine échéance et prochain jalon. Pastille rouge&nbsp;: une tâche est en retard ou la fin prévue dépasse la date cible&nbsp;; ocre&nbsp;: une échéance tombe dans les 3&nbsp;jours.'],
-      ['beurre', 'Phases, tâches et sous-tâches', 'Un projet se découpe en phases (facultatives). Chaque tâche a un responsable, des dates, une charge en heures, une priorité, des étiquettes et une check-list. Une tâche peut avoir des sous-tâches (un niveau)&nbsp;: elle avance avec elles. Un <b>jalon</b> est une date clé sans charge.'],
-      ['ciel', 'Trois façons de voir', '<b>Liste</b>&nbsp;: par projet et par phase, avec ses filtres et l\'ajout rapide (tape un titre puis Entrée). <b>Kanban</b>&nbsp;: une colonne par statut, glisse une carte pour la faire avancer. <b>Mes tâches</b>&nbsp;: ce qui est en retard, pour aujourd\'hui, pour les 7&nbsp;prochains jours, par personne.'],
-      ['sable', 'La roue d\'actions et la recherche', 'Le bouton <b>⋯</b> d\'une tâche, le clic droit ou l\'appui long ouvrent la roue&nbsp;: terminer, +1&nbsp;semaine, responsable, statut, sous-tâche, modifier. <b>Rechercher</b> (ou Ctrl+K) trouve un projet, une tâche, une note ou une personne.'],
-      ['ciel', 'L\'équipe et l\'organigramme', 'L\'onglet <b>Équipe</b> dessine l\'organigramme de chaque projet (chef de projet, lots, membres, rôles, rattachements) et celui de l\'organisation (équipes, responsables). Chaque carte montre les tâches ouvertes et la charge des 4&nbsp;prochaines semaines. Glisse une carte sur une autre pour changer son rattachement&nbsp;; export PDF prêt à imprimer.'],
-      ['beurre', 'Le budget', 'Dans <b>Budget</b>, décris le prévu en postes (catégorie, phase, lot), puis saisis les dépenses&nbsp;: <b>engagée</b> (commande, devis signé), <b>facturée</b>, <b>payée</b>. Tu vois l\'engagé, le réel, le reste et l\'écart par poste, catégorie, phase ou lot, la courbe de consommation et les alertes de dépassement. Export CSV et PDF.'],
-      ['rose', 'L\'équipe et tes appareils', 'Ajoute l\'équipe dans <b>Réglages</b>, avec sa capacité et son coût horaire. Tes données te suivent sur tous tes appareils&nbsp;; si deux appareils modifient en même temps, les changements sont fusionnés tâche par tâche (le plus récent l\'emporte).'],
+      ['rose', 'Tes projets et les modèles', '<b>Nouveau projet</b> propose 8&nbsp;modèles prêts (événement, chantier, lancement de produit, déménagement, projet associatif, projet client, site web, recrutement)&nbsp;: phases, tâches liées, jalons, postes de budget, risques types et réunion de lancement, datés depuis ton début ou à rebours depuis ta date cible. L\'onglet <b>Projets</b> montre l\'avancement, les retards et le prochain jalon de chacun.'],
+      ['beurre', 'Phases, tâches et sous-tâches', 'Chaque tâche a un responsable, des dates, une charge en heures, une priorité, des étiquettes et une check-list. Une tâche peut avoir des sous-tâches (un niveau)&nbsp;: elle avance avec elles. Un <b>jalon</b> est une date clé sans charge.'],
+      ['ciel', 'Liste, Kanban, Mes tâches', '<b>Liste</b>&nbsp;: par projet et par phase, avec filtres et ajout rapide (un titre puis Entrée). <b>Kanban</b>&nbsp;: glisse une carte d\'un statut à l\'autre. <b>Mes tâches</b>&nbsp;: en retard, aujourd\'hui, 7&nbsp;prochains jours, par personne. Le bouton <b>⋯</b>, le clic droit ou l\'appui long ouvrent la roue d\'actions&nbsp;; Ctrl+K cherche partout.'],
+      ['sable', 'Gantt', 'Glisse une barre pour la déplacer, tire son bord pour l\'allonger, tire le rond vers une autre barre pour les lier. Chemin critique en rouge, jours fériés exclus, ligne de base pour mesurer les écarts, export PDF. Quand une tâche glisse, les suivantes sont <b>décalées automatiquement</b>&nbsp;; tu peux couper ce recalage dans la fiche du projet.'],
+      ['rose', 'Calendrier', 'Vue mois (tâches à leur échéance) ou semaine (tâches en cours chaque jour), avec jalons, réunions et absences. Glisse un élément sur un autre jour pour changer sa date&nbsp;: la tâche garde sa durée.'],
+      ['ciel', 'Équipe et charge', '<b>Équipe</b> dessine l\'organigramme du projet et de l\'organisation (glisser pour rattacher, export PDF). Le sous-onglet <b>Charge</b> répartit les heures restantes sur les semaines de chacun, absences déduites, et signale les surcharges.'],
+      ['beurre', 'Budget', 'Décris le prévu en postes, puis saisis les dépenses <b>engagées</b> (commande, devis signé), <b>facturées</b> et <b>payées</b>&nbsp;: écart par poste, catégorie, phase ou lot, courbe de consommation, alertes de dépassement, export CSV et PDF.'],
+      ['sable', 'Pilotage', '<b>Tableau de bord</b> du portefeuille ou d\'un projet (avancement, retard, budget prévu, engagé et réel, risques, charge, prochains jalons), <b>Risques</b> (probabilité × impact, matrice) et <b>Réunions</b> (ordre du jour, décisions, actions qui deviennent des tâches).'],
+      ['rose', 'Tes appareils', 'Tes données te suivent sur tous tes appareils&nbsp;; si deux appareils modifient en même temps, les changements sont fusionnés élément par élément (le plus récent l\'emporte). Sauvegarde JSON et export CSV dans <b>Compte et sauvegarde</b>.'],
     ];
     const corps = `
-      <p>Ton gestionnaire rassemble tous tes projets et leurs tâches. Il calcule l'avancement, repère les retards et montre à chacun ce qu'il a à faire. Ton rôle&nbsp;: découper le travail, le confier et cocher ce qui est fait.</p>
+      <p>Ton gestionnaire rassemble tous tes projets, du planning au budget. Il calcule l'avancement, repère les retards et les surcharges et montre à chacun ce qu'il a à faire. Ton rôle&nbsp;: découper le travail, le confier et cocher ce qui est fait.</p>
       <ol class="tuto">${blocs.map(([t, titre, texte]) => `<li style="--f:var(--${t});--t:var(--${t === 'sable' ? 'encre' : `${t}-texte`})"><b>${titre}</b><span>${texte}</span></li>`).join('')}</ol>
       <p class="aide">${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Tes données sont enregistrées en ligne avec ta clé&nbsp;: tu les retrouves sur tous tes appareils.'} Ce guide reste accessible avec le bouton <b>?</b> en haut de l'écran et dans les réglages.</p>`;
     const premiere = auto && !E.projets.length;
     const pied = premiere
       ? '<button class="btn primaire" value="nouveau">Créer mon premier projet</button><button class="btn" value="ok">Fermer</button>'
       : `<button class="btn primaire" value="ok">${auto ? 'C\'est parti' : 'Compris'}</button>`;
-    ouvrirModale('Comment ça marche', corps, pied, (_, choix) => { if (choix === 'nouveau') setTimeout(() => modaleProjet(null), 0); });
+    ouvrirModale('Comment ça marche', corps, pied, (_, choix) => { if (choix === 'nouveau') setTimeout(() => modaleChoixModele(), 0); });
   }
 
   function premiersPas() {
@@ -2492,7 +2647,9 @@
       case 'detail-tache': if (t) modaleTache(t.id); break;
       case 'detail-projet': modaleProjet(id); break;
       case 'detail-personne': modalePersonne(id); break;
-      case 'nouveau-projet': modaleProjet(null); break;
+      case 'nouveau-projet': modaleChoixModele(); break;
+      case 'projet-vierge': modaleProjet(null); break;
+      case 'modele-choisir': modaleModele(id); break;
       case 'nouvelle-tache': modaleTache(null, vue === 'gantt' && projetGantt() ? { projet: projetGantt().id } : {}); break;
       case 'cocher': if (t) basculer(t); break;
       case 'roue-terminer': if (t) { fermerRoue(); basculer(t); } break;
@@ -2550,6 +2707,14 @@
       case 'charge-decal': affichage.chargeDecal = Number(el.dataset.valeur) ? (affichage.chargeDecal || 0) + Number(el.dataset.valeur) : 0; garderAffichage(); rendre(); break;
       case 'charge-cellule': modaleCellule(id, el.dataset.lundi); break;
       case 'charge-decaler': if (t) { retenir(); const m = ms(); R.decaler(t, 7, auj(), m); const b = projet(t.projet)?.recalageAuto ? R.recaler(E, t.projet, undefined, m) : []; modale().close(); sauver(); rendre(); toast(`« ${t.titre} » décalée d'une semaine${b.length ? ` ; ${pluriel(b.length, 'tâche suivante décalée', 'tâches suivantes décalées')}` : ''}.`, { libelle: 'Annuler', faire: annuler }); } break;
+      case 'cal-mode': affichage.calMode = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'cal-aujourdhui': affichage.calDate = ''; garderAffichage(); rendre(); break;
+      case 'cal-pas': { const d = R.versDate(affichage.calDate || auj()); const n = Number(el.dataset.valeur); if (affichage.calMode === 'semaine') d.setDate(d.getDate() + 7 * n); else { d.setDate(1); d.setMonth(d.getMonth() + n); } affichage.calDate = R.iso(d); garderAffichage(); rendre(); break; }
+      case 'cal-jour': affichage.calMode = 'semaine'; affichage.calDate = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'cal-voir': { const ty = el.dataset.type; if (ty === 'reunion') modaleReunion(id); else if (ty === 'absence') modalePersonne(id); else if (tache(id)) modaleTache(id); break; }
+      case 'pilotage-choisir': affichage.pilotageProjet = id; garderAffichage(); rendre(); window.scrollTo({ top: 0 }); break;
+      case 'voir-charge': affichage.equipeVue = 'charge'; affichage.chargeProjet = vue === 'pilotage' ? (projetPilotage()?.id || '') : ''; garderAffichage(); changerVue('equipe'); break;
+      case 'voir-retard': affichage.projet = id || 'tous'; affichage.echeance = 'retard'; garderAffichage(); changerVue('liste'); break;
       case 'pilotage-vue': affichage.pilotage = el.dataset.valeur; garderAffichage(); rendre(); break;
       case 'risque-nouveau': modaleRisque(null); break;
       case 'risque-voir': modaleRisque(id); break;
@@ -2577,6 +2742,7 @@
       case 'pilotage-projet': affichage.pilotageProjet = el.value; affichage.risqueCase = ''; break;
       case 'risques-clos': affichage.risquesClos = el.checked; break;
       case 'gantt-opt': affichage[el.dataset.cle] = el.checked; break;
+      case 'cal-personne': affichage.calPersonne = el.value; break;
       default: return;
     }
     garderAffichage(); rendre();

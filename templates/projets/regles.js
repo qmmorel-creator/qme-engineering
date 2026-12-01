@@ -1045,7 +1045,130 @@
     return l.join('\n');
   }
 
+  // ---------- Modèles de projet, tableau de bord, calendrier (lot 5) ----------
+  // Indices des prédécesseurs d'une tâche de modèle (liens vers une tâche placée avant elle seulement).
+  const depsModele = (deps, i) => [].concat(deps).filter((k) => Number.isInteger(k) && k >= 0 && k < i);
+  // Passe avant d'un modèle (liens fin → début, en jours du calendrier) : début et fin de chaque tâche, durée totale.
+  function planModele(m) {
+    const es = [], ef = [];
+    m.taches.forEach(([, , dur, deps], i) => { const l = depsModele(deps, i); es[i] = l.length ? Math.max(...l.map((k) => ef[k])) : 0; ef[i] = es[i] + dur; });
+    return { es, ef, total: Math.max(0, ...ef) };
+  }
+  // Crée un projet complet depuis un modèle : phases, tâches datées et liées, jalons, postes de budget, risques types et
+  // réunion de lancement. sens 'debut' : le projet commence à `date` ; sens 'fin' : il se termine au plus tard à `date`
+  // (rétroplanning). Jours ouvrés, fériés français exclus.
+  function instancierModele(etat, m, { nom = '', date: d0, sens = 'debut', responsable = '', couleurs = [] }, auj, G, maj = Date.now()) {
+    const g = moteur(G);
+    const p = normaliserProjet({ nom: nom || m.nom, couleur: m.couleur, etat: 'actif', responsable, description: m.phrase, phases: m.phases.map((n) => ({ id: nouvelId(), nom: n })), ordre: etat.projets.length, creeLe: auj, maj }, etat.projets.length, couleurs);
+    const cal = calendrierProjet(p, g);
+    const { es, total } = planModele(m);
+    const depart = date(d0) || auj;
+    const s = sens === 'fin' ? cal.idx(g.ajout(depart, 1)) - total : cal.idx(depart);
+    p.debut = cal.date(s);
+    p.fin = sens === 'fin' ? depart : cal.date(s + Math.max(1, total) - 1);
+    etat.projets.push(p);
+    const ids = m.taches.map(() => nouvelId());
+    const statut = statutOuvert(etat);
+    const ordre0 = etat.taches.filter((x) => x.statut === statut).reduce((n, x) => Math.max(n, x.ordre + 1), 0);
+    m.taches.forEach(([ph, titre, dur, deps, charge], i) => {
+      const jalon = dur === 0;
+      const d = datesPosition(s + es[i], dur, jalon, cal);
+      etat.taches.push(normaliserTache({ id: ids[i], projet: p.id, phase: p.phases[ph]?.id || '', titre, statut, debut: d.debut, echeance: d.echeance, charge: charge > 0 ? charge : null, jalon, dependances: depsModele(deps, i).map((k) => ({ id: ids[k], type: 'FD', decalage: 0 })), ordre: ordre0 + i, creeLe: auj, maj }, etat));
+    });
+    (m.postes || []).forEach(([n, categorie, prevu], i) => {
+      etat.postes.push(normaliserPoste({ projet: p.id, nom: n, categorie, prevu, ordre: i, maj }, i));
+      if (categorie && Array.isArray(etat.categoriesBudget)) ajouterNom(etat.categoriesBudget, categorie);
+    });
+    if (m.postes?.length) p.budget = Math.round(m.postes.reduce((n, x) => n + x[2], 0));
+    etat.risques = etat.risques || [];
+    (m.risques || []).forEach(([titre, categorie, probabilite, impact, reponse]) => etat.risques.push(normaliserRisque({ projet: p.id, titre, categorie, probabilite, impact, reponse, statut: 'ouvert', responsable, revue: g.ajout(p.debut, 14), creeLe: auj, maj })));
+    if (m.reunion) {
+      etat.reunions = etat.reunions || [];
+      etat.reunions.push(normaliserReunion({ projet: p.id, titre: m.reunion[0], date: p.debut, heure: '09:30', duree: 60, participants: responsable ? [responsable] : [], ordreDuJour: m.reunion[1].map((x) => ({ texte: x })), statut: 'prevue', creeLe: auj, maj }));
+    }
+    return p;
+  }
+
+  // Tableau de bord d'un projet (pid) ou du portefeuille (pid vide : projets non archivés et non terminés).
+  function tableauDeBord(etat, pid, auj, G) {
+    const projets = pid ? etat.projets.filter((p) => p.id === pid) : projetsActifs(etat).filter((p) => p.etat !== 'termine');
+    const ids = new Set(projets.map((p) => p.id));
+    const lignes = projets.map((p) => {
+      const r = resumeProjet(etat, p.id, auj);
+      const b = syntheseBudget(etat, p.id);
+      const rq = (etat.risques || []).filter((x) => x.projet === p.id && x.statut !== 'clos');
+      const depassementFin = p.fin && r.finPrevue && r.finPrevue > p.fin ? ecart(p.fin, r.finPrevue) : 0;
+      return {
+        p, sante: santeProjet(etat, p, auj), resume: r, depassementFin,
+        budget: { prevu: b.total.prevu, engage: b.total.engage, reel: b.total.reel, enveloppe: b.enveloppe, etat: b.etat, actif: b.actif },
+        risques: rq.length, critiques: rq.filter((x) => niveauRisque(scoreRisque(x)) === 'critique').length,
+      };
+    });
+    const somme = (f) => Math.round(lignes.reduce((n, l) => n + (f(l) || 0), 0) * 100) / 100;
+    const poids = somme((l) => l.resume.total);
+    const totaux = {
+      projets: lignes.length, taches: poids, faites: somme((l) => l.resume.faites), ouvertes: somme((l) => l.resume.ouvertes), retard: somme((l) => l.resume.retard),
+      avancement: poids ? lignes.reduce((n, l) => n + l.resume.ratio * l.resume.total, 0) / poids : 0,
+      prevu: somme((l) => l.budget.prevu), engage: somme((l) => l.budget.engage), reel: somme((l) => l.budget.reel),
+      enveloppe: lignes.some((l) => l.budget.enveloppe != null) ? somme((l) => l.budget.enveloppe) : null,
+      risques: somme((l) => l.risques), critiques: somme((l) => l.critiques),
+      enRetard: lignes.filter((l) => l.sante === 'retard').length, depassementsBudget: lignes.filter((l) => l.budget.etat === 'depasse').length,
+    };
+    const ouvertes = etat.taches.filter((t) => ids.has(t.projet) && !estClose(etat, t));
+    const jalons = ouvertes.filter((t) => t.jalon && t.echeance).sort((a, b) => a.echeance.localeCompare(b.echeance));
+    const risques = (etat.risques || []).filter((x) => ids.has(x.projet) && x.statut !== 'clos').sort((a, b) => scoreRisque(b) - scoreRisque(a) || a.titre.localeCompare(b.titre, 'fr'));
+    const reunions = (etat.reunions || []).filter((x) => ids.has(x.projet) && x.statut === 'prevue' && x.date >= auj).sort((a, b) => `${a.date}${a.heure}`.localeCompare(`${b.date}${b.heure}`));
+    const charge = chargeSemaines(etat, { projet: pid, debut: lundi(auj), semaines: 4, auj }, G);
+    return {
+      lignes, totaux,
+      jalonsRetard: jalons.filter((t) => t.echeance < auj), jalons: jalons.filter((t) => t.echeance >= auj).slice(0, 8),
+      risques: risques.slice(0, 6), reunions: reunions.slice(0, 4),
+      surcharges: charge.surcharges.sort((a, b) => a.lundi.localeCompare(b.lundi) || b.taux - a.taux),
+      chargeEquipe: charge.personnes.filter((L) => L.total > 0).map((L) => ({ id: L.id, nom: L.nom, couleur: L.couleur, heures: L.semaines[0].heures, capacite: L.semaines[0].capacite, taux: L.semaines[0].taux })),
+    };
+  }
+
+  // Calendrier : tâches (de leur début à leur échéance), jalons, réunions et absences qui touchent la période [debut, fin].
+  function elementsCalendrier(etat, { debut, fin, projet = '', personne = '' }, auj) {
+    const actifs = new Set(etat.projets.filter((p) => !p.archive && (!projet || p.id === projet)).map((p) => p.id));
+    const l = [];
+    for (const t of etat.taches) {
+      if (!actifs.has(t.projet) || (personne && t.responsable !== personne) || aDesSousTaches(etat, t.id)) continue;
+      const d = t.debut || t.echeance, f = t.echeance || t.debut;
+      if (!d || f < debut || d > fin) continue;
+      l.push({ type: t.jalon ? 'jalon' : 'tache', id: t.id, titre: t.titre, projet: t.projet, debut: t.jalon ? f : d, fin: f, close: estClose(etat, t), retard: !estClose(etat, t) && !!t.echeance && t.echeance < auj, responsable: t.responsable });
+    }
+    for (const r of etat.reunions || []) {
+      if (!actifs.has(r.projet) || !r.date || r.date < debut || r.date > fin || (personne && !r.participants.includes(personne))) continue;
+      l.push({ type: 'reunion', id: r.id, titre: r.titre, projet: r.projet, debut: r.date, fin: r.date, heure: r.heure, close: r.statut === 'tenue' });
+    }
+    for (const p of etat.personnes) {
+      if (personne && p.id !== personne) continue;
+      for (const a of p.absences || []) if (a.debut <= fin && a.fin >= debut) l.push({ type: 'absence', id: `${p.id}-${a.debut}`, personne: p.id, titre: p.nom, motif: a.motif, debut: a.debut, fin: a.fin });
+    }
+    const rang = { absence: 0, reunion: 1, jalon: 2, tache: 3 };
+    return l.sort((a, b) => a.debut.localeCompare(b.debut) || rang[a.type] - rang[b.type] || (a.heure || '').localeCompare(b.heure || '') || a.titre.localeCompare(b.titre, 'fr'));
+  }
+  // Éléments d'un jour donné ; mode 'echeance' : une tâche n'apparaît qu'à son échéance (vue mois).
+  const elementsDuJour = (l, d, mode = 'duree') => l.filter((x) => (mode === 'echeance' && (x.type === 'tache') ? x.fin === d : x.debut <= d && x.fin >= d));
+  // Glisser une tâche ou un jalon dans le calendrier : décalage en jours calendaires, durée gardée, recalage si le projet le demande.
+  function deplacerAuCalendrier(etat, type, id, versJour, depuisJour, G, maj = Date.now()) {
+    const n = ecart(depuisJour, versJour);
+    if (!n) return { deplace: false, recales: [] };
+    if (type === 'reunion') {
+      const r = (etat.reunions || []).find((x) => x.id === id);
+      if (!r) return { deplace: false, recales: [] };
+      r.date = ajout(r.date, n); r.maj = maj;
+      return { deplace: true, recales: [] };
+    }
+    const t = etat.taches.find((x) => x.id === id);
+    if (!t) return { deplace: false, recales: [] };
+    const d = t.debut ? ajout(t.debut, n) : '', f = t.echeance ? ajout(t.echeance, n) : '';
+    return { deplace: true, recales: deplacerTache(etat, id, d, f || d, G, maj).filter((x) => x.id !== id) };
+  }
+
   racine.PJT = {
+    planModele, instancierModele, tableauDeBord, elementsCalendrier, elementsDuJour, deplacerAuCalendrier,
     iso, versDate, ajout, ecart, lundi, nouvelId, cleNom, nombre,
     ajouterNom, deplacer,
     statutDe, estClose, statutClos, statutOuvert, changerStatut, terminer, rouvrir, decaler,

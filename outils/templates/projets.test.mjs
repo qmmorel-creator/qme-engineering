@@ -10,6 +10,7 @@ vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('donnees.js', dossier), 'utf8'), ctx);
 vm.runInContext(readFileSync(new URL('regles.js', dossier), 'utf8'), ctx);
 vm.runInContext(readFileSync(new URL('../gantt/regles.js', dossier), 'utf8'), ctx);
+vm.runInContext(readFileSync(new URL('modeles.js', dossier), 'utf8'), ctx);
 const R = ctx.window.PJT;
 const B = ctx.window.BASE;
 const AUJ = '2026-12-01';
@@ -515,4 +516,102 @@ test('réunions : actions transformées en tâches, état suivi, réunion préc�
   assert.match(txt, /Envoyer le devis \(Bruno, pour le 2026-12-04\)/);
   R.supprimerProjet(e, 'p1');
   assert.equal(e.reunions.length, 0);
+});
+
+const MODELES = ctx.window.PJT_MODELES;
+
+test('modèles : 8 modèles cohérents (phases, liens vers des tâches antérieures, jalons, budget, risques, réunion)', () => {
+  assert.equal(MODELES.length, 8);
+  assert.equal(new Set(MODELES.map((m) => m.id)).size, 8);
+  for (const m of MODELES) {
+    assert.ok(m.taches.length >= 20, `${m.id} : au moins 20 tâches`);
+    m.taches.forEach(([ph, titre, dur, deps], i) => {
+      assert.ok(ph >= 0 && ph < m.phases.length, `${m.id} #${i} : phase`);
+      assert.ok(titre && dur >= 0);
+      [].concat(deps).forEach((k) => assert.ok(k === -1 || (k >= 0 && k < i), `${m.id} #${i} : lien vers ${k}`));
+    });
+    assert.ok(m.taches.some((t) => t[2] === 0), `${m.id} : jalon`);
+    assert.ok(m.postes.length && m.risques.length && m.reunion);
+  }
+});
+
+test('modèle instancié : dates en jours ouvrés, liens sans conflit, budget, risques et réunion créés', () => {
+  const e = etat();
+  const m = MODELES.find((x) => x.id === 'evenement');
+  const p = R.instancierModele(e, m, { nom: 'Séminaire 2027', date: '2027-01-04', couleurs: B.couleurs }, AUJ, undefined, 5);
+  const ts = e.taches.filter((t) => t.projet === p.id);
+  assert.equal(ts.length, m.taches.length);
+  assert.equal(p.debut, '2027-01-04');
+  assert.equal(p.phases.length, m.phases.length);
+  assert.ok(ts.every((t) => t.debut && t.echeance && new Date(t.debut).getDay() % 6 !== 0));
+  assert.ok(ts.some((t) => t.dependances.length));
+  const pl = R.planning(e, p.id);
+  assert.equal(pl.conflits, 0);
+  assert.equal(pl.fin, p.fin);
+  assert.equal(e.postes.filter((x) => x.projet === p.id).length, m.postes.length);
+  assert.equal(p.budget, m.postes.reduce((n, x) => n + x[2], 0));
+  assert.equal(e.risques.filter((x) => x.projet === p.id).length, m.risques.length);
+  assert.equal(e.reunions.filter((x) => x.projet === p.id)[0].date, '2027-01-04');
+});
+
+test('modèle en rétroplanning : la dernière tâche finit au plus tard à la date cible (jour ouvré)', () => {
+  const e = etat();
+  const p = R.instancierModele(e, MODELES.find((x) => x.id === 'recrutement'), { date: '2027-03-31', sens: 'fin', couleurs: B.couleurs }, AUJ, undefined, 5);
+  const fins = e.taches.filter((t) => t.projet === p.id).map((t) => t.echeance).sort();
+  assert.equal(p.fin, '2027-03-31');
+  assert.equal(fins[fins.length - 1], '2027-03-31');
+  assert.ok(p.debut < '2027-03-31');
+  assert.equal(R.planning(e, p.id).conflits, 0);
+});
+
+test('tableau de bord : totaux du portefeuille, retard, budget, risques, jalons à venir', () => {
+  const e = etat({
+    taches: [
+      { id: 't1', projet: 'p1', titre: 'A', echeance: '2026-11-20', charge: 4 },
+      { id: 't2', projet: 'p1', titre: 'B', echeance: '2026-12-20', statut: 'termine' },
+      { id: 'j1', projet: 'p1', titre: 'Jalon', echeance: '2026-12-15', jalon: true },
+      { id: 't3', projet: 'p2', titre: 'C', echeance: '2026-12-10' },
+    ],
+    postes: [{ id: 'x1', projet: 'p1', nom: 'Lieu', prevu: 1000 }],
+    depenses: [{ id: 'd1', projet: 'p1', poste: 'x1', montant: 1200, statut: 'payee', date: '2026-11-01' }],
+    risques: [{ id: 'r1', projet: 'p1', titre: 'Pluie', probabilite: 4, impact: 4 }, { id: 'r2', projet: 'p2', titre: 'Clos', statut: 'clos' }],
+  });
+  const tb = R.tableauDeBord(e, '', AUJ);
+  assert.equal(tb.totaux.projets, 2);
+  assert.equal(tb.totaux.retard, 1);
+  assert.equal(tb.totaux.prevu, 1000);
+  assert.equal(tb.totaux.engage, 1200);
+  assert.equal(tb.totaux.depassementsBudget, 1);
+  assert.equal(tb.totaux.risques, 1);
+  assert.equal(tb.totaux.critiques, 1);
+  assert.deepEqual(simple(tb.jalons.map((t) => t.id)), ['j1']);
+  const un = R.tableauDeBord(e, 'p2', AUJ);
+  assert.equal(un.lignes.length, 1);
+  assert.equal(un.totaux.risques, 0);
+});
+
+test('calendrier : éléments de la période, échéances, glisser une tâche garde sa durée et recale la suivante', () => {
+  const e = etat({
+    personnes: [{ id: 'a', nom: 'Alice', absences: [{ debut: '2026-12-07', fin: '2026-12-08', motif: 'Congés' }] }],
+    reunions: [{ id: 'r1', projet: 'p1', titre: 'Point', date: '2026-12-03', heure: '10:00' }],
+    taches: [
+      { id: 't1', projet: 'p1', titre: 'A', debut: '2026-12-01', echeance: '2026-12-02' },
+      { id: 't2', projet: 'p1', titre: 'B', debut: '2026-12-03', echeance: '2026-12-04', dependances: [{ id: 't1', type: 'FD' }] },
+      { id: 't3', projet: 'p2', titre: 'Hors période', debut: '2027-02-01', echeance: '2027-02-02' },
+    ],
+  });
+  const l = R.elementsCalendrier(e, { debut: '2026-12-01', fin: '2026-12-31' }, AUJ);
+  assert.deepEqual(simple(l.map((x) => x.type)), ['tache', 'reunion', 'tache', 'absence']);
+  assert.equal(R.elementsDuJour(l, '2026-12-01', 'echeance').length, 0);
+  assert.equal(R.elementsDuJour(l, '2026-12-02', 'echeance').length, 1);
+  const r = R.deplacerAuCalendrier(e, 'tache', 't1', '2026-12-04', '2026-12-02', undefined, 9);
+  const t1 = e.taches.find((t) => t.id === 't1'), t2 = e.taches.find((t) => t.id === 't2');
+  assert.deepEqual([t1.debut, t1.echeance], ['2026-12-03', '2026-12-04']);
+  assert.equal(r.recales.length, 1);
+  assert.equal(t2.debut, '2026-12-07');
+  e.projets.find((p) => p.id === 'p1').recalageAuto = false;
+  R.deplacerAuCalendrier(e, 'tache', 't1', '2026-12-10', '2026-12-04', undefined, 10);
+  assert.equal(t2.debut, '2026-12-07');
+  R.deplacerAuCalendrier(e, 'reunion', 'r1', '2026-12-05', '2026-12-03', undefined, 11);
+  assert.equal(e.reunions[0].date, '2026-12-05');
 });
