@@ -169,6 +169,10 @@ if(fallbackLink&&form){
  const $=(sel,el=cat)=>el.querySelector(sel),$$=(sel,el=cat)=>[...el.querySelectorAll(sel)];
  const filtres=$('[data-filtres]'),champ=$('#catalogue-recherche'),compte=$('[data-compte]'),vues=$('[data-vues]'),vide=$('[data-vide]');
  const segs=$$('.segment button');
+ /* Filtre « Partenariat » (bouton écrit par outils/partenaires/generer.mjs, slugs dans data-slugs) : liste directe des
+    templates en partenariat, en vente ou en préparation. */
+ const partenaires=(segs.find(b=>b.dataset.pour==='partenariat')?.dataset.slugs||'').split(/\s+/).filter(Boolean);
+ const enPart=()=>s.pour==='partenariat';
  const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const texte=(el,sel)=>el.querySelector(sel)?.textContent.trim()||'';
@@ -184,7 +188,7 @@ if(fallbackLink&&form){
  const partie=items.filter(t=>!fixe||t.pours.includes(fixe));
  const total=partie.length,enVente=partie.filter(t=>t.vente).length;
  const p=new URLSearchParams(location.search),h=location.hash.slice(1);
- if(fixe)s.pour=fixe;else if(['pro','perso'].includes(p.get('pour')))s.pour=p.get('pour');else if(h==='pro'||h==='perso')s.pour=h;
+ if(fixe)s.pour=fixe;else if(['pro','perso'].includes(p.get('pour'))||(p.get('pour')==='partenariat'&&partenaires.length))s.pour=p.get('pour');else if(h==='pro'||h==='perso')s.pour=h;
  if(themes.some(t=>t.id===p.get('theme')))s.theme=p.get('theme');
  if(p.get('avenir')==='1')s.avenir=true;
  s.q=(p.get('q')||'').slice(0,80);champ.value=s.q;
@@ -205,20 +209,20 @@ if(fallbackLink&&form){
  const tuiles=$$('.tuile',vues),lis=$$('.outil',vues),liste=$('[data-liste]',vues),blocTuiles=$('[data-tuiles]',vues),titre=$('[data-liste-titre]',vues);
  function rendre(){
   const mots=norm(s.q).split(/\s+/).filter(Boolean),avenir=s.avenir||mots.length>0,actif=!!(s.pour||mots.length);
-  const ok=t=>(avenir||t.vente)&&(!s.pour||t.pours.includes(s.pour))&&mots.every(m=>t._t.includes(m));
+  const ok=t=>enPart()?partenaires.includes(t.slug)&&mots.every(m=>t._t.includes(m)):(avenir||t.vente)&&(!s.pour||t.pours.includes(s.pour))&&mots.every(m=>t._t.includes(m));
   segs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pour===s.pour)));
-  const enListe=!!(s.theme||mots.length);
+  const enListe=!!(s.theme||mots.length||enPart());
   blocTuiles.hidden=enListe;liste.hidden=!enListe;
   let n=0;
-  if(enListe){for(const li of lis){const t=parSlug[li.dataset.slug],v=ok(t)&&(mots.length>0||t.themes.includes(s.theme));li.hidden=!v;if(v)n++;}
-   titre.textContent=mots.length?`Résultats pour « ${s.q.trim()} »`:themes.find(t=>t.id===s.theme).nom;}
+  if(enListe){for(const li of lis){const t=parSlug[li.dataset.slug],v=ok(t)&&(mots.length>0||enPart()||t.themes.includes(s.theme));li.hidden=!v;if(v)n++;}
+   titre.textContent=mots.length?`Résultats pour « ${s.q.trim()} »`:enPart()?'Templates en partenariat avec des créateurs':themes.find(t=>t.id===s.theme).nom;}
   else{for(const b of tuiles){const l=items.filter(t=>t.themes.includes(b.dataset.tuile)&&ok(t)),prix=l.filter(t=>t.vente).map(t=>t.euros).filter(x=>x>0);
     b.hidden=!l.length;n+=l.length;
     b.querySelector('[data-cpt]').textContent=`${l.length} outil${l.length>1?'s':''}${prix.length?` · dès ${Math.min(...prix).toLocaleString('fr-FR')} €`:''}`;
     b.querySelector('[data-ex]').textContent=l.slice(0,3).map(t=>t.nom).join(' · ');}
    for(const g of $$('.groupe-tuiles',vues))g.hidden=!$$('.tuile',g).some(x=>!x.hidden);}
   vide.hidden=n>0;vues.hidden=!n;
-  const bascule=mots.length?'':` · <button type="button" data-avenir>${s.avenir?'Masquer les templates en préparation':`Afficher aussi les ${total-enVente} en préparation`}</button>`;
+  const bascule=mots.length||enPart()?'':` · <button type="button" data-avenir>${s.avenir?'Masquer les templates en préparation':`Afficher aussi les ${total-enVente} en préparation`}</button>`;
   const effacer=actif?' · <button type="button" data-effacer>Effacer les filtres</button>':'';
   compte.innerHTML=`<b>${enVente}</b> templates en vente${s.avenir?`, ${total-enVente} en préparation`:''}${bascule}${effacer}`;
  }
@@ -226,7 +230,7 @@ if(fallbackLink&&form){
  let attente;champ.addEventListener('input',()=>{s.q=champ.value.slice(0,80);rendre();clearTimeout(attente);attente=setTimeout(adresse,400);});
  cat.addEventListener('click',e=>{const t=e.target.closest('[data-tuile]');
   if(t){s.theme=t.dataset.tuile;rendre();adresse();cat.scrollIntoView({block:'start'});titre.focus({preventScroll:true});compter('catalogue-theme-'+s.theme,'Catalogue : thème '+texte(t,'b'));}
-  else if(e.target.closest('[data-retour]')){const id=s.theme;s.theme='';s.q='';champ.value='';rendre();adresse();$(`[data-tuile="${id}"]`,vues)?.focus();}
+  else if(e.target.closest('[data-retour]')){const id=s.theme;s.theme='';s.q='';champ.value='';if(enPart())s.pour=fixe;rendre();adresse();$(`[data-tuile="${id}"]`,vues)?.focus();}
   else if(e.target.closest('[data-effacer]')){s.pour=fixe;s.q='';champ.value='';rendre();adresse();champ.focus();}
   else if(e.target.closest('[data-avenir]')){s.avenir=!s.avenir;rendre();adresse();$('[data-avenir]')?.focus();if(s.avenir)compter('catalogue-avenir','Catalogue : templates en préparation affichés');}});
  filtres.hidden=false;rendre();

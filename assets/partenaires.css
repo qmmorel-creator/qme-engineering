@@ -30,3 +30,10 @@
 .esp-tuile .pastille-partenaire{margin:0 0 4px;font-size:11.5px}
 .app .pastille-partenaire.court{margin:4px auto 0;max-width:100%;font-size:10.5px;padding:2px 8px 2px 6px}
 .app .pastille-partenaire.court::before{width:6px;height:6px}
+/* Badge posé sur la vignette (catalogue, packs) : carte avec image, padding 16 px. */
+.outil.partenaire>a,.t-pack.partenaire{position:relative}
+.pastille-partenaire.sur-vignette{position:absolute;top:26px;left:26px;z-index:2;margin:0;max-width:calc(100% - 52px);box-shadow:3px 3px 0 var(--encre,#24221F)}
+/* Filtre « Partenariat » du catalogue. */
+.segment .seg-point{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--rouge,#B84A34);vertical-align:1px}
+.segment button[data-pour="partenariat"][aria-pressed="true"]{background:var(--jaune,#E8B93A);color:var(--encre,#24221F)}
+@media (max-width:640px){.segment{flex-wrap:wrap;border-radius:22px}.segment button[data-pour="partenariat"]{flex-basis:100%}}

@@ -71,10 +71,22 @@ export function scriptCartes(liste) {
   return `// Généré par outils/partenaires/generer.mjs depuis assets/partenaires.json : ne pas modifier à la main.
 window.QME_PARTENAIRES=${JSON.stringify(donnees)};
 (function(){var P=window.QME_PARTENAIRES;if(!document.querySelector('link[href^="/assets/partenaires.css"]')){var k=document.createElement('link');k.rel='stylesheet';k.href='/assets/partenaires.css?v=${VERSION}';document.head.appendChild(k);}function pastille(d){var s=document.createElement('span');s.className='pastille-partenaire';s.textContent=d.nom;s.title=d.mention+' · '+d.personne;return s;}
-function poser(){document.querySelectorAll('.carte[data-slug],.outil[data-slug]').forEach(function(c){var d=P[c.dataset.slug],a=c.querySelector('a');if(!d||!a||c.querySelector('.pastille-partenaire'))return;var b=a.querySelector('b');a.insertBefore(pastille(d),b||a.firstChild);c.classList.add('partenaire');});
-document.querySelectorAll('.t-pack').forEach(function(c){var l=c.querySelector('a[href^="/catalogue/"]'),m=l&&l.getAttribute('href').match(/^\\/catalogue\\/([^/]+)\\//),d=m&&P[m[1]],t=c.querySelector('.t-tete');if(!d||!t||c.querySelector('.pastille-partenaire'))return;t.parentNode.insertBefore(pastille(d),t);c.classList.add('partenaire');});}
+function poser(){document.querySelectorAll('.carte[data-slug],.outil[data-slug]').forEach(function(c){var d=P[c.dataset.slug],a=c.querySelector('a');if(!d||!a||c.querySelector('.pastille-partenaire'))return;var i=a.querySelector('img'),p=pastille(d);if(i){p.classList.add('sur-vignette');a.insertBefore(p,a.firstChild);}else a.insertBefore(p,a.querySelector('b')||a.firstChild);c.classList.add('partenaire');});
+document.querySelectorAll('.t-pack').forEach(function(c){var l=c.querySelector('a[href^="/catalogue/"]'),m=l&&l.getAttribute('href').match(/^\\/catalogue\\/([^/]+)\\//),d=m&&P[m[1]],t=c.querySelector('.t-tete');if(!d||!t||c.querySelector('.pastille-partenaire'))return;var i=c.querySelector('img'),p=pastille(d);if(i){p.classList.add('sur-vignette');c.insertBefore(p,c.firstChild);}else t.parentNode.insertBefore(p,t);c.classList.add('partenaire');});}
 poser();var r=0;new MutationObserver(function(){if(!r)r=requestAnimationFrame(function(){r=0;poser();});}).observe(document.body,{childList:true,subtree:true});})();
 `;
+}
+
+// Filtre « Partenariat » du sélecteur du catalogue (templates/index.html), après « Vie personnelle ».
+const RE_FILTRE = /<!-- PARTENARIAT-FILTRE-DEBUT -->[\s\S]*?<!-- PARTENARIAT-FILTRE-FIN -->\n?/;
+export function appliquerCatalogue(html, liste) {
+  const h = html.replace(RE_FILTRE, '');
+  const slugs = actifs(liste).map((p) => p.slug);
+  if (!slugs.length) return h;
+  const ancre = h.match(/ *<button type="button" data-pour="perso"[^>]*>[^<]*<\/button>\n/);
+  if (!ancre) throw new Error('bouton « Vie personnelle » absent de templates/index.html');
+  const i = h.indexOf(ancre[0]) + ancre[0].length;
+  return `${h.slice(0, i)}<!-- PARTENARIAT-FILTRE-DEBUT -->\n        <button type="button" data-pour="partenariat" data-slugs="${esc(slugs.join(' '))}" aria-pressed="false"><span class="seg-point" aria-hidden="true"></span>Partenariat</button>\n<!-- PARTENARIAT-FILTRE-FIN -->\n${h.slice(i)}`;
 }
 
 export async function generer() {
@@ -90,6 +102,8 @@ export async function generer() {
     const neuve = appliquerPage(page, parSlug[d.name]);
     if (neuve !== page) { await writeFile(f, neuve); pages.push(d.name); }
   }
+  const fc = new URL('templates/index.html', racine), cat = await readFile(fc, 'utf8'), cat2 = appliquerCatalogue(cat, liste);
+  if (cat2 !== cat) { await writeFile(fc, cat2); pages.push('templates (filtre)'); }
   return { actifs: Object.keys(parSlug), pagesModifiees: pages };
 }
 

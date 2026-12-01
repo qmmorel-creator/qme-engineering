@@ -17,6 +17,15 @@ relancer les trois générateurs ci-dessous (le test l'exige dès que `catalogue
   - « Mon espace » (`connexion/`, `packs/espace/`, panneau « Mes templates ») : champ `partenaire` des produits.
 - **Styles** : `assets/partenaires.css` (charte Bauhaus adoucie « Papier »). Contrôle : `outils/templates/partenaires.test.mjs`.
 
+## Catalogue : filtre « Partenariat » et badge sur la vignette
+
+- Bouton « Partenariat » du sélecteur « Tous / Professionnel / Vie personnelle » de `templates/index.html`, écrit par
+  le générateur entre les marqueurs `PARTENARIAT-FILTRE-*` avec les slugs actifs (`data-slugs`), absent s'il n'y a aucun
+  partenariat actif. Il affiche directement la liste des templates partenaires, en vente ou en préparation
+  (`?pour=partenariat`).
+- La pastille « QME × <nom> » se pose sur la vignette des cartes du catalogue et des packs (`.sur-vignette`).
+- Page du template : ni mention d'accord ni autre modèle proposé (décision du 01/12/2026).
+
 ## Droits à l'image
 
 `photo` et `logo` à `null` : le bloc s'affiche sans aucun visuel. Le Van à la Française (01/12/2026, à la demande de
@@ -32,8 +41,8 @@ le menu de son site mais sans adresse lisible, `url: null` tant qu'elle ne l'a p
 
 - Étiquette **« Partenariat »** seulement, **jamais « Partenariat rémunéré »**, ni le mot « rémunéré » dans les textes
   (contrôlé par le générateur et le test).
-- Phrase lisible en pied de bloc : « Partenariat : Angélique Benoit est partenaire de QME pour ce template. Elle n'a pas
-  accès à vos données. »
+- Pas de phrase juridique dans le bloc (décision de Quentin du 01/12/2026 : page pour les clients, ton vivant et
+  incitatif) ; l'étiquette « Partenariat » suffit. `mentionDetail` reste possible mais n'est pas utilisé.
 - Côté créatrice : ses publications qui présentent le template portent la mention « Publicité » ou « Collaboration
   commerciale » (loi n° 2023-451 du 9 juin 2023 sur l'influence commerciale).
 
@@ -43,9 +52,9 @@ le menu de son site mais sans adresse lisible, `url: null` tant qu'elle ne l'a p
    la recherche Gumroad).
 2. **Bloc en tête de description** :
    > **QME × Le Van à la Française** · *Partenariat*
-   > Méthode d'aménagement co-construite avec Angélique Benoit, créatrice du « Van à la française ». Le modèle par
-   > défaut reprend sa méthode, avec son accord écrit : 10 étapes, 270 tâches, un calendrier de 87 jours et 26 liens vers
-   > ses vidéos. Angélique Benoit est partenaire de QME pour ce template.
+   > La méthode d'Angélique Benoit, créatrice du « Van à la française », dans un outil pensé avec elle : 10 étapes,
+   > 270 tâches, un calendrier de 87 jours et ses vidéos au bon moment. Vous ouvrez, vous suivez, vous cochez : votre van
+   > prend forme, semaine après semaine.
 3. **Couverture 1280 × 720** : pastille « QME × Le Van à la Française » et étiquette « Partenariat » en haut à droite, sans photo ni logo, exemple `amenagement-van-couverture-gumroad-exemple.png`, rendu par
    `couverture-gumroad.html` (paramètres `img`, `nom`, `mention`) avec Playwright à 1280 × 720.
 
