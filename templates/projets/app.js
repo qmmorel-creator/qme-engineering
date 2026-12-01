@@ -46,7 +46,7 @@
   let vue = 'projets';
   let annulation = null;
   // Préférences d'affichage propres à cet appareil (jamais enregistrées dans les données).
-  const affichage = Object.assign({ projet: 'tous', personne: '', echeance: '', masquerClos: false, mes: '', archives: false, org: '', orgMode: 'compacte', orgStyle: 'encadree', budget: 'tous', budgetVue: 'postes', depFiltre: '', gantt: '', ganttZoom: 'semaine' }, stock.lire(CLE_AFFICHAGE) || {});
+  const affichage = Object.assign({ projet: 'tous', personne: '', echeance: '', masquerClos: false, mes: '', archives: false, org: '', orgMode: 'compacte', orgStyle: 'encadree', budget: 'tous', budgetVue: 'postes', depFiltre: '', gantt: '', ganttZoom: 'semaine', equipeVue: 'org', chargeProjet: '', chargeSemaines: 12, chargeDecal: 0, pilotage: 'risques', pilotageProjet: '', risquesClos: false, risqueCase: '' }, stock.lire(CLE_AFFICHAGE) || {});
   const garderAffichage = () => stock.ecrire(CLE_AFFICHAGE, affichage);
 
   const etatVide = () => R.normaliserEtat(null, auj(), B);
@@ -212,11 +212,11 @@
     const d = (n) => (n === null ? '' : R.ajout(t, n));
     const personnes = [
       { id: 'claire', nom: 'Claire Martin', role: 'Directrice de projets', couleur: 'terracotta', capacite: 35, cout: 55, equipe: 'direction' },
-      { id: 'hugo', nom: 'Hugo Petit', role: 'Graphiste', couleur: 'bleu', capacite: 35, cout: 42, equipe: 'creation', manager: 'claire' },
+      { id: 'hugo', nom: 'Hugo Petit', role: 'Graphiste', couleur: 'bleu', capacite: 35, cout: 42, equipe: 'creation', manager: 'claire', absences: [{ debut: d(8), fin: d(12), motif: 'Congés' }] },
       { id: 'sarah', nom: 'Sarah Benali', role: 'Développeuse', couleur: 'vert', capacite: 35, cout: 48, equipe: 'technique', manager: 'claire' },
       { id: 'thomas', nom: 'Thomas Leroy', role: 'Chargé de communication', couleur: 'ocre', capacite: 28, cout: 38, equipe: 'creation', manager: 'hugo' },
       { id: 'ines', nom: 'Inès Moreau', role: 'Prestataire logistique', couleur: 'prune', capacite: 14, cout: 60, equipe: 'externes' },
-      { id: 'lucas', nom: 'Lucas Garnier', role: 'Menuisier agenceur (prestataire)', couleur: 'encre', capacite: 21, cout: 45, equipe: 'externes' },
+      { id: 'lucas', nom: 'Lucas Garnier', role: 'Menuisier agenceur (prestataire)', couleur: 'encre', capacite: 21, cout: 45, equipe: 'externes', absences: [{ debut: d(3), fin: d(4), motif: 'Autre chantier' }] },
     ];
     const equipes = [
       { id: 'direction', nom: 'Direction', responsable: 'claire', couleur: 'terracotta' },
@@ -340,7 +340,35 @@
       taches.filter((x) => x.projet === pid && (x.debut || x.echeance)).forEach((x) => { const k = Object.keys(decal).find((c) => !x.parent && x.titre.startsWith(c)); base[x.id] = k ? [d(decal[k][0]), d(decal[k][1])] : [x.debut, x.echeance]; });
       projets.find((p) => p.id === pid).ligneBase = { le: d(le), taches: base };
     }
-    const e = R.normaliserEtat({ prenom: 'Claire', tutorielVu: false, personnes: personnes.map((p) => ({ ...p, maj: 1 })), equipes: equipes.map((q) => ({ ...q, maj: 1 })), projets: projets.map((p, i) => ({ ...p, ordre: i, creeLe: p.debut, maj: 1 })), taches, postes, depenses }, t, B);
+    // Risques et réunions (lot 4).
+    const idDe = (p, x) => parTitre(p, x)?.id || '';
+    const risques = [
+      { projet: 'salon', titre: 'Le mobilier est livré après le montage', categorie: 'Fournisseur', probabilite: 3, impact: 4, responsable: 'ines', reponse: 'reduire', revue: d(2), description: 'Le fournisseur annonce 3 semaines ; la commande n\'est pas encore signée.', actions: [{ texte: 'Relancer le fournisseur chaque lundi', responsable: 'ines', echeance: d(6) }, { texte: 'Repérer un loueur de mobilier en secours', responsable: 'claire', echeance: d(4) }] },
+      { projet: 'salon', titre: 'Comptoir pas terminé pour le montage', categorie: 'Délais', probabilite: 2, impact: 4, responsable: 'lucas', reponse: 'reduire', revue: d(7), actions: [{ texte: 'Point d\'avancement à l\'atelier', responsable: 'claire', echeance: d(5), tache: '' }] },
+      { projet: 'salon', titre: 'Dépassement du budget du stand', categorie: 'Budget', probabilite: 2, impact: 3, responsable: 'claire', reponse: 'reduire', statut: 'surveille', revue: d(10) },
+      { projet: 'salon', titre: 'Faible affluence le premier jour', categorie: 'Client', probabilite: 2, impact: 2, responsable: 'thomas', reponse: 'accepter' },
+      { projet: 'site', titre: 'Le module de rendez-vous n\'est pas fiable à la mise en ligne', categorie: 'Technique', probabilite: 3, impact: 3, responsable: 'sarah', reponse: 'reduire', revue: d(3), actions: [{ texte: 'Tests sur téléphone avec trois personnes', responsable: 'sarah', echeance: d(4) }] },
+      { projet: 'site', titre: 'Textes des services livrés en retard', categorie: 'Délais', probabilite: 2, impact: 2, responsable: 'thomas', reponse: 'reduire', statut: 'clos' },
+      { projet: 'demenagement', titre: 'Ligne internet non transférée le jour J', categorie: 'Fournisseur', probabilite: 3, impact: 3, responsable: 'claire', reponse: 'transferer', revue: d(-1), description: 'Délai opérateur de 10 jours ouvrés.', actions: [{ texte: 'Commander une box 4G de secours', responsable: 'claire', echeance: d(2) }] },
+    ].map((r, i) => ({ ...r, id: `r${i + 1}`, creeLe: d(-20), maj: 1 }));
+    const reunions = [
+      { projet: 'salon', titre: 'Lancement du projet stand', date: d(-38), heure: '10:00', lieu: 'Salle de réunion', statut: 'tenue', participants: ['claire', 'hugo', 'ines', 'thomas'],
+        ordreDuJour: [{ texte: 'Objectifs du salon' }, { texte: 'Budget et lots' }, { texte: 'Planning jusqu\'au jour J' }],
+        compteRendu: 'Objectif : 150 contacts qualifiés sur les 3 jours. Stand de 24 m² validé, enveloppe de 18 000 € HT.',
+        decisions: [{ texte: 'Trois lots : stand, communication, logistique' }, { texte: 'Lucas fabrique le comptoir sur mesure' }],
+        actions: [{ texte: 'Concevoir le stand', responsable: 'hugo', echeance: d(-12), tache: idDe('salon', 'Concevoir le stand') }, { texte: 'Réserver l\'emplacement', responsable: 'claire', echeance: d(-35), fait: true }] },
+      { projet: 'salon', titre: 'Point hebdomadaire salon', date: d(-6), heure: '09:00', lieu: 'Visio', statut: 'tenue', participants: ['claire', 'hugo', 'ines', 'thomas', 'lucas'],
+        ordreDuJour: [{ texte: 'Reprise des actions' }, { texte: 'Commande du mobilier' }, { texte: 'Invitation clients' }],
+        compteRendu: 'Deux devis reçus pour le mobilier, écart de 600 €. L\'invitation part la semaine prochaine.',
+        decisions: [{ texte: 'Fournisseur B retenu pour le mobilier' }],
+        actions: [{ texte: 'Commander le mobilier et la signalétique', responsable: 'ines', echeance: d(-2), tache: idDe('salon', 'Commander le mobilier') }, { texte: 'Créer l\'invitation clients', responsable: 'hugo', echeance: d(0), tache: idDe('salon', 'Créer l\'invitation') }, { texte: 'Envoyer le plan du stand à l\'organisateur', responsable: 'claire', echeance: d(-3) }] },
+      { projet: 'salon', titre: 'Point hebdomadaire salon', date: d(1), heure: '09:00', lieu: 'Visio', participants: ['claire', 'hugo', 'ines', 'thomas', 'lucas'],
+        ordreDuJour: [{ texte: 'Reprise des actions' }, { texte: 'Risque livraison du mobilier' }, { texte: 'Planning de présence sur le stand' }] },
+      { projet: 'site', titre: 'Revue des maquettes', date: d(-19), heure: '14:00', statut: 'tenue', participants: ['sarah', 'hugo', 'claire'], decisions: [{ texte: 'Maquettes validées, page d\'accueil avec prise de rendez-vous en haut' }],
+        actions: [{ texte: 'Intégrer les pages', responsable: 'sarah', echeance: d(5), tache: idDe('site', 'Intégration des pages') }] },
+      { projet: 'site', titre: 'Comité de recette', date: d(6), heure: '10:30', participants: ['sarah', 'claire'], ordreDuJour: [{ texte: 'Plan de recette' }, { texte: 'Date de mise en ligne' }] },
+    ].map((r, i) => ({ ...r, id: `m${i + 1}`, creeLe: d(-40), maj: 1 }));
+    const e = R.normaliserEtat({ prenom: 'Claire', tutorielVu: false, risques, reunions, personnes: personnes.map((p) => ({ ...p, maj: 1 })), equipes: equipes.map((q) => ({ ...q, maj: 1 })), projets: projets.map((p, i) => ({ ...p, ordre: i, creeLe: p.debut, maj: 1 })), taches, postes, depenses }, t, B);
     e.tutorielVu = false;
     return e;
   }
@@ -453,6 +481,7 @@
     equipe: MARQUEUR('rond', 'var(--rouge)'),
     gantt: MARQUEUR('carre', 'var(--bleu)'),
     budget: MARQUEUR('carre', 'var(--jaune)'),
+    pilotage: MARQUEUR('quart', 'var(--vert)'),
     reglages: MARQUEUR('triangle', 'var(--jaune)'),
     regler: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8" fill="var(--surface)"/><circle cx="15" cy="12" r="1.8" fill="var(--surface)"/><circle cx="10" cy="17" r="1.8" fill="var(--surface)"/></svg>',
     aide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
@@ -469,8 +498,8 @@
     bas: trait('<path d="m6 9 6 6 6-6"/>', 18),
     suppr: trait('<path d="M6 6l12 12M18 6 6 18"/>', 18),
   };
-  const ONGLETS = [['projets', 'Projets'], ['liste', 'Liste'], ['kanban', 'Kanban'], ['gantt', 'Gantt'], ['mes', 'Mes tâches'], ['equipe', 'Équipe'], ['budget', 'Budget'], ['reglages', 'Réglages']];
-  const TITRES = { projets: 'Projets', liste: 'Liste des tâches', kanban: 'Kanban', gantt: 'Gantt', mes: 'Mes tâches', equipe: 'Équipe', budget: 'Budget', reglages: 'Réglages' };
+  const ONGLETS = [['projets', 'Projets'], ['liste', 'Liste'], ['kanban', 'Kanban'], ['gantt', 'Gantt'], ['mes', 'Mes tâches'], ['equipe', 'Équipe'], ['budget', 'Budget'], ['pilotage', 'Pilotage'], ['reglages', 'Réglages']];
+  const TITRES = { projets: 'Projets', liste: 'Liste des tâches', kanban: 'Kanban', gantt: 'Gantt', mes: 'Mes tâches', equipe: 'Équipe', budget: 'Budget', pilotage: 'Pilotage', reglages: 'Réglages' };
 
   function demarrer() {
     document.body.classList.add('app');
@@ -500,9 +529,9 @@
     document.querySelectorAll('.onglet').forEach((b) => { if (b.dataset.vue === vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     document.title = `${TITRES[vue]} · Gestionnaire de projets`;
     $('#vue').className = `vue vue-${vue}`;
-    $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, gantt: vueGantt, mes: vueMes, equipe: vueEquipe, budget: vueBudget, reglages: vueReglages }[vue]();
+    $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, gantt: vueGantt, mes: vueMes, equipe: () => basculeEquipe() + (affichage.equipeVue === 'charge' ? vueCharge() : vueEquipe()), budget: vueBudget, pilotage: vuePilotage, reglages: vueReglages }[vue]();
     if (vue === 'kanban') brancherKanban();
-    if (vue === 'equipe') brancherOrg();
+    if (vue === 'equipe' && affichage.equipeVue !== 'charge') brancherOrg();
     if (vue === 'budget') brancherBudget();
     if (vue === 'gantt') brancherGantt();
     if (vue === 'reglages') brancherReglages();
@@ -1730,6 +1759,224 @@
     produirePdf(pagesGantt(p, portrait), { format, portrait, pied: `Gantt · ${p.nom} · ${fmtLong(auj())} · rouge : chemin critique · gris : ligne de base · trait rouge : aujourd'hui` }, `gantt-${slug(p.nom)}-${auj()}.pdf`);
   }
 
+
+  // ---------- Charge des ressources (lot 4) : carte de chaleur personne × semaine ----------
+  const NB_SEMAINES = [[8, '8 sem.'], [12, '12 sem.'], [26, '6 mois']];
+  const NOMS_NIVEAU_CHARGE = { vide: 'Libre', leger: 'Moins de 40 %', moyen: '40 à 85 %', plein: '85 à 100 %', surcharge: 'Surcharge' };
+  const basculeEquipe = () => `<div class="sous-onglets" role="tablist" aria-label="Équipe">${[['org', 'Organigramme'], ['charge', 'Charge']].map(([id, nom]) => `<button type="button" role="tab" class="sous-onglet" data-action="equipe-vue" data-valeur="${id}" aria-selected="${(affichage.equipeVue || 'org') === id}">${nom}</button>`).join('')}</div>`;
+  function donneesCharge() {
+    const debut = R.ajout(R.lundi(auj()), 7 * (affichage.chargeDecal || 0));
+    const pj = affichage.chargeProjet && projet(affichage.chargeProjet) && !projet(affichage.chargeProjet).archive ? affichage.chargeProjet : '';
+    return { pj, c: R.chargeSemaines(E, { projet: pj, debut, semaines: affichage.chargeSemaines || 12, auj: auj() }) };
+  }
+  function vueCharge() {
+    const { pj, c } = donneesCharge();
+    const tete = `<div class="vue-tete"><div><h1>Charge</h1><p>Heures restantes des tâches ouvertes, réparties sur leurs jours ouvrés (fériés et absences exclus), comparées à la capacité de chacun. Une tâche en retard pèse sur la semaine en cours. Clique sur une case pour voir et décaler les tâches.</p></div>
+      <div class="actions"><button class="btn" data-action="org-personne">${ICONES.plus}Personne</button></div></div>`;
+    if (!E.personnes.length) return `${tete}<div class="vide-etat">${FORME_VIDE}<div><h2>Ajoute ton équipe</h2><p>La charge se calcule à partir des tâches confiées à chacun.</p><button class="btn primaire" data-action="org-personne">Ajouter une personne</button></div></div>`;
+    const outils = `<div class="outils filtres"><label class="champ">Projet<select data-action="charge-projet"><option value="">Tous les projets</option>${R.projetsActifs(E).map((x) => `<option value="${x.id}" ${pj === x.id ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>
+      <div class="segments" role="group" aria-label="Durée">${NB_SEMAINES.map(([n, l]) => `<button type="button" class="segment" data-action="charge-semaines" data-valeur="${n}" aria-pressed="${(affichage.chargeSemaines || 12) === n}">${l}</button>`).join('')}</div>
+      <div class="segments" role="group" aria-label="Période"><button type="button" class="segment" data-action="charge-decal" data-valeur="-4" aria-label="4 semaines plus tôt">‹</button><button type="button" class="segment" data-action="charge-decal" data-valeur="0" aria-pressed="${!affichage.chargeDecal}">Cette semaine</button><button type="button" class="segment" data-action="charge-decal" data-valeur="4" aria-label="4 semaines plus tard">›</button></div></div>`;
+    const sur = c.surcharges.slice().sort((a, b) => b.taux - a.taux);
+    const alertes = sur.length ? `<section class="alertes-budget" aria-label="Surcharges"><ul>${sur.slice(0, 5).map((s) => `<li class="depasse"><i aria-hidden="true"></i><span><b>${esc(s.nom)}</b> : ${heures(s.heures)} prévues pour ${heures(s.capacite)} disponibles la semaine du ${fmt(s.lundi)} (${pourcent(s.taux)}).</span></li>`).join('')}</ul>${sur.length > 5 ? `<p class="aide">… et ${sur.length - 5} autres semaines en surcharge.</p>` : ''}</section>` : '<p class="aide">Aucune surcharge sur la période.</p>';
+    const cellule = (L, s) => {
+      const n = L.id ? R.niveauCharge(s.taux, s.heures) : (s.heures ? 'sans' : 'vide');
+      const titre = `${L.nom} · semaine du ${fmt(s.lundi)} : ${heures(s.heures)}${L.id ? ` pour ${heures(s.capacite)} disponibles` : ''}${s.absent ? ` · absent ${pluriel(s.absent, 'jour')}` : ''}`;
+      return `<td class="cc ${n}${s.absent ? ' absent' : ''}"><button type="button" data-action="charge-cellule" data-id="${L.id}" data-lundi="${s.lundi}" title="${esc(titre)}" aria-label="${esc(titre)}" ${s.taches.length ? '' : 'disabled'}><b>${s.heures <= 0 ? '' : s.heures < 1 ? '&lt;1' : String(Math.round(s.heures))}</b>${L.id && s.heures ? `<small>${pourcent(s.taux)}</small>` : ''}${s.absent ? '<i class="marque-absent" aria-hidden="true"></i>' : ''}</button></td>`;
+    };
+    const ligne = (L) => `<tr><th scope="row"><span class="pers-charge">${L.id ? avatar(L.id) : '<span class="avatar vide">?</span>'}<span><b>${esc(L.nom)}</b><small>${L.id ? `${heures(personne(L.id)?.capacite ?? 35)} / sem.` : 'à attribuer'}</small></span></span></th>${L.semaines.map((s) => cellule(L, s)).join('')}<td class="nb">${L.nonPlanifie ? heures(L.nonPlanifie) : ''}</td></tr>`;
+    const lignes = [...c.personnes.filter((L) => L.total || L.nonPlanifie || !pj), ...(c.sansResponsable ? [c.sansResponsable] : [])];
+    const table = `<div class="defile-tableau carte-charge"><table class="tableau-pjt tableau-charge"><thead><tr><th scope="col">Personne</th>${c.lundis.map((l) => `<th scope="col" class="${l === R.lundi(auj()) ? 'cette-semaine' : ''}">S${G.semaineIso(l)}<small>${fmt(l)}</small></th>`).join('')}<th scope="col" class="nb">Sans date</th></tr></thead><tbody>${lignes.map(ligne).join('') || `<tr><td colspan="${c.lundis.length + 2}">Aucune tâche avec une charge sur ce projet.</td></tr>`}</tbody></table></div>
+      <p class="legende-charge aide">${['leger', 'moyen', 'plein', 'surcharge'].map((n) => `<span><i class="cc-${n}"></i>${NOMS_NIVEAU_CHARGE[n]}</span>`).join('')}<span><i class="cc-absent"></i>Absence</span><span>Les chiffres sont des heures ; la capacité se règle dans la fiche de chaque personne, avec ses absences.</span></p>`;
+    return tete + outils + alertes + table;
+  }
+  function modaleCellule(pid, lundi) {
+    const { c } = donneesCharge();
+    const L = pid ? c.personnes.find((x) => x.id === pid) : c.sansResponsable;
+    const s = L?.semaines.find((x) => x.lundi === lundi);
+    if (!s) return;
+    const corps = `<p>${heures(s.heures)} prévues${L.id ? ` pour ${heures(s.capacite)} disponibles (${pourcent(s.taux)})` : ''}${s.absent ? ` · absent ${pluriel(s.absent, 'jour')}` : ''}.</p>
+      <ul class="taches liste-cellule">${s.taches.sort((a, b) => b.heures - a.heures).map((x) => { const t = tache(x.id); return t ? `<li class="tache" style="${styleCouleur(projet(t.projet)?.couleur)};grid-template-columns:minmax(0,1fr) auto auto"><div class="corps-tache"><button type="button" class="titre-tache" data-action="detail-tache" data-id="${t.id}">${esc(t.titre)}</button><div class="infos-tache">${nomProjet(t)}${x.retard ? '<span class="puce-info retard">En retard</span>' : ''}${puceEcheance(t)}</div></div><b class="nb">${heures(x.heures)}</b><button type="button" class="btn petit" data-action="charge-decaler" data-id="${t.id}" title="Décaler la tâche d'une semaine">+1 sem.</button></li>` : ''; }).join('')}</ul>
+      <p class="aide">Décaler une tâche d'une semaine déplace son début et son échéance ; si le projet recale automatiquement, les tâches qui en dépendent suivent.</p>`;
+    ouvrirModale(`${esc(L.nom)} · semaine du ${fmt(lundi)}`, corps, '<button class="btn" value="annuler">Fermer</button>');
+  }
+
+  // ---------- Pilotage (lot 4) : risques et réunions ----------
+  const SOUS_PILOTAGE = [['risques', 'Risques'], ['reunions', 'Réunions']];
+  const PROBAS = ['Rare', 'Possible', 'Probable', 'Quasi certain'];
+  const IMPACTS = ['Faible', 'Modéré', 'Fort', 'Majeur'];
+  const NOMS_NIVEAU_RISQUE = { faible: 'Faible', moyen: 'Moyen', fort: 'Fort', critique: 'Critique' };
+  const NOMS_REPONSE = { reduire: 'Réduire', eviter: 'Éviter', transferer: 'Transférer', accepter: 'Accepter' };
+  const NOMS_STATUT_RISQUE = { ouvert: 'Ouvert', surveille: 'Sous surveillance', clos: 'Clos' };
+  const NOMS_ETAT_ACTION = { faite: 'Faite', retard: 'En retard', ouverte: 'À faire' };
+  const projetPilotage = () => { const p = projet(affichage.pilotageProjet); return p && !p.archive ? p : null; };
+  const puceRisque = (s) => { const n = R.niveauRisque(s); return `<span class="puce-risque ${n}" title="Probabilité × impact = ${s}">${s} · ${NOMS_NIVEAU_RISQUE[n]}</span>`; };
+  function vuePilotage() {
+    const sv = SOUS_PILOTAGE.some(([id]) => id === affichage.pilotage) ? affichage.pilotage : 'risques';
+    const bascule = `<div class="sous-onglets" role="tablist" aria-label="Pilotage">${SOUS_PILOTAGE.map(([id, nom]) => `<button type="button" role="tab" class="sous-onglet" data-action="pilotage-vue" data-valeur="${id}" aria-selected="${sv === id}">${nom}</button>`).join('')}</div>`;
+    const actifs = R.projetsActifs(E);
+    const p = projetPilotage();
+    const choix = `<label class="champ">Projet<select data-action="pilotage-projet"><option value="">Tous les projets</option>${actifs.map((x) => `<option value="${x.id}" ${p?.id === x.id ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>`;
+    if (!actifs.length) return `${bascule}<div class="vide-etat">${FORME_VIDE}<div><h2>Crée d'abord un projet</h2><p>Risques et réunions se rattachent à un projet.</p><button class="btn primaire" data-action="nouveau-projet">Créer un projet</button></div></div>`;
+    return bascule + (sv === 'reunions' ? vueReunions(p, choix) : vueRisques(p, choix));
+  }
+
+  function vueRisques(p, choix) {
+    const tous = R.risquesDuProjet(E, p?.id || '');
+    const liste = affichage.risquesClos ? tous : tous.filter((r) => r.statut !== 'clos');
+    const m = R.matriceRisques(E, p?.id || '');
+    const filtreCase = affichage.risqueCase ? affichage.risqueCase.split('-').map(Number) : null;
+    const visibles = filtreCase ? liste.filter((r) => r.probabilite === filtreCase[0] && r.impact === filtreCase[1]) : liste;
+    const tete = `<div class="vue-tete"><div><h1>Risques</h1><p>Ce qui pourrait faire déraper le projet, noté de 1 à 4 en probabilité et en impact. Le score (produit des deux) classe les risques ; les actions de traitement peuvent devenir des tâches du projet.</p></div>
+      <div class="actions"><button class="btn primaire" data-action="risque-nouveau">${ICONES.plus}Risque</button></div></div>`;
+    const outils = `<div class="outils filtres">${choix}<label class="case"><input type="checkbox" data-action="risques-clos" ${affichage.risquesClos ? 'checked' : ''}> Afficher les risques clos</label>${filtreCase ? `<button class="btn petit" data-action="risque-case" data-valeur="">Toutes les cases de la matrice</button>` : ''}</div>`;
+    const matrice = `<figure class="matrice-risques" aria-label="Matrice probabilité × impact des risques non clos">
+      <div class="axe-p">Probabilité</div>
+      <div class="grille-matrice">${m.map((rang) => `<span class="lib-p">${PROBAS[rang[0].probabilite - 1]}</span>${rang.map((c) => `<button type="button" class="case-m ${c.niveau}${filtreCase && filtreCase[0] === c.probabilite && filtreCase[1] === c.impact ? ' choisie' : ''}" data-action="risque-case" data-valeur="${c.probabilite}-${c.impact}" title="Probabilité ${c.probabilite} × impact ${c.impact} = ${c.probabilite * c.impact}" ${c.risques.length ? '' : 'disabled'}>${c.risques.length || ''}</button>`).join('')}`).join('')}<span></span>${IMPACTS.map((x) => `<span class="lib-i">${x}</span>`).join('')}</div>
+      <figcaption>Impact →</figcaption></figure>`;
+    const carte = (r) => {
+      const pj = projet(r.projet);
+      const faites = r.actions.filter((a) => R.etatAction(E, a, auj()) === 'faite').length;
+      return `<li class="carte-risque ${R.niveauRisque(R.scoreRisque(r))}${r.statut === 'clos' ? ' close' : ''}">
+        <div><button type="button" class="titre-tache" data-action="risque-voir" data-id="${r.id}">${esc(r.titre)}</button>
+        <div class="infos-tache">${p ? '' : `<span class="projet-nom" style="${styleCouleur(pj?.couleur)}"><i></i>${esc(pj?.nom || '')}</span>`}${puceRisque(R.scoreRisque(r))}<span class="puce-info">${NOMS_REPONSE[r.reponse]}</span><span class="puce-info">${NOMS_STATUT_RISQUE[r.statut]}</span>${r.categorie ? `<span class="puce-info">${esc(r.categorie)}</span>` : ''}${r.actions.length ? `<span class="puce-info">Actions ${faites}/${r.actions.length}</span>` : ''}${r.revue ? `<span class="puce-info${r.revue < auj() && r.statut !== 'clos' ? ' retard' : ''}">Revue ${fmt(r.revue)}</span>` : ''}</div></div>
+        ${r.responsable ? avatar(r.responsable) : ''}</li>`;
+    };
+    const ouverts = tous.filter((r) => r.statut !== 'clos');
+    const resume = `<div class="tuiles-budget tuiles-gantt">${tuile('Risques ouverts', String(ouverts.length), `${tous.length - ouverts.length} clos`)}${tuile('Critiques ou forts', String(ouverts.filter((r) => R.scoreRisque(r) >= 8).length), 'score de 8 et plus')}${tuile('Revues dépassées', String(ouverts.filter((r) => r.revue && r.revue < auj()).length), 'date de revue passée')}</div>`;
+    return `${tete}${outils}${resume}<div class="disposition-risques">${matrice}<div>${visibles.length ? `<ul class="liste-risques">${visibles.map(carte).join('')}</ul>` : `<div class="vide-etat">${FORME_VIDE}<div><h2>Aucun risque${filtreCase ? ' dans cette case' : ''}</h2><p>Note ce qui pourrait retarder le projet ou faire déraper son budget, avant que ça arrive.</p><button class="btn primaire" data-action="risque-nouveau">Ajouter un risque</button></div></div>`}</div></div>`;
+  }
+
+  // Ligne d'action (risque ou réunion) : texte, responsable, échéance, état.
+  const ligneAction = (a = { id: '', texte: '', responsable: '', echeance: '', tache: '', fait: false }) => {
+    const et = a.texte ? R.etatAction(E, a, auj()) : '';
+    return `<li class="ligne-action"><input name="ac-texte" value="${esc(a.texte)}" maxlength="200" placeholder="Action" aria-label="Action"><select name="ac-resp" aria-label="Responsable">${options(E.personnes.map((p) => [p.id, p.nom]), a.responsable, 'Personne')}</select><input type="date" name="ac-ech" value="${a.echeance || ''}" aria-label="Échéance"><input type="hidden" name="ac-id" value="${esc(a.id)}"><input type="hidden" name="ac-tache" value="${esc(a.tache || '')}"><input type="hidden" name="ac-fait" value="${a.fait ? '1' : ''}"><span class="etat-action ${et}" title="${a.tache ? 'Suivie par une tâche du projet' : ''}">${et ? NOMS_ETAT_ACTION[et] : ''}${a.tache ? ' · tâche' : ''}</span><button type="button" class="btn-icone petit" data-local="ac-suppr" aria-label="Retirer cette action">${ICONES.suppr}</button></li>`;
+  };
+  const ligneTexte = (nom, x = { id: '', texte: '' }, ph = '') => `<li class="ligne-texte"><input name="${nom}" value="${esc(x.texte)}" maxlength="300" placeholder="${ph}" aria-label="${ph}"><input type="hidden" name="${nom}-id" value="${esc(x.id)}"><button type="button" class="btn-icone petit" data-local="ligne-suppr" aria-label="Retirer">${ICONES.suppr}</button></li>`;
+  const lireActionsForm = (f, avant) => {
+    const tx = f.getAll('ac-texte').map(String), rp = f.getAll('ac-resp').map(String), ec = f.getAll('ac-ech').map(String), ids = f.getAll('ac-id').map(String), tc = f.getAll('ac-tache').map(String), ft = f.getAll('ac-fait').map(String);
+    return tx.map((t, i) => ({ id: ids[i] || R.nouvelId(), texte: t.trim().slice(0, 200), responsable: rp[i] || '', echeance: ec[i] || '', tache: tc[i] || '', fait: ft[i] === '1' || !!avant?.find((a) => a.id === ids[i])?.fait })).filter((a) => a.texte);
+  };
+  const lireLignesForm = (f, nom) => { const tx = f.getAll(nom).map(String), ids = f.getAll(`${nom}-id`).map(String); return tx.map((t, i) => ({ id: ids[i] || R.nouvelId(), texte: t.trim().slice(0, 300) })).filter((x) => x.texte); };
+  // Branche l'ajout / retrait de lignes dans une modale (listes #id).
+  function brancherListes(form, gabarits) {
+    form.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-local]');
+      if (!b) return;
+      const g = gabarits[b.dataset.local];
+      if (g) { const ul = form.querySelector(g[0]); ul.insertAdjacentHTML('beforeend', g[1]()); ul.lastElementChild.querySelector('input')?.focus(); }
+      if (b.dataset.local === 'ac-suppr' || b.dataset.local === 'ligne-suppr') b.closest('li').remove();
+    });
+  }
+
+  function modaleRisque(id) {
+    const r = id ? E.risques.find((x) => x.id === id) : null;
+    if (id && !r) return;
+    const actifs = R.projetsActifs(E);
+    const pid = r?.projet || projetPilotage()?.id || actifs[0]?.id;
+    if (!pid) return toast('Crée d\'abord un projet.');
+    const v = r || { titre: '', projet: pid, description: '', categorie: '', probabilite: 2, impact: 2, reponse: 'reduire', statut: 'ouvert', responsable: '', revue: '', actions: [] };
+    const corps = `<div class="grille-champs">
+      <label class="champ large">Risque<input name="titre" required maxlength="160" value="${esc(v.titre)}" placeholder="Par exemple : le fournisseur livre le mobilier en retard"></label>
+      <label class="champ">Projet<select name="projet">${options(actifs.map((p) => [p.id, p.nom]), v.projet)}</select></label>
+      <label class="champ">Catégorie<input name="categorie" maxlength="40" value="${esc(v.categorie)}" list="cat-risques" placeholder="Délais, budget, technique…"><datalist id="cat-risques">${B.categoriesRisque.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></label>
+      <label class="champ">Probabilité<select name="probabilite" id="r-proba">${options(PROBAS.map((x, i) => [String(i + 1), `${i + 1} · ${x}`]), String(v.probabilite))}</select></label>
+      <label class="champ">Impact<select name="impact" id="r-impact">${options(IMPACTS.map((x, i) => [String(i + 1), `${i + 1} · ${x}`]), String(v.impact))}</select></label>
+      <p class="large" id="r-score">${puceRisque(v.probabilite * v.impact)}</p>
+      <label class="champ">Réponse<select name="reponse">${options(R.REPONSES_RISQUE.map((x) => [x, NOMS_REPONSE[x]]), v.reponse)}</select></label>
+      <label class="champ">Statut<select name="statut">${options(R.STATUTS_RISQUE.map((x) => [x, NOMS_STATUT_RISQUE[x]]), v.statut)}</select></label>
+      <label class="champ">Responsable<select name="responsable">${options(E.personnes.map((p) => [p.id, p.nom]), v.responsable, 'Personne')}</select></label>
+      <label class="champ">Prochaine revue<input type="date" name="revue" value="${v.revue}"></label>
+      <label class="champ large">Description et signes avant-coureurs<textarea name="description" rows="3" maxlength="2000">${esc(v.description)}</textarea></label>
+      <div class="large"><h3 class="sous-titre">Actions de traitement</h3><ul class="liste-edit" id="r-actions">${v.actions.map(ligneAction).join('')}</ul><button type="button" class="btn petit" data-local="ac-ajout" style="margin-top:8px">${ICONES.plus}Ajouter une action</button>
+        <label class="case" style="margin-top:10px"><input type="checkbox" name="en-taches" value="1"> Créer une tâche du projet pour chaque nouvelle action</label></div>
+      <p class="erreur large" role="alert"></p></div>`;
+    const pied = `<button class="btn primaire" value="ok">${r ? 'Enregistrer' : 'Ajouter le risque'}</button>${r ? `<button class="btn danger gauche" type="button" data-action="risque-suppr" data-id="${r.id}">Supprimer</button>` : '<button class="btn" value="annuler">Annuler</button>'}`;
+    ouvrirModale(r ? 'Risque' : 'Nouveau risque', corps, pied, (f) => {
+      const titre = String(f.get('titre') || '').trim();
+      if (!titre) return 'Décris le risque en une phrase.';
+      retenir();
+      const m = ms();
+      const champs = { titre, projet: String(f.get('projet')), categorie: String(f.get('categorie') || '').trim(), probabilite: Number(f.get('probabilite')), impact: Number(f.get('impact')), reponse: String(f.get('reponse')), statut: String(f.get('statut')), responsable: String(f.get('responsable') || ''), revue: String(f.get('revue') || ''), description: String(f.get('description') || '').trim(), actions: lireActionsForm(f, r?.actions), maj: m };
+      let cible = r;
+      if (r) Object.assign(r, R.normaliserRisque({ ...r, ...champs }));
+      else { cible = R.normaliserRisque({ ...champs, creeLe: auj() }); E.risques.push(cible); }
+      const creees = f.get('en-taches') === '1' ? R.actionsEnTaches(E, cible, { etiquette: 'Risque', note: `Action de traitement du risque « ${cible.titre} ».` }, auj(), m) : [];
+      if (creees.length && !E.etiquettes.includes('Risque')) { E.etiquettes.push('Risque'); E.majReglages = m; }
+      sauver(); rendre();
+      toast(`${r ? 'Risque enregistré' : 'Risque ajouté'}${creees.length ? ` ; ${pluriel(creees.length, 'tâche créée', 'tâches créées')}` : ''}.`, { libelle: 'Annuler', faire: annuler });
+    });
+    const form = modale().querySelector('form');
+    const maj = () => { $('#r-score').innerHTML = puceRisque(Number($('#r-proba').value) * Number($('#r-impact').value)); };
+    $('#r-proba').addEventListener('change', maj); $('#r-impact').addEventListener('change', maj);
+    brancherListes(form, { 'ac-ajout': ['#r-actions', () => ligneAction()] });
+  }
+
+  function vueReunions(p, choix) {
+    const toutes = R.reunionsDuProjet(E, p?.id || '');
+    const a = toutes.filter((r) => r.date >= auj() && r.statut !== 'tenue').reverse(), passees = toutes.filter((r) => !(r.date >= auj() && r.statut !== 'tenue'));
+    const tete = `<div class="vue-tete"><div><h1>Réunions</h1><p>Ordre du jour, compte rendu, décisions et actions. Les actions deviennent des tâches du projet en un clic, et la réunion suivante reprend celles qui restent ouvertes.</p></div>
+      <div class="actions"><button class="btn primaire" data-action="reunion-nouvelle">${ICONES.plus}Réunion</button></div></div>`;
+    const carte = (r) => {
+      const pj = projet(r.projet);
+      const faites = r.actions.filter((x) => R.etatAction(E, x, auj()) === 'faite').length;
+      const retard = r.actions.filter((x) => R.etatAction(E, x, auj()) === 'retard').length;
+      return `<li class="carte-reunion${r.statut === 'tenue' ? ' tenue' : ''}" style="${styleCouleur(pj?.couleur)}">
+        <div class="date-reunion"><b>${r.date ? R.versDate(r.date).getDate() : '?'}</b><span>${r.date ? fmt(r.date, { month: 'short' }) : ''}</span>${r.heure ? `<small>${r.heure}</small>` : ''}</div>
+        <div><button type="button" class="titre-tache" data-action="reunion-voir" data-id="${r.id}">${esc(r.titre)}</button>
+        <div class="infos-tache">${p ? '' : `<span class="projet-nom"><i></i>${esc(pj?.nom || '')}</span>`}${r.statut === 'tenue' ? '<span class="puce-info">Tenue</span>' : '<span class="puce-info">Prévue</span>'}${r.ordreDuJour.length ? `<span class="puce-info">${pluriel(r.ordreDuJour.length, 'point')}</span>` : ''}${r.decisions.length ? `<span class="puce-info">${pluriel(r.decisions.length, 'décision')}</span>` : ''}${r.actions.length ? `<span class="puce-info${retard ? ' retard' : ''}">Actions ${faites}/${r.actions.length}${retard ? ` · ${retard} en retard` : ''}</span>` : ''}${r.lieu ? `<span class="puce-info">${esc(r.lieu)}</span>` : ''}</div></div>
+        <span class="avatars">${r.participants.slice(0, 5).map(avatar).join('')}${r.participants.length > 5 ? `<span class="avatar vide">+${r.participants.length - 5}</span>` : ''}</span></li>`;
+    };
+    if (!toutes.length) return `${tete}<div class="outils filtres">${choix}</div><div class="vide-etat">${FORME_VIDE}<div><h2>Aucune réunion</h2><p>Prépare l'ordre du jour de la prochaine réunion de projet.</p><button class="btn primaire" data-action="reunion-nouvelle">Planifier une réunion</button></div></div>`;
+    return `${tete}<div class="outils filtres">${choix}</div>
+      ${a.length ? `<h2 class="titre-section">À venir</h2><ul class="liste-reunions">${a.map(carte).join('')}</ul>` : ''}
+      ${passees.length ? `<h2 class="titre-section">Passées</h2><ul class="liste-reunions">${passees.map(carte).join('')}</ul>` : ''}`;
+  }
+
+  function modaleReunion(id, defauts = {}) {
+    const r = id ? E.reunions.find((x) => x.id === id) : null;
+    if (id && !r) return;
+    const actifs = R.projetsActifs(E);
+    const pid = r?.projet || defauts.projet || projetPilotage()?.id || actifs[0]?.id;
+    if (!pid) return toast('Crée d\'abord un projet.');
+    const membres = R.membresProjet(E, pid).map((m) => m.personne);
+    const v = r || { titre: 'Point projet', projet: pid, date: R.ajout(auj(), 1), heure: '09:00', duree: 60, lieu: '', participants: membres, ordreDuJour: [], compteRendu: '', decisions: [], actions: [], statut: 'prevue' };
+    const prec = r ? R.reunionPrecedente(E, r) : (E.reunions.filter((x) => x.projet === pid).sort((a, b) => `${b.date}${b.heure}`.localeCompare(`${a.date}${a.heure}`))[0] || null);
+    const suivi = prec && prec.actions.length ? `<div class="large suivi-precedente"><h3 class="sous-titre">Actions de la réunion du ${fmt(prec.date)}</h3><ul>${prec.actions.map((a) => { const et = R.etatAction(E, a, auj()); return `<li><span class="etat-action ${et}">${NOMS_ETAT_ACTION[et]}</span> ${esc(a.texte)}${a.responsable ? ` · ${esc(personne(a.responsable)?.nom || '')}` : ''}</li>`; }).join('')}</ul></div>` : '';
+    const corps = `<div class="grille-champs">
+      <label class="champ large">Titre<input name="titre" required maxlength="120" value="${esc(v.titre)}"></label>
+      <label class="champ">Projet<select name="projet">${options(actifs.map((p) => [p.id, p.nom]), v.projet)}</select></label>
+      <label class="champ">Lieu ou lien<input name="lieu" maxlength="120" value="${esc(v.lieu)}" placeholder="Salle, visio…"></label>
+      <label class="champ">Date<input type="date" name="date" value="${v.date}" required></label>
+      <label class="champ">Heure<input type="time" name="heure" value="${v.heure}"></label>
+      <fieldset class="champ large" style="border:0;padding:0;margin:0"><legend>Participants</legend><div class="etiquettes-choix">${E.personnes.map((p) => `<label><input type="checkbox" name="participant" value="${p.id}" ${v.participants.includes(p.id) ? 'checked' : ''}><span>${esc(p.nom)}</span></label>`).join('')}</div></fieldset>
+      ${suivi}
+      <div class="large"><h3 class="sous-titre">Ordre du jour</h3><ul class="liste-edit" id="m-odj">${v.ordreDuJour.map((x) => ligneTexte('odj', x, 'Point à aborder')).join('')}</ul><button type="button" class="btn petit" data-local="odj-ajout" style="margin-top:8px">${ICONES.plus}Ajouter un point</button></div>
+      <label class="champ large">Compte rendu<textarea name="compteRendu" rows="5" maxlength="8000" placeholder="Ce qui s'est dit, point par point">${esc(v.compteRendu)}</textarea></label>
+      <div class="large"><h3 class="sous-titre">Décisions</h3><ul class="liste-edit" id="m-dec">${v.decisions.map((x) => ligneTexte('dec', x, 'Décision prise')).join('')}</ul><button type="button" class="btn petit" data-local="dec-ajout" style="margin-top:8px">${ICONES.plus}Ajouter une décision</button></div>
+      <div class="large"><h3 class="sous-titre">Actions</h3><ul class="liste-edit" id="m-actions">${v.actions.map(ligneAction).join('')}</ul><button type="button" class="btn petit" data-local="ac-ajout" style="margin-top:8px">${ICONES.plus}Ajouter une action</button>
+        <label class="case" style="margin-top:10px"><input type="checkbox" name="en-taches" value="1" ${r ? '' : 'checked'}> Créer une tâche du projet pour chaque nouvelle action</label></div>
+      <label class="case large"><input type="checkbox" name="tenue" value="1" ${v.statut === 'tenue' ? 'checked' : ''}> La réunion a eu lieu</label>
+      <p class="erreur large" role="alert"></p></div>`;
+    const pied = `<button class="btn primaire" value="ok">${r ? 'Enregistrer' : 'Créer la réunion'}</button>${r ? `<button class="btn" type="button" data-action="reunion-copier" data-id="${r.id}">Copier le compte rendu</button><button class="btn danger gauche" type="button" data-action="reunion-suppr" data-id="${r.id}">Supprimer</button>` : '<button class="btn" value="annuler">Annuler</button>'}`;
+    ouvrirModale(r ? 'Réunion' : 'Nouvelle réunion', corps, pied, (f) => {
+      const titre = String(f.get('titre') || '').trim();
+      if (!titre) return 'Donne un titre à la réunion.';
+      if (!f.get('date')) return 'Choisis la date de la réunion.';
+      retenir();
+      const m = ms();
+      const champs = { titre, projet: String(f.get('projet')), lieu: String(f.get('lieu') || '').trim(), date: String(f.get('date')), heure: String(f.get('heure') || ''), participants: f.getAll('participant').map(String), ordreDuJour: lireLignesForm(f, 'odj'), compteRendu: String(f.get('compteRendu') || '').trim(), decisions: lireLignesForm(f, 'dec'), actions: lireActionsForm(f, r?.actions), statut: f.get('tenue') === '1' ? 'tenue' : 'prevue', maj: m };
+      let cible = r;
+      if (r) Object.assign(r, R.normaliserReunion({ ...r, ...champs }));
+      else { cible = R.normaliserReunion({ ...champs, duree: 60, creeLe: auj() }); E.reunions.push(cible); }
+      const creees = f.get('en-taches') === '1' ? R.actionsEnTaches(E, cible, { etiquette: 'Réunion', note: `Action décidée en réunion « ${cible.titre} » du ${fmtLong(cible.date)}.` }, auj(), m) : [];
+      if (creees.length && !E.etiquettes.includes('Réunion')) { E.etiquettes.push('Réunion'); E.majReglages = m; }
+      sauver(); rendre();
+      toast(`${r ? 'Réunion enregistrée' : 'Réunion créée'}${creees.length ? ` ; ${pluriel(creees.length, 'tâche créée', 'tâches créées')} dans le projet` : ''}.`, { libelle: 'Annuler', faire: annuler });
+    });
+    brancherListes(modale().querySelector('form'), { 'odj-ajout': ['#m-odj', () => ligneTexte('odj', undefined, 'Point à aborder')], 'dec-ajout': ['#m-dec', () => ligneTexte('dec', undefined, 'Décision prise')], 'ac-ajout': ['#m-actions', () => ligneAction()] });
+  }
+
   // ---------- Roue d'actions ----------
   // Six actions autour du point touché : terminer (ou rouvrir), +1 semaine, responsable, statut, sous-tâche, modifier.
   let roueTache = null;
@@ -2005,6 +2252,7 @@
   }
 
   // Fiche d'une personne de l'équipe.
+  const ligneAbsence = (a = { debut: '', fin: '', motif: '' }) => `<li class="ligne-absence"><input type="date" name="abs-debut" value="${a.debut}" aria-label="Du"><input type="date" name="abs-fin" value="${a.fin}" aria-label="Au"><input name="abs-motif" value="${esc(a.motif)}" maxlength="60" placeholder="Motif" aria-label="Motif"><button type="button" class="btn-icone petit" data-local="ligne-suppr" aria-label="Retirer cette absence">${ICONES.suppr}</button></li>`;
   function modalePersonne(id) {
     const existe = personne(id);
     if (id && !existe) return;
@@ -2015,6 +2263,7 @@
       <label class="champ large">Nom<input name="nom" required maxlength="60" value="${esc(p.nom)}"></label>
       <label class="champ large">Rôle<input name="role" maxlength="60" value="${esc(p.role)}" list="roles"><datalist id="roles">${B.roles.map((r) => `<option value="${esc(r)}">`).join('')}</datalist></label>
       <label class="champ">Capacité (heures par semaine)<input name="capacite" inputmode="decimal" value="${p.capacite}"></label>
+      <div class="large"><h3 class="sous-titre">Absences <small class="aide" style="font-weight:400">(congés, formation : retirées de la capacité dans la charge)</small></h3><ul class="liste-edit" id="absences">${(p.absences || []).map(ligneAbsence).join('')}</ul><button type="button" class="btn petit" data-local="abs-ajout" style="margin-top:8px">${ICONES.plus}Ajouter une absence</button></div>
       <label class="champ">Coût horaire (€, facultatif)<input name="cout" inputmode="decimal" value="${p.cout ?? ''}"></label>
       <label class="champ">Équipe<select name="equipe">${options(E.equipes.map((q) => [q.id, q.nom]), p.equipe, 'Aucune')}</select></label>
       <label class="champ">Rattachement (rend compte à)<select name="manager">${options(E.personnes.filter((x) => x.id !== id).map((x) => [x.id, x.nom]), p.manager, 'Personne')}</select></label>
@@ -2030,10 +2279,13 @@
       const manager = String(f.get('manager') || '');
       if (existe && manager && boucleManager(id, manager)) return `${personne(manager).nom} rend déjà compte à ${p.nom} : ce rattachement créerait une boucle.`;
       retenir();
-      const champs = { nom: nom.slice(0, 60), role: String(f.get('role') || '').trim().slice(0, 60), capacite: cap, cout: cout ? R.nombre(cout, 0, 10000) : null, couleur: String(f.get('couleur') || p.couleur), equipe: String(f.get('equipe') || ''), manager, maj: ms() };
+      const deb = f.getAll('abs-debut').map(String), fin = f.getAll('abs-fin').map(String), mot = f.getAll('abs-motif').map(String);
+      const absences = deb.map((d, i) => ({ debut: d || fin[i], fin: fin[i] && fin[i] >= (d || fin[i]) ? fin[i] : d || fin[i], motif: mot[i].trim().slice(0, 60) })).filter((a) => a.debut);
+      const champs = { absences, nom: nom.slice(0, 60), role: String(f.get('role') || '').trim().slice(0, 60), capacite: cap, cout: cout ? R.nombre(cout, 0, 10000) : null, couleur: String(f.get('couleur') || p.couleur), equipe: String(f.get('equipe') || ''), manager, maj: ms() };
       if (existe) Object.assign(existe, champs); else E.personnes.push(R.normaliserPersonne(champs, E.personnes.length, B.couleurs, B.capaciteDefaut));
       sauver(); rendre(); toast(existe ? 'Fiche enregistrée.' : `${champs.nom} ajouté à l'équipe.`, { libelle: 'Annuler', faire: annuler });
     });
+    brancherListes(modale().querySelector('form'), { 'abs-ajout': ['#absences', () => ligneAbsence()] });
   }
 
   function modaleChoixResponsable(t) {
@@ -2066,7 +2318,7 @@
   function modaleCompte() {
     const code = session.code ? `${session.code.slice(0, 9)}…${session.code.slice(-4)}` : '';
     const corps = `<div class="groupes-compte">
-        <section class="groupe"><h3>Profil</h3><label class="champ">Prénom<input name="prenom" maxlength="40" value="${esc(E.prenom)}"></label></section>
+        <section class="groupe"><h3>Profil</h3><p><button type="button" class="btn petit" data-action="voir-reglages">Colonnes, étiquettes et catégories (Réglages)</button></p><label class="champ">Prénom<input name="prenom" maxlength="40" value="${esc(E.prenom)}"></label></section>
         <section class="groupe"><h3>Sauvegarde</h3><p class="aide">${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Tes données sont enregistrées en ligne avec ta clé. Tu peux aussi garder une copie sur ton ordinateur.'}</p>
           <div class="rang"><button class="btn petit" type="button" data-action="exporter">Télécharger une copie (JSON)</button><label class="btn petit" style="cursor:pointer">Restaurer une copie<input type="file" accept="application/json,.json" id="import" hidden></label><button class="btn petit" type="button" data-action="csv">Tâches en CSV</button></div></section>
         <section class="groupe"><h3>Compte</h3>${session.demo ? '<p>Mode démo.</p>' : `<p>Clé ou code d'accès : <span class="code-affiche">${esc(code)}</span></p><p class="aide">Une même clé ouvre les mêmes données sur tous les appareils : si l'équipe partage la clé, chacun voit et modifie tout. Les modifications faites en même temps sur deux appareils sont fusionnées tâche par tâche.</p>`}
@@ -2293,6 +2545,21 @@
       case 'gantt-pdf': if (projetGantt()) modaleExportPdf('Gantt en PDF', 'Toute la durée du projet tient en largeur ; les tâches se suivent sur plusieurs pages si besoin. Chemin critique, liens et ligne de base compris.', exporterPdfGantt); break;
       case 'gantt-recaler': { const p = projetGantt(); if (!p) break; retenir(); const b = R.recaler(E, p.id, undefined, ms()); sauver(); rendre(); toast(`${pluriel(b.length, 'tâche décalée', 'tâches décalées')} à la première date permise par ses liens.`, { libelle: 'Annuler', faire: annuler }); break; }
       case 'gantt-base': { const p = projetGantt(); if (!p) break; if (p.ligneBase && !confirm(`Remplacer la ligne de base du ${fmt(p.ligneBase.le)} par le planning actuel ? Les écarts repartiront de zéro.`)) break; retenir(); const n = R.poserLigneBase(E, p.id, auj(), ms()); affichage.ganttBase = true; garderAffichage(); sauver(); rendre(); toast(`Ligne de base posée : ${pluriel(n, 'tâche')} photographiée${n > 1 ? 's' : ''}. Les retards se mesureront à partir de ce planning.`, { libelle: 'Annuler', faire: annuler }); break; }
+      case 'equipe-vue': affichage.equipeVue = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'charge-semaines': affichage.chargeSemaines = Number(el.dataset.valeur); garderAffichage(); rendre(); break;
+      case 'charge-decal': affichage.chargeDecal = Number(el.dataset.valeur) ? (affichage.chargeDecal || 0) + Number(el.dataset.valeur) : 0; garderAffichage(); rendre(); break;
+      case 'charge-cellule': modaleCellule(id, el.dataset.lundi); break;
+      case 'charge-decaler': if (t) { retenir(); const m = ms(); R.decaler(t, 7, auj(), m); const b = projet(t.projet)?.recalageAuto ? R.recaler(E, t.projet, undefined, m) : []; modale().close(); sauver(); rendre(); toast(`« ${t.titre} » décalée d'une semaine${b.length ? ` ; ${pluriel(b.length, 'tâche suivante décalée', 'tâches suivantes décalées')}` : ''}.`, { libelle: 'Annuler', faire: annuler }); } break;
+      case 'pilotage-vue': affichage.pilotage = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'risque-nouveau': modaleRisque(null); break;
+      case 'risque-voir': modaleRisque(id); break;
+      case 'risque-case': affichage.risqueCase = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'risque-suppr': { const r = E.risques.find((x) => x.id === id); if (!r || !confirm(`Supprimer le risque « ${r.titre} » ? Les tâches déjà créées restent.`)) break; retenir(); E.risques = E.risques.filter((x) => x.id !== id); E.supprimes[id] = ms(); modale().close(); sauver(); rendre(); toast('Risque supprimé.', { libelle: 'Annuler', faire: annuler }); break; }
+      case 'reunion-nouvelle': modaleReunion(null); break;
+      case 'reunion-voir': modaleReunion(id); break;
+      case 'reunion-suppr': { const r = E.reunions.find((x) => x.id === id); if (!r || !confirm(`Supprimer la réunion « ${r.titre} » ? Les tâches déjà créées restent.`)) break; retenir(); E.reunions = E.reunions.filter((x) => x.id !== id); E.supprimes[id] = ms(); modale().close(); sauver(); rendre(); toast('Réunion supprimée.', { libelle: 'Annuler', faire: annuler }); break; }
+      case 'reunion-copier': { const r = E.reunions.find((x) => x.id === id); if (!r) break; const txt = R.texteCompteRendu(E, r, { fmt: fmtLong }); (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => toast('Compte rendu copié : colle-le dans un e-mail.'), () => { telecharger(txt, 'text/plain;charset=utf-8', `compte-rendu-${r.date}.txt`); }); break; }
+      case 'voir-reglages': if (modale().open) modale().close(); changerVue('reglages'); break;
       case 'filtre-archives': affichage.archives = !affichage.archives; garderAffichage(); rendre(); break;
       default: break;
     }
@@ -2306,6 +2573,9 @@
       case 'org-portee': affichage.org = el.value; orgVue.auto = true; break;
       case 'budget-projet': affichage.budget = el.value; break;
       case 'gantt-projet': affichage.gantt = el.value; break;
+      case 'charge-projet': affichage.chargeProjet = el.value; break;
+      case 'pilotage-projet': affichage.pilotageProjet = el.value; affichage.risqueCase = ''; break;
+      case 'risques-clos': affichage.risquesClos = el.checked; break;
       case 'gantt-opt': affichage[el.dataset.cle] = el.checked; break;
       default: return;
     }

@@ -37,6 +37,7 @@ window.BASE = {
   // Capacité par défaut d'une personne, en heures par semaine.
   capaciteDefaut: 35,
   // Catégories budgétaires proposées (modifiables dans Réglages).
+  categoriesRisque: ['Délais', 'Budget', 'Technique', 'Fournisseur', 'Équipe', 'Client', 'Réglementaire', 'Sécurité'],
   categoriesBudget: ['Main-d\'œuvre externe', 'Matériel et fournitures', 'Sous-traitance', 'Location', 'Déplacements', 'Logiciels et licences', 'Communication', 'Divers'],
   statutsDepense: [
     { id: 'engagee', nom: 'Engagée', aide: 'Commande passée ou devis signé, pas encore facturé', couleur: 'bleu' },

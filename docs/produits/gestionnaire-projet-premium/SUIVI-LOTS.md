@@ -9,7 +9,7 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
 | 1 | Portefeuille, liste par phases, Kanban, mes tâches, roue d'actions, recherche Ctrl+K | `claude/t103-lot1-projets` | #422 | fait |
 | 2 | Organigramme projet et organisation (moteur RGN de l'Organigramme), lots, charge ; budget prévu / engagé / réel, alertes, courbe, CSV, PDF | `claude/t103-lot2-equipe-budget` | #423 | fait, validé par Quentin le 01/12 (lots en plus des phases compris) |
 | 3 | Gantt : vue projet et portefeuille, liens FD/DD/FF/DF avec décalage, chemin critique, recalage, ligne de base et écarts, PDF | `claude/t103-lot3-gantt` | #424 | fait, à valider par Quentin (démo : deploy-preview-424) |
-| 4 | Charge, risques, réunions | | | à faire |
+| 4 | Charge (carte de chaleur, absences), risques (matrice), réunions (actions → tâches) | `claude/t103-lot4-charge-risques-reunions` | #425 | fait, à valider par Quentin (démo : deploy-preview-425) |
 | 5 | Tableau de bord, modèles de projets | | | à faire |
 | 6 | Mise en vente (fiche, page, packs) | | | à faire |
 
@@ -33,12 +33,31 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
   tâches terminées, ligne de base). Essai navigateur Playwright sans serveur (fichiers servis par `page.route`).
 - Versions de cache : `20261201c`.
 
-## Repères techniques pour reprendre (lot 4 : charge, risques, réunions)
+## Lot 4 · Charge, risques, réunions (fait le 01/12/2026)
 
-- Charge : `chargePersonne` (lot 2) donne déjà heures par semaine ; le lot 4 peut s'appuyer sur `R.planning` pour
-  répartir la charge sur les dates calculées.
-- Onglets : ajouter dans `ONGLETS`, `TITRES`, `rendre()` ; actions dans `gerer()` / `changement()`.
-- Nouvelles collections (risques, réunions) : les ajouter à `COLLECTIONS` (fusion) et à `normaliserEtat`.
+- **Charge** : onglet Équipe › sous-onglet « Charge ». `R.chargeSemaines` répartit les heures restantes de chaque
+  tâche ouverte (hors jalons et parents à sous-tâches) sur ses jours ouvrés, fériés et absences exclus ; un retard
+  pèse sur la semaine en cours ; capacité = capacité hebdo × jours de présence / 5. Carte de chaleur personne × semaine
+  (8, 12 ou 26 semaines, navigation), surcharges listées, case cliquable → tâches de la case et « +1 semaine ».
+- **Absences** : `personne.absences: [{ debut, fin, motif }]`, saisies dans la fiche personne.
+- **Onglet Pilotage** (sous-onglets Risques | Réunions ; le tableau de bord du lot 5 s'y ajoutera) :
+  - risques `{ projet, titre, categorie, probabilite 1-4, impact 1-4, reponse, statut, responsable, revue, actions }`,
+    score = P × I, niveaux faible / moyen / fort / critique, matrice 4 × 4 cliquable (filtre), revues dépassées ;
+  - réunions `{ projet, titre, date, heure, lieu, participants, ordreDuJour, compteRendu, decisions, actions, statut }` ;
+    actions des réunions et des risques transformables en tâches (`R.actionsEnTaches`, étiquettes « Réunion » /
+    « Risque ») et suivies par l'état de la tâche ; la réunion reprend les actions de la précédente ; compte rendu
+    copié en texte (`R.texteCompteRendu`).
+- Collections `risques` et `reunions` ajoutées à `COLLECTIONS` (fusion), nettoyées à la suppression d'un projet ou
+  d'une personne. Au téléphone, l'onglet Réglages sort de la barre du bas (accès depuis « Compte et sauvegarde »).
+- 3 tests ajoutés (36 au total). Versions de cache : `20261201d`.
+
+## Repères techniques pour reprendre (lot 5 : tableau de bord, modèles, préparation de la vente)
+
+- Tableau de bord : premier sous-onglet de Pilotage (`SOUS_PILOTAGE` dans `app.js`) ; données déjà disponibles :
+  `resumeProjet`, `santeProjet`, `syntheseBudget`, `planning` (fin prévue, écart ligne de base), `risquesDuProjet`,
+  `reunionsDuProjet`, `chargeSemaines` (surcharges).
+- Modèles de projet : étude § 4.5 (8 modèles, rétroplanning depuis la date cible) ; `instancierModele` du T02 existe.
+- Calendrier (mois, semaine) : v1 dans l'étude, rattachement à un lot demandé au GOD le 01/12.
 
 ## Repères techniques (historique, lot 3)
 

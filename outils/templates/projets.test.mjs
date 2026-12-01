@@ -442,3 +442,77 @@ test('ligne de base : écart par tâche et sur la fin du projet', () => {
   assert.equal(R.effacerLigneBase(e2, 'p1'), true);
   assert.equal(e2.projets[0].ligneBase, null);
 });
+
+// ---------- Lot 4 : charge, risques, réunions ----------
+test('charge par semaine : répartition sur les jours ouvrés, absences, retard reporté, surcharge', () => {
+  // Semaine du lundi 7 décembre 2026 ; AUJ = mardi 1er décembre.
+  const e = R.normaliserEtat({
+    projets: [{ id: 'p1', nom: 'Salon' }],
+    personnes: [{ id: 'a', nom: 'Alice', capacite: 35, absences: [{ debut: '2026-12-10', fin: '2026-12-11', motif: 'Congés' }] }, { id: 'b', nom: 'Bruno', capacite: 20 }],
+    taches: [
+      { id: 't1', projet: 'p1', titre: 'Dix heures sur 5 jours dont 2 absents', responsable: 'a', debut: '2026-12-07', echeance: '2026-12-11', charge: 9 },
+      { id: 't2', projet: 'p1', titre: 'En retard', responsable: 'b', echeance: '2026-11-20', charge: 30 },
+      { id: 't3', projet: 'p1', titre: 'Sans date', responsable: 'b', charge: 4 },
+      { id: 't4', projet: 'p1', titre: 'Sans responsable', debut: '2026-12-07', echeance: '2026-12-07', charge: 2 },
+    ],
+  }, AUJ, B);
+  const c = R.chargeSemaines(e, { debut: '2026-11-30', semaines: 3, auj: AUJ }, G);
+  const a = c.personnes.find((x) => x.id === 'a'), b = c.personnes.find((x) => x.id === 'b');
+  assert.equal(a.semaines[1].heures, 9, '9 h sur les 3 jours de présence');
+  assert.equal(a.semaines[1].capacite, 21, '35 h × 3/5');
+  assert.equal(a.semaines[1].absent, 2);
+  assert.equal(b.semaines[0].heures, 30, 'retard reporté sur la semaine en cours');
+  assert.equal(b.nonPlanifie, 4);
+  assert.equal(c.sansResponsable.total, 2);
+  assert.equal(c.surcharges.length, 1);
+  assert.equal(c.surcharges[0].personne, 'b');
+  assert.equal(R.niveauCharge(1.5, 30), 'surcharge');
+  assert.equal(R.niveauCharge(0, 0), 'vide');
+});
+
+test('risques : score, niveau, matrice, tri', () => {
+  const e = etat({ risques: [
+    { id: 'r1', projet: 'p1', titre: 'Retard fournisseur', probabilite: 3, impact: 4, responsable: 'a' },
+    { id: 'r2', projet: 'p1', titre: 'Météo', probabilite: 9, impact: 0 },
+    { id: 'r3', projet: 'p1', titre: 'Clos', probabilite: 4, impact: 4, statut: 'clos' },
+    { id: 'r4', projet: 'zz', titre: 'Projet inconnu' },
+  ] });
+  assert.equal(e.risques.length, 3);
+  const r2 = e.risques.find((x) => x.id === 'r2');
+  assert.deepEqual([r2.probabilite, r2.impact], [2, 2], 'valeurs hors bornes ramenées à 2');
+  assert.equal(R.scoreRisque(e.risques[0]), 12);
+  assert.equal(R.niveauRisque(12), 'critique');
+  assert.equal(R.niveauRisque(3), 'faible');
+  assert.deepEqual(simple(R.risquesDuProjet(e, 'p1').map((x) => x.id)), ['r1', 'r2', 'r3']);
+  const m = R.matriceRisques(e, 'p1');
+  assert.deepEqual(simple(m[1][3].risques), ['r1'], 'probabilité 3 (2e ligne), impact 4 (4e colonne)');
+  assert.equal(m[0][3].risques.length, 0, 'risque clos exclu');
+  R.supprimerPersonne(e, 'a');
+  assert.equal(e.risques[0].responsable, '');
+});
+
+test('réunions : actions transformées en tâches, état suivi, réunion précédente, compte rendu', () => {
+  const e = etat({ reunions: [
+    { id: 'm1', projet: 'p1', titre: 'Lancement', date: '2026-11-20', participants: ['a', 'x'], actions: [{ texte: 'Réserver la salle', responsable: 'a', echeance: '2026-11-25' }] },
+    { id: 'm2', projet: 'p1', titre: 'Point hebdo', date: '2026-11-27', heure: '9:00', ordreDuJour: [{ texte: 'Budget' }], decisions: [{ texte: 'On garde le stand de 24 m²' }],
+      actions: [{ texte: 'Envoyer le devis', responsable: 'b', echeance: '2026-12-04' }, { texte: 'Déjà fait', fait: true }] },
+  ] });
+  const m1 = e.reunions.find((x) => x.id === 'm1'), m2 = e.reunions.find((x) => x.id === 'm2');
+  assert.deepEqual(simple(m1.participants), ['a'], 'participant inconnu retiré');
+  assert.equal(m2.heure, '', 'heure invalide ignorée');
+  assert.equal(R.reunionPrecedente(e, m2).id, 'm1');
+  assert.equal(R.etatAction(e, m1.actions[0], AUJ), 'retard');
+  const creees = R.actionsEnTaches(e, m2, { etiquette: 'Réunion', note: 'Point hebdo' }, AUJ);
+  assert.equal(creees.length, 1, 'action déjà faite non transformée');
+  assert.equal(creees[0].responsable, 'b');
+  assert.equal(creees[0].echeance, '2026-12-04');
+  assert.equal(m2.actions[0].tache, creees[0].id);
+  assert.equal(R.actionsEnTaches(e, m2, {}, AUJ).length, 0, 'pas de doublon');
+  R.changerStatut(e, creees[0], 'termine', AUJ);
+  assert.equal(R.etatAction(e, m2.actions[0], AUJ), 'faite');
+  const txt = R.texteCompteRendu(e, m2);
+  assert.match(txt, /Décisions\n- On garde le stand/);
+  assert.match(txt, /Envoyer le devis \(Bruno, pour le 2026-12-04\)/);
+  R.supprimerProjet(e, 'p1');
+  assert.equal(e.reunions.length, 0);
+});

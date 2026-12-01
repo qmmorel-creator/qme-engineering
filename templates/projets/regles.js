@@ -229,6 +229,10 @@
     const budget = [...etat.postes, ...etat.depenses].filter((x) => x.projet === pid).map((x) => x.id);
     etat.postes = etat.postes.filter((x) => x.projet !== pid);
     etat.depenses = etat.depenses.filter((x) => x.projet !== pid);
+    const suivi = [...(etat.risques || []), ...(etat.reunions || [])].filter((x) => x.projet === pid).map((x) => x.id);
+    etat.risques = (etat.risques || []).filter((x) => x.projet !== pid);
+    etat.reunions = (etat.reunions || []).filter((x) => x.projet !== pid);
+    budget.push(...suivi);
     [pid, ...ids, ...budget].forEach((x) => marquerSupprime(etat, x, maj));
     return ids.length;
   }
@@ -245,6 +249,8 @@
       if (m || n !== p.membres.length) p.maj = maj;
     });
     etat.personnes.forEach((p) => { if (p.manager === id) { p.manager = ''; p.maj = maj; } });
+    (etat.risques || []).forEach((r) => { if (r.responsable === id) { r.responsable = ''; r.maj = maj; } });
+    (etat.reunions || []).forEach((r) => { const n = r.participants.length; r.participants = r.participants.filter((x) => x !== id); let m = n !== r.participants.length; r.actions.forEach((a) => { if (a.responsable === id) { a.responsable = ''; m = true; } }); if (m) r.maj = maj; });
     etat.equipes.forEach((q) => { if (q.responsable === id) { q.responsable = ''; q.maj = maj; } });
     marquerSupprime(etat, id, maj);
   }
@@ -267,7 +273,7 @@
   // ---------- Fusion de deux versions (conflit entre appareils) ----------
   // Entité par entité : la plus récemment modifiée (`maj`) l'emporte ; une suppression plus récente que la
   // dernière modification l'emporte aussi. Réglages (statuts, étiquettes, prénom) : la version la plus récente.
-  const COLLECTIONS = ['projets', 'taches', 'personnes', 'equipes', 'postes', 'depenses'];
+  const COLLECTIONS = ['projets', 'taches', 'personnes', 'equipes', 'postes', 'depenses', 'risques', 'reunions'];
   function fusionner(local, serveur) {
     const supprimes = { ...serveur.supprimes };
     for (const [id, m] of Object.entries(local.supprimes || {})) supprimes[id] = Math.max(m, supprimes[id] || 0);
@@ -378,6 +384,7 @@
       cout: nombre(p.cout, 0, 10000),
       manager: texte(p.manager, 40),
       equipe: texte(p.equipe, 40),
+      absences: (Array.isArray(p.absences) ? p.absences : []).map((a) => { const d = date(a?.debut), f = date(a?.fin); return { debut: d || f, fin: (f && f >= (d || f) ? f : d || f), motif: texte(a?.motif, 60) }; }).filter((a) => a.debut).slice(0, 60),
       maj: Number.isFinite(p.maj) ? p.maj : 0,
     };
   }
@@ -415,7 +422,7 @@
       supprimes: src.supprimes && typeof src.supprimes === 'object' ? Object.fromEntries(Object.entries(src.supprimes).filter(([, v]) => Number.isFinite(v))) : {},
       categoriesBudget: Array.isArray(src.categoriesBudget) ? src.categoriesBudget.map((x) => texte(x, 40)).filter(Boolean).slice(0, 40) : [...(B.categoriesBudget || [])],
       seuilBudget: nombre(src.seuilBudget, 50, 100) ?? 90,
-      projets: [], taches: [], personnes: [], equipes: [], postes: [], depenses: [],
+      projets: [], taches: [], personnes: [], equipes: [], postes: [], depenses: [], risques: [], reunions: [],
     };
     if (src.majLe) e.majLe = src.majLe;
     e.personnes = (Array.isArray(src.personnes) ? src.personnes : []).map((p, i) => normaliserPersonne(p || {}, i, B.couleurs, B.capaciteDefaut));
@@ -426,6 +433,11 @@
     e.taches = (Array.isArray(src.taches) ? src.taches : []).map((t) => normaliserTache(t || {}, e)).filter((t) => projets.has(t.projet));
     e.postes = (Array.isArray(src.postes) ? src.postes : []).map((x, i) => normaliserPoste(x || {}, i)).filter((x) => projets.has(x.projet));
     e.depenses = (Array.isArray(src.depenses) ? src.depenses : []).map((x) => normaliserDepense(x || {})).filter((x) => projets.has(x.projet));
+    e.risques = (Array.isArray(src.risques) ? src.risques : []).map((x) => normaliserRisque(x || {})).filter((x) => projets.has(x.projet));
+    e.reunions = (Array.isArray(src.reunions) ? src.reunions : []).map((x) => normaliserReunion(x || {})).filter((x) => projets.has(x.projet));
+    const tachesIds = new Set(e.taches.map((t) => t.id));
+    e.risques.forEach((x) => { if (x.responsable && !personnes.has(x.responsable)) x.responsable = ''; x.actions.forEach((a) => { if (a.tache && !tachesIds.has(a.tache)) a.tache = ''; }); });
+    e.reunions.forEach((x) => { x.participants = x.participants.filter((id) => personnes.has(id)); x.actions.forEach((a) => { if (a.responsable && !personnes.has(a.responsable)) a.responsable = ''; if (a.tache && !tachesIds.has(a.tache)) a.tache = ''; }); });
     // Cohérence : responsable connu, phase du projet, parent de premier niveau dans le même projet.
     const parId = new Map(e.taches.map((t) => [t.id, t]));
     for (const t of e.taches) {
@@ -888,6 +900,151 @@
     }).filter((x) => x.debut && x.fin);
   }
 
+  // ---------- Charge, risques, réunions (lot 4) ----------
+  // Personne absente un jour donné (absences simples : du … au … inclus).
+  const estAbsent = (pers, d) => (pers?.absences || []).some((a) => d >= a.debut && d <= a.fin);
+  // Charge par personne et par semaine : les heures restantes de chaque tâche ouverte sont réparties sur ses jours
+  // ouvrés (fériés et absences exclus) ; ce qui est en retard est reporté sur la semaine en cours. La capacité de la
+  // semaine est la capacité hebdomadaire au prorata des jours ouvrés de présence.
+  function chargeSemaines(etat, { projet = '', debut, semaines = 12, auj }, G) {
+    const g = moteur(G);
+    const cal = g.calendrier({ ouvres: true });
+    const lundis = Array.from({ length: semaines }, (_, k) => ajout(debut, 7 * k));
+    const finFenetre = ajout(debut, 7 * semaines - 1);
+    const archives = new Set(etat.projets.filter((p) => p.archive).map((p) => p.id));
+    const indexSemaine = (d) => { const k = Math.floor(ecart(debut, d) / 7); return k >= 0 && k < semaines ? k : -1; };
+    const ligne = (pers) => ({
+      id: pers?.id || '', nom: pers?.nom || 'Sans responsable', couleur: pers?.couleur || '', nonPlanifie: 0, total: 0,
+      semaines: lundis.map((l) => {
+        let jours = 0;
+        for (let i = 0; i < 5; i++) { const d = ajout(l, i); if (cal.estOuvre(d) && !estAbsent(pers, d)) jours += 1; }
+        const absent = [0, 1, 2, 3, 4].filter((i) => estAbsent(pers, ajout(l, i))).length;
+        return { lundi: l, heures: 0, capacite: pers ? Math.round(((pers.capacite ?? 35) * jours) / 5 * 10) / 10 : 0, absent, taches: [] };
+      }),
+    });
+    const lignes = new Map(etat.personnes.map((p) => [p.id, ligne(p)]));
+    const sans = ligne(null);
+    for (const t of etat.taches) {
+      if (archives.has(t.projet) || (projet && t.projet !== projet)) continue;
+      if (t.jalon || estClose(etat, t) || aDesSousTaches(etat, t.id)) continue;
+      const r = resteTache(etat, t);
+      if (!r) continue;
+      const L = lignes.get(t.responsable) || sans;
+      const pers = etat.personnes.find((x) => x.id === t.responsable);
+      let d = t.debut || t.echeance, f = t.echeance || t.debut;
+      if (!d) { L.nonPlanifie += r; continue; }
+      const retard = f < auj;
+      if (retard) { d = auj; f = auj; } else if (d < auj) d = auj;
+      if (d > finFenetre || f < debut) continue;
+      let jours = [];
+      for (let x = d; x <= f && jours.length < 800; x = ajout(x, 1)) if (cal.estOuvre(x) && !estAbsent(pers, x)) jours.push(x);
+      if (!jours.length) jours = [f];
+      const parJour = r / jours.length;
+      for (const x of jours) {
+        const k = indexSemaine(x);
+        if (k < 0) continue;
+        const s = L.semaines[k];
+        s.heures += parJour;
+        const e = s.taches.find((y) => y.id === t.id);
+        if (e) e.heures += parJour; else s.taches.push({ id: t.id, heures: parJour, retard });
+      }
+    }
+    const finir = (L) => {
+      L.semaines.forEach((s) => { s.heures = Math.round(s.heures * 10) / 10; s.taches.forEach((y) => { y.heures = Math.round(y.heures * 10) / 10; }); s.taux = s.capacite > 0 ? s.heures / s.capacite : (s.heures > 0 ? 9 : 0); });
+      L.total = Math.round(L.semaines.reduce((n, s) => n + s.heures, 0) * 10) / 10;
+      L.nonPlanifie = Math.round(L.nonPlanifie * 10) / 10;
+      return L;
+    };
+    const personnes = [...lignes.values()].map(finir);
+    const sansResp = finir(sans);
+    const surcharges = personnes.flatMap((L) => L.semaines.filter((s) => s.taux > 1.001).map((s) => ({ personne: L.id, nom: L.nom, lundi: s.lundi, heures: s.heures, capacite: s.capacite, taux: s.taux })));
+    return { lundis, personnes, sansResponsable: sansResp.total || sansResp.nonPlanifie ? sansResp : null, surcharges };
+  }
+  const niveauCharge = (taux, heures) => (!heures ? 'vide' : taux > 1.001 ? 'surcharge' : taux >= 0.85 ? 'plein' : taux >= 0.4 ? 'moyen' : 'leger');
+
+  // Risques : probabilité et impact de 1 à 4 ; score = produit ; réponse et actions (transformables en tâches).
+  const STATUTS_RISQUE = ['ouvert', 'surveille', 'clos'];
+  const REPONSES_RISQUE = ['reduire', 'eviter', 'transferer', 'accepter'];
+  const note4 = (v, d = 2) => { const n = Math.round(Number(v)); return n >= 1 && n <= 4 ? n : d; };
+  const lireActions = (l, avecPers) => (Array.isArray(l) ? l : []).map((a) => ({ id: texte(a?.id, 40) || nouvelId(), texte: texte(a?.texte, 200), fait: !!a?.fait, tache: texte(a?.tache, 40), ...(avecPers ? { responsable: texte(a?.responsable, 40), echeance: date(a?.echeance) } : {}) })).filter((a) => a.texte).slice(0, 60);
+  function normaliserRisque(x) {
+    return {
+      id: texte(x.id, 40) || nouvelId(), projet: texte(x.projet, 40),
+      titre: texte(x.titre, 160) || 'Risque sans titre', description: texte(x.description, 2000), categorie: texte(x.categorie, 40),
+      probabilite: note4(x.probabilite), impact: note4(x.impact),
+      statut: STATUTS_RISQUE.includes(x.statut) ? x.statut : 'ouvert', reponse: REPONSES_RISQUE.includes(x.reponse) ? x.reponse : 'reduire',
+      responsable: texte(x.responsable, 40), revue: date(x.revue), actions: lireActions(x.actions, true),
+      creeLe: date(x.creeLe), maj: Number.isFinite(x.maj) ? x.maj : 0,
+    };
+  }
+  const scoreRisque = (r) => r.probabilite * r.impact;
+  const niveauRisque = (s) => (s >= 12 ? 'critique' : s >= 8 ? 'fort' : s >= 4 ? 'moyen' : 'faible');
+  function risquesDuProjet(etat, pid = '') {
+    const actifs = new Set(etat.projets.filter((p) => !p.archive).map((p) => p.id));
+    return (etat.risques || []).filter((r) => (pid ? r.projet === pid : actifs.has(r.projet)))
+      .sort((a, b) => (a.statut === 'clos') - (b.statut === 'clos') || scoreRisque(b) - scoreRisque(a) || a.titre.localeCompare(b.titre, 'fr'));
+  }
+  // Matrice 4 × 4 (probabilité en lignes, de 4 à 1 ; impact en colonnes, de 1 à 4) des risques non clos.
+  function matriceRisques(etat, pid = '') {
+    const m = [4, 3, 2, 1].map((p) => [1, 2, 3, 4].map((i) => ({ probabilite: p, impact: i, niveau: niveauRisque(p * i), risques: [] })));
+    risquesDuProjet(etat, pid).filter((r) => r.statut !== 'clos').forEach((r) => m[4 - r.probabilite][r.impact - 1].risques.push(r.id));
+    return m;
+  }
+
+  // Réunions : ordre du jour, compte rendu, décisions, actions (responsable, échéance) transformables en tâches.
+  function normaliserReunion(x) {
+    const heure = /^([01]\d|2[0-3]):[0-5]\d$/.test(x.heure) ? x.heure : '';
+    return {
+      id: texte(x.id, 40) || nouvelId(), projet: texte(x.projet, 40),
+      titre: texte(x.titre, 120) || 'Réunion', date: date(x.date), heure, duree: nombre(x.duree, 0, 1440), lieu: texte(x.lieu, 120),
+      participants: [...new Set((Array.isArray(x.participants) ? x.participants : []).map((p) => texte(p, 40)).filter(Boolean))].slice(0, 60),
+      ordreDuJour: lireActions(x.ordreDuJour, false).map(({ id, texte: t, fait }) => ({ id, texte: t, fait })),
+      compteRendu: texte(x.compteRendu, 8000),
+      decisions: (Array.isArray(x.decisions) ? x.decisions : []).map((d) => ({ id: texte(d?.id, 40) || nouvelId(), texte: texte(d?.texte, 300) })).filter((d) => d.texte).slice(0, 60),
+      actions: lireActions(x.actions, true),
+      statut: x.statut === 'tenue' ? 'tenue' : 'prevue',
+      creeLe: date(x.creeLe), maj: Number.isFinite(x.maj) ? x.maj : 0,
+    };
+  }
+  function reunionsDuProjet(etat, pid = '') {
+    const actifs = new Set(etat.projets.filter((p) => !p.archive).map((p) => p.id));
+    return (etat.reunions || []).filter((r) => (pid ? r.projet === pid : actifs.has(r.projet))).sort((a, b) => `${b.date}${b.heure}`.localeCompare(`${a.date}${a.heure}`));
+  }
+  // Réunion précédente du même projet (pour reprendre ses actions en début de séance).
+  function reunionPrecedente(etat, r) {
+    return (etat.reunions || []).filter((x) => x.projet === r.projet && x.id !== r.id && `${x.date}${x.heure}` < `${r.date}${r.heure}`).sort((a, b) => `${b.date}${b.heure}`.localeCompare(`${a.date}${a.heure}`))[0] || null;
+  }
+  // État d'une action : celui de sa tâche si elle en a une.
+  function etatAction(etat, a, auj) {
+    const t = a.tache ? etat.taches.find((x) => x.id === a.tache) : null;
+    if (t) return estClose(etat, t) ? 'faite' : (t.echeance && t.echeance < auj ? 'retard' : 'ouverte');
+    return a.fait ? 'faite' : (a.echeance && a.echeance < auj ? 'retard' : 'ouverte');
+  }
+  // Transforme en tâches du projet les actions qui n'en ont pas encore (réunion ou risque).
+  function actionsEnTaches(etat, source, { etiquette = '', note = '' } = {}, auj, maj = Date.now()) {
+    const creees = [];
+    for (const a of source.actions) {
+      if (a.tache || a.fait) continue;
+      const t = nouvelleTache(etat, { projet: source.projet, titre: a.texte, responsable: a.responsable || '', echeance: a.echeance || '', etiquettes: etiquette ? [etiquette] : [], note }, auj, maj);
+      a.tache = t.id;
+      creees.push(t);
+    }
+    if (creees.length) source.maj = maj;
+    return creees;
+  }
+  // Compte rendu en texte brut (copier-coller dans un e-mail).
+  function texteCompteRendu(etat, r, { fmt = (d) => d } = {}) {
+    const nom = (id) => etat.personnes.find((p) => p.id === id)?.nom || '';
+    const pj = etat.projets.find((p) => p.id === r.projet)?.nom || '';
+    const l = [`${r.titre} · ${pj}`, `${r.date ? fmt(r.date) : ''}${r.heure ? ` à ${r.heure}` : ''}${r.lieu ? ` · ${r.lieu}` : ''}`.trim()];
+    if (r.participants.length) l.push(`Participants : ${r.participants.map(nom).filter(Boolean).join(', ')}`);
+    if (r.ordreDuJour.length) l.push('', 'Ordre du jour', ...r.ordreDuJour.map((x, i) => `${i + 1}. ${x.texte}`));
+    if (r.compteRendu) l.push('', 'Compte rendu', r.compteRendu);
+    if (r.decisions.length) l.push('', 'Décisions', ...r.decisions.map((x) => `- ${x.texte}`));
+    if (r.actions.length) l.push('', 'Actions', ...r.actions.map((x) => `- ${x.texte}${x.responsable ? ` (${nom(x.responsable)}` : ''}${x.echeance ? `${x.responsable ? ', ' : ' ('}pour le ${fmt(x.echeance)}` : ''}${x.responsable || x.echeance ? ')' : ''}`));
+    return l.join('\n');
+  }
+
   racine.PJT = {
     iso, versDate, ajout, ecart, lundi, nouvelId, cleNom, nombre,
     ajouterNom, deplacer,
@@ -900,6 +1057,8 @@
     normaliserProjet, normaliserTache, normaliserPersonne, normaliserEquipe, normaliserPoste, normaliserDepense, normaliserEtat, versCsv,
     membresProjet, definirMembre, retirerMembre, chargePersonne, donneesOrganigramme, RACINE_PROJET,
     TYPES_LIEN, nettoyerDependances, creeBoucle, ajouterDependance, retirerDependance, successeurs, calendrierProjet, position, datesPosition,
+    estAbsent, chargeSemaines, niveauCharge, STATUTS_RISQUE, REPONSES_RISQUE, normaliserRisque, scoreRisque, niveauRisque, risquesDuProjet, matriceRisques,
+    normaliserReunion, reunionsDuProjet, reunionPrecedente, etatAction, actionsEnTaches, texteCompteRendu,
     planning, recaler, deplacerTache, poserLigneBase, effacerLigneBase, barresPortefeuille,
     etatBudget, postesDuProjet, depensesDuProjet, mainOeuvre, lignesBudget, regrouperBudget, syntheseBudget, alertesBudget, courbeBudget, versCsvBudget,
   };
