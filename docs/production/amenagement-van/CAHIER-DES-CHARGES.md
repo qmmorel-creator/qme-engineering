@@ -1,4 +1,7 @@
-# Aménagement de Van · cahier des charges (v1, 01/12/2026)
+# Aménagement de Van · cahier des charges (v2, 01/12/2026)
+
+v1 du 01/12/2026 ; v2 du 01/12/2026 : décisions de la séance de cadrage avec Quentin (section « Décisions de cadrage »,
+qui prime sur le reste du document en cas d'écart).
 
 Produit lancé par Quentin le 01/12/2026, en partenariat avec Angélique Benoit (« Le van à la française »,
 @le_van_a_la_francaise, fiche affiliation Nexora a-32). Dossier `docs/` : non publié (404).
@@ -12,6 +15,27 @@ Produit lancé par Quentin le 01/12/2026, en partenariat avec Angélique Benoit 
   d'un fourgon aménagé.
 - **Procédure** : skill `.claude/skills/nouveau-template/`, charte Bauhaus adoucie variante D « Papier »
   (`docs/production/bauhaus-adouci.md`), ajout au compte administrateur de Quentin dès la mise en ligne.
+
+## Décisions de cadrage (v2, 01/12/2026, séance guidée avec Quentin)
+
+| # | Question | Décision de Quentin |
+|---|---|---|
+| 1 | Nom affiché | **« Aménagement de Van »** (app, site, Gumroad). |
+| 2 | Produit | **Template séparé** (T102, slug `amenagement-van`, préfixe `VAN`) ; reprend le code budget / devis du Pilote de travaux (T67) sans modifier T67. |
+| 3 | Prix | **29 €**, à confirmer plus tard avec Angélique (via la sous-conversation d'affiliation) ; fiche Gumroad par l'agent Gumroad. |
+| 3 bis | Accès offert à Angélique | **Oui, à la mise en ligne** : code permanent créé par l'agent Gumroad / sous-master Licences, inscrit dans `docs/templates/codes-gratuits.md`, transmis par la sous-conversation d'affiliation. |
+| 4 | Contenu par défaut | **Les étapes d'Angélique**, préparées **hors dépôt** (scratchpad de la session de production) tant que son accord écrit n'est pas reçu ; dans le dépôt, un modèle provisoire rédigé par QME. Bascule sur ses étapes (libellés, découpage, liens vidéo) en un commit dès que [Affiliation] confirme l'accord écrit. |
+| 5 | Planning | **Durées en jours**, vue semaine repliable ; dépendances simples (« après telle tâche ») ; décalage automatique ; vue « Cette semaine ». |
+| 6 | Budget | **Par étape** (prévu, engagé, payé, reste) **+ achats de fournitures avec photo du justificatif**, rattachés à une étape (tâche en option) ; provision pour imprévus. Pas de budget prévu par tâche. |
+| 7 | Lecture des prix d'une facture | **Prototype en v1** : lecture locale dans le navigateur (OCR), montant proposé que l'utilisateur valide ; saisie manuelle toujours possible. Note de faisabilité écrite en parallèle (aussi pour le Road Trip). Si le prototype retarde la livraison avant Noël, il passe en v1.1 (signalé à Quentin). |
+| 8 | Homologation VASP | **Parcours guidé complet** : étapes administratives pas à pas (préparation, Qualigaz ou Veritas, DREAL, dossier RTI, pesées, carte grise), pièces rattachées aux étapes du chantier, rappels, sources officielles datées vérifiées avant la mise en vente, mention « information générale, pas un conseil réglementaire ». |
+| 9 | Démo pour Angélique | **Oui, après son accord** : `/demo/angelique-van` avec ses étapes, publiée seulement une fois l'accord écrit reçu, transmise par la sous-conversation d'affiliation. |
+| 10 | Échéance | **Avant le giveaway de Noël** : PR prête à valider vers le 15/12/2026. |
+
+Jalons (tâches du projet Nexora « Le van à la française-affiliation ») : J1 cadrage (fait le 01/12) ; J2 socle et
+modèle de données ; J3 étapes, planning et budget ; J4 homologation guidée et fiches méthode ; J5 prototype de lecture de
+facture et note de faisabilité ; J6 tests, captures, intégration au site, PR (vers le 15/12) ; J7 bascule sur les étapes
+d'Angélique et démo `/demo/angelique-van` (dès son accord écrit).
 
 ## 0. Condition bloquante : droits d'Angélique
 
