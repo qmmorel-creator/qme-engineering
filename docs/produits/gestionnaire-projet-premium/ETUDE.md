@@ -1,6 +1,13 @@
 # Étude produit : gestionnaire de projet premium tout-en-un (T103)
 
-Demande de Quentin transmise par le GOD le 01/12/2026. Réflexion seulement, aucun code. Statut : `fiche`.
+Demande de Quentin transmise par le GOD le 01/12/2026. Statut : `en cours` (développement lancé le 01/12/2026).
+
+> **Décisions de Quentin du 01/12/2026 (via le GOD)** : T103 validé ; prix **79 €**, prix de lancement **59 €**,
+> code de montée en gamme pour les acheteurs du Gantt (T02) ; **périmètre v1 complet** tel que proposé au § 4.3 ;
+> cible principale **TPE et PME de 2 à 15 personnes** ; pack **« Chef de projet » à 113 €** créé avec le template ;
+> nom de travail **« Gestionnaire de projets complet »** (modifiable par Quentin). Développement par lots (une PR non
+> fusionnée par lot, démo en deploy-preview), rien sur Gumroad avant la mise en vente (agent Gumroad). Objectif :
+> **mise en vente fin janvier 2027**.
 Tout ce qui n'a pas été vérifié dans le dépôt ou par une source citée est marqué **à vérifier**.
 
 ## 0. En bref
@@ -263,7 +270,9 @@ Total : **6 à 10 sessions** de développement, soit environ 2 à 3 semaines cal
 (**à vérifier**). Proposition de calendrier : cadrage validé la semaine du 07/12/2026, v1 « prête » (PR) mi-janvier
 2027, mise en vente fin janvier 2027 après recette de Quentin.
 
-## 5. Décisions attendues de Quentin
+## 5. Décisions de Quentin (prises le 01/12/2026, voir l'encadré en tête)
+
+Questions initiales, gardées pour mémoire :
 
 1. **Périmètre v1** : valider la liste § 4.3 (en particulier : risques et réunions en v1 ou v2 ; une seule charte
    ou plusieurs).
