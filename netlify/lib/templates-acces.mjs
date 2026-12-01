@@ -131,6 +131,7 @@ export const PRODUITS = {
   QZZ: { nom: 'Banque de questions et quiz', url: '/templates/quiz/', gumroad: 'LmF33uw6vlpiC0CrcqnQPQ==' },
   SVT: { nom: 'Vivre sans voiture', url: '/templates/sans-voiture/', gumroad: '1DfML3czjZu5bg95z3KuRg==' },
   RGN: { nom: 'Organigramme', url: '/templates/organigramme/', gumroad: 'g5Jh3uKJOCfuSZdjYS0uhg==' },
+  VAN: { nom: 'Aménagement de Van', url: '/templates/amenagement-van/' },
 };
 // Templates privés (hors Gumroad, hors catalogue, hors espace /connexion/) : ouverts par code PRODUIT-… comme les
 // autres, mais absents de PRODUITS, que lisent le site, les essais et l'espace acheteurs. Préfixe sans O, I ni L
