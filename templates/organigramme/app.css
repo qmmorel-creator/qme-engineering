@@ -671,3 +671,33 @@ body.lecture .sync i{background:var(--bleu)}
 [data-style="v5"] .noeud-texte small{align-self:flex-start;margin-top:3px;padding:0 8px 0 6px;border:1px solid var(--c);border-left:6px solid var(--c);border-radius:2px;color:#24221F;font-weight:600;white-space:nowrap}
 [data-style="v5"] .liens path{stroke:#24221F;stroke-width:1.5}
 [data-style="v5"] .toile{background:#fff}
+
+/* ============ Zone de visualisation : toute la largeur, presque toute la hauteur (01/12/2026) ============ */
+.vue.vue-organigramme{max-width:none;padding:16px 20px 32px}
+.vue-organigramme .vue-tete{margin-bottom:10px}
+.vue-organigramme .vue-tete h1{font-size:34px}
+.vue-organigramme .recit{font-size:15px}
+.vue-organigramme .toile{height:calc(100dvh - 132px);min-height:520px}
+.espace-arbre:fullscreen{background:var(--papier);padding:12px;overflow:auto}
+.espace-arbre:fullscreen .toile{height:calc(100vh - 24px)}
+.espace-arbre:fullscreen.avec-zone{grid-template-columns:minmax(0,1fr) 260px}
+@media (max-width:720px){.vue.vue-organigramme{padding:12px 10px 32px}.vue-organigramme .toile{height:calc(100dvh - var(--nav-h) - 120px);min-height:420px}}
+
+/* ============ Éventail façon Nexora : orbe de tête, courbes colorées ============ */
+.liens path.courbe{stroke-width:2;stroke-opacity:.7}
+.noeud.orbe,[data-style] .noeud.orbe{border-radius:50%!important;flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:18px;border:2px solid var(--c)!important;background:radial-gradient(circle at 50% 35%,var(--surface),var(--p))!important;color:var(--encre)!important;box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 12%,transparent)}
+.noeud.orbe .avatar{width:48px;height:48px;font-size:16px}
+.noeud.orbe .noeud-texte{align-items:center}
+.noeud.orbe .noeud-texte b{white-space:normal}
+.noeud.orbe .noeud-texte small{position:static;background:none;color:var(--c);font-weight:700;text-transform:none;letter-spacing:0;height:auto;padding:0;border:0}
+.noeud.orbe::before{display:none}
+.noeud.orbe .plier{bottom:-12px}
+.noeud.orbe .ajout{top:18px;right:30px}
+
+/* ============ Plusieurs organigrammes ============ */
+.choix-org select{max-width:220px;min-height:40px;border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--surface);padding:0 10px;font-weight:600;font-size:14px}
+.choix-depart{display:flex;flex-direction:column;gap:2px}
+.choix-depart .case small{color:var(--discret)}
+.choix-org{min-width:0}
+@media (max-width:720px){.choix-org{flex:1 1 0}.choix-org select{width:100%;max-width:none;min-width:0}.barre .sync{margin-left:0}}
+.pastilles-texte{display:flex;gap:18px;flex-wrap:wrap}

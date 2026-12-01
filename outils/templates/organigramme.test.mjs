@@ -255,16 +255,35 @@ test('sans rattachement : seuls les isolés sans équipe ni rôle de tête', () 
   eq(R.isoles(f).map((p) => p.id), ['z']);
 });
 
-test('éventail : racine en haut, niveaux sur des arcs de plus en plus larges, plis respectés', () => {
+test('éventail (façon Nexora) : tête dans une orbe à gauche, une colonne par niveau, courbes, plis respectés', () => {
   const e = petite();
   const lay = R.disposition(e, { mode: 'eventail', visibles: new Set(['a', 'b', 'c', 'd']) });
   const pos = Object.fromEntries(lay.noeuds.map((n) => [n.id, n]));
-  const centre = (n) => [n.x + n.w / 2, n.y + n.h / 2];
-  const [ax, ay] = centre(pos.a);
-  const dist = (id) => Math.hypot(centre(pos[id])[0] - ax, centre(pos[id])[1] - ay);
-  assert.ok(ay <= Math.min(...lay.noeuds.map((n) => centre(n)[1])) + 0.01, 'la racine est en haut');
-  assert.ok(dist('d') > dist('b'), 'le niveau 2 est sur un arc plus large');
-  assert.ok(lay.liens.every((l) => /^M[\d.]+ [\d.]+ [LC]/.test(l.d)));
+  assert.equal(lay.orbe, 'a');
+  assert.ok(pos.a.orbe && pos.a.w === pos.a.h, 'la tête est une orbe ronde');
+  assert.ok(pos.a.x < pos.b.x && pos.b.x === pos.c.x && pos.d.x > pos.b.x, 'une colonne par niveau, de gauche à droite');
+  assert.ok(Math.abs(pos.a.y + pos.a.h / 2 - (pos.b.y + pos.c.y + pos.b.h) / 2) < 0.01, 'la tête est centrée sur son équipe');
+  assert.ok(lay.liens.every((l) => l.courbe && /^M[\d.]+ [\d.]+ C/.test(l.d)), 'courbes de Bézier');
   sansChevauchement(lay);
   eq(R.disposition(e, { mode: 'eventail', plies: new Set(['b']) }).noeuds.map((n) => n.id).sort(), ['a', 'b', 'c', 'e']);
+  const svg = R.svgOrganigramme(e, lay, B, { titre: 'Test' });
+  assert.ok(svg.includes('<circle') && svg.includes('Anne Arnaud'));
+});
+
+test('compte : plusieurs organigrammes, ancien format repris comme premier organigramme', () => {
+  const ancien = { nom: 'Ancien', personnes: [{ id: 'x', nom: 'X' }], tutorielVu: true, majLe: '2026-11-30T10:00:00Z' };
+  const c = R.normaliserCompte(ancien, B);
+  assert.equal(c.organigrammes.length, 1);
+  assert.equal(c.organigrammes[0].nom, 'Ancien');
+  assert.equal(c.actif, c.organigrammes[0].id);
+  assert.equal(c.tutorielVu, true, 'le guide déjà vu le reste');
+  assert.equal(c.majLe, '2026-11-30T10:00:00Z', 'la version du serveur est gardée (conflits)');
+  assert.equal(c.organigrammes[0].majLe, undefined);
+  const d = R.normaliserCompte({ organigrammes: [{ id: 'o1', nom: 'A' }, { id: 'o1', nom: 'B' }], actif: 'o1' }, B);
+  assert.equal(d.organigrammes.length, 2);
+  assert.notEqual(d.organigrammes[0].id, d.organigrammes[1].id, 'identifiants en double séparés');
+  assert.equal(d.actif, 'o1');
+  const e2 = R.normaliserCompte({ organigrammes: [{ id: 'z', nom: 'A' }], actif: 'inconnu' }, B);
+  assert.equal(e2.actif, 'z', 'organigramme actif inconnu : le premier');
+  eq(R.normaliserCompte(null, B).organigrammes, []);
 });
