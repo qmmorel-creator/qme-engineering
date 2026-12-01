@@ -127,26 +127,55 @@
   const racines = (e) => e.personnes.filter((p) => !p.manager);
   const sousUnites = (e, id) => e.unites.filter((u) => u.parent === id);
 
+  // Rattachement par défaut (décision de Quentin du 01/12/2026) : une personne sans responsable hiérarchique est
+  // rattachée au responsable de son unité principale, ou à défaut à celui de l'unité mère, en remontant. Rien n'est
+  // enregistré : le lien est déduit à chaque affichage (trait fin pointillé) et disparaît dès qu'un responsable est choisi.
+  // Renvoie Map(id de la personne → { manager, unite }).
+  function rattachementsParDefaut(e) {
+    const res = new Map();
+    const parId = new Map(e.personnes.map((p) => [p.id, p]));
+    const unites = new Map(e.unites.map((u) => [u.id, u]));
+    const chef = (id) => parId.get(id)?.manager || res.get(id)?.manager || null;
+    const remonteA = (depart, cible) => { const vus = new Set(); for (let x = depart; x && !vus.has(x); x = chef(x)) { if (x === cible) return true; vus.add(x); } return false; };
+    for (const p of e.personnes) {
+      if (p.manager) continue;
+      const vus = new Set();
+      for (let u = unites.get(p.unites[0]); u && !vus.has(u.id); u = unites.get(u.parent)) {
+        vus.add(u.id);
+        const r = u.responsable;
+        if (r && r !== p.id && parId.has(r) && !remonteA(r, p.id)) { res.set(p.id, { manager: r, unite: u.id }); break; }
+      }
+    }
+    return res;
+  }
+  // Responsable effectif de chaque personne : le sien, sinon celui de son unité (ci-dessus).
+  function managersEffectifs(e) {
+    const def = rattachementsParDefaut(e);
+    return new Map(e.personnes.map((p) => [p.id, p.manager || def.get(p.id)?.manager || null]));
+  }
+
   // Responsables hiérarchiques au-dessus d'une personne, du plus proche au plus haut (arrêt sur boucle).
-  function chaine(e, id) {
+  // `mgr` (facultatif) : Map des responsables effectifs, pour suivre aussi les rattachements par défaut.
+  function chaine(e, id, mgr = null) {
     const res = [];
     const vus = new Set([id]);
+    const chef = (p) => (mgr ? mgr.get(p.id) : p.manager);
     let p = personne(e, id);
-    while (p && p.manager && !vus.has(p.manager)) {
-      vus.add(p.manager);
-      p = personne(e, p.manager);
+    while (p && chef(p) && !vus.has(chef(p))) {
+      vus.add(chef(p));
+      p = personne(e, chef(p));
       if (p) res.push(p);
     }
     return res;
   }
 
-  function descendants(e, id) {
+  function descendants(e, id, mgr = null) {
     const res = [];
     const vus = new Set([id]);
     const pile = [id];
     while (pile.length) {
       const x = pile.pop();
-      for (const c of enfants(e, x)) if (!vus.has(c.id)) { vus.add(c.id); res.push(c); pile.push(c.id); }
+      for (const c of (mgr ? e.personnes.filter((p) => mgr.get(p.id) === x) : enfants(e, x))) if (!vus.has(c.id)) { vus.add(c.id); res.push(c); pile.push(c.id); }
     }
     return res;
   }
@@ -223,12 +252,13 @@
 
   // Têtes légitimes sans responsable : la seule racine, ou les responsables d'unités de premier niveau.
   function tetes(e) {
-    const r = racines(e);
+    const mgr = managersEffectifs(e);
+    const r = e.personnes.filter((p) => !mgr.get(p.id));
     if (r.length <= 1) return new Set(r.map((p) => p.id));
     const resp = new Set(e.unites.filter((u) => !u.parent && u.responsable).map((u) => u.responsable));
     const t = r.filter((p) => resp.has(p.id));
     if (t.length) return new Set(t.map((p) => p.id));
-    const grande = r.reduce((m, p) => (descendants(e, p.id).length > descendants(e, m.id).length ? p : m), r[0]);
+    const grande = r.reduce((m, p) => (descendants(e, p.id, mgr).length > descendants(e, m.id, mgr).length ? p : m), r[0]);
     return new Set([grande.id]);
   }
 
@@ -236,8 +266,9 @@
   // Elles sont rangées à part, à côté de l'arbre, au lieu d'y flotter seules.
   function isoles(e) {
     const t = tetes(e);
-    const avecEquipe = new Set(e.personnes.map((p) => p.manager).filter(Boolean));
-    return e.personnes.filter((p) => !p.manager && !t.has(p.id) && !avecEquipe.has(p.id));
+    const mgr = managersEffectifs(e);
+    const avecEquipe = new Set([...mgr.values()].filter(Boolean));
+    return e.personnes.filter((p) => !mgr.get(p.id) && !t.has(p.id) && !avecEquipe.has(p.id));
   }
 
   // ---------- Taille des cartes : rien n'est jamais tronqué ----------
@@ -279,6 +310,7 @@
     return { w, h: Math.round(20 + b.n * 19 + b.po * 16.5 + b.un * 15), lignes: b };
   }
 
+  const titre = (p) => (p ? (p.vacant ? p.poste || 'poste à pourvoir' : p.nom || p.poste) : '');
   // Alertes de cohérence : { type, gravite (1 info, 2 à voir, 3 à corriger), texte, personne?, unite? }.
   function alertes(e, nomUnite = 'unité') {
     const res = [];
@@ -289,12 +321,16 @@
     const t = tetes(e);
     const enBoucle = new Set(boucles(e));
     const seuls = new Set(isoles(e).map((p) => p.id));
+    const def = rattachementsParDefaut(e);
     for (const p of racines(e)) {
       if (t.has(p.id) || enBoucle.has(p.id)) continue;
+      const d = def.get(p.id);
+      if (d) { res.push({ type: 'rattache-par-defaut', gravite: 1, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : sans responsable, rattaché(e) par défaut à ${titre(personne(e, d.manager))} (${unite(e, d.unite).nom}).`, personne: p.id }); continue; }
       res.push({ type: 'sans-responsable', gravite: 2, texte: `${p.vacant ? `Poste « ${p.poste} »` : p.nom || p.poste} : aucun responsable hiérarchique${seuls.has(p.id) ? ' (rangé(e) dans « Sans rattachement »)' : ''}.`, personne: p.id });
     }
     for (const u of e.unites) {
-      if (!u.responsable) res.push({ type: 'unite-sans-responsable', gravite: 2, texte: `${u.nom} : aucun responsable désigné.`, unite: u.id });
+      // Un lot peut ne pas avoir de responsable (décision de Quentin du 01/12/2026).
+      if (!u.responsable && u.type !== 'lot') res.push({ type: 'unite-sans-responsable', gravite: 2, texte: `${u.nom} : aucun responsable désigné.`, unite: u.id });
     }
     for (const p of e.personnes) {
       if (p.vacant) {
@@ -324,7 +360,8 @@
       trouves.add(p.id);
     }
     const visibles = new Set(trouves);
-    for (const id of trouves) chaine(e, id).forEach((p) => visibles.add(p.id));
+    const mgr = managersEffectifs(e);
+    for (const id of trouves) chaine(e, id, mgr).forEach((p) => visibles.add(p.id));
     return { trouves, visibles };
   }
 
@@ -339,10 +376,13 @@
     const permis = o.ids ? new Set(o.ids) : null;
     const garde = (p) => (!permis || permis.has(p.id)) && (!o.visibles || o.visibles.has(p.id));
     const parId = new Map(e.personnes.map((p) => [p.id, p]));
+    const mgrEff = managersEffectifs(e);
+    const implicite = (id) => !parId.get(id)?.manager && !!mgrEff.get(id);
     const fils = new Map();
     for (const p of e.personnes) {
       if (!garde(p)) continue;
-      const m = p.manager && parId.has(p.manager) && garde(parId.get(p.manager)) ? p.manager : null;
+      const mp = mgrEff.get(p.id);
+      const m = mp && parId.has(mp) && garde(parId.get(mp)) ? mp : null;
       if (!fils.has(m)) fils.set(m, []);
       fils.get(m).push(p);
     }
@@ -473,7 +513,7 @@
         const a = pos.get(id), x1 = a.x + a.w, ay = a.y + a.h / 2;
         for (const c of cs) {
           const b = pos.get(c), x2 = b.x, by = b.y + b.h / 2, dx = x2 - x1;
-          liensE.push({ de: id, a: c, d: `M${f(x1)} ${f(ay)} C${f(x1 + dx * 0.45)} ${f(ay)} ${f(x2 - dx * 0.4)} ${f(by)} ${f(x2)} ${f(by)}`, courbe: true });
+          liensE.push({ de: id, a: c, d: `M${f(x1)} ${f(ay)} C${f(x1 + dx * 0.45)} ${f(ay)} ${f(x2 - dx * 0.4)} ${f(by)} ${f(x2)} ${f(by)}`, courbe: true, implicite: implicite(c) || undefined });
         }
       }
       const tous = [...pos.values()];
@@ -512,7 +552,7 @@
         const ym = a.y + H + ecartNiveau / 2;
         d = `M${a.x + W / 2} ${a.y + H} V${ym} H${b.x + W / 2} V${b.y}`;
       }
-      return { de: l.de, a: l.a, d };
+      return { de: l.de, a: l.a, d, implicite: implicite(l.a) || undefined };
     });
     const largeur = mode === 'horizontale' ? profMax : etendue;
     const hauteur = mode === 'horizontale' ? etendue : profMax;
@@ -563,7 +603,7 @@
     if (sous.length) suite.push(`regroupe ${pluriel(sous.length, e.vocab.unite, e.vocab.unites)} (${sous.map((x) => x.nom).join(', ')})`);
     if (mere) suite.push(`dépend ${contracter(nomAvecArticle(mere, B).texte)}`);
     if (suite.length) s += ` ${f ? 'Elle' : 'Il'} ${suite.join(' et ')}.`;
-    if (!resp) s += ' Aucun responsable n\'est désigné.';
+    if (!resp && u.type !== 'lot') s += ' Aucun responsable n\'est désigné.';
     return s.replace(/ ,/g, ',');
   }
 
@@ -714,7 +754,7 @@
     if (titre) parts.push(`<text x="${marge}" y="${marge + 22}" font-size="24" font-weight="800" fill="#24221F">${esc(titre)}</text>${lignesSous.map((l, i) => `<text x="${marge}" y="${marge + 44 + i * 17}" font-size="13" fill="#6E685F">${esc(l)}</text>`).join('')}`);
     parts.push(`<g transform="translate(${marge} ${marge + haut})">`);
     const couleurDe = (id) => coul(unite(e, personne(e, id)?.unites[0])?.couleur).hex;
-    parts.push(`<g fill="none" stroke="#24221F" stroke-width="1.3">${lay.liens.map((l) => (l.courbe ? `<path d="${l.d}" stroke="${couleurDe(l.a)}" stroke-opacity=".7" stroke-width="2"/>` : `<path d="${l.d}"/>`)).join('')}</g>`);
+    parts.push(`<g fill="none" stroke="#24221F" stroke-width="1.3">${lay.liens.map((l) => `<path d="${l.d}"${l.implicite ? ' stroke="#8F877A" stroke-width="1.2" stroke-dasharray="2 3"' : l.courbe ? ` stroke="${couleurDe(l.a)}" stroke-opacity=".7" stroke-width="2"` : ''}/>`).join('')}</g>`);
     parts.push(`<g fill="none" stroke="#3F6A94" stroke-width="1.5" stroke-dasharray="5 4">${lay.fonctionnels.map((l) => `<path d="${l.d}"/>`).join('')}</g>`);
     for (const n of lay.noeuds) {
       const p = personne(e, n.id);
@@ -763,7 +803,7 @@
   racine.RGN = {
     nouvelId, sansAccent, cleNom, esc, initiales, nombreTexte, pluriel,
     normaliserPersonne, normaliserUnite, normaliserEtat,
-    normaliserCompte, personne, unite, enfants, racines, sousUnites, chaine, descendants, creeBoucle, rattacher,
+    normaliserCompte, rattachementsParDefaut, managersEffectifs, personne, unite, enfants, racines, sousUnites, chaine, descendants, creeBoucle, rattacher,
     supprimerPersonne, supprimerUnite, arbreUnite, membres, unitesOrdonnees,
     boucles, tetes, isoles, alertes, filtrer, disposition, tailleCartes, texteCarte, lignes,
     comptes, repartitionTexte, recitUnite, recitStructure,

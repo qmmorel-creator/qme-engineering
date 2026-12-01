@@ -715,3 +715,7 @@ body.lecture .sync i{background:var(--bleu)}
   .barre-org .btn.primaire span{display:none}
   .barre-org-espace{display:none}
 }
+
+/* Rattachement par défaut au responsable de l'unité (01/12/2026) : trait fin pointillé gris */
+.liens path.implicite{stroke:#8F877A;stroke-width:1.2;stroke-dasharray:2 3}
+.legende-org i.l-defaut{border-top:1.5px dashed #8F877A}

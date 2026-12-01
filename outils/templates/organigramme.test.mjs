@@ -78,7 +78,10 @@ test('supprimer une unité : ses sous-unités remontent, les personnes perdent c
 test('alertes : poste vacant, personne et unité sans responsable, boucle hiérarchique', () => {
   const e = petite();
   const types = (x) => R.alertes(x).map((a) => `${a.type}:${a.personne || a.unite}`).sort();
-  eq(types(e), ['sans-responsable:e', 'unite-sans-responsable:u2', 'vacant:d']);
+  eq(types(e), ['rattache-par-defaut:e', 'unite-sans-responsable:u2', 'vacant:d']);
+  // Sans unité, aucun rattachement par défaut possible : l'alerte « sans responsable » reste.
+  const h = petite(); R.personne(h, 'e').unites = [];
+  assert.ok(types(h).includes('sans-responsable:e'));
   // Une boucle (import abîmé) : A sous D, D sous B, B sous A.
   const f = petite();
   R.personne(f, 'a').manager = 'd';
@@ -116,14 +119,15 @@ test('dispositions : chaque personne placée une fois, sans chevauchement, dans 
   for (const mode of ['verticale', 'horizontale', 'compacte', 'eventail']) {
     const lay = R.disposition(e, { mode });
     eq(lay.noeuds.map((n) => n.id).sort(), ['a', 'b', 'c', 'd', 'e'], mode);
-    assert.equal(lay.liens.length, 3, mode);
+    assert.equal(lay.liens.length, 4, mode); // dont le rattachement par défaut d'Eva au responsable de la Direction
+    assert.equal(lay.liens.filter((l) => l.implicite).length, 1, mode);
     assert.equal(lay.fonctionnels.length, 1, mode);
     sansChevauchement(lay);
   }
   const v = R.disposition(e, { mode: 'verticale' });
   const pos = Object.fromEntries(v.noeuds.map((n) => [n.id, n]));
   assert.ok(pos.b.y > pos.a.y && pos.d.y > pos.b.y, 'verticale : de haut en bas');
-  assert.equal(pos.a.x + pos.a.w / 2, (pos.b.x + pos.c.x) / 2 + pos.b.w / 2, 'le responsable est centré sur son équipe');
+  assert.equal(pos.a.x + pos.a.w / 2, (pos.b.x + pos.e.x) / 2 + pos.b.w / 2, 'le responsable est centré sur son équipe (Bruno, Chloé, Eva par défaut)');
   const h = R.disposition(e, { mode: 'horizontale' });
   const ph = Object.fromEntries(h.noeuds.map((n) => [n.id, n]));
   assert.ok(ph.b.x > ph.a.x, 'horizontale : de gauche à droite');
@@ -244,8 +248,10 @@ test('aucun texte tronqué : les cartes s\'élargissent puis passent à la ligne
   for (const l of R.lignes('Un texte assez long pour tenir sur plusieurs lignes', 80, 7)) assert.ok(l.length <= Math.floor(80 / 7));
 });
 
-test('sans rattachement : seuls les isolés sans équipe ni rôle de tête', () => {
+test('sans rattachement : seuls les isolés sans unité de référence, sans équipe ni rôle de tête', () => {
   const e = petite();
+  eq(R.isoles(e).map((p) => p.id), [], 'Eva est rattachée par défaut au responsable de son unité');
+  R.personne(e, 'e').unites = [];
   eq(R.isoles(e).map((p) => p.id), ['e']);
   assert.match(R.alertes(e).find((a) => a.personne === 'e').texte, /Sans rattachement/);
   R.personne(e, 'c').manager = 'e'; // e encadre désormais quelqu'un : ce n'est plus une personne isolée
@@ -253,6 +259,26 @@ test('sans rattachement : seuls les isolés sans équipe ni rôle de tête', () 
   const f = R.normaliserEtat({ personnes: [{ id: 'x', nom: 'X' }, { id: 'y', nom: 'Y', manager: 'x' }, { id: 'z', nom: 'Z' }] }, B);
   eq([...R.tetes(f)], ['x'], 'sans unité, la tête est la racine qui encadre le plus');
   eq(R.isoles(f).map((p) => p.id), ['z']);
+});
+
+test('rattachement par défaut : responsable de l\'unité, sinon de l\'unité mère, jamais en boucle ; lot sans responsable admis', () => {
+  const e = petite();
+  // Eva (Commercial, sans responsable d'unité) remonte à la Direction, dirigée par Anne.
+  eq([...R.rattachementsParDefaut(e)], [['e', { manager: 'a', unite: 'u1' }]]);
+  R.unite(e, 'u2').responsable = 'b';
+  eq(R.rattachementsParDefaut(e).get('e'), { manager: 'b', unite: 'u2' }, 'responsable de son unité en priorité');
+  eq(R.managersEffectifs(e).get('e'), 'b');
+  eq(R.chaine(e, 'e', R.managersEffectifs(e)).map((p) => p.id), ['b', 'a']);
+  assert.equal(R.personne(e, 'e').manager, null, 'rien n\'est enregistré');
+  // Garde-fou : X dirige l'unité de Y et Y celle de X, sans responsable explicite : un seul rattachement, pas de boucle.
+  const f = R.normaliserEtat({ unites: [{ id: 'ux', nom: 'UX', responsable: 'y' }, { id: 'uy', nom: 'UY', responsable: 'x' }], personnes: [{ id: 'x', nom: 'X', unites: ['ux'] }, { id: 'y', nom: 'Y', unites: ['uy'] }] }, B);
+  assert.equal(R.rattachementsParDefaut(f).size, 1);
+  eq(R.disposition(f, {}).noeuds.map((n) => n.id).sort(), ['x', 'y']);
+  // Un lot sans responsable : ni alerte, ni phrase « aucun responsable » dans son récit.
+  const g = petite();
+  g.unites.push(R.normaliserUnite({ id: 'l1', nom: 'Lot 1', type: 'lot', parent: 'u1' }, B));
+  assert.ok(!R.alertes(g).some((a) => a.unite === 'l1'));
+  assert.ok(!/Aucun responsable/.test(R.recitUnite(g, 'l1', B)));
 });
 
 test('éventail (façon Nexora) : tête dans une orbe à gauche, une colonne par niveau, courbes, plis respectés', () => {
