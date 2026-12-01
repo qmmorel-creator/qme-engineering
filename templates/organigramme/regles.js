@@ -369,6 +369,17 @@
     return { nom: u?.nom || 'Lot', poste: r ? `Responsable : ${r.vacant ? r.poste || 'à pourvoir' : r.nom || r.poste}` : 'Sans responsable de lot', unite: `Lot · ${pluriel(b.membres, 'personne')}` };
   };
   const PAD_BLOC = 10;
+  // Panneau d'un lot pour les exports : bandeau (tete px) puis lignes { id, niv, h } ; mesures du rendu SVG.
+  const P_NOM = 7.9, P_POSTE = 6.7;
+  function panneauLot(e, b, lignesP, W) {
+    const t = texteBloc(e, b);
+    const tete = Math.round(36 + lignes(t.nom.toUpperCase(), W - 28, CAR.nom + 1.4).length * 21 + lignes(t.poste, W - 28, CAR.poste).length * 16.5);
+    const rangs = lignesP.map(({ id, niv }) => {
+      const p = personne(e, id), x = texteCarte(e, p), l = W - 30 - Math.min(niv, 4) * 14;
+      return { id, niv, h: Math.round(14 + lignes(x.nom, l, P_NOM).length * 18 + (x.poste ? lignes(x.poste, l, P_POSTE).length * 15 : 0)) };
+    });
+    return { tete, rangs, h: tete + rangs.reduce((s, r) => s + r.h, 0) + (rangs.length ? 6 : 0) };
+  }
   const MARGE_TEXTE = 96; // liseré, avatar, espaces et boutons de la carte
   // Largeur commune la plus petite (232 à 320 px) où chaque nom tient sur une ligne ; la hauteur suit le nombre de lignes.
   function tailleCartes(e, liste = e.personnes, autres = []) {
@@ -472,14 +483,32 @@
       if (!fils.has(m)) fils.set(m, []);
       fils.get(m).push(p);
     }
-    const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(garde), blocs.map((b) => texteBloc(e, b)));
+    // Exports en panneaux : les personnes des lots n'ont pas de carte, elles ne pèsent pas sur la taille des cartes.
+    const aCarte = (p) => garde(p) && !(o.panneaux && hi.lotDe.get(p.id));
+    const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(aCarte), blocs.map((b) => texteBloc(e, b)));
     // extraH : hauteur ajoutée par certains rendus de cartes (bandeau d'unité).
     const W = taille.w, H = taille.h + (o.extraH || 0);
     const plies = o.plies || new Set();
+    // Exports (o.panneaux) : un lot sans lot imbriqué devient un panneau unique, bandeau du lot puis une ligne par
+    // personne (retrait selon la hiérarchie interne), au lieu d'une carte par personne (décision du 01/12/2026).
+    if (o.panneaux) {
+      for (const b of blocs) {
+        const lignesP = [];
+        let imbrique = false;
+        const parcourir = (id, niv) => { for (const c of fils.get(id) || []) { if (c.bloc) { imbrique = true; return; } lignesP.push({ id: c.id, niv }); parcourir(c.id, niv + 1); } };
+        if (!plies.has(b.id)) parcourir(b.id, 0);
+        if (imbrique) continue;
+        b.panneau = panneauLot(e, b, lignesP, W);
+        fils.delete(b.id);
+      }
+    }
     const vus = new Set();
     const enfantsDe = (id) => (plies.has(id) ? [] : (fils.get(id) || []).filter((c) => !vus.has(c.id)));
     const B = mode === 'horizontale' ? H : W; // taille dans le sens de l'étalement
     const D = mode === 'horizontale' ? W : H; // taille dans le sens de la profondeur
+    const hauteurDe = (p) => p.panneau?.h || H;
+    const tB = (p) => (mode === 'horizontale' ? hauteurDe(p) : W), tD = (p) => (mode === 'horizontale' ? W : hauteurDe(p));
+    const parId = new Map([...e.personnes.map((p) => [p.id, p]), ...blocs.map((b) => [b.id, b])]);
     const noeuds = [], liens = [];
 
     // Place un sous-arbre à partir de `debut` (sens de l'étalement) ; renvoie son encombrement [taille, profondeurMax].
@@ -489,7 +518,7 @@
       noeuds.push(n);
       const cs = enfantsDe(p.id);
       cs.forEach((c) => vus.add(c.id));
-      if (!cs.length) { n.b = debut; n.d = posProf; return [B, posProf + D]; }
+      if (!cs.length) { n.b = debut; n.d = posProf; return [tB(p), posProf + tD(p)]; }
       // Compacte : sous le premier niveau, toute l'équipe est empilée en retrait (comme une liste indentée).
       // Les blocs de lots restent côte à côte, une colonne par lot (01/12/2026).
       if (mode === 'compacte' && !cs.some((c) => c.bloc) && (prof >= 1 || p.bloc || cs.every((c) => !enfantsDe(c.id).length))) {
@@ -500,7 +529,7 @@
             noeuds.push({ id: c.id, prof: niv, b, d: y });
             liens.push({ de: parent, a: c.id, pile: true });
             maxB = Math.max(maxB, b + B);
-            y += D + ecartPile;
+            y += hauteurDe(c) + ecartPile;
             const sous = enfantsDe(c.id);
             sous.forEach((x) => vus.add(x.id));
             empiler(c.id, sous, b + retrait, niv + 1);
@@ -521,7 +550,8 @@
         liens.push({ de: p.id, a: c.id });
       }
       const total = curseur - ecartFrere - debut;
-      const centre = (places[0].b + places[places.length - 1].b) / 2;
+      const premier = places[0], dernier = places[places.length - 1];
+      const centre = (premier.b + tB(parId.get(premier.id)) / 2 + dernier.b + tB(parId.get(dernier.id)) / 2) / 2 - B / 2;
       n.b = centre; n.d = posProf;
       if (total < B) { // parent plus large que ses enfants : on décale le tout
         const dec = (B - total) / 2;
@@ -545,7 +575,7 @@
       const res = [];
       for (const b of blocs) {
         const n = pos.get(b.id);
-        if (!n) continue;
+        if (!n || b.panneau) continue;
         const ids = [b.id, ...descendants(e, b.id, mgrEff).map((p) => p.id).filter((id) => pos.has(id))];
         for (const sb of blocs) if (sb.id !== b.id && pos.has(sb.id) && chaineIds(sb.id).includes(b.id)) ids.push(sb.id);
         const ns = ids.map((id) => pos.get(id));
@@ -595,7 +625,7 @@
         const cs = enfantsDe(p.id);
         cs.forEach((c) => vus.add(c.id));
         enfantsArbre.set(p.id, cs.map((c) => c.id));
-        if (!cs.length) { posY.set(p.id, y + H / 2); y += H + ECART + (p.bloc ? PAD_BLOC : 0); return; }
+        if (!cs.length) { const h = hauteurDe(p); posY.set(p.id, y + h / 2); y += h + ECART + (p.bloc ? PAD_BLOC : 0); return; }
         const y0 = y;
         const ys = cs.map((c) => { vus.delete(c.id); placerE(c, d + 1); return posY.get(c.id); });
         posY.set(p.id, (ys[0] + ys[ys.length - 1]) / 2);
@@ -610,7 +640,8 @@
       const pos = new Map();
       for (const id of ordre) {
         const d = prof.get(id), cy = posY.get(id), rond = id === orbe;
-        pos.set(id, { id, x: colX(d), y: cy - (rond ? ORBE : H) / 2, w: rond ? ORBE : W, h: rond ? ORBE : H, prof: d, orbe: rond || undefined, bloc: estBloc(id) ? id.slice(PREFIXE_BLOC.length) : undefined });
+        const hh = rond ? ORBE : hauteurDe(parId.get(id));
+        pos.set(id, { id, x: colX(d), y: cy - hh / 2, w: rond ? ORBE : W, h: hh, prof: d, orbe: rond || undefined, bloc: estBloc(id) ? id.slice(PREFIXE_BLOC.length) : undefined, panneau: parId.get(id)?.panneau });
       }
       const cadresE = cadres(pos);
       const minY = Math.min(...[...pos.values()].map((n) => n.y), ...cadresE.map((c) => c.y));
@@ -621,7 +652,7 @@
       for (const [id, cs] of enfantsArbre) {
         const a = pos.get(id), x1 = a.x + a.w, ay = a.y + a.h / 2;
         for (const c of cs) {
-          const b = pos.get(c), x2 = b.x, by = b.y + b.h / 2, dx = x2 - x1;
+          const b = pos.get(c), x2 = b.x, by = b.y + (b.panneau ? b.panneau.tete / 2 : b.h / 2), dx = x2 - x1;
           liensE.push({ de: id, a: c, d: `M${f(x1)} ${f(ay)} C${f(x1 + dx * 0.45)} ${f(ay)} ${f(x2 - dx * 0.4)} ${f(by)} ${f(x2)} ${f(by)}`, courbe: true, implicite: implicite(c) || undefined });
         }
       }
@@ -647,17 +678,18 @@
     for (const n of noeuds) {
       const x = mode === 'horizontale' ? n.d : n.b;
       const y = mode === 'horizontale' ? n.b : n.d;
-      pos.set(n.id, { id: n.id, x, y, w: W, h: H, prof: n.prof, bloc: estBloc(n.id) ? n.id.slice(PREFIXE_BLOC.length) : undefined });
+      const it = parId.get(n.id);
+      pos.set(n.id, { id: n.id, x, y, w: W, h: hauteurDe(it), prof: n.prof, bloc: estBloc(n.id) ? n.id.slice(PREFIXE_BLOC.length) : undefined, panneau: it?.panneau });
     }
     const chemins = liens.map((l) => {
       const a = pos.get(l.de), b = pos.get(l.a);
       let d;
       if (l.pile) {
         const x = a.x + retrait / 2;
-        d = `M${x} ${a.y + H} V${b.y + H / 2} H${b.x}`;
+        d = `M${x} ${a.y + a.h} V${b.y + (b.panneau ? b.panneau.tete / 2 : H / 2)} H${b.x}`;
       } else if (mode === 'horizontale') {
         const xm = a.x + W + ecartNiveau / 2;
-        d = `M${a.x + W} ${a.y + H / 2} H${xm} V${b.y + H / 2} H${b.x}`;
+        d = `M${a.x + W} ${a.y + H / 2} H${xm} V${b.y + (b.panneau ? b.panneau.tete / 2 : H / 2)} H${b.x}`;
       } else {
         const ym = a.y + H + ecartNiveau / 2;
         d = `M${a.x + W / 2} ${a.y + H} V${ym} H${b.x + W / 2} V${b.y}`;
@@ -869,6 +901,31 @@
     parts.push(`<g fill="none" stroke="#24221F" stroke-width="1.3">${lay.liens.map((l) => `<path d="${l.d}"${l.implicite ? ' stroke="#8F877A" stroke-width="1.2" stroke-dasharray="2 3"' : l.courbe ? ` stroke="${couleurDe(l.a)}" stroke-opacity=".7" stroke-width="2"` : ''}/>`).join('')}</g>`);
     parts.push(`<g fill="none" stroke="#3F6A94" stroke-width="1.5" stroke-dasharray="5 4">${lay.fonctionnels.map((l) => `<path d="${l.d}"/>`).join('')}</g>`);
     for (const n of lay.noeuds) {
+      if (n.panneau) {
+        // Panneau de lot (exports) : cadre fin à la couleur du lot, bandeau plein, puis une ligne par personne.
+        const u = unite(e, n.bloc), c = coul(u?.couleur), pn = n.panneau;
+        const b = hierarchie(e).blocs.find((x) => x.unite === n.bloc) || { unite: n.bloc, responsable: null, membres: 0 };
+        const t = texteBloc(e, b);
+        parts.push(`<g transform="translate(${n.x} ${n.y})"><rect x=".75" y=".75" width="${W - 1.5}" height="${n.h - 1.5}" rx="6" fill="#FFFFFF" stroke="${c.hex}" stroke-width="1.5"/>`);
+        parts.push(`<path d="M0 6 A6 6 0 0 1 6 0 H${W - 6} A6 6 0 0 1 ${W} 6 V${pn.tete} H0 Z" fill="${c.hex}"/>`);
+        let y = 16;
+        parts.push(`<text x="14" y="${y + 10}" font-size="11" font-weight="700" letter-spacing="1.2" fill="${c.texte}" fill-opacity=".85">${esc(t.unite.toUpperCase())}</text>`);
+        y += 14;
+        for (const x of lignes(t.nom.toUpperCase(), W - 28, CAR.nom + 1.4)) { y += 21; parts.push(`<text x="14" y="${y - 4}" font-size="17" font-weight="800" letter-spacing=".4" fill="${c.texte}">${esc(x)}</text>`); }
+        for (const x of lignes(t.poste, W - 28, CAR.poste)) { y += 16.5; parts.push(`<text x="14" y="${y - 4}" font-size="13" fill="${c.texte}">${esc(x)}</text>`); }
+        y = pn.tete + 3;
+        pn.rangs.forEach((r, i) => {
+          const p = personne(e, r.id), x = texteCarte(e, p), dx = 14 + Math.min(r.niv, 4) * 14, l = W - 16 - dx;
+          if (i) parts.push(`<line x1="${dx}" y1="${y}" x2="${W - 12}" y2="${y}" stroke="#E4DED3" stroke-width="1"/>`);
+          if (r.niv) parts.push(`<path d="M${dx - 9} ${y + 3} V${y + 17} H${dx - 3}" fill="none" stroke="${c.hex}" stroke-width="1.3"/>`);
+          let yy = y + 7;
+          for (const z of lignes(x.nom, l, P_NOM)) { yy += 18; parts.push(`<text x="${dx}" y="${yy - 4}" font-size="14" font-weight="700" fill="${p.vacant ? '#8A3322' : '#24221F'}"${p.vacant ? ' font-style="italic"' : ''}>${esc(z)}</text>`); }
+          if (x.poste) for (const z of lignes(x.poste, l, P_POSTE)) { yy += 15; parts.push(`<text x="${dx}" y="${yy - 3.5}" font-size="12" fill="${p.vacant ? '#8A3322' : '#5F594F'}">${esc(z)}</text>`); }
+          y += r.h;
+        });
+        parts.push('</g>');
+        continue;
+      }
       if (n.bloc) {
         // Bloc de lot : bandeau plein à la couleur du lot, nom du lot en grand, même sans responsable.
         const u = unite(e, n.bloc), c = coul(u?.couleur);
@@ -907,7 +964,7 @@
       for (const ligne of lignesNom) { y += 20; parts.push(`<text x="14" y="${y - 5}" font-size="16" font-weight="700" fill="#24221F">${esc(ligne)}</text>`); }
       for (const ligne of lignesPoste) { y += 16.5; parts.push(`<text x="14" y="${y - 4.5}" font-size="13" fill="${p.vacant ? '#8A3322' : '#24221F'}">${esc(ligne)}</text>`); }
       if (lignesUnite.length) {
-        const larg = Math.min(W - 24, Math.max(...lignesUnite.map((x) => x.length)) * CAR.unite + 16), haut = lignesUnite.length * 15 + 4;
+        const larg = Math.min(W - 24, Math.max(...lignesUnite.map((x) => x.length)) * 7.4 + 22), haut = lignesUnite.length * 15 + 4;
         parts.push(`<rect x="14.5" y="${y + 4.5}" width="${larg}" height="${haut}" rx="2" fill="#FFFFFF" stroke="${c.hex}"/><rect x="14" y="${y + 4}" width="6" height="${haut + 1}" fill="${c.hex}"/>`);
         lignesUnite.forEach((ligne, k) => parts.push(`<text x="26" y="${y + 6 + 15 * (k + 1) - 3.5}" font-size="12" font-weight="600" fill="#24221F">${esc(ligne)}</text>`));
       }

@@ -370,3 +370,22 @@ test('blocs de lots : chaque lot est un bloc titré, même sans responsable, ses
   const lf = R.disposition(f, { mode: 'horizontale' });
   eq(lf.noeuds.map((n) => n.id).sort(), ['lot:l1', 'lot:l2', 'x', 'y']);
 });
+
+test('exports : chaque lot devient un panneau (bandeau puis une ligne par personne), sans carte par personne', () => {
+  const e = R.normaliserEtat({
+    nom: 'Projet', modele: 'projet',
+    unites: [{ id: 'eq', nom: 'Équipe projet', type: 'equipe', responsable: 'q' }, { id: 'h', nom: 'Hydraulique', type: 'lot', parent: 'eq', responsable: 'a' }, { id: 'g', nom: 'Géotechnique', type: 'lot', parent: 'eq' }],
+    personnes: [{ id: 'q', nom: 'Quentin', unites: ['eq'] }, { id: 'a', nom: 'Axelle', unites: ['h'] }, { id: 'd', nom: 'Damien', poste: 'Hydrologue', unites: ['h'] }, { id: 'r', nom: 'Romain', unites: ['g'] }, { id: 'm', nom: 'Mathieu', unites: ['g'] }],
+  }, B);
+  for (const mode of ['compacte', 'verticale', 'horizontale', 'eventail']) {
+    const lay = R.disposition(e, { mode, panneaux: true });
+    eq(lay.noeuds.map((n) => n.id).sort(), ['lot:g', 'lot:h', 'q'], `${mode} : une carte hors lots, un panneau par lot`);
+    sansChevauchement(lay);
+    const h = lay.noeuds.find((n) => n.id === 'lot:h');
+    eq(h.panneau.rangs.map((r) => [r.id, r.niv]), [['a', 0], ['d', 1]], `${mode} : hiérarchie interne en retrait`);
+    assert.equal(h.h, h.panneau.h);
+    assert.equal(lay.cadres.length, 0);
+  }
+  const svg = R.svgOrganigramme(e, R.disposition(e, { mode: 'compacte', panneaux: true }), B, { titre: 'Projet' });
+  assert.ok(svg.includes('HYDRAULIQUE') && svg.includes('Damien') && svg.includes('Hydrologue') && svg.includes('Sans responsable de lot'));
+});
