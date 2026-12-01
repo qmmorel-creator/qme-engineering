@@ -8,7 +8,7 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
 |---|---|---|---|---|
 | 1 | Portefeuille, liste par phases, Kanban, mes tâches, roue d'actions, recherche Ctrl+K | `claude/t103-lot1-projets` | #422 | fait |
 | 2 | Organigramme projet et organisation (moteur RGN de l'Organigramme), lots, charge ; budget prévu / engagé / réel, alertes, courbe, CSV, PDF | `claude/t103-lot2-equipe-budget` | #423 | fait, validé par Quentin le 01/12 (lots en plus des phases compris) |
-| 3 | Gantt : vue projet et portefeuille, liens FD/DD/FF/DF avec décalage, chemin critique, recalage, ligne de base et écarts, PDF | `claude/t103-lot3-gantt` | à venir | fait, à valider par Quentin |
+| 3 | Gantt : vue projet et portefeuille, liens FD/DD/FF/DF avec décalage, chemin critique, recalage, ligne de base et écarts, PDF | `claude/t103-lot3-gantt` | #424 | fait, à valider par Quentin (démo : deploy-preview-424) |
 | 4 | Charge, risques, réunions | | | à faire |
 | 5 | Tableau de bord, modèles de projets | | | à faire |
 | 6 | Mise en vente (fiche, page, packs) | | | à faire |
