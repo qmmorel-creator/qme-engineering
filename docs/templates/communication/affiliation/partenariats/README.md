@@ -1,7 +1,9 @@
 # Partenariats influenceurs : templates sponsorisés « QME × <nom> »
 
-Créé le 01/12/2026 (demande de Quentin via le GOD). Exemple : Angélique Benoit (« Le van à la française ») et le
-Planificateur de voyage (`VYG`, `templates/voyage/`).
+Créé le 01/12/2026 (demande de Quentin via le GOD). Premier partenariat : Angélique Benoit (« Le van à la française »)
+sur **Aménagement de Van** (`VAN`, `templates/amenagement-van/`, PR #415), et non sur le Planificateur de voyage
+(décision de Quentin du 01/12/2026). Tant que le template n'est pas sur `main`, rien ne s'affiche ; après sa fusion,
+relancer les trois générateurs ci-dessous (le test l'exige dès que `catalogue/amenagement-van/` existe).
 
 ## Source unique et génération
 
@@ -35,18 +37,18 @@ Réseaux : seuls les liens publics vérifiés sont mis (`url: null` = non affich
 
 ## Proposition pour Gumroad (à appliquer par l'agent Gumroad après accord de Quentin)
 
-1. **Nom** : suffixe « Planificateur de voyage · QME × Le Van à la Française » (le nom du template reste en tête pour
+1. **Nom** : suffixe « Aménagement de Van · QME × Le Van à la Française » (le nom du template reste en tête pour
    la recherche Gumroad).
 2. **Bloc en tête de description** :
    > **QME × Le Van à la Française** · *Partenariat*
-   > Méthode co-construite avec Angélique Benoit, créatrice du « Van à la française ». Testée sur la préparation d'un
-   > vrai road trip de cinq jours en Catalogne, ses retours de terrain ont donné la version 2 (prise en main en trois
-   > gestes, frise de chaque journée, carte des étapes, code couleur de ce qui reste à réserver).
-   > Angélique Benoit est partenaire de QME pour ce template.
-3. **Couverture 1280 × 720** : pastille « QME × Le Van à la Française » et étiquette « Partenariat » en haut à droite, sans photo ni logo, exemple `voyage-couverture-gumroad-exemple.png`, rendu par
+   > Méthode d'aménagement co-construite avec Angélique Benoit, créatrice du « Van à la française ». Le modèle par
+   > défaut reprend sa méthode, avec son accord écrit : 10 étapes, 270 tâches, un calendrier de 87 jours et 26 liens vers
+   > ses vidéos. Angélique Benoit est partenaire de QME pour ce template.
+3. **Couverture 1280 × 720** : pastille « QME × Le Van à la Française » et étiquette « Partenariat » en haut à droite, sans photo ni logo, exemple `amenagement-van-couverture-gumroad-exemple.png`, rendu par
    `couverture-gumroad.html` (paramètres `img`, `nom`, `mention`) avec Playwright à 1280 × 720.
 
 ## Captures (01/12/2026)
 
-`captures/` : `catalogue-1280.png`, `catalogue-390.png`, `detail-1280.png`, `detail-390.png`, `pack-1280.png`,
-`pack-390.png`. « Mon espace » n'est pas capturé (compte connecté nécessaire) ; la donnée est vérifiée par le test.
+`captures/` : `catalogue-1280.png`, `catalogue-390.png`, `detail-1280.png`, `detail-390.png`, faites sur un assemblage
+local de la PR #415 (template) et de ce système, avant fusion du template. « Mon espace » n'est pas capturé (compte
+connecté nécessaire) ; la donnée est vérifiée par le test.
