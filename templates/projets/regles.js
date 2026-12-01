@@ -218,6 +218,7 @@
   function supprimerTache(etat, id, maj = Date.now()) {
     const ids = new Set([id, ...etat.taches.filter((t) => t.parent === id).map((t) => t.id)]);
     etat.taches = etat.taches.filter((t) => !ids.has(t.id));
+    etat.taches.forEach((t) => { if (t.dependances?.some((d) => ids.has(d.id))) { t.dependances = t.dependances.filter((d) => !ids.has(d.id)); t.maj = maj; } });
     ids.forEach((x) => marquerSupprime(etat, x, maj));
     return ids.size;
   }
@@ -297,6 +298,21 @@
   }
 
   // ---------- Normalisation (tolérante aux anciennes versions et aux imports) ----------
+  // Dépendances (lot 3) : liens portés par la tâche qui suit ; FD fin → début, DD, FF, DF ; décalage en jours.
+  const TYPES_LIEN = ['FD', 'DD', 'FF', 'DF'];
+  function lireDependances(l) {
+    const vus = new Set();
+    return (Array.isArray(l) ? l : []).map((d) => ({ id: texte(d?.id, 40), type: TYPES_LIEN.includes(d?.type) ? d.type : 'FD', decalage: Math.max(-365, Math.min(365, Math.round(Number(d?.decalage) || 0))) }))
+      .filter((d) => d.id && !vus.has(d.id) && vus.add(d.id)).slice(0, 30);
+  }
+  // Ligne de base : dates de chaque tâche au moment où elle a été posée.
+  function lireLigneBase(b) {
+    if (!b || typeof b !== 'object' || !b.taches || typeof b.taches !== 'object') return null;
+    const taches = {};
+    for (const [id, v] of Object.entries(b.taches).slice(0, 2000)) if (Array.isArray(v) && (date(v[0]) || date(v[1]))) taches[texte(id, 40)] = [date(v[0]), date(v[1])];
+    return { le: date(b.le), taches };
+  }
+
   const ETATS = ['preparation', 'actif', 'pause', 'termine'];
   const PRIOS = ['basse', 'normale', 'haute', 'urgente'];
   function normaliserProjet(p, i = 0, couleurs = []) {
@@ -314,6 +330,9 @@
       membres: (Array.isArray(p.membres) ? p.membres : []).map((m) => ({ personne: texte(m?.personne, 40), role: texte(m?.role, 60), rattache: texte(m?.rattache, 40), lot: texte(m?.lot, 40) })).filter((m, k, a) => m.personne && a.findIndex((x) => x.personne === m.personne) === k).slice(0, 200),
       budget: nombre(p.budget, 0, 1e9),
       moInterne: !!p.moInterne,
+      ouvres: p.ouvres !== false,
+      recalageAuto: p.recalageAuto !== false,
+      ligneBase: lireLigneBase(p.ligneBase),
       archive: !!p.archive,
       ordre: Number.isFinite(p.ordre) ? p.ordre : i,
       creeLe: date(p.creeLe),
@@ -342,6 +361,7 @@
       jalon: !!t.jalon,
       faitLe: date(t.faitLe),
       lot: texte(t.lot, 40),
+      dependances: lireDependances(t.dependances),
       ordre: Number.isFinite(t.ordre) ? t.ordre : 0,
       creeLe: date(t.creeLe),
       maj: Number.isFinite(t.maj) ? t.maj : 0,
@@ -418,6 +438,7 @@
       if (estClose(e, t) && !t.faitLe) t.faitLe = t.echeance && t.echeance <= auj ? t.echeance : auj;
       if (!estClose(e, t)) t.faitLe = '';
     }
+    nettoyerDependances(e);
     e.projets.forEach((p) => {
       if (p.responsable && !personnes.has(p.responsable)) p.responsable = '';
       const lots = new Set(p.lots.map((l) => l.id));
@@ -709,6 +730,164 @@
     return [tete, ...lignes].map((l) => l.map(champ).join(';')).join('\n');
   }
 
+  // ---------- Gantt : dépendances, chemin critique, ligne de base (lot 3) ----------
+  // Le calcul (calendrier ouvré, fériés, CPM à 4 types de liens) est celui du planning Gantt T02 (window.REGLES).
+  // Les dates saisies restent la référence : la date de début vaut « pas avant le » ; un lien qui impose de commencer
+  // plus tard met la tâche en conflit, et le recalage la décale en gardant sa durée.
+  const moteur = (G) => G || racine.REGLES;
+  // Liens valides : tâche existante du même projet, pas sur soi, sans boucle (le lien fautif est retiré).
+  function nettoyerDependances(etat, maj) {
+    const parId = new Map(etat.taches.map((t) => [t.id, t]));
+    const gardes = new Map();
+    const boucle = (pred, succ) => { const vus = new Set(); const pile = [pred]; while (pile.length) { const id = pile.pop(); if (id === succ) return true; if (vus.has(id)) continue; vus.add(id); for (const d of gardes.get(id) || []) pile.push(d.id); } return false; };
+    let n = 0;
+    for (const t of etat.taches) {
+      const avant = (t.dependances || []).length;
+      const ok = [];
+      gardes.set(t.id, ok);
+      for (const d of t.dependances || []) { const p = parId.get(d.id); if (p && p.id !== t.id && p.projet === t.projet && !boucle(d.id, t.id)) ok.push(d); }
+      t.dependances = ok;
+      if (ok.length !== avant) { n += avant - ok.length; if (maj) t.maj = maj; }
+    }
+    return n;
+  }
+  function creeBoucle(etat, predId, succId) {
+    if (predId === succId) return true;
+    const parId = new Map(etat.taches.map((t) => [t.id, t]));
+    const vus = new Set(); const pile = [predId];
+    while (pile.length) { const id = pile.pop(); if (id === succId) return true; if (vus.has(id)) continue; vus.add(id); for (const d of parId.get(id)?.dependances || []) pile.push(d.id); }
+    return false;
+  }
+  function ajouterDependance(etat, succId, predId, type = 'FD', decalage = 0, maj = Date.now()) {
+    const s = etat.taches.find((t) => t.id === succId), p = etat.taches.find((t) => t.id === predId);
+    if (!s || !p) return 'Tâche introuvable.';
+    if (s.projet !== p.projet) return 'Les deux tâches doivent appartenir au même projet.';
+    if (creeBoucle(etat, predId, succId)) return predId === succId ? 'Une tâche ne peut pas dépendre d\'elle-même.' : `Ce lien créerait une boucle : « ${p.titre} » dépend déjà de « ${s.titre} ».`;
+    const d = { id: predId, type: TYPES_LIEN.includes(type) ? type : 'FD', decalage: Math.max(-365, Math.min(365, Math.round(Number(decalage) || 0))) };
+    const i = s.dependances.findIndex((x) => x.id === predId);
+    if (i >= 0) s.dependances[i] = d; else s.dependances.push(d);
+    s.maj = maj;
+    return '';
+  }
+  function retirerDependance(etat, succId, predId, maj = Date.now()) {
+    const s = etat.taches.find((t) => t.id === succId);
+    if (!s || !s.dependances.some((d) => d.id === predId)) return false;
+    s.dependances = s.dependances.filter((d) => d.id !== predId);
+    s.maj = maj;
+    return true;
+  }
+  const successeurs = (etat, id) => etat.taches.filter((t) => t.dependances.some((d) => d.id === id));
+  const calendrierProjet = (p, G) => moteur(G).calendrier({ ouvres: p?.ouvres !== false });
+  // Position d'une tâche datée sur le calendrier du projet : [es, ef[ en index de jours ; un jalon est à la fin de son jour.
+  function position(t, cal, G) {
+    const g = moteur(G);
+    const d0 = t.debut || t.echeance, e0 = t.echeance || t.debut;
+    if (t.jalon) { const i = cal.idx(g.ajout(e0, 1)); return { es: i, dur: 0 }; }
+    const es = cal.idx(d0);
+    return { es, dur: Math.max(1, cal.idx(g.ajout(e0, 1)) - es) };
+  }
+  // Dates d'une position calculée (inverse de position()).
+  function datesPosition(es, dur, jalon, cal) {
+    if (jalon) { const d = cal.date(es - 1); return { debut: d, echeance: d }; }
+    return { debut: cal.date(es), echeance: cal.date(es + Math.max(1, dur) - 1) };
+  }
+
+  // Planning d'un projet : tâches datées ordonnancées, marges, chemin critique, conflits, écarts à la ligne de base.
+  function planning(etat, pid, G) {
+    const g = moteur(G);
+    const p = etat.projets.find((x) => x.id === pid);
+    const cal = calendrierProjet(p, g);
+    const toutes = etat.taches.filter((t) => t.projet === pid);
+    const datees = toutes.filter((t) => t.debut || t.echeance);
+    const ids = new Set(datees.map((t) => t.id));
+    const pos = new Map(datees.map((t) => [t.id, position(t, cal, g)]));
+    // Une tâche terminée garde ses dates réelles : ses liens entrants ne la contraignent plus.
+    const entree = datees.map((t) => ({ id: t.id, debut: cal.date(pos.get(t.id).es), duree: pos.get(t.id).dur, deps: estClose(etat, t) ? [] : t.dependances.filter((d) => ids.has(d.id)) }));
+    const o = g.ordonnancer(entree, cal, p?.debut || datees[0]?.debut || datees[0]?.echeance || '2026-01-01');
+    const base = p?.ligneBase?.taches || null;
+    const lignes = new Map();
+    for (const t of datees) {
+      const r = o.taches.get(t.id), ps = pos.get(t.id), close = estClose(etat, t);
+      const conflit = !close && r.es > ps.es;
+      const calc = datesPosition(r.es, ps.dur, t.jalon, cal);
+      const b = base && base[t.id];
+      let ecart = null;
+      if (b) { const bf = b[1] || b[0]; ecart = cal.idx(g.ajout(t.echeance || t.debut, 1)) - cal.idx(g.ajout(bf, 1)); }
+      lignes.set(t.id, {
+        id: t.id, es: ps.es, ef: ps.es + ps.dur, dur: ps.dur,
+        margeTotale: Math.max(0, r.margeTotale), margeLibre: r.margeLibre,
+        critique: !close && r.margeTotale <= 0, conflit, decalage: conflit ? r.es - ps.es : 0,
+        debutCalcule: calc.debut, echeanceCalculee: calc.echeance,
+        base: b ? { debut: b[0] || b[1], echeance: b[1] || b[0] } : null, ecart, nouvelle: !!base && !b,
+      });
+    }
+    const fins = datees.map((t) => t.echeance || t.debut).sort();
+    const debuts = datees.map((t) => t.debut || t.echeance).sort();
+    let ecartFin = null, finBase = null;
+    if (base) {
+      const fb = Object.values(base).map((v) => v[1] || v[0]).filter(Boolean).sort();
+      finBase = fb[fb.length - 1] || null;
+      if (finBase && fins.length) ecartFin = cal.idx(g.ajout(fins[fins.length - 1], 1)) - cal.idx(g.ajout(finBase, 1));
+    }
+    return {
+      projet: p, cal, lignes, ordre: o.ordre, boucles: o.boucles,
+      debut: debuts[0] || p?.debut || '', fin: fins[fins.length - 1] || p?.fin || '',
+      nonPlanifiees: toutes.filter((t) => !ids.has(t.id)),
+      conflits: [...lignes.values()].filter((l) => l.conflit).length,
+      critiques: [...lignes.values()].filter((l) => l.critique).length,
+      liens: datees.reduce((n, t) => n + t.dependances.filter((d) => ids.has(d.id)).length, 0),
+      finBase, ecartFin,
+    };
+  }
+  // Recalage : chaque tâche ouverte en conflit est décalée à la première date permise, sa durée gardée.
+  function recaler(etat, pid, G, maj = Date.now()) {
+    const pl = planning(etat, pid, G);
+    const deplacees = [];
+    for (const l of pl.lignes.values()) {
+      if (!l.conflit) continue;
+      const t = etat.taches.find((x) => x.id === l.id);
+      deplacees.push({ id: t.id, titre: t.titre, avant: [t.debut, t.echeance], jours: l.decalage });
+      if (t.jalon) { t.echeance = l.echeanceCalculee; if (t.debut) t.debut = l.echeanceCalculee; } else { t.debut = l.debutCalcule; t.echeance = l.echeanceCalculee; }
+      t.maj = maj;
+    }
+    return deplacees;
+  }
+  // Déplacer une tâche de n jours (calendaires) ou changer son échéance, puis recaler si le projet le demande.
+  function deplacerTache(etat, id, debut, echeance, G, maj = Date.now()) {
+    const t = etat.taches.find((x) => x.id === id);
+    if (!t) return [];
+    t.debut = debut || ''; t.echeance = echeance || debut || '';
+    if (t.debut && t.echeance < t.debut) t.echeance = t.debut;
+    t.maj = maj;
+    const p = etat.projets.find((x) => x.id === t.projet);
+    return p?.recalageAuto ? recaler(etat, t.projet, G, maj) : [];
+  }
+  function poserLigneBase(etat, pid, auj, maj = Date.now()) {
+    const p = etat.projets.find((x) => x.id === pid);
+    if (!p) return 0;
+    const taches = {};
+    etat.taches.filter((t) => t.projet === pid && (t.debut || t.echeance)).forEach((t) => { taches[t.id] = [t.debut || t.echeance, t.echeance || t.debut]; });
+    p.ligneBase = { le: auj, taches };
+    p.maj = maj;
+    return Object.keys(taches).length;
+  }
+  function effacerLigneBase(etat, pid, maj = Date.now()) {
+    const p = etat.projets.find((x) => x.id === pid);
+    if (!p || !p.ligneBase) return false;
+    p.ligneBase = null; p.maj = maj;
+    return true;
+  }
+  // Vue portefeuille : une barre par projet (premières et dernières dates de ses tâches, sinon dates du projet).
+  function barresPortefeuille(etat, projets, auj) {
+    return projets.map((p) => {
+      const d = etat.taches.filter((t) => t.projet === p.id && (t.debut || t.echeance));
+      const debuts = d.map((t) => t.debut || t.echeance).sort(), fins = d.map((t) => t.echeance || t.debut).sort();
+      const debut = [debuts[0], p.debut].filter(Boolean).sort()[0] || '', fin = [fins[fins.length - 1], p.fin].filter(Boolean).sort().pop() || '';
+      const jalons = d.filter((t) => t.jalon).map((t) => ({ id: t.id, titre: t.titre, date: t.echeance || t.debut }));
+      return { p, debut, fin, finPrevue: fins[fins.length - 1] || '', jalons, avancement: avancementProjet(etat, p.id), retard: !!(p.fin && fins.length && fins[fins.length - 1] > p.fin), auj };
+    }).filter((x) => x.debut && x.fin);
+  }
+
   racine.PJT = {
     iso, versDate, ajout, ecart, lundi, nouvelId, cleNom, nombre,
     ajouterNom, deplacer,
@@ -720,6 +899,8 @@
     fusionner, purgerSupprimes,
     normaliserProjet, normaliserTache, normaliserPersonne, normaliserEquipe, normaliserPoste, normaliserDepense, normaliserEtat, versCsv,
     membresProjet, definirMembre, retirerMembre, chargePersonne, donneesOrganigramme, RACINE_PROJET,
+    TYPES_LIEN, nettoyerDependances, creeBoucle, ajouterDependance, retirerDependance, successeurs, calendrierProjet, position, datesPosition,
+    planning, recaler, deplacerTache, poserLigneBase, effacerLigneBase, barresPortefeuille,
     etatBudget, postesDuProjet, depensesDuProjet, mainOeuvre, lignesBudget, regrouperBudget, syntheseBudget, alertesBudget, courbeBudget, versCsvBudget,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

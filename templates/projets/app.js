@@ -46,7 +46,7 @@
   let vue = 'projets';
   let annulation = null;
   // Préférences d'affichage propres à cet appareil (jamais enregistrées dans les données).
-  const affichage = Object.assign({ projet: 'tous', personne: '', echeance: '', masquerClos: false, mes: '', archives: false, org: '', orgMode: 'compacte', orgStyle: 'encadree', budget: 'tous', budgetVue: 'postes', depFiltre: '' }, stock.lire(CLE_AFFICHAGE) || {});
+  const affichage = Object.assign({ projet: 'tous', personne: '', echeance: '', masquerClos: false, mes: '', archives: false, org: '', orgMode: 'compacte', orgStyle: 'encadree', budget: 'tous', budgetVue: 'postes', depFiltre: '', gantt: '', ganttZoom: 'semaine' }, stock.lire(CLE_AFFICHAGE) || {});
   const garderAffichage = () => stock.ecrire(CLE_AFFICHAGE, affichage);
 
   const etatVide = () => R.normaliserEtat(null, auj(), B);
@@ -225,7 +225,7 @@
       { id: 'externes', nom: 'Prestataires', responsable: 'claire', couleur: 'prune' },
     ];
     const projets = [
-      { id: 'salon', nom: 'Salon Habitat & Création', couleur: 'terracotta', etat: 'actif', responsable: 'claire', debut: d(-40), fin: d(24), description: 'Stand de 24 m² au salon régional de l\'habitat : conception, fabrication, communication et tenue du stand sur 3 jours.', phases: [{ id: 'prep', nom: 'Préparation' }, { id: 'com', nom: 'Communication' }, { id: 'log', nom: 'Logistique' }, { id: 'jourj', nom: 'Jour J' }],
+      { id: 'salon', nom: 'Salon Habitat & Création', couleur: 'terracotta', etat: 'actif', responsable: 'claire', debut: d(-40), fin: d(25), description: 'Stand de 24 m² au salon régional de l\'habitat : conception, fabrication, communication et tenue du stand sur 3 jours.', phases: [{ id: 'prep', nom: 'Préparation' }, { id: 'com', nom: 'Communication' }, { id: 'log', nom: 'Logistique' }, { id: 'jourj', nom: 'Jour J' }],
         lots: [{ id: 'stand', nom: 'Lot 1 · Stand et mobilier', responsable: 'hugo', couleur: 'bleu' }, { id: 'comm', nom: 'Lot 2 · Communication', responsable: 'thomas', couleur: 'ocre' }, { id: 'logi', nom: 'Lot 3 · Logistique', responsable: 'ines', couleur: 'prune' }],
         membres: [{ personne: 'claire', role: 'Chef de projet' }, { personne: 'lucas', role: 'Fabrication du stand', lot: 'stand' }, { personne: 'sarah', role: 'Écran et démonstration', lot: 'stand', rattache: 'hugo' }],
         budget: 18000, moInterne: false },
@@ -250,9 +250,10 @@
       ['salon', 'log', 'Réserver la camionnette', '', 2, 6, 'a-faire', { lot: 'logi', charge: 1, priorite: 'haute' }],
       ['salon', 'log', 'Planning de présence sur le stand', 'claire', 6, 10, 'a-faire', { charge: 2 }],
       ['salon', 'log', 'Imprimer les catalogues', 'ines', 8, 15, 'en-attente', { lot: 'logi', charge: 1, etiquettes: ['Achat'], note: 'En attente du fichier final du catalogue.' }],
-      ['salon', 'jourj', 'Montage du stand', 'ines', 21, 21, 'a-faire', { lot: 'logi', charge: 8 }],
-      ['salon', 'jourj', 'Ouverture du salon', 'claire', 22, 22, 'a-faire', { jalon: true }],
-      ['salon', 'jourj', 'Démontage et retour du matériel', 'ines', 24, 24, 'a-faire', { lot: 'logi', charge: 6 }],
+      ['salon', 'jourj', 'Montage du stand', 'ines', 20, 21, 'a-faire', { lot: 'logi', charge: 8 }],
+      ['salon', 'jourj', 'Stand prêt pour l\'ouverture', 'claire', 21, 21, 'a-faire', { jalon: true }],
+      ['salon', 'jourj', 'Tenue du stand (3 jours)', 'claire', 22, 24, 'a-faire', { charge: 24 }],
+      ['salon', 'jourj', 'Démontage et retour du matériel', 'ines', 25, 25, 'a-faire', { lot: 'logi', charge: 6 }],
 
       ['site', 'cadrage', 'Atelier de cadrage avec la direction', 'sarah', -55, -54, 'termine', { charge: 4, etiquettes: ['Interne'] }],
       ['site', 'cadrage', 'Arborescence et contenus', 'thomas', -50, -40, 'termine', { charge: 10 }],
@@ -261,9 +262,9 @@
       ['site', 'dev', 'Intégration des pages', 'sarah', -17, 5, 'en-cours', { lot: 'devweb', charge: 40, sous: [['Accueil', 'termine'], ['Pages services', 'termine'], ['Blog', 'en-cours'], ['Mentions légales', 'a-faire']] }],
       ['site', 'dev', 'Module de prise de rendez-vous', 'sarah', -6, 2, 'en-cours', { lot: 'devweb', charge: 16, priorite: 'haute', checklist: [['Créneaux', true], ['Confirmation par e-mail', true], ['Annulation', false]] }],
       ['site', 'dev', 'Rédiger les textes des services', 'thomas', -12, -3, 'en-cours', { charge: 8, priorite: 'haute', etiquettes: ['Communication'] }],
-      ['site', 'recette', 'Recette complète', 'claire', 8, 14, 'a-faire', { charge: 8, checklist: [['Ordinateur', false], ['Téléphone', false], ['Formulaires', false], ['Vitesse', false]] }],
-      ['site', 'recette', 'Mise en ligne', 'sarah', 16, 16, 'a-faire', { jalon: true }],
-      ['site', 'recette', 'Former l\'équipe à la mise à jour du site', 'sarah', 18, 20, 'a-faire', { charge: 3 }],
+      ['site', 'recette', 'Recette complète', 'claire', 6, 13, 'a-faire', { charge: 8, checklist: [['Ordinateur', false], ['Téléphone', false], ['Formulaires', false], ['Vitesse', false]] }],
+      ['site', 'recette', 'Mise en ligne', 'sarah', 13, 13, 'a-faire', { jalon: true }],
+      ['site', 'recette', 'Former l\'équipe à la mise à jour du site', 'sarah', 14, 16, 'a-faire', { charge: 3 }],
 
       ['demenagement', 'avant', 'Résilier l\'ancien bail', 'claire', -20, -18, 'termine', { charge: 1, etiquettes: ['Administratif'] }],
       ['demenagement', 'avant', 'Comparer trois déménageurs', 'ines', -15, -5, 'termine', { charge: 3, etiquettes: ['Achat'] }],
@@ -290,6 +291,22 @@
       (o.sous || []).forEach(([st, s]) => creer(p, ph, st, resp, deb, ech, s, { lot: o.lot, charge: o.charge ? Math.round(o.charge / o.sous.length) : null }, id));
     };
     L.forEach((l) => creer(...l));
+    // Gantt : liens [projet, tâche précédente, tâche suivante, type, décalage] entre tâches de premier niveau.
+    const parTitre = (p, x) => taches.find((t) => t.projet === p && !t.parent && t.titre.startsWith(x));
+    [
+      ['salon', 'Réserver l\'emplacement', 'Concevoir le stand'], ['salon', 'Concevoir le stand', 'Valider le budget'], ['salon', 'Valider le budget', 'Commander le mobilier'],
+      ['salon', 'Créer l\'invitation', 'Envoyer l\'invitation'], ['salon', 'Envoyer l\'invitation', 'Publier le compte'], ['salon', 'Commander le mobilier', 'Réserver la camionnette'],
+      ['salon', 'Fabriquer et poser', 'Montage du stand'], ['salon', 'Imprimer les catalogues', 'Montage du stand'], ['salon', 'Montage du stand', 'Stand prêt'], ['salon', 'Stand prêt', 'Tenue du stand'], ['salon', 'Tenue du stand', 'Démontage'],
+      ['site', 'Atelier de cadrage', 'Arborescence'], ['site', 'Arborescence', 'Maquettes des pages'], ['site', 'Maquettes des pages', 'Validation des maquettes'], ['site', 'Validation des maquettes', 'Intégration des pages'],
+      ['site', 'Intégration des pages', 'Recette complète'], ['site', 'Module de prise', 'Recette complète'], ['site', 'Rédiger les textes', 'Recette complète'], ['site', 'Recette complète', 'Mise en ligne'], ['site', 'Mise en ligne', 'Former l\'équipe'],
+      ['demenagement', 'Plan d\'implantation', 'Cartons et étiquetage'], ['demenagement', 'Cartons et étiquetage', 'Jour du déménagement'], ['demenagement', 'Jour du déménagement', 'Rebrancher le réseau', 'FD', -1],
+      ['gamme', 'Sélection finale', 'Shooting photo'], ['gamme', 'Shooting photo', 'Catalogue de la gamme'], ['gamme', 'Catalogue de la gamme', 'Soirée de lancement'],
+    ].forEach(([p, a, b, type = 'FD', decalage = 0]) => { const s = parTitre(p, b), pr = parTitre(p, a); if (s && pr) (s.dependances = s.dependances || []).push({ id: pr.id, type, decalage }); });
+    // Lignes de base posées il y a quelques semaines : [début, échéance] d'origine des tâches qui ont glissé depuis.
+    const lignesBase = {
+      salon: [-25, { 'Commander le mobilier': [-10, -5], 'Créer l\'invitation': [-7, -2], 'Envoyer l\'invitation': [-1, 1], 'Fabriquer et poser': [-12, 17] }],
+      site: [-30, { 'Intégration des pages': [-17, 0], 'Module de prise': [-6, -1], 'Recette complète': [2, 8], 'Mise en ligne': [8, 8], 'Former l\'équipe': [9, 11] }],
+    };
     // Budget : [id, projet, poste, catégorie, phase, lot, prévu (€ HT)] puis [projet, poste, libellé, fournisseur, montant, statut, jour d'engagement, jour de facture, n°].
     const postes = [
       ['p-stand', 'salon', 'Structure et mobilier du stand', 'Matériel et fournitures', 'prep', 'stand', 7500],
@@ -318,6 +335,11 @@
       ['demenagement', 'p-demenageur', 'Devis signé · déménagement du 10', 'Transports Bertin', 3650, 'engagee', -5, null, ''],
       ['demenagement', 'p-peinture', 'Peinture 140 m²', 'Déco & Murs', 2900, 'facturee', -15, -2, 'DM-0921'],
     ].map(([pr, poste, libelle, fournisseur, montant, statut, j, jf, numero], i) => ({ id: `d${i + 1}`, projet: pr, poste, libelle, fournisseur, montant, statut, date: d(j), dateFacture: jf === null ? '' : d(jf), numero, maj: 1 }));
+    for (const [pid, [le, decal]] of Object.entries(lignesBase)) {
+      const base = {};
+      taches.filter((x) => x.projet === pid && (x.debut || x.echeance)).forEach((x) => { const k = Object.keys(decal).find((c) => !x.parent && x.titre.startsWith(c)); base[x.id] = k ? [d(decal[k][0]), d(decal[k][1])] : [x.debut, x.echeance]; });
+      projets.find((p) => p.id === pid).ligneBase = { le: d(le), taches: base };
+    }
     const e = R.normaliserEtat({ prenom: 'Claire', tutorielVu: false, personnes: personnes.map((p) => ({ ...p, maj: 1 })), equipes: equipes.map((q) => ({ ...q, maj: 1 })), projets: projets.map((p, i) => ({ ...p, ordre: i, creeLe: p.debut, maj: 1 })), taches, postes, depenses }, t, B);
     e.tutorielVu = false;
     return e;
@@ -429,6 +451,7 @@
     kanban: MARQUEUR('losange', '#7A5A8C'),
     mes: MARQUEUR('rond', 'var(--vert)'),
     equipe: MARQUEUR('rond', 'var(--rouge)'),
+    gantt: MARQUEUR('carre', 'var(--bleu)'),
     budget: MARQUEUR('carre', 'var(--jaune)'),
     reglages: MARQUEUR('triangle', 'var(--jaune)'),
     regler: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8" fill="var(--surface)"/><circle cx="15" cy="12" r="1.8" fill="var(--surface)"/><circle cx="10" cy="17" r="1.8" fill="var(--surface)"/></svg>',
@@ -446,8 +469,8 @@
     bas: trait('<path d="m6 9 6 6 6-6"/>', 18),
     suppr: trait('<path d="M6 6l12 12M18 6 6 18"/>', 18),
   };
-  const ONGLETS = [['projets', 'Projets'], ['liste', 'Liste'], ['kanban', 'Kanban'], ['mes', 'Mes tâches'], ['equipe', 'Équipe'], ['budget', 'Budget'], ['reglages', 'Réglages']];
-  const TITRES = { projets: 'Projets', liste: 'Liste des tâches', kanban: 'Kanban', mes: 'Mes tâches', equipe: 'Équipe', budget: 'Budget', reglages: 'Réglages' };
+  const ONGLETS = [['projets', 'Projets'], ['liste', 'Liste'], ['kanban', 'Kanban'], ['gantt', 'Gantt'], ['mes', 'Mes tâches'], ['equipe', 'Équipe'], ['budget', 'Budget'], ['reglages', 'Réglages']];
+  const TITRES = { projets: 'Projets', liste: 'Liste des tâches', kanban: 'Kanban', gantt: 'Gantt', mes: 'Mes tâches', equipe: 'Équipe', budget: 'Budget', reglages: 'Réglages' };
 
   function demarrer() {
     document.body.classList.add('app');
@@ -477,10 +500,11 @@
     document.querySelectorAll('.onglet').forEach((b) => { if (b.dataset.vue === vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     document.title = `${TITRES[vue]} · Gestionnaire de projets`;
     $('#vue').className = `vue vue-${vue}`;
-    $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, mes: vueMes, equipe: vueEquipe, budget: vueBudget, reglages: vueReglages }[vue]();
+    $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, gantt: vueGantt, mes: vueMes, equipe: vueEquipe, budget: vueBudget, reglages: vueReglages }[vue]();
     if (vue === 'kanban') brancherKanban();
     if (vue === 'equipe') brancherOrg();
     if (vue === 'budget') brancherBudget();
+    if (vue === 'gantt') brancherGantt();
     if (vue === 'reglages') brancherReglages();
   }
 
@@ -568,7 +592,7 @@
       <div class="projet-pied">
         ${p.archive
           ? `<button class="btn petit" data-action="projet-restaurer" data-id="${p.id}">Restaurer</button><button class="btn petit" data-action="detail-projet" data-id="${p.id}">Fiche</button>`
-          : `<button class="btn petit" data-action="voir-projet" data-id="${p.id}">Tâches</button><button class="btn petit" data-action="voir-kanban" data-id="${p.id}">Kanban</button><button class="btn petit" data-action="voir-equipe" data-id="${p.id}">Équipe</button><button class="btn petit" data-action="budget-voir" data-id="${p.id}">Budget</button><button class="btn petit" data-action="detail-projet" data-id="${p.id}">Fiche</button>`}
+          : `<button class="btn petit" data-action="voir-projet" data-id="${p.id}">Tâches</button><button class="btn petit" data-action="voir-kanban" data-id="${p.id}">Kanban</button><button class="btn petit" data-action="gantt-voir" data-id="${p.id}">Gantt</button><button class="btn petit" data-action="voir-equipe" data-id="${p.id}">Équipe</button><button class="btn petit" data-action="budget-voir" data-id="${p.id}">Budget</button><button class="btn petit" data-action="detail-projet" data-id="${p.id}">Fiche</button>`}
       </div>
     </article>`;
   }
@@ -1342,6 +1366,370 @@
     produirePdf(pagesRapportBudget(p, portrait), { format, portrait, pied: `Budget · ${p.nom} · ${fmtLong(auj())} · pastille : vert dans le budget, ocre seuil d'alerte, brique dépassement` }, `budget-${slug(p.nom)}-${auj()}.pdf`);
   }
 
+
+  // ---------- Gantt (lot 3) : dépendances, chemin critique, ligne de base ----------
+  // Calcul : R.planning (moteur CPM du planning Gantt T02). Affichage : colonne des noms collante + frise SVG.
+  const G = window.REGLES;
+  const ZOOMS_GANTT = [['jour', 'Jours', 30], ['semaine', 'Semaines', 12], ['mois', 'Mois', 4]];
+  const ROUGE_CRIT = '#B85E48';
+  const HL = 34; // hauteur d'une ligne
+  const dpxGantt = () => (ZOOMS_GANTT.find(([id]) => id === affichage.ganttZoom) || ZOOMS_GANTT[1])[2];
+  const optGantt = (cle) => affichage[cle] !== false;
+  function projetGantt() {
+    const id = affichage.gantt === undefined || affichage.gantt === '' ? affichage.projet : affichage.gantt;
+    const p = projet(id);
+    return p && !p.archive ? p : null;
+  }
+  const libDuree = (n) => (n === 0 ? '0 j' : `${n > 0 ? '+' : '−'}${Math.abs(n)} j`);
+
+  // Lignes affichées : phases du projet (dans leur ordre), tâches datées, sous-tâches sous leur parent.
+  function lignesGantt(p, pl) {
+    const datees = R.tachesDuProjet(E, p.id).filter((t) => pl.lignes.has(t.id));
+    const ids = new Set(datees.map((t) => t.id));
+    const groupes = [...p.phases.map((ph) => [ph.id, ph.nom]), ['', p.phases.length ? 'Sans phase' : '']];
+    const out = [];
+    for (const [phid, nom] of groupes) {
+      const hauts = datees.filter((t) => t.phase === phid && (!t.parent || !ids.has(t.parent))).sort(triChrono);
+      if (!hauts.length) continue;
+      const dedans = datees.filter((t) => t.phase === phid);
+      if (nom) out.push({ type: 'phase', nom, debut: dedans.map((t) => t.debut || t.echeance).sort()[0], fin: dedans.map((t) => t.echeance || t.debut).sort().pop() });
+      for (const t of hauts) {
+        out.push({ type: 'tache', t, l: pl.lignes.get(t.id) });
+        datees.filter((x) => x.parent === t.id).sort(triChrono).forEach((x) => out.push({ type: 'tache', t: x, l: pl.lignes.get(x.id), sous: true }));
+      }
+    }
+    return out;
+  }
+
+  // Bornes de la frise : tâches, ligne de base, date cible et aujourd'hui, avec une marge.
+  function bornesGantt(dates, marge = 3) {
+    const l = dates.filter(Boolean).sort();
+    const de = l[0] || auj(), a = l[l.length - 1] || auj();
+    return [R.ajout(de, -marge), R.ajout(a, marge + 2)];
+  }
+
+  // En-tête de la frise (deux rangées) pour une échelle donnée.
+  function enteteGantt(d0, nb, dpx, hauteur = 46, police = 12) {
+    const x = (d) => R.ecart(d0, d) * dpx;
+    const haut = [], bas = [];
+    const moisNom = (d, court) => R.versDate(d).toLocaleDateString('fr-FR', court ? { month: 'short' } : { month: 'long', year: 'numeric' });
+    for (let i = 0; i <= nb; i++) {
+      const d = R.ajout(d0, i), jour = Number(d.slice(8));
+      if (dpx >= 6 && (jour === 1 || i === 0)) haut.push([x(d), moisNom(d)]);
+      if (dpx < 6 && d.slice(5) === '01-01' || (dpx < 6 && i === 0)) haut.push([x(d), d.slice(0, 4)]);
+      if (dpx >= 20) bas.push([x(d), String(jour), [0, 6].includes(G.jourSemaine(d))]);
+      else if (dpx >= 6 && G.jourSemaine(d) === 1) bas.push([x(d), `S${G.semaineIso(d)} · ${jour}`]);
+      else if (dpx < 6 && jour === 1) bas.push([x(d), moisNom(d, true)]);
+    }
+    if (haut.length > 1 && haut[1][0] - haut[0][0] < 110) haut.shift();
+    const m = hauteur / 2;
+    return `<rect width="${nb * dpx}" height="${hauteur}" fill="#FBF7F1"/>
+      ${haut.map(([xx, t]) => `<line x1="${xx}" y1="0" x2="${xx}" y2="${hauteur}" stroke="#E4DCCE"/><text x="${xx + 6}" y="${m - 7}" font-size="${police}" font-weight="700" fill="#24221F">${esc(t)}</text>`).join('')}
+      ${bas.map(([xx, t, we]) => `<line x1="${xx}" y1="${m}" x2="${xx}" y2="${hauteur}" stroke="#E4DCCE"/><text x="${xx + (dpx >= 20 ? dpx / 2 : 4)}" y="${hauteur - 7}" font-size="${police - 1}" ${dpx >= 20 ? 'text-anchor="middle"' : ''} fill="${we ? '#A39C91' : '#6E685F'}">${esc(t)}</text>`).join('')}
+      <line x1="0" y1="${m}" x2="${nb * dpx}" y2="${m}" stroke="#E4DCCE"/><line x1="0" y1="${hauteur - .5}" x2="${nb * dpx}" y2="${hauteur - .5}" stroke="#CFC5B5"/>`;
+  }
+
+  // Corps de la frise : fond, barres, ligne de base, liens. Utilisé à l'écran et dans le PDF.
+  function corpsGantt(p, pl, lignes, d0, nb, dpx, { hl = HL, critique = true, base = true, liens = true, ecran = true } = {}) {
+    const x = (d) => R.ecart(d0, d) * dpx;
+    const H = lignes.length * hl;
+    const fond = [];
+    // Jours non ouvrés hachurés (projet en jours ouvrés), lignes de semaine.
+    for (let i = 0; i < nb; i++) {
+      const d = R.ajout(d0, i);
+      if (p.ouvres && dpx >= 6 && !pl.cal.estOuvre(d)) fond.push(`<rect x="${i * dpx}" y="0" width="${dpx}" height="${H}" fill="#F3EDE3"/>`);
+      if ((dpx >= 6 && G.jourSemaine(d) === 1) || (dpx < 6 && d.slice(8) === '01')) fond.push(`<line x1="${i * dpx}" y1="0" x2="${i * dpx}" y2="${H}" stroke="#EDE6DA"/>`);
+    }
+    const rang = new Map();
+    lignes.forEach((r, i) => { if (r.type === 'tache') rang.set(r.t.id, i); if (r.type === 'phase') fond.push(`<rect x="0" y="${i * hl}" width="${nb * dpx}" height="${hl}" fill="#24221F" opacity=".035"/>`); });
+    const coul = (t) => { const c = p.lots.find((l) => l.id === t.lot)?.couleur; return teinte(c && c !== 'terracotta' ? c : 'bleu'); };
+    const geo = (t, l) => {
+      const de = t.debut || t.echeance, a = t.echeance || t.debut;
+      return t.jalon ? { x1: x(a) + dpx / 2, x2: x(a) + dpx / 2 } : { x1: x(de), x2: x(a) + dpx };
+    };
+    const barres = [], fleches = [], bases = [];
+    lignes.forEach((r, i) => {
+      const y = i * hl;
+      if (r.type === 'phase') {
+        if (r.debut && r.fin) barres.push(`<path d="M${x(r.debut)} ${y + 12}h${x(r.fin) + dpx - x(r.debut)}v9l-5 -4H${x(r.debut) + 5}l-5 4Z" fill="#24221F" opacity=".55"/>`);
+        return;
+      }
+      const { t, l } = r;
+      const c = coul(t), crit = critique && l.critique, close = R.estClose(E, t);
+      const g = geo(t, l);
+      const plein = crit ? ROUGE_CRIT : c.hex;
+      const titre = `${t.titre} · ${t.jalon ? fmt(t.echeance || t.debut) : `${fmt(t.debut || t.echeance)} → ${fmt(t.echeance || t.debut)}`}${l.conflit ? ` · à décaler de ${pluriel(l.decalage, 'jour')} (lien non respecté)` : ''}${!close ? ` · marge ${pluriel(l.margeTotale, 'jour')}` : ''}${l.ecart ? ` · ${libDuree(l.ecart)} sur la ligne de base` : ''}`;
+      if (base && l.base) {
+        const b0 = x(l.base.debut), b1 = t.jalon ? x(l.base.echeance) + dpx / 2 : x(l.base.echeance) + dpx;
+        bases.push(t.jalon ? `<path d="M${b1} ${y + hl - 9}l4 4-4 4-4-4Z" fill="#A39C91"/>` : `<rect x="${b0}" y="${y + hl - 7}" width="${Math.max(2, b1 - b0)}" height="4" rx="1" fill="#A39C91"/>`);
+      }
+      const yb = y + 8, hb = hl - 18;
+      let forme;
+      if (t.jalon) {
+        const cx = g.x1, cy = yb + hb / 2, s = hb / 2 + 2;
+        forme = `<path d="M${cx} ${cy - s}l${s} ${s}-${s} ${s}-${s}-${s}Z" fill="${plein}" stroke="#24221F" stroke-width="${close ? 0 : 1}"/>`;
+      } else {
+        const w = Math.max(3, g.x2 - g.x1), av = R.avancementTache(E, t);
+        const parent = R.aDesSousTaches ? R.aDesSousTaches(E, t.id) : false;
+        forme = `<rect x="${g.x1}" y="${yb}" width="${w}" height="${hb}" rx="3" fill="${crit ? '#F8DCD3' : c.teinte}" stroke="${plein}" stroke-width="1.5"${parent ? ' stroke-dasharray="0"' : ''}/>
+          ${av > 0 ? `<rect x="${g.x1}" y="${yb}" width="${Math.max(2, w * av)}" height="${hb}" rx="3" fill="${plein}"/>` : ''}
+          ${l.conflit ? `<rect x="${g.x1 - 2}" y="${yb - 2}" width="${w + 4}" height="${hb + 4}" rx="4" fill="none" stroke="${ROUGE_CRIT}" stroke-width="1.5" stroke-dasharray="4 3"/>` : ''}
+          ${ecran ? `<rect class="poignee-fin" data-poignee="fin" x="${g.x1 + w - 6}" y="${yb}" width="8" height="${hb}" fill="transparent"/>` : ''}`;
+      }
+      const lien = ecran ? `<circle class="poignee-lien" data-poignee="lien" cx="${g.x2 + (t.jalon ? 12 : 9)}" cy="${yb + hb / 2}" r="5"/>` : '';
+      barres.push(`<g class="barre-gantt${close ? ' close' : ''}${crit ? ' critique' : ''}" data-barre="${t.id}" ${close ? 'opacity=".55"' : ''}><title>${esc(titre)}</title>${forme}${lien}</g>`);
+    });
+    if (liens) {
+      lignes.forEach((r, i) => {
+        if (r.type !== 'tache') return;
+        for (const d of r.t.dependances) {
+          if (!rang.has(d.id)) continue;
+          const j = rang.get(d.id), pr = lignes[j];
+          const gp = geo(pr.t, pr.l), gs = geo(r.t, r.l);
+          const depuisFin = d.type === 'FD' || d.type === 'FF', versDebut = d.type === 'FD' || d.type === 'DD';
+          const x1 = (depuisFin ? gp.x2 : gp.x1) + (pr.t.jalon && depuisFin ? 7 : 0), y1 = j * hl + hl / 2 - 1;
+          const x2 = (versDebut ? gs.x1 - (r.t.jalon ? 7 : 0) : gs.x2 + (r.t.jalon ? 7 : 0)), y2 = i * hl + hl / 2 - 1;
+          const sens = versDebut ? 1 : -1;
+          const dy = y2 > y1 ? hl / 2 - 3 : -(hl / 2 - 3);
+          const xa = x1 + 6;
+          const chemin = versDebut && x2 - 6 >= xa
+            ? `M${x1} ${y1}H${xa}V${y2}H${x2 - 1}`
+            : `M${x1} ${y1}H${xa}V${y2 - dy}H${x2 - 10 * sens}V${y2}H${x2 - sens}`;
+          const crit = critique && pr.l.critique && r.l.critique;
+          const pointe = versDebut ? `M${x2} ${y2}l-6 -4v8Z` : `M${x2} ${y2}l6 -4v8Z`;
+          const coulL = r.l.conflit ? ROUGE_CRIT : crit ? ROUGE_CRIT : '#6E685F';
+          fleches.push(`<g class="lien-gantt" data-lien="${r.t.id}" data-pred="${d.id}"><title>${esc(`${pr.t.titre} → ${r.t.titre} · ${G.NOMS_TYPES[d.type]}${d.decalage ? ` ${libDuree(d.decalage)}` : ''}`)}</title>${ecran ? `<path d="${chemin}" fill="none" stroke="transparent" stroke-width="10"/>` : ''}<path d="${chemin}" fill="none" stroke="${coulL}" stroke-width="${crit ? 1.6 : 1.1}"${r.l.conflit ? ' stroke-dasharray="4 3"' : ''}/><path d="${pointe}" fill="${coulL}"/></g>`);
+        }
+      });
+    }
+    const repere = [];
+    const xa = x(auj());
+    if (xa >= 0 && xa <= nb * dpx) repere.push(`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="${ROUGE_CRIT}" stroke-width="1.5"/>`);
+    if (p.fin) { const xf = x(p.fin) + dpx; if (xf >= 0 && xf <= nb * dpx) repere.push(`<line x1="${xf}" y1="0" x2="${xf}" y2="${H}" stroke="#24221F" stroke-width="1" stroke-dasharray="2 4"><title>Date cible du projet : ${esc(fmtLong(p.fin))}</title></line>`); }
+    return `${fond.join('')}${repere.join('')}${bases.join('')}${fleches.join('')}${barres.join('')}`;
+  }
+
+  function vueGantt() {
+    const actifs = R.projetsActifs(E);
+    const p = projetGantt();
+    const tete = `<div class="vue-tete"><div><h1>Gantt</h1><p>${estTel() ? 'Touche une barre pour modifier la tâche et ses liens ; sur ordinateur, les barres se déplacent et se lient à la souris.' : 'Tire le bord d\'une barre pour changer l\'échéance, la barre pour la déplacer, et le rond à son extrémité vers une autre tâche pour les lier.'} Les tâches <b style="color:${ROUGE_CRIT}">rouges</b> forment le chemin critique : chaque jour de retard sur elles retarde la fin du projet.</p></div>
+      <div class="actions"><button class="btn primaire" data-action="nouvelle-tache" ${actifs.length ? '' : 'disabled'}>${ICONES.plus}Tâche</button></div></div>`;
+    if (!actifs.length) return `${tete}<div class="vide-etat">${FORME_VIDE}<div><h2>Crée d'abord un projet</h2><p>Le Gantt se construit à partir des dates de ses tâches.</p><button class="btn primaire" data-action="nouveau-projet">Créer un projet</button></div></div>`;
+    const choix = `<div class="outils filtres"><label class="champ">Projet<select data-action="gantt-projet"><option value="tous">Tous les projets</option>${actifs.map((x) => `<option value="${x.id}" ${p?.id === x.id ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>
+      <div class="segments" role="group" aria-label="Échelle">${ZOOMS_GANTT.map(([id, nom]) => `<button type="button" class="segment" data-action="gantt-zoom" data-valeur="${id}" aria-pressed="${(affichage.ganttZoom || 'semaine') === id}">${nom}</button>`).join('')}</div>
+      ${p ? `<label class="case"><input type="checkbox" data-action="gantt-opt" data-cle="ganttCritique" ${optGantt('ganttCritique') ? 'checked' : ''}> Chemin critique</label>
+      <label class="case"><input type="checkbox" data-action="gantt-opt" data-cle="ganttLiens" ${optGantt('ganttLiens') ? 'checked' : ''}> Liens</label>
+      <label class="case"><input type="checkbox" data-action="gantt-opt" data-cle="ganttBase" ${optGantt('ganttBase') ? 'checked' : ''}> Ligne de base</label>
+      <span class="rang-export"><button class="btn petit" data-action="gantt-base">${p.ligneBase ? 'Mettre à jour la ligne de base' : 'Poser la ligne de base'}</button><button class="btn petit" data-action="gantt-pdf">PDF</button></span>` : ''}</div>`;
+    return tete + choix + (p ? ganttProjet(p) : ganttPortefeuille(actifs));
+  }
+
+  function ganttProjet(p) {
+    const pl = R.planning(E, p.id);
+    const lignes = lignesGantt(p, pl);
+    const dpx = dpxGantt();
+    const dates = [pl.debut, pl.fin, p.fin, auj(), ...[...pl.lignes.values()].flatMap((l) => (l.base ? [l.base.debut, l.base.echeance] : []))];
+    const [d0, d1] = bornesGantt(dates);
+    const nb = R.ecart(d0, d1);
+    const lb = p.ligneBase;
+    const tuiles = `<div class="tuiles-budget tuiles-gantt">
+      ${tuile('Fin prévue', pl.fin ? fmt(pl.fin, { day: 'numeric', month: 'short', year: 'numeric' }) : '—', p.fin ? (pl.fin > p.fin ? `<span class="ecart-plus">après la date cible (${fmt(p.fin)})</span>` : `date cible ${fmt(p.fin)}`) : 'pas de date cible')}
+      ${tuile('Chemin critique', pluriel(pl.critiques, 'tâche'), pl.critiques ? 'sans marge de retard' : 'aucune tâche ouverte sans marge')}
+      ${tuile('Liens', String(pl.liens), p.ouvres ? 'calcul en jours ouvrés' : 'calcul en jours calendaires')}
+      ${tuile('Ligne de base', lb ? (pl.ecartFin == null ? 'posée' : libDuree(pl.ecartFin)) : '—', lb ? `posée le ${fmt(lb.le)}${pl.ecartFin ? (pl.ecartFin > 0 ? ' · fin en retard' : ' · fin en avance') : ''}` : 'photo du planning de référence')}
+    </div>`;
+    const conflits = pl.conflits ? `<section class="alertes-budget" aria-label="Liens non respectés"><ul><li class="depasse"><i aria-hidden="true"></i><span><b>${pluriel(pl.conflits, 'tâche commence', 'tâches commencent')} trop tôt</b> par rapport à ${pl.conflits > 1 ? 'leurs liens' : 'ses liens'} (contour pointillé rouge). <button class="btn petit" data-action="gantt-recaler">Décaler à la première date possible</button></span></li></ul></section>` : '';
+    const nonPl = pl.nonPlanifiees;
+    const sansDate = nonPl.length ? `<details class="sans-date"><summary>${pluriel(nonPl.length, 'tâche')} sans date, hors du Gantt</summary><ul>${nonPl.map((t) => `<li><button class="titre-tache" data-action="detail-tache" data-id="${t.id}">${esc(t.titre)}</button></li>`).join('')}</ul></details>` : '';
+    if (!lignes.length) return `${tuiles}<div class="vide-etat">${FORME_VIDE}<div><h2>Aucune tâche datée</h2><p>Donne une date de début et une échéance à tes tâches : elles apparaîtront ici.</p><button class="btn primaire" data-action="nouvelle-tache">Ajouter une tâche</button></div></div>${sansDate}`;
+    const noms = lignes.map((r) => r.type === 'phase'
+      ? `<div class="gl phase">${esc(r.nom)}</div>`
+      : `<div class="gl${r.sous ? ' sous' : ''}${R.estClose(E, r.t) ? ' close' : ''}"><button class="titre-tache" data-action="detail-tache" data-id="${r.t.id}" title="${esc(r.t.titre)}">${r.t.jalon ? '<i class="losange"></i>' : ''}${esc(r.t.titre)}</button>${r.l.conflit ? '<span class="pastille-g conflit" title="Lien non respecté">!</span>' : ''}${optGantt('ganttCritique') && r.l.critique ? '<span class="pastille-g crit" title="Chemin critique"></span>' : ''}${r.l.ecart && optGantt('ganttBase') ? `<span class="ecart-g${r.l.ecart > 0 ? ' retard' : ''}" title="Écart d'échéance sur la ligne de base">${libDuree(r.l.ecart)}</span>` : ''}</div>`).join('');
+    const W = nb * dpx;
+    return `${tuiles}${conflits}
+      <div class="gantt" id="gantt" data-d0="${d0}" data-dpx="${dpx}" data-projet="${p.id}" style="--lg:${estTel() ? 150 : 300}px">
+        <div class="gantt-coin">Tâche</div>
+        <div class="gantt-entete"><svg width="${W}" height="46" aria-hidden="true">${enteteGantt(d0, nb, dpx)}</svg></div>
+        <div class="gantt-noms">${noms}</div>
+        <div class="gantt-zone"><svg id="gantt-svg" width="${W}" height="${lignes.length * HL}" role="img" aria-label="Diagramme de Gantt de ${esc(p.nom)}">${corpsGantt(p, pl, lignes, d0, nb, dpx, { critique: optGantt('ganttCritique'), base: optGantt('ganttBase'), liens: optGantt('ganttLiens') })}</svg></div>
+      </div>
+      <p class="legende-gantt aide"><span><i style="background:${ROUGE_CRIT}"></i>Chemin critique</span><span><i class="trait-base"></i>Ligne de base</span><span><i class="trait-auj"></i>Aujourd'hui</span><span><i class="trait-cible"></i>Date cible</span>${p.ouvres ? '<span><i class="jour-off"></i>Jour non ouvré</span>' : ''}<span>Clic sur une flèche : modifier le lien</span></p>
+      ${sansDate}`;
+  }
+
+  function ganttPortefeuille(actifs) {
+    const barres = R.barresPortefeuille(E, actifs, auj());
+    if (!barres.length) return `<div class="vide-etat">${FORME_VIDE}<div><h2>Aucun projet daté</h2><p>Donne des dates aux tâches de tes projets.</p></div></div>`;
+    const dpx = Math.min(dpxGantt(), 12);
+    const [d0, d1] = bornesGantt(barres.flatMap((b) => [b.debut, b.fin]).concat(auj()), 5);
+    const nb = R.ecart(d0, d1), W = nb * dpx;
+    const x = (d) => R.ecart(d0, d) * dpx;
+    const corps = barres.map((b, i) => {
+      const c = teinte(b.p.couleur), y = i * HL, x1 = x(b.debut), w = Math.max(4, x(b.fin) + dpx - x1);
+      return `<g class="barre-projet" data-action="gantt-voir" data-id="${b.p.id}"><title>${esc(`${b.p.nom} · ${fmt(b.debut)} → ${fmt(b.fin)} · ${pourcent(b.avancement)} fait${b.retard ? ' · fin prévue après la date cible' : ''}`)}</title>
+        <rect x="${x1}" y="${y + 8}" width="${w}" height="${HL - 16}" rx="3" fill="${c.teinte}" stroke="${b.retard ? ROUGE_CRIT : c.hex}" stroke-width="1.5"/>
+        <rect x="${x1}" y="${y + 8}" width="${Math.max(2, w * b.avancement)}" height="${HL - 16}" rx="3" fill="${c.hex}"/>
+        ${b.jalons.map((j) => `<path d="M${x(j.date) + dpx / 2} ${y + 9}l6 8-6 8-6-8Z" fill="#24221F"><title>${esc(`${j.titre} · ${fmt(j.date)}`)}</title></path>`).join('')}
+        ${b.p.fin ? `<line x1="${x(b.p.fin) + dpx}" y1="${y + 4}" x2="${x(b.p.fin) + dpx}" y2="${y + HL - 4}" stroke="#24221F" stroke-dasharray="2 3"/>` : ''}</g>`;
+    }).join('');
+    const xa = x(auj());
+    return `<div class="gantt portefeuille" id="gantt" data-d0="${d0}" data-dpx="${dpx}" data-projet="" style="--lg:${estTel() ? 150 : 300}px">
+        <div class="gantt-coin">Projet</div>
+        <div class="gantt-entete"><svg width="${W}" height="46" aria-hidden="true">${enteteGantt(d0, nb, dpx)}</svg></div>
+        <div class="gantt-noms">${barres.map((b) => `<div class="gl"><button class="titre-tache" data-action="gantt-voir" data-id="${b.p.id}"><span class="projet-nom" style="${styleCouleur(b.p.couleur)}"><i></i>${esc(b.p.nom)}</span></button><span class="ecart-g">${pourcent(b.avancement)}</span></div>`).join('')}</div>
+        <div class="gantt-zone"><svg width="${W}" height="${barres.length * HL}" role="img" aria-label="Gantt du portefeuille">${xa >= 0 ? `<line x1="${xa}" y1="0" x2="${xa}" y2="${barres.length * HL}" stroke="${ROUGE_CRIT}" stroke-width="1.5"/>` : ''}${corps}</svg></div>
+      </div><p class="aide">Une barre par projet en cours, de sa première à sa dernière tâche ; la partie pleine est l'avancement, les losanges les jalons, le pointillé la date cible. Clique sur un projet pour ouvrir son Gantt.</p>`;
+  }
+
+  // Glisser : déplacer une barre, tirer son bord droit (échéance), tirer le rond vers une autre tâche (lien).
+  function brancherGantt() {
+    const g = $('#gantt');
+    const svg = $('#gantt-svg');
+    if (!g) return;
+    if (!svg) { placerGantt(g); return; }
+    const p = projet(g.dataset.projet), dpx = Number(g.dataset.dpx);
+    let glisse = null;
+    const pt = (e) => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    svg.addEventListener('click', (e) => {
+      const l = e.target.closest('[data-lien]');
+      if (l && !glisse) return modaleLien(l.dataset.lien, l.dataset.pred);
+      const b = e.target.closest('[data-barre]');
+      if (b && estTel()) modaleTache(b.dataset.barre);
+    });
+    svg.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-barre]');
+      if (!b || e.button) return;
+      const t = tache(b.dataset.barre);
+      if (!t) return;
+      if (estTel()) return; // au téléphone, un appui ouvre la tâche ; le glisser reste libre pour faire défiler
+      const mode = e.target.dataset.poignee || 'deplacer';
+      glisse = { t, b, mode, x0: e.clientX, dx: 0, bouge: false, depart: pt(e), id: e.pointerId };
+      svg.setPointerCapture(e.pointerId);
+      if (mode === 'lien') { svg.insertAdjacentHTML('beforeend', `<line id="lien-temp" x1="${glisse.depart[0]}" y1="${glisse.depart[1]}" x2="${glisse.depart[0]}" y2="${glisse.depart[1]}" stroke="#24221F" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`); }
+      e.preventDefault();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!glisse || e.pointerId !== glisse.id) return;
+      const brut = e.clientX - glisse.x0;
+      if (Math.abs(brut) > 4) glisse.bouge = true;
+      if (glisse.mode === 'lien') { const [x, y] = pt(e); const l = $('#lien-temp'); l.setAttribute('x2', x); l.setAttribute('y2', y); document.querySelectorAll('.barre-gantt.cible').forEach((x) => x.classList.remove('cible')); const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-barre]'); if (c && c !== glisse.b) c.classList.add('cible'); return; }
+      glisse.dx = Math.round(brut / dpx);
+      if (glisse.mode === 'deplacer') glisse.b.setAttribute('transform', `translate(${glisse.dx * dpx} 0)`);
+      else { const r = glisse.b.querySelector('rect'); if (!glisse.w0) glisse.w0 = Number(r.getAttribute('width')); const w = Math.max(dpx, glisse.w0 + glisse.dx * dpx); glisse.b.querySelectorAll('rect').forEach((x, i) => { if (i === 0) x.setAttribute('width', w); }); }
+    });
+    const fin = (e) => {
+      if (!glisse || e.pointerId !== glisse.id) return;
+      const { t, mode, dx, bouge } = glisse;
+      $('#lien-temp')?.remove();
+      document.querySelectorAll('.barre-gantt.cible').forEach((x) => x.classList.remove('cible'));
+      if (e.type === 'pointercancel') { glisse = null; rendre(); return; }
+      if (mode === 'lien') {
+        const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-barre]');
+        setTimeout(() => { glisse = null; }, 0);
+        if (!c || c.dataset.barre === t.id) return;
+        const succ = tache(c.dataset.barre);
+        retenir();
+        const err = R.ajouterDependance(E, succ.id, t.id, 'FD', 0, ms());
+        if (err) { toast(err); return; }
+        const bouges = p.recalageAuto ? R.recaler(E, p.id, undefined, ms()) : [];
+        sauver(); rendre();
+        toast(`« ${succ.titre} » commence après « ${t.titre} »${bouges.length ? ` ; ${pluriel(bouges.length, 'tâche décalée', 'tâches décalées')}` : ''}.`, { libelle: 'Annuler', faire: annuler });
+        return;
+      }
+      setTimeout(() => { glisse = null; }, 0);
+      if (!bouge || !dx) { if (!bouge) modaleTache(t.id); else rendre(); return; }
+      retenir();
+      const m = ms();
+      let debut = t.debut, ech = t.echeance;
+      if (mode === 'deplacer') {
+        debut = debut ? R.ajout(debut, dx) : ''; ech = ech ? R.ajout(ech, dx) : '';
+        R.sousTaches(E, t.id).forEach((x) => { if (x.debut) x.debut = R.ajout(x.debut, dx); if (x.echeance) x.echeance = R.ajout(x.echeance, dx); x.maj = m; });
+      } else {
+        const ref = ech || debut;
+        ech = R.ajout(ref, dx);
+        if (debut && ech < debut) ech = debut;
+      }
+      const bouges = R.deplacerTache(E, t.id, debut, ech, undefined, m).filter((x) => x.id !== t.id);
+      sauver(); rendre();
+      toast(`« ${t.titre} » : ${t.jalon ? fmt(t.echeance) : `${fmt(t.debut || t.echeance)} → ${fmt(t.echeance)}`}${bouges.length ? ` ; ${pluriel(bouges.length, 'tâche suivante décalée', 'tâches suivantes décalées')}` : ''}.`, { libelle: 'Annuler', faire: annuler });
+    };
+    svg.addEventListener('pointerup', fin);
+    svg.addEventListener('pointercancel', fin);
+    placerGantt(g);
+  }
+  // Garde la position de défilement entre deux rendus ; à la première ouverture, la frise part d'une semaine avant aujourd'hui.
+  let defilGantt = { cle: '', x: 0, y: 0 };
+  function placerGantt(g) {
+    const cle = `${g.dataset.projet || 'tous'}|${g.dataset.dpx}`;
+    if (defilGantt.cle === cle) { g.scrollLeft = defilGantt.x; g.scrollTop = defilGantt.y; } else {
+      const d0 = g.dataset.d0, cible = auj() > d0 ? R.ajout(auj(), -7) : d0;
+      g.scrollLeft = Math.max(0, R.ecart(d0, cible) * Number(g.dataset.dpx));
+      defilGantt = { cle, x: g.scrollLeft, y: 0 };
+    }
+    g.addEventListener('scroll', () => { defilGantt = { cle, x: g.scrollLeft, y: g.scrollTop }; }, { passive: true });
+  }
+
+  // Modifier ou supprimer un lien (clic sur une flèche).
+  function modaleLien(succId, predId) {
+    const s = tache(succId), p = tache(predId);
+    const d = s?.dependances.find((x) => x.id === predId);
+    if (!s || !p || !d) return;
+    ouvrirModale('Lien entre deux tâches', `<p><b>${esc(p.titre)}</b> → <b>${esc(s.titre)}</b></p>
+      <div class="grille-champs">
+        <label class="champ">Type de lien<select name="type">${options(R.TYPES_LIEN.map((x) => [x, `${x} · ${G.NOMS_TYPES[x]}`]), d.type)}</select></label>
+        <label class="champ">Décalage (jours, négatif = chevauchement)<input name="decalage" type="number" min="-365" max="365" step="1" value="${d.decalage}"></label>
+        <p class="aide large">FD : « ${esc(s.titre)} » commence après la fin de « ${esc(p.titre)} ». DD : elles commencent ensemble. FF : elles finissent ensemble. DF : la seconde finit quand la première commence.</p>
+        <p class="erreur large" role="alert"></p></div>`,
+    `<button class="btn primaire" value="ok">Enregistrer</button><button class="btn danger gauche" value="suppr">Supprimer le lien</button>`, (f, bouton) => {
+      retenir();
+      const m = ms();
+      if (bouton === 'suppr') R.retirerDependance(E, succId, predId, m);
+      else { const err = R.ajouterDependance(E, succId, predId, String(f.get('type')), Number(f.get('decalage')), m); if (err) return err; }
+      const pj = projet(s.projet);
+      const bouges = bouton !== 'suppr' && pj?.recalageAuto ? R.recaler(E, s.projet, undefined, m) : [];
+      sauver(); rendre();
+      toast(bouton === 'suppr' ? 'Lien supprimé.' : `Lien enregistré${bouges.length ? ` ; ${pluriel(bouges.length, 'tâche décalée', 'tâches décalées')}` : ''}.`, { libelle: 'Annuler', faire: annuler });
+    });
+  }
+
+  // PDF : la frise tient en largeur sur la page, les lignes se répartissent sur plusieurs pages si besoin.
+  function pagesGantt(p, portrait) {
+    const pl = R.planning(E, p.id);
+    const lignes = lignesGantt(p, pl);
+    const W = portrait ? 760 : 1120, H = portrait ? 1100 : 744;
+    const LG = portrait ? 230 : 300, hl = 24, haut = 76, ent = 40;
+    const dates = [pl.debut, pl.fin, p.fin, ...[...pl.lignes.values()].flatMap((l) => (l.base ? [l.base.debut, l.base.echeance] : []))];
+    const [d0, d1] = bornesGantt(dates, 1);
+    const nb = R.ecart(d0, d1), dpx = (W - LG) / nb;
+    const parPage = Math.max(1, Math.floor((H - haut - ent - 10) / hl));
+    const coupe = (txt, n) => (txt.length > n ? `${txt.slice(0, n - 1)}…` : txt);
+    const pages = [];
+    for (let k = 0; k < Math.max(1, lignes.length); k += parPage) {
+      const morceau = lignes.slice(k, k + parPage);
+      const lb = p.ligneBase;
+      const sous = `Du ${fmt(pl.debut || d0, { day: 'numeric', month: 'short', year: 'numeric' })} au ${fmt(pl.fin || d1, { day: 'numeric', month: 'short', year: 'numeric' })} · ${pluriel(pl.critiques, 'tâche')} sur le chemin critique${lb ? ` · ligne de base du ${fmt(lb.le)}${pl.ecartFin ? ` (fin ${libDuree(pl.ecartFin)})` : ''}` : ''}${p.ouvres ? ' · jours ouvrés' : ''}`;
+      const noms = morceau.map((r, i) => {
+        const y = i * hl + hl / 2 + 4;
+        if (r.type === 'phase') return `<text x="0" y="${y}" font-size="11" font-weight="800" fill="#24221F">${esc(coupe(r.nom.toUpperCase(), 40))}</text>`;
+        const crit = r.l.critique;
+        return `<text x="${r.sous ? 14 : 4}" y="${y}" font-size="11" fill="${crit ? '#8A3322' : '#24221F'}" font-weight="${crit ? 700 : 400}">${esc(coupe(r.t.titre, portrait ? 34 : 46))}</text>`;
+      }).join('');
+      pages.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Outfit, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#FFFFFF"/>
+        <text x="0" y="26" font-size="24" font-weight="800" fill="#24221F">${esc(`Gantt · ${p.nom}`)}${k ? ' (suite)' : ''}</text><text x="0" y="50" font-size="12" fill="#6E685F">${esc(sous)}</text>
+        <g transform="translate(0 ${haut})"><text x="0" y="${ent - 12}" font-size="11" font-weight="700" fill="#6E685F">Tâche</text></g>
+        <g transform="translate(${LG} ${haut})">${enteteGantt(d0, nb, dpx, ent, 10)}</g>
+        <g transform="translate(0 ${haut + ent})">${noms}</g>
+        <g transform="translate(${LG} ${haut + ent})">${corpsGantt(p, pl, morceau, d0, nb, dpx, { hl, ecran: false })}</g>
+      </svg>`);
+    }
+    return pages;
+  }
+  function exporterPdfGantt(format, portrait) {
+    const p = projetGantt();
+    if (!p) return;
+    produirePdf(pagesGantt(p, portrait), { format, portrait, pied: `Gantt · ${p.nom} · ${fmtLong(auj())} · rouge : chemin critique · gris : ligne de base · trait rouge : aujourd'hui` }, `gantt-${slug(p.nom)}-${auj()}.pdf`);
+  }
+
   // ---------- Roue d'actions ----------
   // Six actions autour du point touché : terminer (ou rouvrir), +1 semaine, responsable, statut, sous-tâche, modifier.
   let roueTache = null;
@@ -1467,6 +1855,8 @@
       <div class="large"><h3 class="sous-titre">Lots <small class="aide" style="font-weight:400">(facultatifs : parts du travail confiées à un responsable, visibles dans l'organigramme et le budget)</small></h3><ul class="liste-edit" id="lots">${v.lots.map(ligneLot).join('')}</ul><button type="button" class="btn petit" data-local="lot-ajout" style="margin-top:8px">${ICONES.plus}Ajouter un lot</button></div>
       <label class="champ">Enveloppe budgétaire (€ HT, facultative)<input name="budget" inputmode="decimal" value="${v.budget == null ? '' : String(v.budget).replace('.', ',')}" placeholder="Par exemple 25 000"></label>
       <label class="case" style="align-self:end"><input type="checkbox" name="mo" value="1" ${v.moInterne ? 'checked' : ''}> Compter la main-d'œuvre interne (charge × coût horaire)</label>
+      <label class="case"><input type="checkbox" name="ouvres" value="1" ${v.ouvres !== false ? 'checked' : ''}> Planning en jours ouvrés (week-ends et jours fériés exclus des durées)</label>
+      <label class="case"><input type="checkbox" name="recalage" value="1" ${v.recalageAuto !== false ? 'checked' : ''}> Décaler automatiquement les tâches qui suivent quand une tâche glisse</label>
       <p class="erreur large" role="alert"></p></div>`;
     const pied = `<button class="btn primaire" value="ok">${p ? 'Enregistrer' : 'Créer le projet'}</button>${p ? `<button class="btn" type="button" data-action="${p.archive ? 'projet-restaurer' : 'projet-archiver'}" data-id="${p.id}">${p.archive ? 'Restaurer' : 'Archiver'}</button><button class="btn danger gauche" type="button" data-action="projet-suppr" data-id="${p.id}">Supprimer</button>` : '<button class="btn" value="annuler">Annuler</button>'}`;
     ouvrirModale(p ? 'Fiche du projet' : 'Nouveau projet', corps, pied, (f) => {
@@ -1484,7 +1874,7 @@
       if (budgetTxt && budget === null) return 'L\'enveloppe budgétaire est un montant (par exemple 25000).';
       retenir();
       const t = ms();
-      const champs = { nom: nom.slice(0, 80), etat: String(f.get('etat')), responsable: String(f.get('responsable') || ''), debut, fin, couleur: String(f.get('couleur') || v.couleur), description: String(f.get('description') || '').trim().slice(0, 2000), phases, lots, budget, moInterne: f.get('mo') === '1', maj: t };
+      const champs = { nom: nom.slice(0, 80), etat: String(f.get('etat')), responsable: String(f.get('responsable') || ''), debut, fin, couleur: String(f.get('couleur') || v.couleur), description: String(f.get('description') || '').trim().slice(0, 2000), phases, lots, budget, moInterne: f.get('mo') === '1', ouvres: f.get('ouvres') === '1', recalageAuto: f.get('recalage') === '1', maj: t };
       if (p) {
         Object.assign(p, champs);
         const gardees = new Set(phases.map((ph) => ph.id));
@@ -1523,6 +1913,9 @@
     const lotsDe = (p) => (projet(p)?.lots || []).map((l) => [l.id, l.nom]);
     const ligneCl = (c = { id: '', texte: '', fait: false }) => `<li><input type="checkbox" name="cl-fait" value="1" ${c.fait ? 'checked' : ''} aria-label="Point fait"><input name="cl-texte" value="${esc(c.texte)}" maxlength="200" placeholder="Point à vérifier" aria-label="Point de la check-list"><input type="hidden" name="cl-id" value="${esc(c.id)}"><button type="button" class="btn-icone petit" data-local="cl-suppr" aria-label="Retirer ce point">${ICONES.suppr}</button></li>`;
     const st = t && !t.parent ? R.sousTaches(E, t.id) : [];
+    const tachesProjet = (pj) => R.tachesDuProjet(E, pj).filter((x) => !t || x.id !== t.id).sort(triChrono);
+    const ligneDep = (d = { id: '', type: 'FD', decalage: 0 }, pj = v.projet) => `<li class="ligne-dep"><select name="dep-id" aria-label="Tâche à terminer avant">${options(tachesProjet(pj).map((x) => [x.id, x.titre]), d.id, 'Choisir une tâche')}</select><select name="dep-type" aria-label="Type de lien">${options(R.TYPES_LIEN.map((x) => [x, `${x} · ${G.NOMS_TYPES[x]}`]), d.type)}</select><input name="dep-decalage" type="number" min="-365" max="365" step="1" value="${d.decalage}" aria-label="Décalage en jours" title="Décalage en jours (négatif : chevauchement)"><button type="button" class="btn-icone petit" data-local="dep-suppr" aria-label="Retirer ce lien">${ICONES.suppr}</button></li>`;
+    const succ = t ? R.successeurs(E, t.id) : [];
     const listeProjets = (t && projet(t.projet)?.archive ? [...actifs, projet(t.projet)] : actifs).map((p) => [p.id, p.nom]);
     const corps = `<div class="grille-champs">
       ${parent ? `<p class="large aide">Sous-tâche de <b>${esc(parent.titre)}</b>.</p>` : ''}
@@ -1542,6 +1935,7 @@
         <input name="nouvelle-etiquette" maxlength="40" placeholder="Nouvelle étiquette (facultatif)" style="margin-top:8px;min-height:40px;padding:0 10px;border:1px solid var(--trait);background:var(--surface)" aria-label="Nouvelle étiquette"></fieldset>
       <div class="large"><h3 class="sous-titre">Check-list</h3><ul class="liste-edit" id="checklist">${v.checklist.map(ligneCl).join('')}</ul><button type="button" class="btn petit" data-local="cl-ajout" style="margin-top:8px">${ICONES.plus}Ajouter un point</button></div>
       ${t && !t.parent ? `<div class="large"><h3 class="sous-titre">Sous-tâches</h3>${st.length ? `<ul class="taches">${st.map((x) => `<li class="tache sous${R.estClose(E, x) ? ' close' : ''}" style="grid-template-columns:minmax(0,1fr) auto;padding-left:12px"><button type="button" class="titre-tache" data-local="ouvrir-sous" data-id="${x.id}">${esc(x.titre)}</button>${pastilleStatut(x)}</li>`).join('')}</ul>` : '<p class="aide">Aucune sous-tâche.</p>'}<button type="button" class="btn petit" data-local="sous-ajout" style="margin-top:8px">${ICONES.plus}Ajouter une sous-tâche</button></div>` : ''}
+      <div class="large"><h3 class="sous-titre">Tâches à terminer avant <small class="aide" style="font-weight:400">(liens du Gantt ; FD : commence après la fin de l'autre)</small></h3><ul class="liste-edit" id="deps">${(v.dependances || []).map((d) => ligneDep(d)).join('')}</ul><button type="button" class="btn petit" data-local="dep-ajout" style="margin-top:8px">${ICONES.plus}Ajouter une tâche précédente</button>${succ.length ? `<p class="aide" style="margin-top:8px">Tâches qui attendent celle-ci : ${succ.map((x) => `<b>${esc(x.titre)}</b>`).join(', ')}.</p>` : ''}</div>
       <label class="champ large">Note<textarea name="note" rows="3" maxlength="4000">${esc(v.note)}</textarea></label>
       <p class="erreur large" role="alert"></p></div>`;
     const pied = `<button class="btn primaire" value="ok">${t ? 'Enregistrer' : 'Créer la tâche'}</button>${t ? `<button class="btn danger gauche" type="button" data-action="tache-suppr" data-id="${t.id}">Supprimer</button>` : '<button class="btn" value="annuler">Annuler</button>'}`;
@@ -1553,13 +1947,18 @@
       const charge = String(f.get('charge') || '').trim();
       if (charge && R.nombre(charge) === null) return 'La charge est un nombre d\'heures (par exemple 2,5).';
       const nouvelle = String(f.get('nouvelle-etiquette') || '').trim();
+      const pjCible = String(f.get('projet'));
+      const depIds = f.getAll('dep-id').map(String), depTypes = f.getAll('dep-type').map(String), depDec = f.getAll('dep-decalage').map(Number);
+      const dependances = [];
+      depIds.forEach((x, i) => { const pr = tache(x); if (pr && pr.projet === pjCible && !dependances.some((d) => d.id === x)) dependances.push({ id: x, type: R.TYPES_LIEN.includes(depTypes[i]) ? depTypes[i] : 'FD', decalage: Math.max(-365, Math.min(365, Math.round(depDec[i] || 0))) }); });
+      if (t) { const b = dependances.find((d) => R.creeBoucle(E, d.id, t.id)); if (b) return `Lien impossible : « ${tache(b.id).titre} » attend déjà cette tâche (boucle).`; }
       retenir();
       if (nouvelle && R.ajouterNom(E.etiquettes, nouvelle)) E.majReglages = ms();
       const etiquettes = [...new Set([...f.getAll('etiquette').map(String), ...(nouvelle ? [E.etiquettes.find((x) => R.cleNom(x) === R.cleNom(nouvelle))] : [])])].filter(Boolean);
       const textes = f.getAll('cl-texte').map(String); const idsCl = f.getAll('cl-id').map(String);
       const faits = [...modale().querySelectorAll('#checklist input[name="cl-fait"]')].map((c) => c.checked);
       const checklist = textes.map((x, i) => ({ id: idsCl[i] || R.nouvelId(), texte: x.trim().slice(0, 200), fait: faits[i] })).filter((c) => c.texte);
-      const champs = { titre: titre.slice(0, 160), projet: String(f.get('projet')), phase: String(f.get('phase') || ''), lot: String(f.get('lot') || ''), responsable: String(f.get('responsable') || ''), debut, echeance, priorite: String(f.get('priorite')), charge: R.nombre(charge, 0, 10000), jalon: f.get('jalon') === '1', etiquettes, checklist, note: String(f.get('note') || '').trim().slice(0, 4000) };
+      const champs = { dependances, titre: titre.slice(0, 160), projet: String(f.get('projet')), phase: String(f.get('phase') || ''), lot: String(f.get('lot') || ''), responsable: String(f.get('responsable') || ''), debut, echeance, priorite: String(f.get('priorite')), charge: R.nombre(charge, 0, 10000), jalon: f.get('jalon') === '1', etiquettes, checklist, note: String(f.get('note') || '').trim().slice(0, 4000) };
       const statut = String(f.get('statut'));
       const m = ms();
       let cible = t;
@@ -1569,24 +1968,30 @@
         R.changerStatut(E, t, statut, auj(), m);
         // Les sous-tâches suivent leur parent quand il change de projet ou de phase.
         R.sousTaches(E, t.id).forEach((x) => { if (x.projet !== t.projet || x.phase !== t.phase || x.lot !== t.lot) { x.projet = t.projet; x.phase = t.phase; x.lot = t.lot; x.maj = m; } });
-        if (changeProjet) toast(`Tâche déplacée dans « ${projet(t.projet).nom} ».`);
+        if (changeProjet) { R.nettoyerDependances(E, m); toast(`Tâche déplacée dans « ${projet(t.projet).nom} ».`); }
       } else {
         cible = R.nouvelleTache(E, { ...champs, parent: parent?.id || '', statut }, auj(), m);
+        cible.dependances = dependances;
         R.changerStatut(E, cible, statut, auj(), m);
       }
+      const bouges = projet(cible.projet)?.recalageAuto ? R.recaler(E, cible.projet, undefined, m) : [];
       sauver(); rendre();
-      if (!t) toast(`« ${cible.titre} » ajoutée.`, { libelle: 'Annuler', faire: annuler });
+      const suite = bouges.length ? ` ${pluriel(bouges.length, 'tâche décalée', 'tâches décalées')} pour respecter les liens.` : '';
+      if (!t) toast(`« ${cible.titre} » ajoutée.${suite}`, { libelle: 'Annuler', faire: annuler });
+      else if (suite) toast(`Tâche enregistrée.${suite}`, { libelle: 'Annuler', faire: annuler });
       return cible;
     };
     ouvrirModale(t ? (t.parent ? 'Sous-tâche' : 'Tâche') : (parent ? 'Nouvelle sous-tâche' : 'Nouvelle tâche'), corps, pied, (f) => { const r = valider(f); return typeof r === 'string' ? r : undefined; });
     const form = modale().querySelector('form');
-    $('#champ-projet')?.addEventListener('change', (e) => { $('#champ-phase').innerHTML = options(phasesDe(e.target.value), '', 'Sans phase'); $('#champ-lot').innerHTML = options(lotsDe(e.target.value), '', 'Aucun lot'); $('#bloc-lot').hidden = !lotsDe(e.target.value).length; });
+    $('#champ-projet')?.addEventListener('change', (e) => { $('#deps').innerHTML = ''; $('#champ-phase').innerHTML = options(phasesDe(e.target.value), '', 'Sans phase'); $('#champ-lot').innerHTML = options(lotsDe(e.target.value), '', 'Aucun lot'); $('#bloc-lot').hidden = !lotsDe(e.target.value).length; });
     form.addEventListener('click', (e) => {
       const b = e.target.closest('[data-local]');
       if (!b) return;
       const ul = $('#checklist');
       if (b.dataset.local === 'cl-ajout') { ul.insertAdjacentHTML('beforeend', ligneCl()); ul.lastElementChild.querySelector('input[name="cl-texte"]').focus(); }
       if (b.dataset.local === 'cl-suppr') b.closest('li').remove();
+      if (b.dataset.local === 'dep-ajout') { $('#deps').insertAdjacentHTML('beforeend', ligneDep(undefined, form.elements.projet.value)); $('#deps').lastElementChild.querySelector('select').focus(); }
+      if (b.dataset.local === 'dep-suppr') b.closest('li').remove();
       // Ouvrir une sous-tâche ou en créer une : la tâche en cours est d'abord enregistrée.
       if (b.dataset.local === 'ouvrir-sous' || b.dataset.local === 'sous-ajout') {
         if (!form.reportValidity()) return;
@@ -1836,7 +2241,7 @@
       case 'detail-projet': modaleProjet(id); break;
       case 'detail-personne': modalePersonne(id); break;
       case 'nouveau-projet': modaleProjet(null); break;
-      case 'nouvelle-tache': modaleTache(null); break;
+      case 'nouvelle-tache': modaleTache(null, vue === 'gantt' && projetGantt() ? { projet: projetGantt().id } : {}); break;
       case 'cocher': if (t) basculer(t); break;
       case 'roue-terminer': if (t) { fermerRoue(); basculer(t); } break;
       case 'roue-semaine': if (t) { fermerRoue(); retenir(); R.decaler(t, 7, auj(), ms()); sauver(); rendre(); toast(`« ${t.titre} » décalée d'une semaine${t.echeance ? ` : échéance le ${fmt(t.echeance)}` : ''}.`, { libelle: 'Annuler', faire: annuler }); } break;
@@ -1883,6 +2288,11 @@
       case 'depense-suppr': { const d = E.depenses.find((x) => x.id === id); if (!d || !confirm(`Supprimer « ${d.libelle} » (${eur(d.montant)}) ?`)) break; retenir(); E.depenses = E.depenses.filter((x) => x.id !== id); E.supprimes[id] = ms(); modale().close(); sauver(); rendre(); toast('Dépense supprimée.', { libelle: 'Annuler', faire: annuler }); break; }
       case 'poste-suppr': { const x = E.postes.find((y) => y.id === id); if (!x) break; const n = E.depenses.filter((d) => d.poste === id).length; if (!confirm(`Supprimer le poste « ${x.nom} » ?${n ? ` Ses ${pluriel(n, 'dépense')} passeront « hors poste ».` : ''}`)) break; retenir(); const m = ms(); E.postes = E.postes.filter((y) => y.id !== id); E.supprimes[id] = m; E.depenses.forEach((d) => { if (d.poste === id) { d.poste = ''; d.maj = m; } }); modale().close(); sauver(); rendre(); toast('Poste supprimé.', { libelle: 'Annuler', faire: annuler }); break; }
       case 'categorie-suppr': { const n = E.categoriesBudget[i]; retenir(); E.categoriesBudget.splice(i, 1); E.majReglages = ms(); const m = ms(); E.postes.forEach((x) => { if (x.categorie === n) { x.categorie = ''; x.maj = m; } }); sauver(); rendre(); toast(`Catégorie « ${n} » retirée.`, { libelle: 'Annuler', faire: annuler }); break; }
+      case 'gantt-voir': affichage.gantt = id; garderAffichage(); if (vue === 'gantt') rendre(); else changerVue('gantt'); break;
+      case 'gantt-zoom': affichage.ganttZoom = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'gantt-pdf': if (projetGantt()) modaleExportPdf('Gantt en PDF', 'Toute la durée du projet tient en largeur ; les tâches se suivent sur plusieurs pages si besoin. Chemin critique, liens et ligne de base compris.', exporterPdfGantt); break;
+      case 'gantt-recaler': { const p = projetGantt(); if (!p) break; retenir(); const b = R.recaler(E, p.id, undefined, ms()); sauver(); rendre(); toast(`${pluriel(b.length, 'tâche décalée', 'tâches décalées')} à la première date permise par ses liens.`, { libelle: 'Annuler', faire: annuler }); break; }
+      case 'gantt-base': { const p = projetGantt(); if (!p) break; if (p.ligneBase && !confirm(`Remplacer la ligne de base du ${fmt(p.ligneBase.le)} par le planning actuel ? Les écarts repartiront de zéro.`)) break; retenir(); const n = R.poserLigneBase(E, p.id, auj(), ms()); affichage.ganttBase = true; garderAffichage(); sauver(); rendre(); toast(`Ligne de base posée : ${pluriel(n, 'tâche')} photographiée${n > 1 ? 's' : ''}. Les retards se mesureront à partir de ce planning.`, { libelle: 'Annuler', faire: annuler }); break; }
       case 'filtre-archives': affichage.archives = !affichage.archives; garderAffichage(); rendre(); break;
       default: break;
     }
@@ -1895,6 +2305,8 @@
       case 'filtre-clos': affichage.masquerClos = el.checked; break;
       case 'org-portee': affichage.org = el.value; orgVue.auto = true; break;
       case 'budget-projet': affichage.budget = el.value; break;
+      case 'gantt-projet': affichage.gantt = el.value; break;
+      case 'gantt-opt': affichage[el.dataset.cle] = el.checked; break;
       default: return;
     }
     garderAffichage(); rendre();

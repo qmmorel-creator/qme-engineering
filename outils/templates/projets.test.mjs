@@ -9,6 +9,7 @@ const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('donnees.js', dossier), 'utf8'), ctx);
 vm.runInContext(readFileSync(new URL('regles.js', dossier), 'utf8'), ctx);
+vm.runInContext(readFileSync(new URL('../gantt/regles.js', dossier), 'utf8'), ctx);
 const R = ctx.window.PJT;
 const B = ctx.window.BASE;
 const AUJ = '2026-12-01';
@@ -337,4 +338,107 @@ test('export CSV du budget : postes chiffrés puis dépenses, montants à la fra
   assert.match(l[0], /^Projet;Poste;Catégorie/);
   assert.ok(l.some((x) => x.startsWith('Salon;Mobilier;Matériel et fournitures;Préparation;Stand;5000;5500;3000')));
   assert.ok(l.some((x) => x.includes('Badges') && x.includes('Hors poste')));
+});
+
+// ---------- Lot 3 : Gantt ----------
+const G = ctx.window.REGLES;
+// 2026-12-07 est un lundi. Projet en jours calendaires sauf mention.
+const etatGantt = (taches, projet = {}) => R.normaliserEtat({ projets: [{ id: 'p1', nom: 'Salon', debut: '2026-12-07', ouvres: false, ...projet }, { id: 'p2', nom: 'Autre' }], taches }, AUJ, B);
+
+test('dépendances : normalisation, même projet, sans boucle ni doublon', () => {
+  const e = etatGantt([
+    { id: 'a', projet: 'p1', titre: 'A', dependances: [{ id: 'c' }] },
+    { id: 'b', projet: 'p1', titre: 'B', dependances: [{ id: 'a', type: 'XX', decalage: 2.4 }, { id: 'a' }, { id: 'b' }, { id: 'z' }] },
+    { id: 'c', projet: 'p1', titre: 'C', dependances: [{ id: 'b' }] },
+    { id: 'd', projet: 'p2', titre: 'D', dependances: [{ id: 'a' }] },
+  ]);
+  const t = (id) => e.taches.find((x) => x.id === id);
+  assert.deepEqual(simple(t('b').dependances), [{ id: 'a', type: 'FD', decalage: 2 }]);
+  assert.equal(t('d').dependances.length, 0, 'autre projet');
+  // a ← c ← b ← a : le dernier lien lu qui ferme la boucle est retiré
+  assert.equal(t('a').dependances.length + t('c').dependances.length, 1);
+  assert.match(R.ajouterDependance(e, 'a', 'a'), /elle-même/);
+  assert.equal(R.ajouterDependance(e, 'd', 'a'), 'Les deux tâches doivent appartenir au même projet.');
+});
+
+test('ajout de lien : refuse la boucle, remplace un lien existant', () => {
+  const e = etatGantt([{ id: 'a', projet: 'p1', titre: 'A' }, { id: 'b', projet: 'p1', titre: 'B' }, { id: 'c', projet: 'p1', titre: 'C' }]);
+  assert.equal(R.ajouterDependance(e, 'b', 'a'), '');
+  assert.equal(R.ajouterDependance(e, 'c', 'b', 'DD', 1), '');
+  assert.match(R.ajouterDependance(e, 'a', 'c'), /boucle/);
+  R.ajouterDependance(e, 'c', 'b', 'FF', -2);
+  assert.deepEqual(simple(e.taches[2].dependances), [{ id: 'b', type: 'FF', decalage: -2 }]);
+  assert.equal(R.retirerDependance(e, 'c', 'b'), true);
+  R.supprimerTache(e, 'a');
+  assert.equal(e.taches.find((x) => x.id === 'b').dependances.length, 0, 'lien retiré avec la tâche supprimée');
+});
+
+test('planning : chemin critique, marges et conflit', () => {
+  const e = etatGantt([
+    { id: 'a', projet: 'p1', titre: 'A', debut: '2026-12-07', echeance: '2026-12-09' },
+    { id: 'b', projet: 'p1', titre: 'B', debut: '2026-12-09', echeance: '2026-12-11', dependances: [{ id: 'a' }] },
+    { id: 'c', projet: 'p1', titre: 'C', debut: '2026-12-10', echeance: '2026-12-10', dependances: [{ id: 'a' }] },
+    { id: 'j', projet: 'p1', titre: 'Fin', echeance: '2026-12-11', jalon: true, dependances: [{ id: 'b' }, { id: 'c' }] },
+    { id: 'n', projet: 'p1', titre: 'Sans date' },
+  ]);
+  const pl = R.planning(e, 'p1', G);
+  const l = (id) => pl.lignes.get(id);
+  assert.equal(l('b').conflit, true, 'B commence le 9 alors que A finit le 9');
+  assert.equal(l('b').debutCalcule, '2026-12-10');
+  assert.equal(l('b').echeanceCalculee, '2026-12-12');
+  assert.equal(l('c').conflit, false);
+  assert.equal(pl.nonPlanifiees.length, 1);
+  const bouge = R.recaler(e, 'p1', G);
+  assert.deepEqual(simple(bouge.map((x) => x.id).sort()), ['b', 'j']);
+  const t = (id) => e.taches.find((x) => x.id === id);
+  assert.deepEqual([t('b').debut, t('b').echeance, t('j').echeance], ['2026-12-10', '2026-12-12', '2026-12-12']);
+  const pl2 = R.planning(e, 'p1', G);
+  assert.equal(pl2.conflits, 0);
+  assert.deepEqual(['a', 'b', 'j'].map((id) => pl2.lignes.get(id).critique), [true, true, true]);
+  assert.equal(pl2.lignes.get('c').critique, false);
+  assert.equal(pl2.lignes.get('c').margeTotale, 2);
+});
+
+test('planning en jours ouvrés : le week-end ne compte pas', () => {
+  const e = etatGantt([
+    { id: 'a', projet: 'p1', titre: 'A', debut: '2026-12-10', echeance: '2026-12-11' }, // jeudi → vendredi
+    { id: 'b', projet: 'p1', titre: 'B', debut: '2026-12-14', echeance: '2026-12-15', dependances: [{ id: 'a' }] }, // lundi
+    { id: 'c', projet: 'p1', titre: 'C', debut: '2026-12-14', echeance: '2026-12-14', dependances: [{ id: 'b', type: 'DD', decalage: 2 }] },
+  ], { ouvres: true });
+  const pl = R.planning(e, 'p1', G);
+  assert.equal(pl.lignes.get('b').conflit, false);
+  assert.equal(pl.lignes.get('c').debutCalcule, '2026-12-16');
+  // Déplacer A d'un jour pousse B au mardi (recalage automatique par défaut), sa durée de 2 jours ouvrés gardée.
+  R.deplacerTache(e, 'a', '2026-12-11', '2026-12-14', G);
+  const b = e.taches.find((x) => x.id === 'b');
+  assert.deepEqual([b.debut, b.echeance], ['2026-12-15', '2026-12-16']);
+});
+
+test('tâche terminée : jamais décalée, ses liens entrants ignorés', () => {
+  const e = etatGantt([
+    { id: 'a', projet: 'p1', titre: 'A', debut: '2026-12-07', echeance: '2026-12-10' },
+    { id: 'b', projet: 'p1', titre: 'B', debut: '2026-12-08', echeance: '2026-12-08', statut: 'termine', dependances: [{ id: 'a' }] },
+  ]);
+  assert.equal(R.planning(e, 'p1', G).conflits, 0);
+  assert.equal(R.recaler(e, 'p1', G).length, 0);
+});
+
+test('ligne de base : écart par tâche et sur la fin du projet', () => {
+  const e = etatGantt([
+    { id: 'a', projet: 'p1', titre: 'A', debut: '2026-12-07', echeance: '2026-12-09' },
+    { id: 'b', projet: 'p1', titre: 'B', debut: '2026-12-10', echeance: '2026-12-11', dependances: [{ id: 'a' }] },
+  ]);
+  assert.equal(R.poserLigneBase(e, 'p1', AUJ), 2);
+  R.deplacerTache(e, 'a', '2026-12-07', '2026-12-12', G);
+  e.taches.push(R.normaliserTache({ id: 'n', projet: 'p1', titre: 'Nouvelle', echeance: '2026-12-08' }, e));
+  const pl = R.planning(e, 'p1', G);
+  assert.equal(pl.lignes.get('a').ecart, 3);
+  assert.equal(pl.lignes.get('b').ecart, 3, 'B poussée de 3 jours');
+  assert.equal(pl.lignes.get('n').nouvelle, true);
+  assert.equal(pl.ecartFin, 3);
+  // La ligne de base survit à la normalisation (synchronisation) puis s'efface.
+  const e2 = R.normaliserEtat(simple(e), AUJ, B);
+  assert.equal(e2.projets[0].ligneBase.le, AUJ);
+  assert.equal(R.effacerLigneBase(e2, 'p1'), true);
+  assert.equal(e2.projets[0].ligneBase, null);
 });
