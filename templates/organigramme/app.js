@@ -43,7 +43,12 @@
   const session = { code: null, jeton: null, demo: false, base: null, memoriser: true, lecture: false, lectureLe: null };
   let vue = 'organigramme';
   let annulation = null;
+  // Rendus des cartes à l'essai (demande de Quentin du 01/12/2026) : sélecteur temporaire, aussi par ?style=1 à 5.
+  const STYLES = [['', 'Actuel'], ['v1', '1 · Encadrée'], ['v2', '2 · Officielle'], ['v3', '3 · Annuaire'], ['v4', '4 · Blocs'], ['v5', '5 · Impression A3']];
+  const HAUTEUR_STYLE = { v1: 26, v4: 4 };
+  const styleDepart = (() => { const n = new URLSearchParams(location.search).get('style'); if (n && STYLES[Number(n)]) return STYLES[Number(n)][0]; try { return JSON.parse(localStorage.getItem('qme-rgn-style')) || ''; } catch { return ''; } })();
   const ui = {
+    style: styleDepart,
     disposition: estTel() ? 'liste' : 'compacte',
     plies: new Set(),
     filtre: { texte: '', unite: '', statut: '', vacants: false },
@@ -448,6 +453,7 @@
       <div class="outils-arbre">
         <div class="segment" role="group" aria-label="Disposition">${DISPOSITIONS.map(([id, nom]) => `<button data-action="voir-disposition" data-mode="${id}" aria-pressed="${ui.disposition === id}">${nom}</button>`).join('')}</div>
         <div class="zoom" ${ui.disposition === 'liste' ? 'hidden' : ''}><button class="btn-icone petit" data-action="voir-zoom-moins" aria-label="Dézoomer">${ICONES.moins}</button><span class="zoom-val" aria-live="polite">${Math.round(ui.zoom.z * 100)} %</span><button class="btn-icone petit" data-action="voir-zoom-plus" aria-label="Zoomer">${ICONES.plus}</button><button class="btn-icone petit" data-action="voir-ajuster" aria-label="Tout voir" title="Tout voir">${ICONES.ajuster}</button></div>
+        <label class="choix-style">Style des cases <small>(essai)</small><select data-filtre-style>${STYLES.map(([id, nom]) => `<option value="${id}" ${ui.style === id ? 'selected' : ''}>${nom}</option>`).join('')}</select></label>
         <div class="rang-plier"><button class="btn lien petit" data-action="voir-tout-deplier">Tout déplier</button><button class="btn lien petit" data-action="voir-tout-plier">Plier sous la direction</button></div>
       </div>
       <div id="zone"></div>
@@ -483,7 +489,8 @@
 
   let layoutCourant = null;
   function dessinerArbre(filtre, visibles) {
-    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles });
+    document.body.dataset.style = ui.style;
+    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles, extraH: HAUTEUR_STYLE[ui.style] || 0 });
     layoutCourant = lay;
     const plan = $('#plan');
     plan.style.width = `${lay.largeur}px`; plan.style.height = `${lay.hauteur}px`;
@@ -502,7 +509,7 @@
         const t = R.texteCarte(E, p);
         const complet = [t.nom, t.poste, t.unite].filter(Boolean).join(' · ');
         const label = `${titrePersonne(p)}, ${sousTitrePersonne(p) || ''}${u ? `, ${u.nom}` : ''}${chef ? `. Rend compte à ${titrePersonne(chef)}` : ''}${plie ? `. ${caches(p.id)} personnes masquées` : ''}`;
-        return `<div class="noeud ${p.vacant ? 'vacant' : ''} ${etat}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} aria-label="${esc(label)}" title="${esc(complet)}" data-complet="${esc(complet)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--p:${c.teinte}">
+        return `<div class="noeud ${p.vacant ? 'vacant' : ''} ${etat}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} aria-label="${esc(label)}" title="${esc(complet)}" data-complet="${esc(complet)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--p:${c.teinte};--t:${c.texte}">
           ${avatar(p)}<span class="noeud-texte"><b>${esc(t.nom)}</b>${t.poste ? `<span>${esc(t.poste)}</span>` : ''}${t.unite ? `<small>${esc(t.unite)}</small>` : ''}</span>
           ${sousIds.has(p.id) ? `<button class="plier" data-action="deplier" data-id="${p.id}" aria-label="${plie ? 'Déplier' : 'Plier'} l'équipe de ${esc(titrePersonne(p))}" aria-expanded="${!plie}">${plie ? `+${caches(p.id)}` : '−'}</button>` : ''}
           ${ecriture() ? `<button class="ajout" data-action="ajouter-sous" data-id="${p.id}" aria-label="Ajouter une personne sous ${esc(titrePersonne(p))}" title="Ajouter dessous">${ICONES.plus}</button>` : ''}
@@ -1310,6 +1317,7 @@
     if (e.target.id === 'recherche') { ui.filtre.texte = e.target.value; ui.zoom.auto = true; rendreZone(); }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.matches?.('[data-filtre-style]')) { ui.style = e.target.value; try { localStorage.setItem('qme-rgn-style', JSON.stringify(ui.style)); } catch { /* stockage indisponible */ } ui.zoom.auto = true; rendreZone(); return; }
     const f = e.target.dataset?.filtre;
     if (f) { ui.filtre[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; ui.zoom.auto = true; rendre(); $(`[data-filtre="${f}"]`)?.focus(); return; }
     if (e.target.id === 'import-csv' && e.target.files[0]) {

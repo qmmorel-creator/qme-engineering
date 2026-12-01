@@ -333,7 +333,8 @@
       fils.get(m).push(p);
     }
     const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(garde));
-    const W = taille.w, H = taille.h;
+    // extraH : hauteur ajoutée par certains rendus de cartes (bandeau d'unité).
+    const W = taille.w, H = taille.h + (o.extraH || 0);
     const plies = o.plies || new Set();
     const vus = new Set();
     const enfantsDe = (id) => (plies.has(id) ? [] : (fils.get(id) || []).filter((c) => !vus.has(c.id)));
