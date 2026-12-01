@@ -484,7 +484,7 @@
         </div></details>
       </div>
       <div id="zone"></div>
-      <p class="legende-org"><span><i class="l-plein"></i>Responsable hiérarchique</span><span><i class="l-pointille"></i>Lien fonctionnel</span><span><i class="l-vacant"></i>Poste à pourvoir</span>${ecriture() && !estTel() ? '<span>Glisse une carte sur une autre pour la rattacher.</span>' : ''}</p>`;
+      <p class="legende-org"><span><i class="l-plein"></i>Responsable hiérarchique</span><span><i class="l-pointille"></i>Lien fonctionnel</span><span><i class="l-vacant"></i>Poste à pourvoir</span><span><i class="l-defaut"></i>Rattachement par défaut (responsable de l'unité)</span>${ecriture() && !estTel() ? '<span>Glisse une carte sur une autre pour la rattacher.</span>' : ''}</p>`;
   }
 
   // Zone sous la barre d'outils : rendue seule à chaque frappe de recherche (le champ garde le focus).
@@ -524,11 +524,12 @@
     layoutCourant = lay;
     const plan = $('#plan');
     plan.style.width = `${lay.largeur}px`; plan.style.height = `${lay.hauteur}px`;
-    const caches = (id) => R.descendants(E, id).length;
-    const sousIds = new Set(E.personnes.filter((p) => p.manager).map((p) => p.manager));
+    const mgr = R.managersEffectifs(E);
+    const caches = (id) => R.descendants(E, id, mgr).length;
+    const sousIds = new Set([...mgr.values()].filter(Boolean));
     plan.innerHTML = `<svg class="liens" width="${lay.largeur}" height="${lay.hauteur}" aria-hidden="true">
       ${lay.orbe ? (() => { const o = lay.noeuds.find((k) => k.orbe); return `<circle cx="${o.x + o.w / 2}" cy="${o.y + o.h / 2}" r="${o.w * 1.25}" fill="${couleurPersonne(P(o.id)).hex}" fill-opacity=".08"/>`; })() : ''}
-      ${lay.liens.map((l) => (l.courbe ? `<path class="courbe" d="${l.d}" style="stroke:${couleurPersonne(P(l.a)).hex}"/>` : `<path d="${l.d}"/>`)).join('')}
+      ${lay.liens.map((l) => (l.implicite ? `<path class="implicite" d="${l.d}"/>` : l.courbe ? `<path class="courbe" d="${l.d}" style="stroke:${couleurPersonne(P(l.a)).hex}"/>` : `<path d="${l.d}"/>`)).join('')}
       ${lay.fonctionnels.map((l) => `<path class="fonctionnel" d="${l.d}"/>`).join('')}</svg>
       ${lay.noeuds.map((n) => {
         const p = P(n.id);
@@ -553,7 +554,8 @@
   function listeArbre(filtre, ensemble) {
     const visible = (p) => ensemble.has(p.id);
     const vus = new Set();
-    const enfantsVisibles = (id) => E.personnes.filter((c) => c.manager === id && visible(c) && !vus.has(c.id));
+    const mgr = R.managersEffectifs(E);
+    const enfantsVisibles = (id) => E.personnes.filter((c) => mgr.get(c.id) === id && visible(c) && !vus.has(c.id));
     const ligne = (p, niv) => {
       vus.add(p.id);
       const cs = enfantsVisibles(p.id);
@@ -570,7 +572,7 @@
           ${ecriture() ? `<button class="btn-icone petit" data-action="ajouter-sous" data-id="${p.id}" aria-label="Ajouter sous ${esc(titrePersonne(p))}">${ICONES.plus}</button>` : ''}
         </div>${sous ? `<ul role="group">${sous}</ul>` : ''}</li>`;
     };
-    const tetes = E.personnes.filter((p) => visible(p) && (!p.manager || !P(p.manager) || !visible(P(p.manager))));
+    const tetes = E.personnes.filter((p) => visible(p) && (!mgr.get(p.id) || !P(mgr.get(p.id)) || !visible(P(mgr.get(p.id)))));
     let html = tetes.map((p) => (vus.has(p.id) ? '' : ligne(p, 0))).join('');
     // Boucle hiérarchique : les personnes jamais atteintes sont listées à part.
     const restes = E.personnes.filter((p) => visible(p) && !vus.has(p.id) && R.boucles(E).includes(p.id));
@@ -880,10 +882,11 @@
     photoEnCours = p.photo;
     const exclus = new Set(id ? [id, ...R.descendants(E, id).map((x) => x.id)] : []);
     const chaine = id ? R.chaine(E, id).reverse() : [];
+    const parDefaut = id && !p.manager ? R.rattachementsParDefaut(E).get(id) : null;
     const equipe = id ? R.enfants(E, id) : [];
     const autres = new Set(p.unites.slice(1));
     const corps = `
-      ${id ? `<div class="fiche-tete">${avatar(p, 'grand')}<div>${chaine.length ? `<span class="chaine">${chaine.map((c) => `<button class="btn lien petit" type="button" data-action="voir-personne" data-id="${c.id}">${esc(titrePersonne(c))}</button>`).join('<span aria-hidden="true">›</span>')}</span>` : '<span class="chaine">Tête de l\'organigramme</span>'}
+      ${id ? `<div class="fiche-tete">${avatar(p, 'grand')}<div>${chaine.length ? `<span class="chaine">${chaine.map((c) => `<button class="btn lien petit" type="button" data-action="voir-personne" data-id="${c.id}">${esc(titrePersonne(c))}</button>`).join('<span aria-hidden="true">›</span>')}</span>` : parDefaut ? `<span class="chaine">Sans responsable : rattaché(e) par défaut à <button class="btn lien petit" type="button" data-action="voir-personne" data-id="${parDefaut.manager}">${esc(titrePersonne(P(parDefaut.manager)))}</button>, responsable de ${esc(U(parDefaut.unite)?.nom)}</span>` : '<span class="chaine">Tête de l\'organigramme</span>'}
         <span>${equipe.length ? `Encadre ${pluriel(equipe.length, 'personne')} en direct, ${pluriel(R.descendants(E, id).length, 'personne')} en tout.` : 'N\'encadre personne.'}</span></div></div>` : ''}
       <div class="rang-champs">
         <label class="champ">Nom<input name="nom" value="${esc(p.nom)}" maxlength="80" autocomplete="off" placeholder="Prénom Nom"></label>
@@ -1281,7 +1284,8 @@
   function construireDiapos() {
     const c = R.comptes(E);
     const res = [{ type: 'couverture' }];
-    const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id).length]));
+    const mgrE = R.managersEffectifs(E);
+    const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id, mgrE).length]));
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1 && !iso.has(p.id)).map((p) => p.id);
     res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE }) });
@@ -1379,7 +1383,7 @@
       ['beurre', `Des ${esc(v.unites)} en couleur`, `Rattache chaque personne à un(e) ${esc(v.unite)} : son liseré prend la couleur de l'unité. Une même personne peut appartenir à plusieurs unités (un comité de direction, un bureau). L'onglet <b>${esc(majuscule(v.unites))}</b> raconte chacune en une phrase.`],
       ['ciel', 'Construire vite', `Le <b>+</b> d'une carte ajoute quelqu'un dessous ; glisser une carte sur une autre la rattache (sur ordinateur). <b>Coller une liste</b> crée tout d'un coup : une ligne «&nbsp;nom ; poste ; responsable&nbsp;» par personne. Toute modification s'annule depuis le message en bas de l'écran.`],
       ['sable', 'Lire et montrer', `Quatre dispositions : horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
-      ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Corrige-les depuis la fiche qui s'ouvre.`],
+      ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Une personne sans responsable est rattachée par défaut au responsable de son unité (trait fin pointillé) ; un lot peut rester sans responsable. Corrige-les depuis la fiche qui s'ouvre.`],
     ];
     const corps = `
       <p>L'organigramme se dessine seul à partir des fiches : ton rôle est de dire qui occupe quel poste et qui répond à qui. Rien n'est relié à un logiciel de paie ou d'annuaire.</p>
@@ -1511,7 +1515,7 @@
       case 'voir-plein-ecran': { const z = $('.espace-arbre'); if (document.fullscreenElement) document.exitFullscreen?.(); else if (z?.requestFullscreen) z.requestFullscreen().then(() => setTimeout(ajuster, 60)).catch(() => toast('Le plein écran n\'est pas disponible dans ce navigateur.')); else toast('Le plein écran n\'est pas disponible dans ce navigateur.'); break; }
       case 'deplier': if (ui.plies.has(id)) ui.plies.delete(id); else ui.plies.add(id); rendreZone(); document.querySelector(`[data-action="deplier"][data-id="${id}"]`)?.focus({ preventScroll: true }); break;
       case 'voir-tout-deplier': ui.plies.clear(); ui.zoom.auto = true; rendreZone(); break;
-      case 'voir-tout-plier': ui.plies = new Set(E.personnes.filter((p) => R.chaine(E, p.id).length === 1 && R.enfants(E, p.id).length).map((p) => p.id)); ui.zoom.auto = true; rendreZone(); break;
+      case 'voir-tout-plier': { const mgr = R.managersEffectifs(E); const chefs = new Set(mgr.values()); ui.plies = new Set(E.personnes.filter((p) => R.chaine(E, p.id, mgr).length === 1 && chefs.has(p.id)).map((p) => p.id)); } ui.zoom.auto = true; rendreZone(); break;
       case 'filtres-effacer': ui.filtre = { texte: '', unite: '', statut: '', vacants: false }; ui.zoom.auto = true; rendre(); break;
       case 'voir-presentation': presenter(); break;
       case 'voir-diapo-suiv': if (diapo < diapos.length - 1) { diapo++; afficherDiapo(); } break;
