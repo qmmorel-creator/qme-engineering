@@ -23,3 +23,4 @@ le statut à `expiré`.
 |---|---|---|---|---|---|---|
 | 30/11/2026 | Suivi d'un animal de compagnie | `ANGELIQUE-ANM-VFB25` | `KViiZbxU-ehmDPqcXpqUlQ==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), via le CR de la visio du 30/11 envoyé par Quentin | actif |
 | 30/11/2026 | Carnet de voiture | `ANGELIQUE-CAR-59SMA` | `8VmF4IQe0TsrQvt7_ljGbA==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), via le CR de la visio du 30/11 envoyé par Quentin | actif |
+| 01/12/2026 | Planificateur de voyage (Road Trip) | `ANGELIQUE-VOY-0JFG2` | `uWr9dacBa3Fn8kepVk5FXg==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), accès permanent à la place de sa démo Espagne, décision de Quentin du 01/12 | actif (non envoyé au 01/12) |
