@@ -63,6 +63,7 @@
     const m = B.modeles.find((x) => x.id === d?.modele) || B.modeles.find((x) => x.id === 'entreprise');
     const v = d?.vocab || {};
     const e = {
+      id: texte(d?.id, 40) || nouvelId(),
       nom: texte(d?.nom, 80),
       modele: m.id,
       vocab: {
@@ -104,6 +105,19 @@
       }
     }
     return e;
+  }
+
+  // Compte : plusieurs organigrammes distincts (01/12/2026). { organigrammes: [état…], actif, tutorielVu, majLe }.
+  // Les données de l'ancien format (un seul organigramme à la racine) deviennent le premier organigramme.
+  function normaliserCompte(d, B) {
+    const ancien = d && typeof d === 'object' && !Array.isArray(d.organigrammes) && (Array.isArray(d.personnes) || Array.isArray(d.unites) || !!d.nom);
+    const sources = Array.isArray(d?.organigrammes) ? d.organigrammes : ancien ? [d] : [];
+    const organigrammes = sources.slice(0, 50).map((o) => { const x = normaliserEtat(o, B); delete x.majLe; delete x.tutorielVu; return x; });
+    const vus = new Set();
+    for (const o of organigrammes) { if (vus.has(o.id)) o.id = nouvelId(); vus.add(o.id); }
+    const c = { organigrammes, actif: organigrammes.some((o) => o.id === d?.actif) ? d.actif : organigrammes[0]?.id || null, tutorielVu: !!d?.tutorielVu, style: d?.style === 'blocs' ? 'blocs' : 'encadree' };
+    if (d?.majLe) c.majLe = d.majLe;
+    return c;
   }
 
   // ---------- Hiérarchie ----------
@@ -333,7 +347,8 @@
       fils.get(m).push(p);
     }
     const taille = o.w ? { w: o.w, h: o.h } : tailleCartes(e, e.personnes.filter(garde));
-    const W = taille.w, H = taille.h;
+    // extraH : hauteur ajoutée par certains rendus de cartes (bandeau d'unité).
+    const W = taille.w, H = taille.h + (o.extraH || 0);
     const plies = o.plies || new Set();
     const vus = new Set();
     const enfantsDe = (id) => (plies.has(id) ? [] : (fils.get(id) || []).filter((c) => !vus.has(c.id)));
@@ -421,85 +436,48 @@
       return fonctionnels;
     }
 
-    // Éventail : la racine en haut, les branches s'ouvrent vers le bas en courbes, sur un demi-cercle ; chaque niveau
-    // sur un arc plus large. Une équipe sans sous-équipe s'empile le long de sa branche (comme en disposition compacte).
-    // L'angle d'une branche est proportionnel à son nombre de « rayons » ; les arcs s'élargissent tant que deux cartes
-    // se touchent.
+    // Éventail (repris de la page Équipe de Nexora Optim) : de gauche à droite, la tête dans une orbe, une colonne par
+    // niveau, chaque responsable centré sur son équipe, liens en courbes de Bézier du bord droit de la carte mère au
+    // bord gauche de chaque carte fille.
     if (mode === 'eventail') {
-      const enfantsArbre = new Map(), prof = new Map(), ordre = [];
-      const visiter = (p, d) => {
+      const ORBE = 176, GX = 120, ECART = 10, GAP = 14;
+      const enfantsArbre = new Map(), prof = new Map(), posY = new Map(), ordre = [];
+      let y = 0;
+      const placerE = (p, d) => {
         vus.add(p.id); prof.set(p.id, d); ordre.push(p.id);
         const cs = enfantsDe(p.id);
         cs.forEach((c) => vus.add(c.id));
         enfantsArbre.set(p.id, cs.map((c) => c.id));
-        cs.forEach((c) => { vus.delete(c.id); visiter(c, d + 1); });
+        if (!cs.length) { posY.set(p.id, y + H / 2); y += H + ECART; return; }
+        const y0 = y;
+        const ys = cs.map((c) => { vus.delete(c.id); placerE(c, d + 1); return posY.get(c.id); });
+        posY.set(p.id, (ys[0] + ys[ys.length - 1]) / 2);
+        y = Math.max(y, y0 + H + ECART) + GAP;
       };
       const tetesArbre = [];
-      for (const r of fils.get(null) || []) if (!vus.has(r.id)) { tetesArbre.push(r.id); visiter(r, 0); }
-      for (let r = restants()[0]; r; r = restants()[0]) { tetesArbre.push(r.id); visiter(r, 0); }
-      const virtuel = tetesArbre.length > 1; // plusieurs têtes : un centre invisible les réunit
-      const enPile = (id) => { const cs = enfantsArbre.get(id); return cs.length > 0 && cs.every((c) => !enfantsArbre.get(c).length); };
-      const poids = new Map();
-      const peser = (id) => { const v = enPile(id) || !enfantsArbre.get(id).length ? 1 : enfantsArbre.get(id).reduce((t, c) => t + peser(c), 0); poids.set(id, v); return v; };
-      tetesArbre.forEach(peser);
-      const OUVERTURE = Math.PI;
-      const angle = new Map(), niveau = new Map(), pile = new Map(); // pile : rang dans la pile du responsable
-      const repartir = (ids, a0, a1, d) => {
-        const total = ids.reduce((t, id) => t + poids.get(id), 0);
-        let a = a0;
-        for (const id of ids) {
-          const l = ((a1 - a0) * poids.get(id)) / total;
-          angle.set(id, a + l / 2); niveau.set(id, d);
-          if (enPile(id)) enfantsArbre.get(id).forEach((c, k) => { angle.set(c, a + l / 2); pile.set(c, { de: id, rang: k + 1 }); });
-          else repartir(enfantsArbre.get(id), a, a + l, d + 1);
-          a += l;
-        }
-      };
-      if (virtuel) repartir(tetesArbre, -OUVERTURE / 2, OUVERTURE / 2, 1);
-      else {
-        const t = tetesArbre[0];
-        angle.set(t, 0); niveau.set(t, 0);
-        if (enPile(t)) enfantsArbre.get(t).forEach((c, k) => { angle.set(c, 0); pile.set(c, { de: t, rang: k + 1 }); });
-        else repartir(enfantsArbre.get(t), -OUVERTURE / 2, OUVERTURE / 2, 1);
-      }
-      const radial = (t) => (W * Math.abs(Math.sin(t)) + H * Math.abs(Math.cos(t))) / 2;
-      const pas = (t) => 2 * radial(t) + 12;
-      const maxNiv = Math.max(0, ...niveau.values());
-      const base = [0];
-      for (let d = 1; d <= maxNiv; d++) {
-        const ext = (dd) => ordre.filter((id) => niveau.get(id) === dd).reduce((m, id) => Math.max(m, radial(angle.get(id))), dd === 0 && virtuel ? 0 : H / 2);
-        base[d] = base[d - 1] + ext(d - 1) + ext(d) + 44;
-      }
-      const point = (r, t) => [r * Math.sin(t), r * Math.cos(t)];
-      let echelle = 1, centres;
-      const rayon = (id) => (pile.has(id) ? rayon(pile.get(id).de) + pile.get(id).rang * pas(angle.get(id)) : base[niveau.get(id)] * echelle);
-      for (let essai = 0; essai < 40; essai++) {
-        centres = new Map(ordre.map((id) => [id, point(rayon(id), angle.get(id))]));
-        const c = [...centres.values()];
-        let touche = false;
-        for (let a = 0; a < c.length && !touche; a++) for (let b = a + 1; b < c.length; b++) {
-          if (Math.abs(c[a][0] - c[b][0]) < W + 10 && Math.abs(c[a][1] - c[b][1]) < H + 10) { touche = true; break; }
-        }
-        if (!touche) break;
-        echelle *= 1.1;
-      }
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      for (const [x, y] of centres.values()) { minX = Math.min(minX, x - W / 2); minY = Math.min(minY, y - H / 2); maxX = Math.max(maxX, x + W / 2); maxY = Math.max(maxY, y + H / 2); }
+      for (const r of fils.get(null) || []) if (!vus.has(r.id)) { tetesArbre.push(r.id); placerE(r, 0); y += GAP * 2; }
+      for (let r = restants()[0]; r; r = restants()[0]) { tetesArbre.push(r.id); placerE(r, 0); y += GAP * 2; }
+      const orbe = tetesArbre.length === 1 && enfantsArbre.get(tetesArbre[0]).length ? tetesArbre[0] : null;
+      const col0 = orbe ? ORBE : W;
+      const colX = (d) => (d === 0 ? 0 : col0 + GX + (d - 1) * (W + GX));
       const pos = new Map();
-      for (const id of ordre) { const [x, y] = centres.get(id); pos.set(id, { id, x: x - W / 2 - minX, y: y - H / 2 - minY, w: W, h: H, prof: prof.get(id) }); }
+      for (const id of ordre) {
+        const d = prof.get(id), cy = posY.get(id), rond = id === orbe;
+        pos.set(id, { id, x: colX(d), y: cy - (rond ? ORBE : H) / 2, w: rond ? ORBE : W, h: rond ? ORBE : H, prof: d, orbe: rond || undefined });
+      }
+      const minY = Math.min(...[...pos.values()].map((n) => n.y));
+      for (const n of pos.values()) n.y -= minY;
       const f = (n) => Math.round(n * 10) / 10;
-      const pt = (r, t) => { const [x, y] = point(r, t); return `${f(x - minX)} ${f(y - minY)}`; };
       const liensE = [];
       for (const [id, cs] of enfantsArbre) {
-        const tp = angle.get(id), rp = rayon(id);
-        if (enPile(id)) { cs.forEach((c, k) => liensE.push({ de: k ? cs[k - 1] : id, a: c, d: `M${pt(k ? rayon(cs[k - 1]) : rp, tp)} L${pt(rayon(c), tp)}`, pile: true })); continue; }
+        const a = pos.get(id), x1 = a.x + a.w, ay = a.y + a.h / 2;
         for (const c of cs) {
-          const tc = angle.get(c), rc = rayon(c), rm = rp + (rc - rp) * 0.55;
-          // Depuis la racine : rayons droits ; plus loin : courbes qui partent dans l'axe de la branche.
-          liensE.push({ de: id, a: c, d: rp < 1 ? `M${pt(0, 0)} L${pt(rc, tc)}` : `M${pt(rp, tp)} C${pt(rm, tp)} ${pt(rm, tc)} ${pt(rc, tc)}` });
+          const b = pos.get(c), x2 = b.x, by = b.y + b.h / 2, dx = x2 - x1;
+          liensE.push({ de: id, a: c, d: `M${f(x1)} ${f(ay)} C${f(x1 + dx * 0.45)} ${f(ay)} ${f(x2 - dx * 0.4)} ${f(by)} ${f(x2)} ${f(by)}`, courbe: true });
         }
       }
-      return { noeuds: [...pos.values()], liens: liensE, fonctionnels: liensFonctionnels(pos), largeur: Math.max(W, maxX - minX), hauteur: Math.max(H, maxY - minY), W, H };
+      const tous = [...pos.values()];
+      return { noeuds: tous, liens: liensE, fonctionnels: liensFonctionnels(pos), largeur: Math.max(W, ...tous.map((n) => n.x + n.w)), hauteur: Math.max(H, ...tous.map((n) => n.y + n.h)), W, H, orbe };
     }
 
     let curseur = 0, profMax = 0;
@@ -725,30 +703,46 @@
   // ---------- Image SVG autonome (impression, image PNG, présentation) ----------
   function svgOrganigramme(e, lay, B, { titre = '', sousTitre = '', marge = 24, fond = '#FBF7F1' } = {}) {
     const W = lay.W, H = lay.H;
-    const haut = titre ? 56 : 0;
-    const larg = lay.largeur + marge * 2, haute = lay.hauteur + marge * 2 + haut;
+    const largeurTexte = Math.max(lay.largeur, 600);
+    const lignesSous = titre ? lignes(sousTitre, largeurTexte, 6.6) : [];
+    const haut = titre ? 40 + lignesSous.length * 17 + 8 : 0;
+    const larg = Math.max(lay.largeur, titre ? 600 : 0) + marge * 2, haute = lay.hauteur + marge * 2 + haut;
     const coul = (id) => B.couleurs.find((c) => c.id === id) || B.couleurs[0];
     const parts = [];
     parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${larg} ${haute}" width="${larg}" height="${haute}" font-family="Outfit, Arial, Helvetica, sans-serif">`);
     parts.push(`<rect width="${larg}" height="${haute}" fill="${fond}"/>`);
-    if (titre) parts.push(`<text x="${marge}" y="${marge + 22}" font-size="24" font-weight="800" fill="#24221F">${esc(titre)}</text><text x="${marge}" y="${marge + 44}" font-size="13" fill="#6E685F">${esc(sousTitre)}</text>`);
+    if (titre) parts.push(`<text x="${marge}" y="${marge + 22}" font-size="24" font-weight="800" fill="#24221F">${esc(titre)}</text>${lignesSous.map((l, i) => `<text x="${marge}" y="${marge + 44 + i * 17}" font-size="13" fill="#6E685F">${esc(l)}</text>`).join('')}`);
     parts.push(`<g transform="translate(${marge} ${marge + haut})">`);
-    parts.push(`<g fill="none" stroke="#B9AE9C" stroke-width="1.5">${lay.liens.map((l) => `<path d="${l.d}"/>`).join('')}</g>`);
+    const couleurDe = (id) => coul(unite(e, personne(e, id)?.unites[0])?.couleur).hex;
+    parts.push(`<g fill="none" stroke="#24221F" stroke-width="1.3">${lay.liens.map((l) => (l.courbe ? `<path d="${l.d}" stroke="${couleurDe(l.a)}" stroke-opacity=".7" stroke-width="2"/>` : `<path d="${l.d}"/>`)).join('')}</g>`);
     parts.push(`<g fill="none" stroke="#3F6A94" stroke-width="1.5" stroke-dasharray="5 4">${lay.fonctionnels.map((l) => `<path d="${l.d}"/>`).join('')}</g>`);
     for (const n of lay.noeuds) {
       const p = personne(e, n.id);
       const c = coul(unite(e, p.unites[0])?.couleur);
       const t = texteCarte(e, p);
       const l = W - MARGE_TEXTE;
-      const blocs = [[lignes(t.nom, l, CAR.nom), 15, 700, '#24221F', 19], [lignes(t.poste, l, CAR.poste), 13, 400, p.vacant ? '#8A3322' : '#514C44', 16.5], [lignes(t.unite, l, CAR.unite), 12, 400, '#6E685F', 15]];
-      const hauteurTexte = blocs.reduce((h, [ls, , , , lh]) => h + ls.length * lh, 0);
+      if (n.orbe) {
+        const r = n.w / 2, nb = descendants(e, n.id).length;
+        const ls = lignes(t.nom, n.w - 36, CAR.nom);
+        parts.push(`<g transform="translate(${n.x} ${n.y})"><circle cx="${r}" cy="${r}" r="${r - 1}" fill="#FFFFFF" stroke="#24221F" stroke-width="2"/>`);
+        ls.forEach((ligne, i) => parts.push(`<text x="${r}" y="${r - 14 - (ls.length - 1) * 9.5 + i * 19}" text-anchor="middle" font-size="15" font-weight="800" fill="#24221F">${esc(ligne)}</text>`));
+        parts.push(`<text x="${r}" y="${r + 10}" text-anchor="middle" font-size="12" fill="#514C44">${esc(lignes(t.poste, n.w - 40, CAR.poste)[0] || '')}</text><text x="${r}" y="${r + 30}" text-anchor="middle" font-size="12" font-weight="700" fill="${c.hex}">${nb} poste${nb > 1 ? 's' : ''}</text></g>`);
+        continue;
+      }
+      // Rendu « Impression » (décision de Quentin du 01/12/2026) : blanc, contour noir, sans avatar, nom en gras,
+      // poste dessous, unité dans une pastille à liseré de sa couleur.
       parts.push(`<g transform="translate(${n.x} ${n.y})">`);
-      parts.push(`<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="4" fill="${p.vacant ? '#FBF7F1' : '#FFFFFF'}" stroke="${p.vacant ? '#B85E48' : '#E4DCCE'}" ${p.vacant ? 'stroke-dasharray="5 4"' : ''}/>`);
-      parts.push(`<rect x="0" y="0" width="5" height="${H}" rx="2" fill="${c.hex}"/>`);
-      if (p.photo) parts.push(`<clipPath id="c${esc(n.id)}"><circle cx="38" cy="${H / 2}" r="20"/></clipPath><image href="${p.photo}" x="18" y="${H / 2 - 20}" width="40" height="40" clip-path="url(#c${esc(n.id)})" preserveAspectRatio="xMidYMid slice"/>`);
-      else parts.push(`<circle cx="38" cy="${H / 2}" r="20" fill="${p.vacant ? '#F3EDE3' : c.teinte}"/><text x="38" y="${H / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${p.vacant ? '#6E685F' : '#24221F'}">${p.vacant ? '?' : esc(initiales(p.nom))}</text>`);
-      let y = (H - hauteurTexte) / 2;
-      for (const [ls, taille, graisse, couleur, lh] of blocs) for (const ligne of ls) { y += lh; parts.push(`<text x="68" y="${y - lh * 0.28}" font-size="${taille}" font-weight="${graisse}" fill="${couleur}">${esc(ligne)}</text>`); }
+      parts.push(`<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="3" fill="#FFFFFF" stroke="#24221F" stroke-width="1.5" ${p.vacant ? 'stroke-dasharray="5 4"' : ''}/>`);
+      const lignesNom = lignes(t.nom, l, CAR.nom), lignesPoste = lignes(t.poste, l, CAR.poste), lignesUnite = lignes(t.unite, l - 12, CAR.unite);
+      const hT = lignesNom.length * 20 + lignesPoste.length * 16.5 + (lignesUnite.length ? lignesUnite.length * 15 + 6 : 0);
+      let y = (H - hT) / 2;
+      for (const ligne of lignesNom) { y += 20; parts.push(`<text x="14" y="${y - 5}" font-size="16" font-weight="700" fill="#24221F">${esc(ligne)}</text>`); }
+      for (const ligne of lignesPoste) { y += 16.5; parts.push(`<text x="14" y="${y - 4.5}" font-size="13" fill="${p.vacant ? '#8A3322' : '#24221F'}">${esc(ligne)}</text>`); }
+      if (lignesUnite.length) {
+        const larg = Math.min(W - 24, Math.max(...lignesUnite.map((x) => x.length)) * CAR.unite + 16), haut = lignesUnite.length * 15 + 4;
+        parts.push(`<rect x="14.5" y="${y + 4.5}" width="${larg}" height="${haut}" rx="2" fill="#FFFFFF" stroke="${c.hex}"/><rect x="14" y="${y + 4}" width="6" height="${haut + 1}" fill="${c.hex}"/>`);
+        lignesUnite.forEach((ligne, k) => parts.push(`<text x="26" y="${y + 6 + 15 * (k + 1) - 3.5}" font-size="12" font-weight="600" fill="#24221F">${esc(ligne)}</text>`));
+      }
       parts.push('</g>');
     }
     parts.push('</g></svg>');
@@ -769,7 +763,7 @@
   racine.RGN = {
     nouvelId, sansAccent, cleNom, esc, initiales, nombreTexte, pluriel,
     normaliserPersonne, normaliserUnite, normaliserEtat,
-    personne, unite, enfants, racines, sousUnites, chaine, descendants, creeBoucle, rattacher,
+    normaliserCompte, personne, unite, enfants, racines, sousUnites, chaine, descendants, creeBoucle, rattacher,
     supprimerPersonne, supprimerUnite, arbreUnite, membres, unitesOrdonnees,
     boucles, tetes, isoles, alertes, filtrer, disposition, tailleCartes, texteCarte, lignes,
     comptes, repartitionTexte, recitUnite, recitStructure,

@@ -1,5 +1,5 @@
-// Organigramme QME : personnes, postes et unités, liens hiérarchiques et fonctionnels, arbres (vertical,
-// horizontal, compact, liste), fiches modifiables sur place, alertes, présentation plein écran, impression,
+// Organigramme QME : personnes, postes et unités, liens hiérarchiques et fonctionnels, arbres (horizontal,
+// compact, éventail, liste), fiches modifiables sur place, alertes, présentation plein écran, impression,
 // image PNG et lien de partage en lecture seule. Données synchronisées par clé de licence.
 (() => {
   'use strict';
@@ -39,11 +39,18 @@
   const couleurPersonne = (p) => teinte(U(p.unites[0])?.couleur || 'bleu');
 
   // ---------- État ----------
-  let E = null;
+  // C : le compte (plusieurs organigrammes) ; E : l'organigramme affiché, toujours un élément de C.organigrammes.
+  let C = null, E = null;
   const session = { code: null, jeton: null, demo: false, base: null, memoriser: true, lecture: false, lectureLe: null };
   let vue = 'organigramme';
   let annulation = null;
+  // Rendus des cases (décision de Quentin du 01/12/2026) : « Encadrée » (par défaut) ou « Blocs », réglage du compte.
+  // L'impression, le PDF et l'image utilisent toujours le rendu « Impression » du SVG (regles.js).
+  const STYLES = [['encadree', 'Encadrée'], ['blocs', 'Blocs']];
+  const HAUTEUR_STYLE = { encadree: 26, blocs: 4 };
+  const styleCases = () => (STYLES.some(([id]) => id === C?.style) ? C.style : 'encadree');
   const ui = {
+    filtresOuverts: false,
     disposition: estTel() ? 'liste' : 'compacte',
     plies: new Set(),
     filtre: { texte: '', unite: '', statut: '', vacants: false },
@@ -52,11 +59,25 @@
   const ecriture = () => !!E && !session.lecture;
 
   const normaliser = (d) => R.normaliserEtat(d, B);
+  const normaliserC = (d) => R.normaliserCompte(d, B);
+  function poserCompte(c) {
+    C = c;
+    E = C && C.organigrammes.length ? (C.organigrammes.find((o) => o.id === C.actif) || C.organigrammes[0]) : null;
+    if (E) C.actif = E.id;
+  }
+  // Remplace l'organigramme affiché par sa version modifiée (même identifiant, même place dans le compte).
+  function remplacerE(n) {
+    n.id = E.id;
+    const i = C.organigrammes.indexOf(E);
+    C.organigrammes[i >= 0 ? i : C.organigrammes.findIndex((o) => o.id === n.id)] = n;
+    E = n;
+  }
+  const compteDe = (org, tutorielVu = false) => ({ organigrammes: [org], actif: org.id, tutorielVu });
 
-  function retenir() { annulation = structuredClone(E); }
+  function retenir() { annulation = structuredClone(C); }
   function annuler() {
     if (!annulation) return;
-    E = annulation; annulation = null;
+    poserCompte(annulation); annulation = null;
     sauver(); rendre();
     toast('Modification annulée.');
   }
@@ -66,8 +87,8 @@
 
   function cache(nonEnvoye = false) {
     if (session.lecture) return;
-    if (session.demo) { stock.ecrire(CLE_DEMO, E); return; }
-    stock.ecrire(CLE_CACHE, { code: session.code, jeton: session.jeton, etat: E, base: session.base, nonEnvoye }, !session.memoriser);
+    if (session.demo) { stock.ecrire(CLE_DEMO, C); return; }
+    stock.ecrire(CLE_CACHE, { code: session.code, jeton: session.jeton, etat: C, base: session.base, nonEnvoye }, !session.memoriser);
   }
 
   function sauver() {
@@ -92,9 +113,9 @@
     envoiEnCours = true;
     majSync('envoi');
     try {
-      const { statut, corps } = await appel('/donnees', { method: 'PUT', body: JSON.stringify({ donnees: E, base: session.base }) });
+      const { statut, corps } = await appel('/donnees', { method: 'PUT', body: JSON.stringify({ donnees: C, base: session.base }) });
       if (statut === 409) {
-        E = normaliser(corps.donnees);
+        poserCompte(normaliserC(corps.donnees));
         session.base = corps.donnees.majLe;
         cache(false);
         rendre();
@@ -122,7 +143,7 @@
     try {
       const { statut, corps } = await appel('/donnees');
       if (statut === 200 && corps.donnees && corps.donnees.majLe !== session.base) {
-        E = normaliser(corps.donnees);
+        poserCompte(normaliserC(corps.donnees));
         session.base = corps.donnees.majLe;
         cache(false);
         if (!modale().open) rendre();
@@ -169,11 +190,11 @@
   function chargerDepuisServeur(donnees) {
     const c = stock.lire(CLE_CACHE);
     if (c && c.code === session.code && c.nonEnvoye && (!donnees || c.base === donnees.majLe)) {
-      E = normaliser(c.etat); session.base = donnees?.majLe ?? null;
+      poserCompte(normaliserC(c.etat)); session.base = donnees?.majLe ?? null;
       demarrer(); envoyer();
       return;
     }
-    E = donnees ? normaliser(donnees) : null;
+    poserCompte(donnees ? normaliserC(donnees) : null);
     session.base = donnees?.majLe ?? null;
     if (E) { cache(false); demarrer(); } else ecranAccueil();
   }
@@ -194,7 +215,7 @@
       if (demoDemandee.reinit || profilDemo() !== demoDemandee.profil) { stock.suppr(CLE_DEMO); stock.ecrire(CLE_DEMO_PROFIL, { profil: demoDemandee.profil }); }
       demoDemandee = null;
     }
-    E = stock.lire(CLE_DEMO) ? normaliser(stock.lire(CLE_DEMO)) : donneesDemo(profilDemo());
+    poserCompte(stock.lire(CLE_DEMO) ? normaliserC(stock.lire(CLE_DEMO)) : compteDemo(profilDemo()));
     cache();
     demarrer();
   }
@@ -202,7 +223,7 @@
   function deconnecter(message) {
     stock.suppr(CLE_CODE);
     if (!session.demo) stock.suppr(CLE_CACHE);
-    session.code = null; session.jeton = null; session.demo = false; session.base = null; E = null;
+    session.code = null; session.jeton = null; session.demo = false; session.base = null; C = null; E = null;
     document.body.classList.remove('app');
     ecranConnexion(message);
   }
@@ -227,10 +248,12 @@
     return e;
   }
 
+  // Démo : les deux organisations d'exemple dans le même compte (plusieurs organigrammes), l'une affichée.
+  const compteDemo = (profil = 'pme') => ({ organigrammes: Object.keys(B.exemples).map(donneesDemo), actif: `demo-${B.exemples[profil] ? profil : 'pme'}`, tutorielVu: false });
   function donneesDemo(profil = 'pme') {
     const x = B.exemples[profil] || B.exemples.pme;
     const m = B.modeles.find((k) => k.id === x.modele);
-    const e = normaliser({ nom: x.nom, modele: x.modele, vocab: m.vocab, tutorielVu: false });
+    const e = normaliser({ id: `demo-${B.exemples[profil] ? profil : 'pme'}`, nom: x.nom, modele: x.modele, vocab: m.vocab });
     const cles = {};
     for (const [cle, nom, type, parent, couleur, mission] of x.unites) {
       const u = R.normaliserUnite({ nom, type, couleur, mission }, B);
@@ -339,9 +362,9 @@
     $('#nom-structure').addEventListener('input', (e) => { accueil.nom = e.target.value; });
   }
 
+  const nouvelOrganigramme = (modele, nom) => (modele === 'vide' ? normaliser({ nom, modele: 'entreprise' }) : depuisModele(modele, nom));
   function terminerAccueil() {
-    const nom = accueil.nom.trim();
-    E = accueil.modele === 'vide' ? normaliser({ nom, modele: 'entreprise', tutorielVu: false }) : depuisModele(accueil.modele, nom);
+    poserCompte(compteDe(nouvelOrganigramme(accueil.modele, accueil.nom.trim())));
     sauver();
     demarrer();
   }
@@ -358,6 +381,8 @@
     moins: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 11h16v2H4z" fill="currentColor"/></svg>',
     gauche: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     droite: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    pleinEcran: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M8 9.5h3M8 9.5v3M16 14.5h-3M16 14.5v-3"/></svg>',
+    organigrammes: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8.5" y="3" width="7" height="5" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><path d="M12 8v4M6.5 16v-4h11v4"/></svg>',
     ajuster: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
   const ONGLETS = () => [['organigramme', 'Organigramme'], ['unites', majuscule(E.vocab.unites)], ['personnes', 'Personnes'], ['alertes', 'Alertes']];
@@ -369,12 +394,13 @@
     if (ONGLETS().some(([id]) => id === depuisUrl)) vue = depuisUrl;
     const bandeau = session.lecture
       ? `<div class="bandeau-demo"><div><b>Lecture seule</b><span>Organigramme partagé${session.lectureLe ? ` le ${esc(dateLongue(session.lectureLe))}` : ''} : rien n'est modifiable ni enregistré.</span><a class="bientot-demo" href="/catalogue/organigramme/">Créer le mien</a></div></div>`
-      : session.demo ? `<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d'exemple, gardées sur cet appareil.</span><span class="exemples" role="group" aria-label="Exemple affiché">${Object.entries({ pme: 'PME (35 postes)', association: 'Association' }).map(([id, n]) => `<button data-action="demo-exemple" data-id="${id}" aria-pressed="${profilDemo() === id}">${n}</button>`).join('')}</span><button data-action="demo-reinit">Recommencer</button><button data-action="deconnexion">J'ai un code d'accès</button></div></div>` : '';
+      : session.demo ? `<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d'exemple, gardées sur cet appareil.</span><span class="exemples" role="group" aria-label="Exemple affiché">${Object.entries({ pme: 'PME (35 postes)', association: 'Association' }).map(([id, n]) => `<button data-action="demo-exemple" data-id="${id}" aria-pressed="${E.id === `demo-${id}`}">${n}</button>`).join('')}</span><button data-action="demo-reinit">Recommencer</button><button data-action="deconnexion">J'ai un code d'accès</button></div></div>` : '';
     $('#racine').innerHTML = `
       ${bandeau}
       <header class="barre"><div class="barre-int">
         <span class="marque">${MARQUE}</span>
         <span class="titre-produit">Organi-<br>gramme</span>
+        ${session.lecture ? '' : `<details class="menu menu-org"><summary title="Organigramme affiché : ${esc(E.nom || 'Sans nom')}" aria-label="Changer d'organigramme (affiché : ${esc(E.nom || 'Sans nom')})">${ICONES.organigrammes}<span class="nom-org-court">${esc(E.nom || 'Sans nom')}</span></summary><div class="menu-liste">${C.organigrammes.map((o) => `<button data-action="voir-organigramme" data-id="${o.id}" ${o.id === E.id ? 'aria-current="true"' : ''}>${esc(o.nom || 'Sans nom')}<small>${pluriel(o.personnes.length, 'poste')}</small></button>`).join('')}${ecriture() ? '<hr><button data-action="org-nouveau">＋ Nouvel organigramme…</button>' : ''}</div></details>`}
         <nav class="onglets" aria-label="Sections">${ONGLETS().map(([id, nom]) => `<button class="onglet" data-action="vue" data-vue="${id}">${ICONES[id]}<span>${esc(nom)}</span>${id === 'alertes' ? '<i class="pastille-nb" hidden></i>' : ''}</button>`).join('')}</nav>
         <span class="sync" data-etat="ok" role="status"><i></i><b>Enregistré</b></span>
         <button class="btn-icone" data-action="tutoriel" aria-label="Comment ça marche" title="Comment ça marche">${ICONES.aide}</button>
@@ -426,29 +452,36 @@
   }
 
   // ---------- Vue Organigramme ----------
-  const DISPOSITIONS = [['verticale', 'Verticale'], ['horizontale', 'Horizontale'], ['compacte', 'Compacte'], ['eventail', 'Éventail'], ['liste', 'Liste']];
+  const DISPOSITIONS = [['horizontale', 'Horizontale'], ['compacte', 'Compacte'], ['eventail', 'Éventail'], ['liste', 'Liste']];
   function vueOrganigramme() {
     if (!E.personnes.length) return `<div class="vue-tete"><div><h1>${esc(E.nom || 'Organigramme')}</h1></div></div>
       <div class="vide-etat">${FORME_VIDE}<div><h3>L'organigramme est vide.</h3><p>Ajoute une première personne (la tête de la structure), ou colle d'un coup une liste « nom;poste;responsable ».</p>
       ${ecriture() ? '<div class="actions"><button class="btn primaire" data-action="ajouter-personne">Ajouter une personne</button><button class="btn" data-action="coller-liste">Coller une liste</button></div>' : ''}</div></div>`;
+    const f = ui.filtre;
+    const nbFiltres = [f.unite, f.statut, f.vacants].filter(Boolean).length;
     return `
-      <div class="vue-tete"><div><h1>${esc(E.nom || 'Organigramme')}</h1><p class="recit">${esc(R.recitStructure(E, B))}</p></div>
-        <div class="actions">
-          ${ecriture() ? `<button class="btn primaire" data-action="ajouter-personne">${ICONES.plus} Personne</button><button class="btn" data-action="coller-liste">Coller une liste</button>` : ''}
-          <button class="btn" data-action="voir-presentation">Présenter</button>
-          <details class="menu"><summary class="btn">Exporter</summary><div class="menu-liste">
-            <button data-action="imprimer-a4">Imprimer ou PDF · A4 paysage</button>
-            <button data-action="imprimer-a3">Imprimer ou PDF · A3 paysage</button>
-            <button data-action="voir-image-png">Image PNG</button>
-            ${ecriture() ? '<button data-action="partager">Lien de partage en lecture seule</button>' : ''}
-            <button data-action="csv-export">Tableau CSV</button>
-          </div></details>
-        </div></div>
-      ${outilsFiltre()}
-      <div class="outils-arbre">
+      <div class="barre-org" role="toolbar" aria-label="Outils de l'organigramme">
+        <label class="recherche"><span class="sr-only">Rechercher</span><input type="search" id="recherche" value="${esc(f.texte)}" placeholder="Rechercher…" autocomplete="off"></label>
+        <details class="menu menu-filtres" ${ui.filtresOuverts ? 'open' : ''}><summary class="btn petit" title="Filtrer et plier">Filtres${nbFiltres ? ` <i class="pastille-nb">${nbFiltres}</i>` : ''}</summary><div class="menu-liste">
+          <label class="champ">${esc(majuscule(E.vocab.unite))}<select data-filtre="unite"><option value="">Tous</option>${R.unitesOrdonnees(E).map(({ unite: u, prof }) => `<option value="${u.id}" ${f.unite === u.id ? 'selected' : ''}>${'\u00A0\u00A0'.repeat(prof)}${prof ? '› ' : ''}${esc(u.nom)}</option>`).join('')}</select></label>
+          <label class="champ">Statut<select data-filtre="statut"><option value="">Tous</option>${B.statuts.filter((s) => E.personnes.some((p) => p.statut === s.id)).map((s) => `<option value="${s.id}" ${f.statut === s.id ? 'selected' : ''}>${esc(s.nom)}</option>`).join('')}</select></label>
+          <label class="case"><input type="checkbox" data-filtre="vacants" ${f.vacants ? 'checked' : ''}> Postes à pourvoir seulement</label>
+          ${nbFiltres || f.texte ? '<button data-action="filtres-effacer">Effacer les filtres</button>' : ''}
+          <hr><button data-action="voir-tout-deplier">Tout déplier</button><button data-action="voir-tout-plier">Plier sous la direction</button>
+        </div></details>
         <div class="segment" role="group" aria-label="Disposition">${DISPOSITIONS.map(([id, nom]) => `<button data-action="voir-disposition" data-mode="${id}" aria-pressed="${ui.disposition === id}">${nom}</button>`).join('')}</div>
-        <div class="zoom" ${ui.disposition === 'liste' ? 'hidden' : ''}><button class="btn-icone petit" data-action="voir-zoom-moins" aria-label="Dézoomer">${ICONES.moins}</button><span class="zoom-val" aria-live="polite">${Math.round(ui.zoom.z * 100)} %</span><button class="btn-icone petit" data-action="voir-zoom-plus" aria-label="Zoomer">${ICONES.plus}</button><button class="btn-icone petit" data-action="voir-ajuster" aria-label="Tout voir" title="Tout voir">${ICONES.ajuster}</button></div>
-        <div class="rang-plier"><button class="btn lien petit" data-action="voir-tout-deplier">Tout déplier</button><button class="btn lien petit" data-action="voir-tout-plier">Plier sous la direction</button></div>
+        <div class="zoom" ${ui.disposition === 'liste' ? 'hidden' : ''}><button class="btn-icone petit" data-action="voir-zoom-moins" aria-label="Dézoomer">${ICONES.moins}</button><span class="zoom-val" aria-live="polite">${Math.round(ui.zoom.z * 100)} %</span><button class="btn-icone petit" data-action="voir-zoom-plus" aria-label="Zoomer">${ICONES.plus}</button><button class="btn-icone petit" data-action="voir-ajuster" aria-label="Tout voir" title="Tout voir">${ICONES.ajuster}</button><button class="btn-icone petit" data-action="voir-plein-ecran" aria-label="Plein écran" title="Plein écran">${ICONES.pleinEcran}</button></div>
+        <span class="barre-org-espace"></span>
+        ${ecriture() ? `<button class="btn petit primaire" data-action="ajouter-personne">${ICONES.plus}<span>Personne</span></button><button class="btn petit" data-action="coller-liste" title="Coller une liste">Coller</button>` : ''}
+        <button class="btn petit" data-action="voir-presentation">Présenter</button>
+        <details class="menu"><summary class="btn petit">Exporter</summary><div class="menu-liste">
+          <button data-action="imprimer-pdf-options">Fichier PDF (A4 ou A3)…</button>
+          <button data-action="imprimer-a4">Imprimer · A4 paysage</button>
+          <button data-action="imprimer-a3">Imprimer · A3 paysage</button>
+          <button data-action="voir-image-png">Image PNG</button>
+          ${ecriture() ? '<button data-action="partager">Lien de partage en lecture seule</button>' : ''}
+          <button data-action="csv-export">Tableau CSV</button>
+        </div></details>
       </div>
       <div id="zone"></div>
       <p class="legende-org"><span><i class="l-plein"></i>Responsable hiérarchique</span><span><i class="l-pointille"></i>Lien fonctionnel</span><span><i class="l-vacant"></i>Poste à pourvoir</span>${ecriture() && !estTel() ? '<span>Glisse une carte sur une autre pour la rattacher.</span>' : ''}</p>`;
@@ -467,7 +500,10 @@
     const zone = zoneIsoles(iso.filter((p) => !filtre || filtre.trouves.has(p.id)));
     if (ui.disposition === 'liste') { z.innerHTML = listeArbre(filtre, visibles) + zone; return; }
     z.innerHTML = `<div class="espace-arbre ${zone ? 'avec-zone' : ''}"><div class="toile" id="toile"><div class="plan" id="plan"></div></div>${zone}</div>`;
+    hauteurToile();
     dessinerArbre(filtre, visibles);
+    // Le bandeau commun « Mes templates » arrive après le premier rendu : la hauteur est recalculée ensuite.
+    setTimeout(() => { const h = $('#toile')?.style.height; hauteurToile(); if ($('#toile')?.style.height !== h && ui.zoom.auto) ajuster(); }, 450);
   }
 
   // Personnes sans responsable (ni équipe) : rangées à part, jamais seules dans l'arbre. Glisser une carte sur
@@ -483,14 +519,16 @@
 
   let layoutCourant = null;
   function dessinerArbre(filtre, visibles) {
-    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles });
+    document.body.dataset.style = styleCases();
+    const lay = R.disposition(E, { mode: ui.disposition, plies: ui.plies, visibles, extraH: HAUTEUR_STYLE[styleCases()] || 0 });
     layoutCourant = lay;
     const plan = $('#plan');
     plan.style.width = `${lay.largeur}px`; plan.style.height = `${lay.hauteur}px`;
     const caches = (id) => R.descendants(E, id).length;
     const sousIds = new Set(E.personnes.filter((p) => p.manager).map((p) => p.manager));
     plan.innerHTML = `<svg class="liens" width="${lay.largeur}" height="${lay.hauteur}" aria-hidden="true">
-      ${lay.liens.map((l) => `<path d="${l.d}"/>`).join('')}
+      ${lay.orbe ? (() => { const o = lay.noeuds.find((k) => k.orbe); return `<circle cx="${o.x + o.w / 2}" cy="${o.y + o.h / 2}" r="${o.w * 1.25}" fill="${couleurPersonne(P(o.id)).hex}" fill-opacity=".08"/>`; })() : ''}
+      ${lay.liens.map((l) => (l.courbe ? `<path class="courbe" d="${l.d}" style="stroke:${couleurPersonne(P(l.a)).hex}"/>` : `<path d="${l.d}"/>`)).join('')}
       ${lay.fonctionnels.map((l) => `<path class="fonctionnel" d="${l.d}"/>`).join('')}</svg>
       ${lay.noeuds.map((n) => {
         const p = P(n.id);
@@ -502,8 +540,8 @@
         const t = R.texteCarte(E, p);
         const complet = [t.nom, t.poste, t.unite].filter(Boolean).join(' · ');
         const label = `${titrePersonne(p)}, ${sousTitrePersonne(p) || ''}${u ? `, ${u.nom}` : ''}${chef ? `. Rend compte à ${titrePersonne(chef)}` : ''}${plie ? `. ${caches(p.id)} personnes masquées` : ''}`;
-        return `<div class="noeud ${p.vacant ? 'vacant' : ''} ${etat}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} aria-label="${esc(label)}" title="${esc(complet)}" data-complet="${esc(complet)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--p:${c.teinte}">
-          ${avatar(p)}<span class="noeud-texte"><b>${esc(t.nom)}</b>${t.poste ? `<span>${esc(t.poste)}</span>` : ''}${t.unite ? `<small>${esc(t.unite)}</small>` : ''}</span>
+        return `<div class="noeud ${p.vacant ? 'vacant' : ''} ${n.orbe ? 'orbe' : ''} ${etat}" data-action="voir-personne" data-id="${p.id}" role="button" tabindex="0" ${ecriture() ? 'draggable="true"' : ''} aria-label="${esc(label)}" title="${esc(complet)}" data-complet="${esc(complet)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${c.hex};--p:${c.teinte};--t:${c.texte}">
+          ${avatar(p)}<span class="noeud-texte"><b>${esc(t.nom)}</b>${t.poste ? `<span>${esc(t.poste)}</span>` : ''}${n.orbe ? `<small>${pluriel(caches(p.id), 'poste')}</small>` : t.unite ? `<small>${esc(t.unite)}</small>` : ''}</span>
           ${sousIds.has(p.id) ? `<button class="plier" data-action="deplier" data-id="${p.id}" aria-label="${plie ? 'Déplier' : 'Plier'} l'équipe de ${esc(titrePersonne(p))}" aria-expanded="${!plie}">${plie ? `+${caches(p.id)}` : '−'}</button>` : ''}
           ${ecriture() ? `<button class="ajout" data-action="ajouter-sous" data-id="${p.id}" aria-label="Ajouter une personne sous ${esc(titrePersonne(p))}" title="Ajouter dessous">${ICONES.plus}</button>` : ''}
         </div>`;
@@ -549,6 +587,14 @@
     const v = $('.zoom-val');
     if (v) v.textContent = `${Math.round(z * 100)} %`;
   }
+  // La zone d'affichage prend toute la hauteur restante de l'écran, sous la barre d'outils (01/12/2026).
+  function hauteurToile() {
+    const t = $('#toile');
+    if (!t || document.fullscreenElement) return;
+    const haut = t.getBoundingClientRect().top + window.scrollY;
+    const bas = ($('.legende-org')?.offsetHeight || 0) + 22 + (estTel() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 68 : 0);
+    t.style.height = `${Math.max(380, Math.round(window.innerHeight - haut - bas))}px`;
+  }
   const SEUIL_LISIBLE = 0.65;
   function ajuster() {
     const t = $('#toile');
@@ -561,7 +607,13 @@
       const tete = layoutCourant.noeuds.find((n) => n.prof === 0) || layoutCourant.noeuds[0];
       tx = Math.min(16, Math.max(cw - 16 - layoutCourant.largeur * z, cw / 2 - (tete.x + tete.w / 2) * z));
     }
-    ui.zoom = { z, tx, ty: 16, auto: true };
+    // Arbre plus haut que la zone (éventail, horizontale) : la tête est centrée verticalement.
+    let ty = 16;
+    if (layoutCourant.hauteur * z > ch - 32) {
+      const tete = layoutCourant.noeuds.find((n) => n.prof === 0) || layoutCourant.noeuds[0];
+      ty = Math.min(16, Math.max(ch - 16 - layoutCourant.hauteur * z, ch / 2 - (tete.y + tete.h / 2) * z));
+    }
+    ui.zoom = { z, tx, ty, auto: true };
     appliquerZoom();
   }
   function zoomer(facteur, cx, cy) {
@@ -626,7 +678,7 @@
     if (e.ctrlKey || e.metaKey) zoomer(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
     else { ui.zoom.tx -= e.deltaX; ui.zoom.ty -= e.deltaY; ui.zoom.auto = false; appliquerZoom(); }
   }, { passive: false });
-  window.addEventListener('resize', () => { if (ui.zoom.auto && $('#toile')) ajuster(); });
+  window.addEventListener('resize', () => { hauteurToile(); if (ui.zoom.auto && $('#toile')) ajuster(); });
 
   // ---------- Glisser-déposer : rattacher une personne à une autre ----------
   let enGlisse = null;
@@ -747,6 +799,46 @@
         : `<div class="vide-etat">${FORME_VIDE}<div><h3>Rien à signaler.</h3><p>Chaque personne a un responsable, chaque ${esc(E.vocab.unite)} a le sien, aucun poste n'est à pourvoir.</p></div></div>`}`;
   }
 
+  // ---------- Plusieurs organigrammes ----------
+  function changerOrganigramme(id) {
+    if (!C.organigrammes.some((o) => o.id === id)) return;
+    C.actif = id; poserCompte(C);
+    ui.plies.clear(); ui.zoom.auto = true; ui.filtre = { texte: '', unite: '', statut: '', vacants: false };
+    cache(); if (!session.demo) sauver();
+    demarrer();
+  }
+  function modaleNouvelOrganigramme() {
+    ouvrirModale('Nouvel organigramme', `
+      <p>Un organigramme distinct dans le même compte : une autre structure, une filiale, une association voisine, un projet ou une version de travail. Tu passes de l'un à l'autre par le menu en haut de l'écran.</p>
+      <label class="champ">Nom<input name="nom" maxlength="80" required placeholder="Nom de la structure ou du projet"></label>
+      <fieldset class="champ"><legend>Départ</legend><div class="choix-depart">
+        ${B.modeles.map((m, i) => `<label class="case"><input type="radio" name="depart" value="${m.id}" ${i ? '' : 'checked'}> ${esc(m.nom)} <small>${esc(m.detail)}</small></label>`).join('')}
+        <label class="case"><input type="radio" name="depart" value="vide"> Page blanche</label>
+        <label class="case"><input type="radio" name="depart" value="copie"> Copie de « ${esc(E.nom || 'Sans nom')} »</label>
+      </div></fieldset>
+      <p class="erreur" role="alert"></p>`,
+    '<button class="btn primaire" value="ok">Créer</button><button class="btn" value="annuler">Annuler</button>', (f) => {
+      const nom = String(f.get('nom') || '').trim();
+      if (!nom) return 'Donne un nom à cet organigramme.';
+      retenir();
+      const depart = f.get('depart');
+      const org = depart === 'copie' ? normaliser({ ...structuredClone(E), id: R.nouvelId(), nom }) : nouvelOrganigramme(depart, nom);
+      C.organigrammes.push(org);
+      toast(`« ${nom} » créé.`, { libelle: 'Annuler', faire: () => { annuler(); demarrer(); } });
+      setTimeout(() => changerOrganigramme(org.id), 0);
+    });
+  }
+  function supprimerOrganigramme() {
+    if (C.organigrammes.length < 2) { toast('C\'est ton seul organigramme : crée-en un autre avant de supprimer celui-ci.'); return; }
+    if (!confirm(`Supprimer l'organigramme « ${E.nom || 'Sans nom'} » (${pluriel(E.personnes.length, 'poste')}) ? Les autres organigrammes ne changent pas.`)) return;
+    retenir();
+    const nom = E.nom || 'Sans nom';
+    C.organigrammes = C.organigrammes.filter((o) => o !== E);
+    if (modale().open) modale().close();
+    changerOrganigramme(C.organigrammes[0].id);
+    toast(`« ${nom} » supprimé.`, { libelle: 'Annuler', faire: () => { annuler(); demarrer(); } });
+  }
+
   // ---------- Modales ----------
   const modale = () => $('#modale');
   function ouvrirModale(titre, corps, pied, auValider) {
@@ -844,7 +936,7 @@
       cible.interimPar = cible.vacant ? (f.get('interimPar') || null) : null;
       if (!id) E.personnes.push(cible);
       cible.manager = manager;
-      E = normaliser(E);
+      remplacerE(normaliser(E));
       sauver(); rendre();
       toast(id ? 'Fiche enregistrée.' : `${titrePersonne(cible)} ajouté(e).`, { libelle: 'Annuler', faire: annuler });
     });
@@ -909,7 +1001,7 @@
       // Le responsable désigné appartient à l'unité.
       const resp = P(u.responsable);
       if (resp && !resp.unites.includes(u.id)) resp.unites.push(u.id);
-      E = normaliser(E);
+      remplacerE(normaliser(E));
       sauver(); rendre();
       toast(id ? 'Enregistré.' : `« ${nom} » créé(e).`, { libelle: 'Annuler', faire: annuler });
     });
@@ -941,7 +1033,7 @@
     const copie = structuredClone(E);
     const r = R.importer(copie, txt, B, { remplacer });
     if (!r.ajoutees) { annulation = null; return 'Aucune ligne reconnue : vérifie le séparateur (point-virgule).'; }
-    E = normaliser(copie);
+    remplacerE(normaliser(copie));
     sauver(); ui.zoom.auto = true; rendre();
     const msg = `${pluriel(r.ajoutees, 'poste ajouté', 'postes ajoutés')}${r.unitesCreees ? `, ${pluriel(r.unitesCreees, `${E.vocab.unite} créé(e)`, `${E.vocab.unites} créé(e)s`)}` : ''}.`;
     if (r.avertissements.length) setTimeout(() => ouvrirModale('Import terminé', `<p>${esc(msg)}</p><p>À vérifier :</p><ul class="liste-puces">${r.avertissements.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`, '<button class="btn primaire" value="ok">Compris</button>'), 0);
@@ -959,6 +1051,10 @@
         <div class="rang-champs"><label class="champ">Un membre s'appelle<input name="membre" maxlength="30" value="${esc(v.membre)}"></label><label class="champ">Au pluriel<input name="membres" maxlength="30" value="${esc(v.membres)}"></label></div>
         <div class="rang">${B.modeles.map((m) => `<button class="btn petit" type="button" data-action="vocab-modele" data-id="${m.id}">${esc(m.nom)}</button>`).join('')}</div></div>
       <p class="erreur" role="alert"></p>
+      <div class="groupe"><h3>Affichage</h3><p class="aide">Style des cases de l'arbre à l'écran. L'impression, le PDF et l'image utilisent toujours un rendu sobre, noir sur blanc.</p>
+        <div class="pastilles-texte">${STYLES.map(([id, nom]) => `<label class="case"><input type="radio" name="style" value="${id}" ${styleCases() === id ? 'checked' : ''}> ${nom}</label>`).join('')}</div></div>
+      <div class="groupe"><h3>Organigrammes</h3><p class="aide">${pluriel(C.organigrammes.length, 'organigramme')} dans ce compte. Le nom ci-dessus est celui de l'organigramme affiché.</p>
+        <div class="rang"><button class="btn petit" type="button" data-action="org-nouveau">Nouvel organigramme</button><button class="btn petit danger" type="button" data-action="org-supprimer" ${C.organigrammes.length < 2 ? 'disabled' : ''}>Supprimer celui-ci</button></div></div>
       <div class="groupe"><h3>Sauvegarde et partage</h3><p class="aide">${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Ton organigramme est enregistré en ligne avec ta clé. Tu peux aussi garder une copie sur ton ordinateur.'}</p>
         <div class="rang"><button class="btn petit" type="button" data-action="exporter">Télécharger une copie (JSON)</button><label class="btn petit" style="cursor:pointer">Restaurer une copie<input type="file" accept="application/json,.json" id="import" hidden></label><button class="btn petit" type="button" data-action="csv-export">Tableau CSV</button></div></div>
       <div class="groupe"><h3>Compte</h3>${session.demo ? '<p>Mode démo.</p>' : `<p>Clé ou code d'accès : <span class="code-affiche">${esc(code)}</span></p>`}
@@ -973,6 +1069,7 @@
       if (!val('unite') || !val('unites') || !val('membre') || !val('membres')) return 'Les quatre mots du vocabulaire sont nécessaires.';
       E.nom = val('nom');
       E.vocab = { unite: val('unite'), unites: val('unites'), membre: val('membre'), membres: val('membres') };
+      if (f.get('style')) C.style = f.get('style');
       sauver(); demarrer(); toast('Réglages enregistrés.');
     });
     $('#import').addEventListener('change', async (e) => {
@@ -980,10 +1077,14 @@
       if (!fichier) return;
       try {
         const d = JSON.parse(await fichier.text());
-        if (!Array.isArray(d.personnes) || !Array.isArray(d.unites)) throw new Error();
-        if (!confirm(`Remplacer l'organigramme actuel par cette copie (${pluriel(d.personnes.length, 'poste')}, ${pluriel(d.unites.length, 'unité')}) ?`)) return;
-        const vu = E.tutorielVu;
-        E = normaliser(d); delete E.majLe; E.tutorielVu = vu || E.tutorielVu;
+        const nb = Array.isArray(d.organigrammes) ? d.organigrammes.length : Array.isArray(d.personnes) ? 1 : 0;
+        if (!nb) throw new Error();
+        if (!confirm(`Remplacer tous tes organigrammes par cette copie (${pluriel(nb, 'organigramme')}) ?`)) return;
+        const vu = C.tutorielVu;
+        const n = normaliserC(d);
+        if (!n.organigrammes.length) throw new Error();
+        delete n.majLe; n.tutorielVu = vu || n.tutorielVu;
+        poserCompte(n); ui.plies.clear(); ui.zoom.auto = true;
         modale().close(); sauver(); demarrer(); toast('Copie restaurée.');
       } catch { toast('Ce fichier n\'est pas une copie valide de l\'organigramme.'); }
     });
@@ -998,17 +1099,19 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   const nomFichier = (ext) => `organigramme-${R.cleNom(E.nom || 'structure').replace(/ /g, '-') || 'structure'}-${auj()}.${ext}`;
-  const exporter = () => telecharger(JSON.stringify(E, null, 2), 'application/json', nomFichier('json'));
+  const exporter = () => telecharger(JSON.stringify(C, null, 2), 'application/json', nomFichier('json'));
   const exporterCsv = () => telecharger('﻿' + R.versCsv(E, B), 'text/csv;charset=utf-8', nomFichier('csv'));
 
   // ---------- Sorties : impression, image, présentation, lien de partage ----------
   // Pour l'impression et l'image, la liste est rendue en arbre vertical (compact si l'arbre est large).
   // Pour une page (impression), la disposition qui donne le plus grand texte sur la feuille est retenue.
-  function dispositionSortie(page = null) {
-    const filtre = R.filtrer(E, ui.filtre);
+  const EXTRA_SORTIE = 12;
+  function dispositionSortie(page = null, ids = null) {
+    const filtre = ids ? null : R.filtrer(E, ui.filtre);
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const visibles = new Set(E.personnes.filter((p) => !iso.has(p.id) && (!filtre || filtre.visibles.has(p.id))).map((p) => p.id));
-    const calcul = (mode) => R.disposition(E, { mode, plies: ui.plies, visibles });
+    // extraH : le rendu « Impression » (nom en 16 px, pastille d'unité) demande un peu plus de hauteur.
+    const calcul = (mode) => R.disposition(E, { mode, plies: ids ? new Set() : ui.plies, visibles, ids, extraH: EXTRA_SORTIE });
     if (page) {
       const echelle = (l) => Math.min(page[0] / (l.largeur + 48), page[1] / (l.hauteur + 104));
       return ['compacte', 'verticale', 'horizontale'].map(calcul).sort((x, y) => echelle(y) - echelle(x))[0];
@@ -1018,6 +1121,120 @@
     return lay;
   }
   const sousTitreSortie = () => `Organigramme au ${dateLongue(auj())} · ${R.comptes(E).occupes} personnes${R.comptes(E).vacants ? ` · ${R.comptes(E).vacants} postes à pourvoir` : ''}`;
+
+  // ---------- Export PDF : un vrai fichier, sans boîte d'impression (01/12/2026) ----------
+  // Chaque page est l'organigramme en SVG (police Outfit intégrée), rendu sur un canevas à 300 dpi (220 en A3), puis
+  // assemblé en PDF dans le navigateur (images RVB compressées sans perte) : rien n'est envoyé à un serveur.
+  let policeSvg = null;
+  async function stylePolice() {
+    if (policeSvg !== null) return policeSvg;
+    try {
+      const buf = new Uint8Array(await (await fetch('/assets/fonts/outfit-latin.woff2')).arrayBuffer());
+      let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      policeSvg = `@font-face{font-family:'Outfit';font-weight:400 800;src:url(data:font/woff2;base64,${btoa(bin)}) format('woff2')}`;
+    } catch { policeSvg = ''; }
+    return policeSvg;
+  }
+  const deflate = async (u8) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+
+  // Dessine un SVG dans une page de W × H px (zone utile sous `haut`, au-dessus de `bas`), pied de page compris.
+  function rasteriser(svg, W, H, marge, haut, bas, pied, dpi) {
+    const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+    const iw = Number(vb[1]), ih = Number(vb[2]);
+    const zw = W - 2 * marge, zh = H - haut - bas, k = Math.min(zw / iw, zh / ih);
+    // Le SVG est déclaré à sa taille finale : il est rendu net (vectoriel), jamais agrandi après coup.
+    const source = svg.replace(/ width="[\d.]+" height="[\d.]+"/, ` width="${Math.round(iw * k)}" height="${Math.round(ih * k)}"`);
+    return new Promise((ok, ko) => {
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+      img.onload = async () => {
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+        x.drawImage(img, marge + (zw - iw * k) / 2, haut, iw * k, ih * k);
+        const taille = Math.round((dpi * 8) / 72);
+        try { await document.fonts.load(`400 ${taille}px Outfit`); } catch { /* police système */ }
+        x.fillStyle = '#6E685F'; x.font = `400 ${taille}px Outfit, Arial, sans-serif`;
+        x.fillText(pied, marge, H - bas * 0.38);
+        x.strokeStyle = '#E4DCCE'; x.lineWidth = Math.max(1, dpi / 150); x.beginPath(); x.moveTo(marge, H - bas * 0.78); x.lineTo(W - marge, H - bas * 0.78); x.stroke();
+        URL.revokeObjectURL(url); ok(c);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('svg')); };
+      img.src = url;
+    });
+  }
+
+  async function construirePdf(toiles, [wmm, hmm]) {
+    const enc = new TextEncoder();
+    const parts = [], offsets = [];
+    let taille = 0;
+    const ecrire = (v) => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); taille += b.length; };
+    const objet = (num, corps) => { offsets[num] = taille; ecrire(`${num} 0 obj\n`); corps(); ecrire('\nendobj\n'); };
+    const wpt = ((wmm * 72) / 25.4).toFixed(2), hpt = ((hmm * 72) / 25.4).toFixed(2), n = toiles.length;
+    ecrire('%PDF-1.4\n'); ecrire(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    objet(1, () => ecrire('<< /Type /Catalog /Pages 2 0 R >>'));
+    objet(2, () => ecrire(`<< /Type /Pages /Count ${n} /Kids [${toiles.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] >>`));
+    for (let i = 0; i < n; i++) {
+      const c = toiles[i], d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const rvb = new Uint8Array(c.width * c.height * 3);
+      for (let j = 0, k = 0; j < d.length; j += 4) { rvb[k++] = d[j]; rvb[k++] = d[j + 1]; rvb[k++] = d[j + 2]; }
+      const z = await deflate(rvb);
+      const flux = `q ${wpt} 0 0 ${hpt} 0 0 cm /Im${i} Do Q`;
+      objet(3 + 3 * i, () => ecrire(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wpt} ${hpt}] /Resources << /XObject << /Im${i} ${5 + 3 * i} 0 R >> >> /Contents ${4 + 3 * i} 0 R >>`));
+      objet(4 + 3 * i, () => ecrire(`<< /Length ${flux.length} >>\nstream\n${flux}\nendstream`));
+      objet(5 + 3 * i, () => { ecrire(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${z.length} >>\nstream\n`); ecrire(z); ecrire('\nendstream'); });
+      c.width = c.height = 1; // libère la mémoire du canevas
+    }
+    const total = 3 + 3 * n, debutXref = taille;
+    let t = `xref\n0 ${total}\n0000000000 65535 f \n`;
+    for (let k = 1; k < total; k++) t += `${String(offsets[k]).padStart(10, '0')} 00000 n \n`;
+    ecrire(`${t}trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${debutXref}\n%%EOF\n`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  let pdfEnCours = false;
+  async function exporterPdf({ format = 'A4', portrait = false, detail = false } = {}) {
+    if (pdfEnCours) return;
+    if (typeof CompressionStream !== 'function') { toast('Ce navigateur ne sait pas créer le PDF : utilise « Imprimer », puis « Enregistrer au format PDF ».'); return; }
+    pdfEnCours = true;
+    toast('Préparation du PDF…');
+    try {
+      const paysage = format === 'A3' ? [420, 297] : [297, 210];
+      const page = portrait ? [paysage[1], paysage[0]] : paysage;
+      const dpi = format === 'A3' ? 220 : 300;
+      const px = (mm) => Math.round((mm / 25.4) * dpi);
+      const utile = [page[0] - 20, page[1] - 26];
+      const police = await stylePolice();
+      const avecPolice = (svg) => svg.replace(/^<svg([^>]*)>/, `<svg$1><style>${police}</style>`);
+      const iso = new Set(R.isoles(E).map((p) => p.id));
+      const pages = [R.svgOrganigramme(E, dispositionSortie(utile), B, { titre: E.nom || 'Organigramme', sousTitre: sousTitreSortie() + (iso.size ? ` · sans rattachement : ${[...iso].map((id) => titrePersonne(P(id))).join(', ')}` : ''), fond: '#FFFFFF' })];
+      if (detail) {
+        for (const { unite: u } of R.unitesOrdonnees(E)) {
+          const ids = R.membres(E, u.id, true).map((p) => p.id).filter((id) => !iso.has(id));
+          // Une unité qui regroupe presque tout le monde (la direction générale) répéterait la page d'ensemble.
+          if (ids.length && ids.length < 0.9 * (E.personnes.length - iso.size)) pages.push(R.svgOrganigramme(E, dispositionSortie(utile, ids), B, { titre: u.nom, sousTitre: R.recitUnite(E, u.id, B), fond: '#FFFFFF' }));
+        }
+      }
+      const pied = `${E.nom || 'Organigramme'} · ${dateLongue(auj())} · trait plein : responsable hiérarchique · pointillés : lien fonctionnel · cadre en tirets : poste à pourvoir`;
+      const toiles = [];
+      for (let i = 0; i < pages.length; i++) toiles.push(await rasteriser(avecPolice(pages[i]), px(page[0]), px(page[1]), px(10), px(10), px(14), `${pied} · page ${i + 1} / ${pages.length}`, dpi));
+      telecharger(await construirePdf(toiles, page), 'application/pdf', nomFichier('pdf'));
+      toast(`PDF téléchargé (${pluriel(pages.length, 'page')}, ${format} ${portrait ? 'portrait' : 'paysage'}).`);
+    } catch { toast('Le PDF n\'a pas pu être créé sur cet appareil : utilise « Imprimer », puis « Enregistrer au format PDF ».'); }
+    finally { pdfEnCours = false; }
+  }
+  function modalePdf() {
+    $('details.menu')?.removeAttribute('open');
+    ouvrirModale('Fichier PDF', `
+      <p>Un fichier PDF prêt à imprimer ou à envoyer, sans passer par la boîte d'impression : la disposition qui donne le plus grand texte sur la page est choisie, avec un pied de page et la légende.</p>
+      <fieldset class="champ"><legend>Format</legend><div class="pastilles-texte"><label class="case"><input type="radio" name="format" value="A4" checked> A4</label><label class="case"><input type="radio" name="format" value="A3"> A3</label></div></fieldset>
+      <fieldset class="champ"><legend>Orientation</legend><div class="pastilles-texte"><label class="case"><input type="radio" name="sens" value="paysage" checked> Paysage</label><label class="case"><input type="radio" name="sens" value="portrait"> Portrait</label></div></fieldset>
+      <label class="case"><input type="checkbox" name="detail"> Ajouter une page par ${esc(E.vocab.unite)} (${pluriel(E.unites.length, E.vocab.unite, E.vocab.unites)})</label>
+      <p class="aide">Les filtres et les équipes pliées de l'écran s'appliquent à la page d'ensemble.</p>`,
+    '<button class="btn primaire" value="ok">Télécharger le PDF</button><button class="btn" value="annuler">Annuler</button>', (f) => {
+      exporterPdf({ format: f.get('format'), portrait: f.get('sens') === 'portrait', detail: f.get('detail') === 'on' });
+    });
+  }
 
   function imprimer(format) {
     // Surface utile en millimètres (paysage, marges de 8 mm, légende comprise).
@@ -1067,11 +1284,11 @@
     const prof = new Map(E.personnes.map((p) => [p.id, R.chaine(E, p.id).length]));
     const iso = new Set(R.isoles(E).map((p) => p.id));
     const hauts = E.personnes.filter((p) => prof.get(p.id) <= 1 && !iso.has(p.id)).map((p) => p.id);
-    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts }) });
+    res.push({ titre: 'Vue d\'ensemble', sous: `La direction et ses ${pluriel(hauts.length - R.racines(E).filter((p) => !iso.has(p.id)).length, 'relais direct', 'relais directs')}.`, lay: R.disposition(E, { mode: 'verticale', ids: hauts, extraH: EXTRA_SORTIE }) });
     for (const { unite: u } of R.unitesOrdonnees(E)) {
       const ids = R.membres(E, u.id, true).map((p) => p.id).filter((id) => !iso.has(id));
       if (!ids.length) continue;
-      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids }), couleur: teinte(u.couleur).hex });
+      res.push({ titre: u.nom, sous: R.recitUnite(E, u.id, B), lay: R.disposition(E, { mode: ids.length > 6 ? 'compacte' : 'verticale', ids, extraH: EXTRA_SORTIE }), couleur: teinte(u.couleur).hex });
     }
     res[0].chiffres = [[c.occupes, 'personnes'], [c.vacants, 'postes à pourvoir'], [E.unites.length, E.vocab.unites], ...(c.etp != null && c.avecTemps === c.occupes ? [[R.nombreTexte(c.etp), 'équivalents temps plein']] : [])];
     return res;
@@ -1108,6 +1325,7 @@
     document.body.classList.remove('en-presentation');
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   }
+  document.addEventListener('fullscreenchange', () => { if ($('#toile') && ui.zoom.auto) setTimeout(ajuster, 60); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#presentation') && !$('#presentation').hidden) quitterPresentation(); });
   document.addEventListener('keydown', (e) => {
     const el = $('#presentation');
@@ -1160,13 +1378,13 @@
       ['rose', 'Des personnes et des postes', `Chaque carte est une personne, ou un poste <b>à pourvoir</b> (cadre en tirets) quand le nom manque. Elle a un responsable hiérarchique (trait plein) et, si besoin, des responsables fonctionnels (pointillés). Un intérim se note sur le poste à pourvoir.`],
       ['beurre', `Des ${esc(v.unites)} en couleur`, `Rattache chaque personne à un(e) ${esc(v.unite)} : son liseré prend la couleur de l'unité. Une même personne peut appartenir à plusieurs unités (un comité de direction, un bureau). L'onglet <b>${esc(majuscule(v.unites))}</b> raconte chacune en une phrase.`],
       ['ciel', 'Construire vite', `Le <b>+</b> d'une carte ajoute quelqu'un dessous ; glisser une carte sur une autre la rattache (sur ordinateur). <b>Coller une liste</b> crée tout d'un coup : une ligne «&nbsp;nom ; poste ; responsable&nbsp;» par personne. Toute modification s'annule depuis le message en bas de l'écran.`],
-      ['sable', 'Lire et montrer', `Cinq dispositions : verticale, horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
+      ['sable', 'Lire et montrer', `Quatre dispositions : horizontale, compacte, éventail et liste (la meilleure sur téléphone). La recherche garde le chemin qui mène aux personnes trouvées. <b>Présenter</b> passe en plein écran, une diapositive par ${esc(v.unite)} ; <b>Exporter</b> imprime en A4 ou A3, crée une image ou un lien en lecture seule.`],
       ['rose', 'Les alertes', `L'onglet <b>Alertes</b> signale les boucles hiérarchiques, les personnes sans responsable (rangées à côté de l'arbre, dans «&nbsp;Sans rattachement&nbsp;»), les ${esc(v.unites)} sans responsable et les postes à pourvoir. Corrige-les depuis la fiche qui s'ouvre.`],
     ];
     const corps = `
       <p>L'organigramme se dessine seul à partir des fiches : ton rôle est de dire qui occupe quel poste et qui répond à qui. Rien n'est relié à un logiciel de paie ou d'annuaire.</p>
       <ol class="tuto">${blocs.map(([t, titre, texte]) => `<li style="--f:var(--${t});--t:var(--${t === 'sable' ? 'encre' : `${t}-texte`})"><b>${titre}</b><span>${texte}</span></li>`).join('')}</ol>
-      <p class="aide">Le vocabulaire («&nbsp;service&nbsp;» ou «&nbsp;commission&nbsp;», «&nbsp;salarié&nbsp;» ou «&nbsp;bénévole&nbsp;») se règle dans les réglages. ${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Ton organigramme est enregistré en ligne avec ta clé : tu le retrouves sur tous tes appareils.'} Ce guide reste accessible avec le bouton <b>?</b> en haut de l'écran et dans les réglages.</p>`;
+      <p class="aide">Le vocabulaire («&nbsp;service&nbsp;» ou «&nbsp;commission&nbsp;», «&nbsp;salarié&nbsp;» ou «&nbsp;bénévole&nbsp;») se règle dans les réglages. Plusieurs organigrammes distincts tiennent dans le même compte : le menu en haut de l'écran passe de l'un à l'autre ou en crée un nouveau. ${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Ton organigramme est enregistré en ligne avec ta clé : tu le retrouves sur tous tes appareils.'} Ce guide reste accessible avec le bouton <b>?</b> en haut de l'écran et dans les réglages.</p>`;
     const premiere = auto && !E.personnes.length;
     const pied = premiere
       ? '<button class="btn primaire" value="ajouter">Ajouter la première personne</button><button class="btn" value="ok">Fermer</button>'
@@ -1176,10 +1394,10 @@
 
   // Premier lancement : le guide d'abord, puis (sur téléphone) la fenêtre « Comme une application ».
   function premiersPas() {
-    if (E.tutorielVu) return proposerEcranAccueil();
+    if (C.tutorielVu) return proposerEcranAccueil();
     setTimeout(() => {
-      if (!E || E.tutorielVu || modale().open) return;
-      E.tutorielVu = true; sauver();
+      if (!E || C.tutorielVu || modale().open) return;
+      C.tutorielVu = true; sauver();
       modaleTutoriel(true);
       modale().addEventListener('close', proposerEcranAccueil, { once: true });
     }, 300);
@@ -1254,7 +1472,7 @@
   }
 
   // ---------- Actions ----------
-  const MODIFIENT = new Set(['ajouter-personne', 'ajouter-sous', 'ajouter-unite', 'coller-liste', 'partager', 'partager-creer', 'vocab-modele', 'photo-retirer']);
+  const MODIFIENT = new Set(['org-nouveau', 'org-supprimer', 'ajouter-personne', 'ajouter-sous', 'ajouter-unite', 'coller-liste', 'partager', 'partager-creer', 'vocab-modele', 'photo-retirer']);
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
@@ -1262,8 +1480,8 @@
     if (MODIFIENT.has(action) && !ecriture()) return;
     switch (action) {
       case 'demo': ouvrirDemo(); break;
-      case 'demo-reinit': if (confirm('Effacer les modifications de la démo et repartir de l\'exemple ?')) { stock.suppr(CLE_DEMO); E = donneesDemo(profilDemo()); cache(); ui.zoom.auto = true; rendre(); } break;
-      case 'demo-exemple': if (id !== profilDemo()) { stock.ecrire(CLE_DEMO_PROFIL, { profil: id }); stock.suppr(CLE_DEMO); const vu = E.tutorielVu; E = donneesDemo(id); E.tutorielVu = vu; cache(); ui.plies.clear(); ui.zoom.auto = true; ui.filtre = { texte: '', unite: '', statut: '', vacants: false }; demarrer(); } break;
+      case 'demo-reinit': if (confirm('Effacer les modifications de la démo et repartir de l\'exemple ?')) { stock.suppr(CLE_DEMO); poserCompte(compteDemo(profilDemo())); C.tutorielVu = true; cache(); ui.zoom.auto = true; demarrer(); } break;
+      case 'demo-exemple': if (C.organigrammes.some((o) => o.id === `demo-${id}`)) { stock.ecrire(CLE_DEMO_PROFIL, { profil: id }); changerOrganigramme(`demo-${id}`); } break;
       case 'deconnexion': if (modale().open) modale().close(); if (session.lecture) { location.hash = ''; location.reload(); } else deconnecter(); break;
       case 'modele': accueil.modele = id; ecranAccueil(); $(`[data-action="modele"][data-id="${id}"]`)?.focus(); break;
       case 'accueil-fin': terminerAccueil(); break;
@@ -1281,12 +1499,16 @@
       case 'ajouter-sous': { const chef = P(id); modalePersonne(null, { manager: id, unites: chef ? chef.unites.slice(0, 1) : [] }); break; }
       case 'ajouter-unite': modaleUnite(null); break;
       case 'coller-liste': modaleColler(); break;
+      case 'org-nouveau': if (modale().open) modale().close(); setTimeout(modaleNouvelOrganigramme, 0); break;
+      case 'org-supprimer': supprimerOrganigramme(); break;
+      case 'voir-organigramme': $('details.menu-org')?.removeAttribute('open'); if (id !== E.id) changerOrganigramme(id); break;
       case 'photo-retirer': photoEnCours = ''; $('.apercu-photo').innerHTML = avatar({ nom: modale().querySelector('[name=nom]').value, unites: [], vacant: false }, 'grand'); el.hidden = true; break;
       case 'vocab-modele': { const m = B.modeles.find((x) => x.id === id); const f = modale().querySelector('form'); for (const k of ['unite', 'unites', 'membre', 'membres']) f.elements[k].value = m.vocab[k]; break; }
       case 'voir-disposition': ui.disposition = el.dataset.mode; ui.zoom.auto = true; rendre(); break;
       case 'voir-zoom-plus': zoomer(1.2); break;
       case 'voir-zoom-moins': zoomer(1 / 1.2); break;
       case 'voir-ajuster': ajuster(); break;
+      case 'voir-plein-ecran': { const z = $('.espace-arbre'); if (document.fullscreenElement) document.exitFullscreen?.(); else if (z?.requestFullscreen) z.requestFullscreen().then(() => setTimeout(ajuster, 60)).catch(() => toast('Le plein écran n\'est pas disponible dans ce navigateur.')); else toast('Le plein écran n\'est pas disponible dans ce navigateur.'); break; }
       case 'deplier': if (ui.plies.has(id)) ui.plies.delete(id); else ui.plies.add(id); rendreZone(); document.querySelector(`[data-action="deplier"][data-id="${id}"]`)?.focus({ preventScroll: true }); break;
       case 'voir-tout-deplier': ui.plies.clear(); ui.zoom.auto = true; rendreZone(); break;
       case 'voir-tout-plier': ui.plies = new Set(E.personnes.filter((p) => R.chaine(E, p.id).length === 1 && R.enfants(E, p.id).length).map((p) => p.id)); ui.zoom.auto = true; rendreZone(); break;
@@ -1297,6 +1519,7 @@
       case 'voir-fermer-presentation': quitterPresentation(); break;
       case 'imprimer-a4': imprimer('A4'); break;
       case 'imprimer-a3': imprimer('A3'); break;
+      case 'imprimer-pdf-options': modalePdf(); break;
       case 'voir-image-png': exporterPng(); break;
       case 'partager': modalePartage(); break;
       case 'partager-creer': creerLien().catch(() => toast('Le lien n\'a pas pu être créé sur ce navigateur.')); break;
@@ -1310,8 +1533,13 @@
     if (e.target.id === 'recherche') { ui.filtre.texte = e.target.value; ui.zoom.auto = true; rendreZone(); }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.matches?.('[data-org]')) {
+      const v = e.target.value;
+      if (v === '+') { e.target.value = E.id; if (ecriture()) modaleNouvelOrganigramme(); return; }
+      changerOrganigramme(v); return;
+    }
     const f = e.target.dataset?.filtre;
-    if (f) { ui.filtre[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; ui.zoom.auto = true; rendre(); $(`[data-filtre="${f}"]`)?.focus(); return; }
+    if (f) { ui.filtre[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; ui.filtresOuverts = !!e.target.closest('.menu-filtres'); ui.zoom.auto = true; rendre(); $(`[data-filtre="${f}"]`)?.focus(); return; }
     if (e.target.id === 'import-csv' && e.target.files[0]) {
       e.target.files[0].text().then((t) => { const err = importerTexte(t, false); if (err) toast(err); });
     }
@@ -1319,7 +1547,7 @@
   document.addEventListener('click', (e) => {
     if (e.target === modale()) modale().close();
     const m = $('details.menu[open]');
-    if (m && !e.target.closest('details.menu')) m.removeAttribute('open');
+    if (m && !e.target.closest('details.menu')) { m.removeAttribute('open'); ui.filtresOuverts = false; }
   });
   MQ_TEL.addEventListener('change', () => { if (E && $('#vue')) { if (estTel() && ui.disposition !== 'liste') ui.disposition = 'liste'; rendre(); } });
 
@@ -1334,7 +1562,7 @@
   async function ouvrirLecture(t) {
     try {
       const d = await decoderPartage(t);
-      E = normaliser(d); E.tutorielVu = true;
+      poserCompte(compteDe(normaliser(d), true));
       session.lecture = true; session.lectureLe = d.le || null; session.demo = false;
       demarrer();
     } catch { ecranConnexion('Ce lien de partage est incomplet ou abîmé : demande un nouveau lien.'); }
@@ -1361,7 +1589,7 @@
     } catch {
       const c = stock.lire(CLE_CACHE);
       if (c && c.code === code && c.etat && c.jeton) {
-        E = normaliser(c.etat); session.base = c.base; session.jeton = c.jeton;
+        poserCompte(normaliserC(c.etat)); session.base = c.base; session.jeton = c.jeton;
         demarrer(); majSync('horsligne');
       } else ecranConnexion('Pas de connexion internet. Réessaie une fois en ligne.');
     }

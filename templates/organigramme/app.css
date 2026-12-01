@@ -622,3 +622,96 @@ body.lecture .sync i{background:var(--bleu)}
   .presentation{padding:16px 14px 12px}
   .groupe-alertes li{flex-wrap:wrap}
 }
+
+/* ============ Rendus des cases (décision de Quentin du 01/12/2026) : Encadrée ou Blocs, réglage du compte ============ */
+[data-style] .noeud-texte b{white-space:nowrap}
+
+/* Encadrée : bordure nette de 2 px, bandeau de l'unité en tête, initiales dans un cadre */
+[data-style="encadree"] .noeud{border:2px solid #4A463F;border-radius:var(--r-doux);padding:30px 30px 8px 12px;background:var(--surface);overflow:visible}
+[data-style="encadree"] .noeud.vacant{border:2px dashed var(--rouge);background:var(--papier)}
+[data-style="encadree"] .noeud-texte small{position:absolute;left:0;right:0;top:0;height:22px;line-height:22px;padding:0 10px;background:var(--c);color:var(--t);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;border-radius:2px 2px 0 0}
+[data-style="encadree"] .avatar{border-radius:var(--r-doux);border:1.5px solid #4A463F;background:var(--p)}
+[data-style="encadree"] .noeud .ajout{top:28px}
+[data-style="encadree"] .liens path{stroke:#4A463F;stroke-width:2}
+
+/* Blocs Bauhaus : aplat teinté, bloc de couleur à gauche, quart de cercle en angle, angles francs */
+[data-style="blocs"] .noeud{background:var(--p);border:0;border-left:10px solid var(--c);border-radius:2px;padding:10px 34px 8px 12px}
+[data-style="blocs"] .noeud::before{content:"";position:absolute;right:0;top:0;width:28px;height:28px;background:var(--c);border-bottom-left-radius:100%;opacity:.85}
+[data-style="blocs"] .noeud.vacant{background:var(--papier);outline:2px dashed var(--rouge);outline-offset:-2px}
+[data-style="blocs"] .avatar{border-radius:0;background:var(--surface);border:2px solid var(--c)}
+[data-style="blocs"] .noeud-texte small{text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--texte-2);font-size:11px}
+[data-style="blocs"] .noeud .ajout{top:auto;bottom:4px}
+[data-style="blocs"] .liens path{stroke:var(--encre);stroke-width:2.5}
+
+/* ============ Zone de visualisation : toute la largeur, presque toute la hauteur (01/12/2026) ============ */
+.vue.vue-organigramme{max-width:none;padding:16px 20px 32px}
+.vue-organigramme .vue-tete{margin-bottom:10px}
+.vue-organigramme .vue-tete h1{font-size:34px}
+.vue-organigramme .recit{font-size:15px}
+.vue-organigramme .toile{min-height:380px}
+.espace-arbre:fullscreen{background:var(--papier);padding:12px;overflow:auto}
+.espace-arbre:fullscreen .toile{height:calc(100vh - 24px)}
+.espace-arbre:fullscreen.avec-zone{grid-template-columns:minmax(0,1fr) 260px}
+@media (max-width:720px){.vue.vue-organigramme{padding:8px 8px 24px}}
+
+/* ============ Éventail façon Nexora : orbe de tête, courbes colorées ============ */
+.liens path.courbe{stroke-width:2;stroke-opacity:.7}
+.noeud.orbe,[data-style] .noeud.orbe{border-radius:50%!important;flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:18px;border:2px solid var(--c)!important;background:radial-gradient(circle at 50% 35%,var(--surface),var(--p))!important;color:var(--encre)!important;box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 12%,transparent)}
+.noeud.orbe .avatar{width:48px;height:48px;font-size:16px}
+.noeud.orbe .noeud-texte{align-items:center}
+.noeud.orbe .noeud-texte b{white-space:normal}
+.noeud.orbe .noeud-texte small{position:static;background:none;color:var(--c);font-weight:700;text-transform:none;letter-spacing:0;height:auto;padding:0;border:0}
+.noeud.orbe::before{display:none}
+.noeud.orbe .plier{bottom:-12px}
+.noeud.orbe .ajout{top:18px;right:30px}
+
+/* ============ Plusieurs organigrammes ============ */
+.choix-depart{display:flex;flex-direction:column;gap:2px}
+.choix-depart .case small{color:var(--discret)}
+.pastilles-texte{display:flex;gap:18px;flex-wrap:wrap}
+
+/* ============ Partie haute compacte (01/12/2026) : en-tête resserré, une seule barre d'outils ============ */
+.barre-int{min-height:54px;gap:12px}
+.barre .marque{font-size:20px}
+.barre .onglet{min-height:40px;font-size:14px}
+.barre .btn-icone{width:38px;height:38px}
+.bandeau-demo{font-size:13px}
+.bandeau-demo div{padding:4px 16px;gap:4px 12px}
+.bandeau-demo button,.bandeau-demo .bientot-demo{min-height:32px}
+.vue.vue-organigramme{padding:8px 16px 16px}
+.barre-org{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px}
+.barre-org .btn.petit,.barre-org .btn-icone.petit{min-height:36px;height:36px}
+.barre-org .btn-icone.petit{width:36px}
+.barre-org .btn.petit{padding:0 10px;font-size:14px}
+.barre-org .recherche{flex:0 1 200px;max-width:220px}
+.barre-org .recherche input{min-height:36px;font-size:14px}
+.barre-org .segment button{min-height:36px;padding:0 10px;font-size:13px}
+.barre-org .zoom-val{min-width:44px;font-size:13px}
+.barre-org-espace{flex:1 1 0}
+.barre-org .btn.primaire svg{flex:none}
+.menu-filtres .menu-liste{left:0;right:auto;min-width:260px;gap:6px;padding:10px}
+.menu-filtres .champ{font-size:13px}
+.menu-filtres select{min-height:38px}
+.menu-liste hr{border:0;border-top:1px solid var(--trait);margin:4px 0;width:100%}
+.barre-org .pastille-nb{position:static;margin-left:4px}
+.legende-org{margin-top:6px;font-size:12px}
+/* Menu des organigrammes : icône et nom court à côté du titre */
+.menu-org summary{display:inline-flex;align-items:center;gap:6px;max-width:190px;min-height:36px;padding:0 10px;border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--surface);font-weight:600;font-size:13px;cursor:pointer;list-style:none}
+.menu-org summary::-webkit-details-marker{display:none}
+.menu-org summary svg{flex:none}
+.nom-org-court{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-org .menu-liste{left:0;right:auto;min-width:240px}
+.menu-org .menu-liste button{display:flex;justify-content:space-between;gap:12px}
+.menu-org .menu-liste button small{color:var(--discret);font-weight:400}
+.menu-org .menu-liste button[aria-current]{background:var(--beurre);font-weight:700}
+@media (max-width:1020px){.barre-org .segment button{padding:0 7px}}
+@media (max-width:720px){
+  .barre-int{min-height:52px;gap:8px}
+  .nom-org-court{display:none}
+  .menu-org summary{padding:0 8px}
+  .barre-org .recherche{flex:1 1 0;min-width:0;max-width:none}
+  .barre-org [data-action="coller-liste"],.barre-org .zoom-val{display:none}
+  .barre-org .segment{width:auto;flex:1 1 100%}
+  .barre-org .btn.primaire span{display:none}
+  .barre-org-espace{display:none}
+}
