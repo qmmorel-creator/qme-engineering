@@ -103,7 +103,7 @@
     "voyage": "templates-voyage-tableau.webp",
     "colis": "templates-colis-carte.webp",
     "organigramme": "templates-organigramme-arbre.webp",
-    "amenagement-van": "templates-amenagement-van-etapes.webp"
+    "amenagement-van": "apercu/amenagement-van.webp"
   },
   "abonnements": [
     "money",
