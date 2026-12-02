@@ -481,6 +481,30 @@ Sample data in my cost price tool: 64 hours at a cost of €58.06 an hour, a web
 Know your floor price before you quote. qm-engineering.fr/x
 ```
 
+### X-23 · 10/12 · Post · liste courte · tableur qui déborde
+
+```
+Three signs your spreadsheet has become a tool in disguise:
+
+1. Only one person dares to edit it.
+2. You paste the same data into it every week.
+3. Your team opens it on a phone and gives up.
+
+Then it deserves to be a real tool, built for your work.
+
+qm-engineering.fr/x
+```
+
+### X-24 · 11/12 · Image · erreur fréquente · maintenance et conformité
+
+```
+A common mistake on building projects: chasing the handover documents in the last week.
+
+My handover file tool tracks them per contractor. Sample data: 43 of 88 documents validated, 18 late, the oldest by 8 days.
+
+Want one for your sites? qm-engineering.fr/x
+```
+
 ### Vidéos : scénarios
 
 Chaque vidéo : accroche lisible dès la première seconde, 2 ou 3 plans de démo réels, sous-titres anglais, carton final
