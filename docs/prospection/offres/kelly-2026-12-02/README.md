@@ -2,17 +2,19 @@
 
 **Statut : NON envoyés.** Préparés le 02/12/2026 sur demande de la session GOD (décision de Quentin du 02/12), après
 la réponse de Kelly du 02/12 (moins de 10 prestataires ; retour mensuel aux clients, « la solution la moins coûtante » ;
-photos gardées une semaine à 15 jours). Envoi uniquement sur feu vert de Quentin. Brouillon Gmail : `r-30793109319507220`.
+photos gardées une semaine à 15 jours). Envoi uniquement sur feu vert de Quentin. Brouillon Gmail : `r-7605103213090268213` (v2, remplace `r-30793109319507220`).
 
 | Fichier | Contenu |
 |---|---|
-| `QME-Devis-QME-2026-016-Kelly-Castiglione-Rouviere.pdf` (2 p.) | Forfait unique 2 200 € HT sans abonnement ; 50 % signature (1 100,00 €), 50 % mise en service (1 100,00 €) ; anomalies 12 mois, suivi des fonctionnalités 3 mois ; hébergement Supabase gratuit ou Pro (~25 $/mois), tableau avantages / inconvénients ; validité 1er janvier 2027 |
-| `QME-Proposition-Kelly-Castiglione-Rouviere.pdf` (2 p.) | Modules (téléphone du prestataire, tableau de bord, rapport mensuel, sauvegarde), parcours d'un passage, indépendants et données, déroulé, résumé |
+| `QME-Devis-QME-2026-016-v2-Kelly-Castiglione-Rouviere.pdf` (2 p.) | Forfait unique 2 200 € HT sans abonnement ; 50 % signature (1 100,00 €), 50 % mise en service (1 100,00 €) ; anomalies 12 mois, suivi des fonctionnalités 3 mois ; hébergement Supabase gratuit ou Pro (~25 $/mois), tableau avantages / inconvénients ; validité 1er janvier 2027 |
+| `QME-Proposition-v2-Kelly-Castiglione-Rouviere.pdf` (2 p.) | Modules (téléphone du prestataire, tableau de bord, rapport mensuel, sauvegarde), parcours d'un passage, indépendants et données, déroulé, résumé |
 
 Prix proposé (variante B du compte rendu du 24/11, rapports PDF sans espace client) : 2 200 € HT, à valider par Quentin.
 Tarifs Supabase : relevés le 24/11/2026 (compte rendu « Point avec Kelly »).
 
-À valider avant envoi : prix ; SIRET et adresse de l'émetteur ; raison sociale et adresse du client (inconnues) ;
+v2 (02/12 soir, consigne du GOD) : identité complète de l'émetteur (micro-entreprise, 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune, SIRET en cours d'attribution) sur les deux documents ; le mail demande à Kelly sa raison sociale et son adresse.
+
+À valider avant envoi : prix ; raison sociale et adresse du client (demandées dans le mail) ;
 calendrier (mise en service début février 2027).
 
 Sources : `devis.html`, `proposition.html`, `commun.css` (charte des devis Pendulier, ARVA, Antarès), rendu Playwright A4.

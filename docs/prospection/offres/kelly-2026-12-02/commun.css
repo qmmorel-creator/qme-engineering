@@ -33,3 +33,4 @@ td{padding:1.25mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
 .card{background:var(--beige);padding:3.5mm 4mm}
 .card .eb{color:var(--mut);font-size:7.2pt}
 .card b.t{display:block;font-size:11pt;margin-bottom:1.5mm}
+.ft span:last-child{white-space:nowrap;margin-left:4mm}
