@@ -1,7 +1,8 @@
 [build]
   publish = "."
 
-# Verrou par mot de passe d'Aménagement de Van tant qu'il n'est pas en vente (demande de Quentin du 02/12/2026) :
+# Verrou par mot de passe d'Aménagement de Van tant qu'il n'est pas en vente (demandes de Quentin du 02/12/2026 ;
+# la page produit /catalogue/amenagement-van/ reste publique, sans contenu de la méthode d'Angélique) :
 # netlify/edge-functions/verrou-van.js. Les fonctions edge passent avant les redirections (/demo/angelique-van).
 [[edge_functions]]
   path = "/demo/angelique-van"
@@ -9,14 +10,6 @@
 
 [[edge_functions]]
   path = "/demo/angelique-van/*"
-  function = "verrou-van"
-
-[[edge_functions]]
-  path = "/catalogue/amenagement-van"
-  function = "verrou-van"
-
-[[edge_functions]]
-  path = "/catalogue/amenagement-van/*"
   function = "verrou-van"
 
 [[edge_functions]]
@@ -659,12 +652,6 @@
 [[headers]]
   for = "/templates/amenagement-van/sw.js"
   [headers.values]
-    Cache-Control = "private, no-store"
-
-[[headers]]
-  for = "/catalogue/amenagement-van/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "private, no-store"
 
 [[headers]]

@@ -50,3 +50,12 @@ test('appliquerPage retire le bloc d\'un partenariat inactif', () => {
   assert.equal(appliquerPage(avec, p), avec);
   assert.equal(appliquerPage(avec, null), page);
 });
+
+test('catalogue : filtre « Partenariat » généré depuis partenaires.json', async () => {
+  const { appliquerCatalogue } = await import('../partenaires/generer.mjs');
+  const liste = await lirePartenariats(), page = await lire('templates/index.html');
+  assert.equal(appliquerCatalogue(page, liste), page, 'relancer node outils/partenaires/generer.mjs');
+  const slugs = (page.match(/data-pour="partenariat" data-slugs="([^"]*)"/) || [])[1];
+  assert.equal(slugs, actifs(liste).map((p) => p.slug).join(' '));
+  assert.ok(!appliquerCatalogue(page, []).includes('data-pour="partenariat"'));
+});
