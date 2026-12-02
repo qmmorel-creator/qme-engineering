@@ -1,6 +1,7 @@
 // Verrou par mot de passe d'Aménagement de Van tant qu'il n'est pas en vente (demande de Quentin du 02/12/2026) :
-// la démo /demo/angelique-van, la page /catalogue/amenagement-van/, l'application /templates/amenagement-van/* (dont
-// donnees.js, qui contient la méthode d'Angélique Benoit) et ses captures /assets/templates-amenagement-van-*.
+// la démo /demo/angelique-van, l'application /templates/amenagement-van/* (dont donnees.js, qui contient la méthode
+// d'Angélique Benoit) et les captures qui la montrent /assets/templates-amenagement-van-*. La page produit
+// /catalogue/amenagement-van/ est publique (captures neutres dans /assets/apercu/).
 // Déclaré dans netlify.toml ([[edge_functions]]). Vrai verrou côté serveur : sans cookie valide, aucun octet du contenu
 // n'est servi, seulement la page de saisie.
 //
@@ -16,7 +17,7 @@ const SEL = 'd186c639303c0d01b82ab484085eef9c';
 const EMPREINTE = '6be2be3fcccb0aa49f18eb44b8986e81ec7f6ab566d3c6793a7f68e47aceb4cf';
 const COOKIE = 'qme_verrou_van';
 const DUREE = 30 * 24 * 3600; // secondes
-const CHEMINS = ['/demo/angelique-van', '/catalogue/amenagement-van', '/templates/amenagement-van', '/assets'];
+const CHEMINS = ['/demo/angelique-van', '/templates/amenagement-van', '/assets'];
 const DESTINATION = '/demo/angelique-van';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -64,7 +65,7 @@ async function cookieValide(secret, request) {
 function destination(v) {
   const s = String(v || '');
   if (!s.startsWith('/') || s.startsWith('//') || s.includes('\\')) return DESTINATION;
-  return CHEMINS.slice(0, 3).some((c) => s === c || s.startsWith(`${c}/`) || s.startsWith(`${c}?`)) ? s : DESTINATION;
+  return CHEMINS.slice(0, 2).some((c) => s === c || s.startsWith(`${c}/`) || s.startsWith(`${c}?`)) ? s : DESTINATION;
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
