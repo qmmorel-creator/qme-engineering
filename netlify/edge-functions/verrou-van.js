@@ -1,7 +1,6 @@
 // Verrou par mot de passe d'Aménagement de Van tant qu'il n'est pas en vente (demande de Quentin du 02/12/2026) :
-// la démo /demo/angelique-van, l'application /templates/amenagement-van/* (dont donnees.js, qui contient la méthode
-// d'Angélique Benoit) et les captures qui la montrent /assets/templates-amenagement-van-*. La page produit
-// /catalogue/amenagement-van/ est publique (captures neutres dans /assets/apercu/).
+// la page produit /catalogue/amenagement-van/, la démo /demo/angelique-van, l'application /templates/amenagement-van/*
+// (dont donnees.js, qui contient la méthode d'Angélique Benoit) et les captures /assets/templates-amenagement-van-*.
 // Déclaré dans netlify.toml ([[edge_functions]]). Vrai verrou côté serveur : sans cookie valide, aucun octet du contenu
 // n'est servi, seulement la page de saisie.
 //
@@ -17,7 +16,7 @@ const SEL = 'd186c639303c0d01b82ab484085eef9c';
 const EMPREINTE = '6be2be3fcccb0aa49f18eb44b8986e81ec7f6ab566d3c6793a7f68e47aceb4cf';
 const COOKIE = 'qme_verrou_van';
 const DUREE = 30 * 24 * 3600; // secondes
-const CHEMINS = ['/demo/angelique-van', '/templates/amenagement-van', '/assets'];
+const CHEMINS = ['/catalogue/amenagement-van', '/demo/angelique-van', '/templates/amenagement-van', '/assets'];
 const DESTINATION = '/demo/angelique-van';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -65,7 +64,7 @@ async function cookieValide(secret, request) {
 function destination(v) {
   const s = String(v || '');
   if (!s.startsWith('/') || s.startsWith('//') || s.includes('\\')) return DESTINATION;
-  return CHEMINS.slice(0, 2).some((c) => s === c || s.startsWith(`${c}/`) || s.startsWith(`${c}?`)) ? s : DESTINATION;
+  return CHEMINS.slice(0, 3).some((c) => s === c || s.startsWith(`${c}/`) || s.startsWith(`${c}?`)) ? s : DESTINATION;
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -76,7 +75,7 @@ function page(statut, { suivant = DESTINATION, erreur = '', indisponible = false
         <input type="hidden" name="verrou" value="1"><input type="hidden" name="suivant" value="${esc(suivant)}">
         <label>Mot de passe<input type="password" name="mot_de_passe" autocomplete="current-password" required autofocus></label>
         ${erreur ? `<p class="erreur" role="alert">${esc(erreur)}</p>` : ''}
-        <button type="submit">Accéder à la démo</button>
+        <button type="submit">Accéder</button>
       </form>`;
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aménagement de Van · accès réservé · QME</title><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#FBF7F1">
@@ -94,7 +93,7 @@ button{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:4px;b
 .erreur{margin:0;color:#B85E48;font-weight:600;font-size:14px}.pied{margin:18px 0 0;font-size:13px}.pied a{color:#24221F}</style></head>
 <body><main><div class="marque"><svg viewBox="0 0 80 80" width="30" height="30" aria-hidden="true"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#24221F"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><span><span class="q">Q</span><span class="m">M</span><span class="e">E</span></span></div>
 <p class="surtitre">Bientôt en vente</p><h1>Aménagement de Van</h1>
-<p>Cette démo est réservée pour le moment. Saisissez le mot de passe qui vous a été communiqué.</p>
+<p>Cette page est réservée pour le moment. Saisissez le mot de passe qui vous a été communiqué.</p>
 ${corps}
 <p class="pied"><a href="/templates/">Voir les templates en vente</a></p></main></body></html>`;
   return new Response(html, { status: statut, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' } });
