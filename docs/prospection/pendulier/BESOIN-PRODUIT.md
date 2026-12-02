@@ -1,7 +1,7 @@
 # L'Établi du Pendulier · besoin produit (suivi des réparations d'atelier)
 
 > **NE PAS DÉVELOPPER POUR L'INSTANT.** Document d'information pour le Master Production. Le développement ne démarre
-> qu'après signature d'un devis (QME-2026-014 ou QME-2026-015) et passation officielle par le Master Tunnel de vente.
+> qu'après signature d'un devis (QME-2026-014) et passation officielle par le Master Tunnel de vente.
 
 - **Client potentiel** : Guillaume Beck, L'Établi du Pendulier, 52 rue Louis le Grand, 39140 Bletterans
   (réparation et restauration d'horloges et de pendules anciennes, vente de pendules neuves).
@@ -53,17 +53,18 @@
   - reprend les instructions d'entretien et de nettoyage associées au type de pendule (base dédiée) ;
   - s'envoie par mail au client.
 
-## 6. Calendrier annoncé au client
+## 6. Calendrier
 
-- Livraison à partir de **fin janvier 2027**.
-- Mise en service définitive **fin février 2027**.
+- Annoncé en visio : livraison à partir de fin janvier 2027, mise en service fin février 2027.
+- Dans le devis : **T0 = signature**, livraison **T0 + 8 semaines**, mise en service définitive **T0 + 12 semaines**.
 
 ## 7. Offre en cours (non signée, non envoyée au 02/12/2026)
 
-- **Seule offre retenue par Quentin (02/12/2026, soir)** : devis QME-2026-014 v3, forfait unique de 2 700 € HT, sans
+- **Seule offre retenue par Quentin (02/12/2026, soir)** : devis QME-2026-014, forfait unique de 2 700 € HT, sans
   abonnement ; suivi des fonctionnalités pendant 3 mois et correction des anomalies pendant 12 mois après la mise en
   service ; aucune évolution incluse.
-- Hébergement au choix de l'atelier, réglé directement par lui : Supabase gratuit, ou Supabase Pro (recommandé).
+- Hébergement : compte Supabase au nom de l'atelier, qui choisit sa formule (gratuite, ou Pro recommandée) et la paie
+  directement à Supabase ; QME n'est pas intermédiaire et ne refacture rien.
 - Le devis QME-2026-015 (abonnement) est abandonné.
 - Proposition technique et devis : `docs/prospection/offres/pendulier-2026-12-02/`.
 
