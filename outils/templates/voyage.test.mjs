@@ -487,3 +487,29 @@ test('tracé routier IGN : lecture, hors couverture, allègement, cadre France',
   assert.ok(R.dansCadreFrance({ lat: 41.92, lon: 8.74 }));
   assert.ok(!R.dansCadreFrance({ lat: 41.15, lon: -8.61 }));
 });
+
+test('étapes et trajets : nuitées insérées à leur place, nuits au même hébergement regroupées', () => {
+  const e = etat({
+    etapes: [R.normaliserEtape({ id: 'e1', lieu: 'Cadaqués', arrivee: '2026-06-10', depart: '2026-06-11' }), R.normaliserEtape({ id: 'e2', lieu: 'Garrotxa', arrivee: '2026-06-11', depart: '2026-06-14' })],
+    nuits: [
+      R.normaliserNuit({ id: 'h1', nom: 'Camping Cadaqués', arrivee: '2026-06-10', depart: '2026-06-11', statut: 'reserve', montant: 3500 }),
+      R.normaliserNuit({ id: 'h2', nom: 'Camping Olot', arrivee: '2026-06-11', depart: '2026-06-13', statut: 'aReserver', montant: 6000 }),
+    ],
+    transports: [
+      R.normaliserTransport({ id: 't1', date: '2026-06-10', mode: 'voiture', de: 'Le Barcarès', vers: 'Cadaqués' }),
+      R.normaliserTransport({ id: 't2', date: '2026-06-11', mode: 'voiture', de: 'Cadaqués', vers: 'Garrotxa' }),
+      R.normaliserTransport({ id: 't3', date: '2026-06-14', mode: 'voiture', de: 'Garrotxa', vers: 'Le Barcarès' }),
+    ],
+  });
+  e.voyage.debut = '2026-06-10'; e.voyage.fin = '2026-06-14';
+  const n = R.nuiteesItineraire(e);
+  egal(n.map((x) => [x.date, x.fin, x.nuits, x.hebergements.map((h) => h.id), x.statut, x.prix]), [
+    ['2026-06-10', '2026-06-11', 1, ['h1'], 'reserve', 3500],
+    ['2026-06-11', '2026-06-13', 2, ['h2'], 'aReserver', 6000],
+    ['2026-06-13', '2026-06-14', 1, [], 'sans', 0],
+  ]);
+  egal(n[2].lieux, ['Garrotxa']);
+  const fil = R.filAvecNuits(R.blocsItineraire(R.itineraire(e, BASE.modes)), n);
+  egal(fil.map((x) => (x.type === 'nuit' ? `nuit ${x.date}` : x.type === 'etape' ? x.etapes.map((y) => y.id).join('+') : x.id)),
+    ['t1', 'e1', 'nuit 2026-06-10', 't2', 'e2', 'nuit 2026-06-11', 'nuit 2026-06-13', 't3']);
+});
