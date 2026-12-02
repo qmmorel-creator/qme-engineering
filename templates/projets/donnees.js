@@ -1,4 +1,4 @@
-// Gestionnaire de projets complet QME · base intégrée (aucune logique). Tout est modifiable dans Réglages.
+// Pilote de projets QME · base intégrée (aucune logique). Tout est modifiable dans Réglages.
 window.BASE = {
   // Palette adoucie de la charte « Papier » : couleur des projets, des statuts et des personnes.
   couleurs: [

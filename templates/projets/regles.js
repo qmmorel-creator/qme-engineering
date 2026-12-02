@@ -1,4 +1,4 @@
-// Gestionnaire de projets complet QME · règles métier pures (aucun accès au DOM ni au stockage).
+// Pilote de projets QME · règles métier pures (aucun accès au DOM ni au stockage).
 // Chargé tel quel par le navigateur (window.PJT) et par les tests Node (vm).
 // Dates locales « AAAA-MM-JJ ». Chaque entité porte `maj` (horodatage en millisecondes) : il sert à fusionner,
 // entité par entité, les modifications faites sur deux appareils (voir `fusionner`).

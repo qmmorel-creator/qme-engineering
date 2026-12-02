@@ -1,4 +1,4 @@
-// Gestionnaire de projets complet QME · 8 modèles de projet prêts à l'emploi (contenu fictif et générique).
+// Pilote de projets QME · 8 modèles de projet prêts à l'emploi (contenu fictif et générique).
 // Chaque tâche : [phase (indice), titre, durée en jours (0 = jalon), prédécesseurs (indice ou liste, -1 = aucun),
 // charge estimée en heures]. Les liens sont « fin → début » ; les dates sont calculées à l'instanciation, depuis la date
 // de début ou à rebours depuis la date cible (rétroplanning), en jours ouvrés.

@@ -1,4 +1,4 @@
-# T103 · Gestionnaire de projets complet : suivi des lots
+# T103 · Pilote de projets (ex-« Gestionnaire de projets complet ») : suivi des lots
 
 Étude : `ETUDE.md` (PR #421). Décisions de Quentin (01/12/2026) : 79 €, lancement 59 €, code de montée en gamme pour
 les acheteurs du Gantt (T02), pack « Chef de projet » 113 €, cible TPE et PME de 2 à 15 personnes, v1 complète, mise en
@@ -50,6 +50,21 @@ vente visée fin janvier 2027. Une PR par lot, partant de la branche du lot pré
 - Collections `risques` et `reunions` ajoutées à `COLLECTIONS` (fusion), nettoyées à la suppression d'un projet ou
   d'une personne. Au téléphone, l'onglet Réglages sort de la barre du bas (accès depuis « Compte et sauvegarde »).
 - 3 tests ajoutés (36 au total). Versions de cache : `20261201d`.
+
+## Décisions du 02/12/2026 (Quentin, via le GOD), appliquées sur la PR #426
+
+- Nom : **« Pilote de projets »** partout (application, barre à côté du logo, guide, page catalogue, couverture,
+  `PRODUITS`). Entre 1021 et 1600 px, l'onglet Réglages quitte la barre pour laisser la place au nom (accès par
+  « Compte et sauvegarde », comme au téléphone).
+- Recalage automatique : activé par défaut, désactivable par projet (inchangé).
+- Aucun code de montée en gamme pour les acheteurs du Gantt.
+- **Pack Chef de projet** (ex-Pack Chef de projet BTP, `PBT`, même produit Gumroad) : PJT, VSA, CHT, NCF, RSV, RDE, STR,
+  TMP, PCM, 313 € ⇒ 234 € ; GNT et CRA sortis du pack mais gardés dans `conserves` (ouverts à toute clé du pack) ;
+  page `/packs/chef-de-projet/`, redirection 301 de `/packs/chef-de-projet-btp/*`. Test dans `packs.test.mjs`.
+- Tableau de bord : « Prévu (postes) » = somme des postes ; « Enveloppe du projet » à part ; reste à engager calculé
+  sur l'enveloppe.
+- Vente préparée (`MISE-EN-VENTE.md`) : page catalogue avec essai, Acheter (`/l/pilote-de-projets`) et prix de
+  lancement 59 €, en `noindex` jusqu'à l'identifiant Gumroad dans `PRODUITS.PJT.gumroad`. Versions de cache `20261202a`.
 
 ## Lot 5 · Calendrier, tableau de bord, modèles, préparation de la vente (fait le 01/12/2026)
 

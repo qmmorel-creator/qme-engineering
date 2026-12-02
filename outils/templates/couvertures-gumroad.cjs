@@ -16,7 +16,7 @@ const T = {
   devis: ['Générateur de devis', 'Des devis justes au centime.', 'Catalogue · remises · TVA · mentions vérifiées'],
   evenementiel: ["Organisateur d'événement", 'Mariage, séminaire, salon ou fête.', 'Rétroplanning · budget · invités · plan de table · jour J'],
   flotte: ['Gestion de flotte', 'Ta flotte, sans échéance oubliée.', 'Réservations · entretiens · contrôles · coût au km'],
-  projets: ['Gestionnaire de projets complet', 'Tous tes projets, du planning au budget.', 'Gantt · calendrier · charge · budget · risques · tableau de bord'],
+  projets: ['Pilote de projets', 'Tous tes projets, du planning au budget.', 'Gantt · calendrier · charge · budget · risques · tableau de bord'],
   gantt: ['Planning Gantt rapide', 'Ton planning en une ligne par tâche.', 'Liens · jours fériés calculés · chemin critique · A3'],
   inscriptions: ['Inscriptions associatives', 'Chaque place, chaque famille, chaque euro.', "Liste d'attente · quotient familial · échéances · appel"],
   'micro-entreprise': ['Micro-entreprise', 'Ton livre des recettes, à jour.', 'Cotisations estimées · seuils de TVA · export CSV'],

@@ -1,4 +1,4 @@
-// Gestionnaire de projets complet QME : plusieurs projets, phases, lots, tâches et sous-tâches, liste, Kanban, mes tâches,
+// Pilote de projets QME : plusieurs projets, phases, lots, tâches et sous-tâches, liste, Kanban, mes tâches,
 // roue d'actions, recherche globale, organigramme du projet et des ressources, budget (prévu, engagé, réel). Données synchronisées par clé de licence ; en cas de modifications sur deux
 // appareils, fusion tâche par tâche (la plus récente l'emporte).
 (() => {
@@ -378,7 +378,7 @@
   const MARQUE = `${SYMBOLE}<span><span class="q">Q</span><span class="m">M</span><span class="e">E</span></span>`;
 
   function ecranConnexion(message = '') {
-    document.title = 'Gestionnaire de projets complet · QME';
+    document.title = 'Pilote de projets · QME';
     $('#racine').innerHTML = `
     <div class="connexion">
       <section class="composition" aria-label="Présentation">
@@ -392,7 +392,7 @@
           <circle cx="440" cy="120" r="14" fill="#F0EDE6"/>
         </svg>
         <div class="accroche">
-          <p class="surtitre">Gestionnaire de projets complet</p>
+          <p class="surtitre">Pilote de projets</p>
           <h1>Tous tes projets, du planning au budget.</h1>
           <p>Plusieurs projets, leurs phases, tâches et sous-tâches, en liste ou en Kanban, avec ce que chacun doit faire aujourd'hui. Acheté une fois, sans abonnement.</p>
         </div>
@@ -513,7 +513,7 @@
       ${session.demo ? '<div class="bandeau-demo"><div><b>Mode démo</b><span>Données d\'exemple, gardées sur cet appareil uniquement.</span><button data-action="demo-reinit">Recommencer la démo</button><button data-action="deconnexion">J\'ai un code d\'accès</button></div></div>' : ''}
       <header class="barre"><div class="barre-int">
         <span class="marque">${MARQUE}</span>
-        <span class="titre-produit">Gestionnaire<br>de projets</span>
+        <span class="titre-produit">Pilote<br>de projets</span>
         <nav class="onglets" aria-label="Sections">${ONGLETS.map(([id, nom]) => `<button class="onglet" data-action="vue" data-vue="${id}" title="${nom}">${ICONES[id]}<span>${nom}</span></button>`).join('')}</nav>
         <button class="btn-recherche" data-action="voir-recherche" aria-label="Rechercher (Ctrl+K)" title="Rechercher (Ctrl+K)">${ICONES.loupe}<span class="lib">Rechercher</span><kbd>Ctrl K</kbd></button>
         <span class="sync" data-etat="ok" role="status"><i></i><b>Enregistré</b></span>
@@ -530,7 +530,7 @@
     if (!E || !$('#vue')) return;
     fermerRoue();
     document.querySelectorAll('.onglet').forEach((b) => { if (b.dataset.vue === vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    document.title = `${TITRES[vue]} · Gestionnaire de projets`;
+    document.title = `${TITRES[vue]} · Pilote de projets`;
     $('#vue').className = `vue vue-${vue}`;
     $('#vue').innerHTML = { projets: vueProjets, liste: vueListe, kanban: vueKanban, gantt: vueGantt, calendrier: vueCalendrier, mes: vueMes, equipe: () => basculeEquipe() + (affichage.equipeVue === 'charge' ? vueCharge() : vueEquipe()), budget: vueBudget, pilotage: vuePilotage, reglages: vueReglages }[vue]();
     if (vue === 'kanban') brancherKanban();
@@ -1896,10 +1896,10 @@
     const ref = Math.max(b.prevu, b.enveloppe || 0, b.engage, b.reel, 1);
     const pc = (v) => `${Math.min(100, (v / ref) * 100).toFixed(1)}%`;
     return `<div class="jauge-budget" role="img" aria-label="Prévu ${eur(b.prevu)}, engagé ${eur(b.engage)}, réel ${eur(b.reel)}">
-      <div><span>Prévu</span><i class="prevu" style="width:${pc(b.prevu)}"></i><b>${eur(b.prevu)}</b></div>
+      <div><span>Prévu (postes)</span><i class="prevu" style="width:${pc(b.prevu)}"></i><b>${eur(b.prevu)}</b></div>
       <div><span>Engagé</span><i class="engage${b.engage > Math.max(b.prevu, b.enveloppe || 0) + 0.5 ? ' depasse' : ''}" style="width:${pc(b.engage)}"></i><b>${eur(b.engage)}</b></div>
       <div><span>Réel</span><i class="reel" style="width:${pc(b.reel)}"></i><b>${eur(b.reel)}</b></div>
-      ${b.enveloppe != null ? `<p class="aide">Enveloppe : ${eur(b.enveloppe)} · reste à engager : ${eur(Math.max(0, Math.max(b.enveloppe, b.prevu) - b.engage))}</p>` : ''}</div>`;
+      ${b.enveloppe != null ? `<p class="aide">Enveloppe du projet : ${eur(b.enveloppe)} · reste à engager sur l'enveloppe : ${eur(Math.max(0, b.enveloppe - b.engage))}</p>` : ''}</div>`;
   }
   function vueTableau(p, choix) {
     const tb = R.tableauDeBord(E, p?.id || '', auj());
@@ -1909,16 +1909,16 @@
     const tuiles = `<div class="tuiles-tb">
       ${tuile(`${Math.round(T.avancement * 100)} %`, 'Avancement', `${T.faites} / ${pluriel(T.taches, 'tâche')} terminée${T.faites > 1 ? 's' : ''}`)}
       ${tuile(T.retard, T.retard > 1 ? 'Tâches en retard' : 'Tâche en retard', p ? (tb.lignes[0]?.depassementFin ? `fin prévue ${pluriel(tb.lignes[0].depassementFin, 'jour')} après la cible` : 'fin prévue dans la cible') : `${pluriel(T.enRetard, 'projet')} en retard`, T.retard ? 'alerte' : '', T.retard ? `data-action="voir-retard" data-id="${p?.id || ''}"` : '')}
-      ${tuile(eur(T.engage), 'Engagé', `sur ${eur(Math.max(T.prevu, T.enveloppe || 0))} prévus · réel ${eur(T.reel)}`, T.depassementsBudget ? 'alerte' : '', `data-action="budget-voir" data-id="${p?.id || 'tous'}"`)}
+      ${tuile(eur(T.engage), 'Engagé', `prévu (postes) : ${eur(T.prevu)} · réel : ${eur(T.reel)}`, T.depassementsBudget ? 'alerte' : '', `data-action="budget-voir" data-id="${p?.id || 'tous'}"`)}
       ${tuile(T.risques, T.risques > 1 ? 'Risques ouverts' : 'Risque ouvert', T.critiques ? `dont ${T.critiques} critique${T.critiques > 1 ? 's' : ''}` : 'aucun critique', T.critiques ? 'alerte' : '', 'data-action="pilotage-vue" data-valeur="risques"')}
       ${tuile(tb.surcharges.length, tb.surcharges.length > 1 ? 'Surcharges' : 'Surcharge', 'personne × semaine, 4 semaines', tb.surcharges.length ? 'alerte' : '', 'data-action="voir-charge"')}
     </div>`;
     const sante = (l) => `<span class="sante ${l.sante}"><i></i>${NOMS_SANTE[l.sante]}</span>`;
-    const tableau = p ? '' : `<h2 class="titre-section">Projets</h2><div class="defile"><table class="tableau tableau-tb"><thead><tr><th>Projet</th><th>Santé</th><th>Avancement</th><th>Fin prévue</th><th class="nb">Engagé / prévu</th><th class="nb">Risques</th></tr></thead><tbody>
+    const tableau = p ? '' : `<h2 class="titre-section">Projets</h2><div class="defile"><table class="tableau tableau-tb"><thead><tr><th>Projet</th><th>Santé</th><th>Avancement</th><th>Fin prévue</th><th class="nb">Engagé / prévu (postes)</th><th class="nb">Risques</th></tr></thead><tbody>
       ${tb.lignes.map((l) => `<tr style="${styleCouleur(l.p.couleur)}"><th><button type="button" class="lien-projet" data-action="pilotage-choisir" data-id="${l.p.id}"><i></i>${esc(l.p.nom)}</button></th><td>${sante(l)}</td>
         <td><span class="barre-av"><i style="width:${Math.round(l.resume.ratio * 100)}%"></i></span> ${Math.round(l.resume.ratio * 100)} %</td>
         <td>${l.resume.finPrevue ? fmt(l.resume.finPrevue) : '—'}${l.depassementFin ? ` <small class="retard-txt">+${l.depassementFin} j</small>` : ''}</td>
-        <td class="nb ${l.budget.etat === 'depasse' ? 'retard-txt' : ''}">${l.budget.actif ? `${eur(l.budget.engage)} / ${eur(Math.max(l.budget.prevu, l.budget.enveloppe || 0))}` : '—'}</td>
+        <td class="nb ${l.budget.etat === 'depasse' ? 'retard-txt' : ''}">${l.budget.actif ? `${eur(l.budget.engage)} / ${l.budget.prevu ? eur(l.budget.prevu) : '—'}` : '—'}</td>
         <td class="nb">${l.risques}${l.critiques ? ` <small class="retard-txt">(${l.critiques} crit.)</small>` : ''}</td></tr>`).join('')}
       </tbody></table></div>`;
     const ligneJalon = (t) => { const pj = projet(t.projet); return `<li style="${styleCouleur(pj?.couleur)}"><button type="button" data-action="detail-tache" data-id="${t.id}"><i class="losange"></i><span><b>${esc(t.titre)}</b>${p ? '' : `<small>${esc(pj?.nom || '')}</small>`}</span><em class="${t.echeance < auj() ? 'retard-txt' : ''}">${fmt(t.echeance)}</em></button></li>`; };
@@ -2498,7 +2498,7 @@
         ['projets', 'taches', 'personnes', 'equipes', 'postes', 'depenses'].forEach((c) => E[c].forEach((x) => { x.maj = t; }));
         E.majReglages = t; E.supprimes = {}; E.tutorielVu = tutorielVu || E.tutorielVu;
         modale().close(); sauver(); rendre(); toast('Copie restaurée.');
-      } catch { toast('Ce fichier n\'est pas une copie valide du gestionnaire de projets.'); }
+      } catch { toast('Ce fichier n\'est pas une copie valide du Pilote de projets.'); }
     });
   }
 
@@ -2525,7 +2525,7 @@
       ['rose', 'Tes appareils', 'Tes données te suivent sur tous tes appareils&nbsp;; si deux appareils modifient en même temps, les changements sont fusionnés élément par élément (le plus récent l\'emporte). Sauvegarde JSON et export CSV dans <b>Compte et sauvegarde</b>.'],
     ];
     const corps = `
-      <p>Ton gestionnaire rassemble tous tes projets, du planning au budget. Il calcule l'avancement, repère les retards et les surcharges et montre à chacun ce qu'il a à faire. Ton rôle&nbsp;: découper le travail, le confier et cocher ce qui est fait.</p>
+      <p>Ton Pilote de projets rassemble tous tes projets, du planning au budget. Il calcule l'avancement, repère les retards et les surcharges et montre à chacun ce qu'il a à faire. Ton rôle&nbsp;: découper le travail, le confier et cocher ce qui est fait.</p>
       <ol class="tuto">${blocs.map(([t, titre, texte]) => `<li style="--f:var(--${t});--t:var(--${t === 'sable' ? 'encre' : `${t}-texte`})"><b>${titre}</b><span>${texte}</span></li>`).join('')}</ol>
       <p class="aide">${session.demo ? 'En démo, les données restent dans ce navigateur.' : 'Tes données sont enregistrées en ligne avec ta clé&nbsp;: tu les retrouves sur tous tes appareils.'} Ce guide reste accessible avec le bouton <b>?</b> en haut de l'écran et dans les réglages.</p>`;
     const premiere = auto && !E.projets.length;
