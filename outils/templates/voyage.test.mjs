@@ -331,3 +331,101 @@ test('liens photos : https seulement, gardés sur le voyage et sur chaque étape
   const it = R.itineraire(e, BASE.modes);
   assert.equal(it.find((x) => x.id === 'e1').photos, 'https://drive.google.com/drive/folders/a');
 });
+
+// ---------- Road trip v2 (30/11/2026) : fin d'activité, frise, carte, lien, image, contrôles ----------
+test('migration : des données de la version 1 se lisent sans perte, avec les nouveaux champs vides', () => {
+  const v1 = {
+    version: 1,
+    voyage: { nom: 'Ancien', debut: '2026-06-10', fin: '2026-06-12' },
+    etapes: [{ id: 'e1', lieu: 'Nantes', arrivee: '2026-06-10', depart: '2026-06-12', note: 'n' }],
+    nuits: [{ id: 'n1', nom: 'Hôtel', adresse: '1 rue X', arrivee: '2026-06-10', depart: '2026-06-12', statut: 'reserve', montant: 10000 }],
+    activites: [{ id: 'a1', date: '2026-06-11', heure: '10:00', titre: 'Musée', lieu: 'Centre', prix: 1200, note: 'garder' }],
+  };
+  const e = R.normaliser(v1, BASE.postes);
+  assert.equal(e.version, 2);
+  const a = e.activites[0];
+  egal([a.id, a.titre, a.heure, a.lieu, a.prix, a.note], ['a1', 'Musée', '10:00', 'Centre', 1200, 'garder']);
+  egal([a.fin, a.adresse, a.url, a.image, a.lat, a.lon], ['', '', '', '', null, null]);
+  egal([e.etapes[0].lieu, e.etapes[0].lat, e.nuits[0].adresse, e.nuits[0].lon], ['Nantes', null, '1 rue X', null]);
+  // Une seconde normalisation ne change rien (stable).
+  egal(R.normaliser(simple(e), BASE.postes), e);
+});
+
+test('activité : heure de fin, coordonnées, lien et image validés', () => {
+  const a = R.normaliserActivite({ heure: '09:00', fin: '25:00', lat: '42.3', lon: 3.31, url: 'javascript:alert(1)', image: 'data:image/svg+xml;base64,AAAA' });
+  egal([a.fin, a.lat, a.lon, a.url, a.image], ['', 42.3, 3.31, '', '']);
+  const b = R.normaliserActivite({ heure: '09:00', fin: '11:30', lat: 91, lon: 3, url: 'https://exemple.fr/x', image: 'https://exemple.fr/i.jpg' });
+  egal([b.fin, b.lat, b.lon, b.url, b.image], ['11:30', null, null, 'https://exemple.fr/x', 'https://exemple.fr/i.jpg']);
+  const petite = `data:image/jpeg;base64,${'A'.repeat(1000)}`;
+  assert.equal(R.normaliserActivite({ image: petite }).image, petite);
+  assert.equal(R.lireImage(`data:image/jpeg;base64,${'A'.repeat(R.IMAGE_MAX)}`), null, 'image trop lourde refusée');
+  assert.equal(R.poidsImages({ activites: [{ id: 'x', image: petite }, { id: 'y', image: 'https://a.fr/b.png' }] }), petite.length);
+  assert.ok(R.IMAGES_TOTAL_MAX < 900000, 'les images tiennent sous la limite des données synchronisées');
+});
+
+test('durée d\'une activité, y compris après minuit', () => {
+  assert.equal(R.duree({ heure: '10:00', fin: '12:30' }), 150);
+  assert.equal(R.duree({ heure: '22:00', fin: '01:00' }), 180);
+  assert.equal(R.duree({ heure: '10:00', fin: '' }), null);
+  egal([R.dureeTexte(150), R.dureeTexte(45), R.dureeTexte(120), R.dureeTexte(null)], ['2 h 30', '45 min', '2 h', '']);
+});
+
+test('frise de la journée : lignes séparées et chevauchements signalés', () => {
+  const e = etat({
+    activites: [
+      R.normaliserActivite({ id: 'a', date: '2026-06-11', heure: '09:00', fin: '12:00', titre: 'Rando' }),
+      R.normaliserActivite({ id: 'b', date: '2026-06-11', heure: '11:30', fin: '13:00', titre: 'Déjeuner' }),
+      R.normaliserActivite({ id: 'c', date: '2026-06-11', heure: '14:00', titre: 'Sans fin' }),
+      R.normaliserActivite({ id: 'd', date: '2026-06-11', titre: 'Sans heure' }),
+    ],
+    transports: [R.normaliserTransport({ id: 't', date: '2026-06-11', heure: '13:00', de: 'A', vers: 'B' })],
+  });
+  const f = R.frise(e, '2026-06-11');
+  const bloc = (id) => f.blocs.find((b) => b.id === id);
+  assert.equal(f.blocs.length, 4);
+  egal(f.chevauchements, [['a', 'b']]);
+  assert.ok(bloc('a').chevauche && bloc('b').chevauche && !bloc('c').chevauche);
+  assert.notEqual(bloc('a').ligne, bloc('b').ligne);
+  assert.equal(f.lignes, 2);
+  egal([bloc('c').fin - bloc('c').debut, bloc('c').finConnue, bloc('t').fin - bloc('t').debut], [60, false, 30]);
+  egal([f.debut, f.fin], [480, 1200]);
+  egal(f.sansHeure, ['d']);
+  // Une activité tardive élargit l'axe.
+  e.activites.push(R.normaliserActivite({ date: '2026-06-11', heure: '21:30', fin: '23:15' }));
+  assert.equal(R.frise(e, '2026-06-11').fin, 1440);
+});
+
+test('contrôles : rouge sans hébergement ni trajet, orange s\'il manque une info, rien si tout est complet', () => {
+  const pt = { lat: 47.2, lon: -1.55 };
+  const e = etat({
+    etapes: [R.normaliserEtape({ id: 'e1', lieu: 'Nantes', arrivee: '2026-06-10', depart: '2026-06-12', ...pt }), R.normaliserEtape({ id: 'e2', lieu: 'Rennes', arrivee: '2026-06-12', depart: '2026-06-14', ...pt })],
+    nuits: [R.normaliserNuit({ id: 'n1', nom: 'Hôtel', adresse: 'x', arrivee: '2026-06-10', depart: '2026-06-12', statut: 'reserve' })],
+    activites: [R.normaliserActivite({ id: 'a1', date: '2026-06-11', heure: '10:00', titre: 'Musée' })],
+  });
+  let c = R.controles(e);
+  const rouges = c.filter((x) => x.niveau === 'rouge');
+  egal(rouges.map((x) => [x.type, x.date]), [['nuit', '2026-06-12'], ['transport', '2026-06-12'], ['nuit', '2026-06-13']]);
+  assert.equal(rouges.find((x) => x.type === 'transport').de, 'Nantes');
+  egal(c.filter((x) => x.type === 'activite').map((x) => x.champ).sort(), ['adresse', 'fin']);
+  assert.equal(R.pire(R.controlesDuJour(c, '2026-06-11')), 'orange');
+  assert.equal(R.pire(R.controlesDeLEtape(c, 'e2')), 'rouge');
+  assert.equal(c[0].niveau, 'rouge', 'les rouges passent en premier');
+  // On complète tout : plus aucun contrôle.
+  e.nuits.push(R.normaliserNuit({ id: 'n2', nom: 'Gîte', adresse: 'y', arrivee: '2026-06-12', depart: '2026-06-14', statut: 'reserve' }));
+  e.transports.push(R.normaliserTransport({ id: 't', date: '2026-06-12', heure: '09:00', de: 'Nantes', vers: 'Rennes', statut: 'reserve' }));
+  Object.assign(e.activites[0], { fin: '12:00', adresse: 'Place Z' });
+  c = R.controles(e);
+  egal(c, []);
+  assert.equal(R.pire(c), 'ok');
+  // Une idée sans date n'est pas un oubli ; une réservation à faire et un chevauchement, si.
+  e.activites.push(R.normaliserActivite({ id: 'idee', titre: 'Plus tard' }));
+  e.activites.push(R.normaliserActivite({ id: 'a2', date: '2026-06-11', heure: '11:00', fin: '12:30', titre: 'Café', adresse: 'ici', statut: 'aReserver' }));
+  c = R.controles(e);
+  egal(c.map((x) => [x.niveau, x.id, x.champ]).sort(), [['orange', 'a2', 'heure'], ['orange', 'a2', 'statut']]);
+});
+
+test('les démos et le texte copié portent la fin et l\'adresse des activités', () => {
+  const e = etat({ activites: [R.normaliserActivite({ date: '2026-06-11', heure: '10:00', fin: '11:00', titre: 'Visite', adresse: '2 rue Y', url: 'https://a.fr' })] });
+  const t = R.itineraireTexte(e, BASE.modes);
+  assert.match(t, /10:00-11:00 Visite \(2 rue Y\) · https:\/\/a\.fr/);
+});

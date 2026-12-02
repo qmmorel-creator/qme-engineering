@@ -16,6 +16,10 @@
   le Cap de Creus), activités suggérées à chaque étape (règles, horaires et tarifs notés « à vérifier »), dates et
   montants d'exemple. Profil renommé `catalogne` pour qu'une version gardée sur l'appareil ne soit pas rouverte.
 - **Visio** : lundi 30/11/2026, 10 h-11 h, Google Meet (invitation acceptée le 27/11).
+- **Suite de la visio (30/11/2026)** : améliorations demandées appliquées au template vendu et aux deux démos (version 2 :
+  heure de fin, Gantt de la journée, adresse, lien et image des activités, carte OpenStreetMap, groupes pliables, code
+  couleur rouge / orange / vert). Démo Catalogne enrichie (coordonnées, horaires, liens officiels, images d'exemple
+  dessinées) ; démos gardées sur l'appareil refaites automatiquement (`demoVersion`). Fiche T21 de `IDEES.md`.
 - **Sous-conversation de suivi** : `session_0183EW51nnS4WjUqsixs71qM` (« [Affiliation] Angélique Benoit · Le van à
   la française »), créée le 25/11/2026. L'envoi du 25/11 à 17 h 05 reste fait par la session master.
 
@@ -37,3 +41,9 @@ Vocabulaire attendu : van, aire de camping-car, spot, bivouac, vidange, plein d'
   dans la fiche T21 de `docs/templates/IDEES.md`, sans promesse de date.
 - **Sur-mesure proposé** : carnet de route de ses voyages pour son audience, suivi des dépenses de la vie en
   van, organisation de ses tournages et partenariats.
+
+## Partenariat « QME × Le Van à la Française » (01/12/2026)
+
+Pastille et bloc « Partenariat » sur **Aménagement de Van** (pas le Planificateur de voyage, décision de Quentin du 01/12), affichés dès la fusion du template (PR #415), données dans `assets/partenaires.json`, procédure et
+proposition Gumroad : `partenariats/README.md`. Mention « Partenariat » (jamais « rémunéré »), bloc sans visuel tant que son accord écrit pour photo et logo manque ;
+liens Instagram et Patreon à lui demander.

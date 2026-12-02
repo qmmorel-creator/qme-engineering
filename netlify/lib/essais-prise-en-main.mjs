@@ -9,6 +9,14 @@
 // citer de libellé de bouton non vérifié dans l'application.
 // Un template ouvert à l'essai sans fiche ici fait échouer `npm test` (outils/templates/essai.test.mjs).
 export const PRISE_EN_MAIN = {
+  RGN: {
+    commencer: 'choisissez un modèle de départ (entreprise, association, club, école ou équipe projet), puis inscrivez les noms : l\'organigramme se dessine tout seul.',
+    astuces: [
+      'une liste collée « nom ; poste ; responsable » ou un fichier CSV crée tout l\'organigramme d\'un coup ;',
+      'le mode présentation affiche une diapositive par service, et l\'organigramme s\'imprime en A4 ou A3 paysage.',
+    ],
+    aide: 'Une structure ou un type de lien que l\'organigramme représente mal ?',
+  },
   CSE: {
     commencer: 'choisissez trimestres ou semestres, créez une classe, collez la liste des élèves (prénom et initiale) et saisissez une première évaluation : les moyennes se calculent.',
     astuces: [

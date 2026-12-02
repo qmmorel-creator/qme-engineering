@@ -176,6 +176,8 @@ déjà).
 | T98 | Vivre sans voiture : simulateur du gain annuel, urgences et parades | Budget perso / mobilité | Particuliers, familles qui envisagent de vendre leur voiture | en vente | 9 € | M | P2 | Idée de Quentin 17/11/2026 (prix de 9 € demandé par Quentin, dérogation à la règle des 12 €) |
 | T99 | Liaison Mon Budget ↔ Gestion Dépenses Communes : « ma part du commun » reprise dans le budget perso (évolution de T05 et T65, pas un nouveau produit) | Budget perso | Couples, familles, colocataires qui ont un budget perso et des dépenses partagées | prêt | — (mise à jour gratuite des deux templates) | M | P2 | Idée de Quentin 20/11/2026, développée le 21/11/2026 (fiche en fin de fichier) |
 | T100 | Suivi des colis reçus et envoyés : points relais, date limite de retrait, carte des colis, délais par transporteur | Vie perso | Particuliers qui achètent et revendent en ligne (Vinted, Leboncoin…) | en vente | 9 € (décision de Quentin du 30/11/2026 via le GOD, dérogation à la règle des 12 €) | M | P2 | Cahier des charges de Quentin transmis par le GOD le 30/11/2026. Template `templates/colis/` (PQT), charte Bauhaus adoucie variante D « Papier », PR non fusionnée ; annoncé « prévu » dans le Pack Maison et famille (prix du pack inchangé : ajout aux `produits` à décider par Quentin avec l'agent Gumroad). Suivi manuel (aucune API de transporteur) ; adresses : API Adresse de l'État (Géoplateforme, Licence Ouverte) ; carte : OpenStreetMap (ODbL) avec Leaflet 1.9.4 et MarkerCluster 1.5.3 embarqués. Fiche Gumroad à créer par l'agent Gumroad après accord de Quentin. |
+| T101 | Organigramme : personnes et postes à pourvoir, unités, liens hiérarchiques et fonctionnels, vues verticale / horizontale / compacte / liste, présentation plein écran, impression A4-A3, PNG, lien en lecture seule, alertes | Pro / associations | TPE, PME, associations loi 1901, clubs sportifs, écoles, équipes projet | en vente | 19 € (décision de Quentin du 30/11/2026 via le GOD) | L | P2 | Demande de Quentin transmise par le GOD le 30/11/2026. Template `templates/organigramme/` (RGN ; ORG impossible : lettre O), charte Bauhaus adoucie variante D « Papier », PR non fusionnée. Inspiration : page Équipe de Nexora Optim (idées et ergonomie seulement, le dépôt nexora n'a pas pu être ouvert dans cette session : travail fait d'après la description du GOD). Base intégrée : 5 modèles de départ (entreprise, association loi 1901, club, école, projet), 7 statuts, 12 types d'unités, vocabulaire réglable. Démo : PME fictive de 35 postes et association fictive. Packs décidés par Quentin le 30/11/2026 : Petite entreprise (164 € → 178 €) et Associations et clubs (156 € → 171 €), barème −25 % ; RGN entre dans leur `produits` à la mise en vente (agent Gumroad), sinon les deux packs repasseraient « Mise en vente prochaine » sur le site. Vue Éventail, zone « Sans rattachement », cartes jamais tronquées (corrections du 30/11/2026). Couverture Gumroad : `assets/templates-organigramme-couverture.png`. Essai gratuit et fiche `essais-prise-en-main` à la mise en vente. |
+| T102 | Aménagement de Van : étapes et tâches d'auto-construction d'un fourgon aménagé, planning en jours, budget prévu / réel par étape avec achats et justificatifs (lecture de facture en prototype), parcours guidé d'homologation VASP, fiches méthode | Vie perso | Particuliers qui aménagent eux-mêmes un fourgon en camping-car (audience d'Angélique Benoit, « Le van à la française ») | prêt | 29 € (décision de Quentin du 01/12/2026, à confirmer avec Angélique) | L | P1 | Lancé par Quentin le 01/12/2026 en partenariat avec Angélique Benoit (affiliation a-32). Cahier des charges et décisions de cadrage : `docs/production/amenagement-van/CAHIER-DES-CHARGES.md`. Template `templates/amenagement-van/` (VAN), base T67 (budget, devis), charte Bauhaus adoucie variante D « Papier ». Méthode d'Angélique (270 tâches, 26 vidéos) en modèle par défaut depuis son accord écrit du 01/12/2026, modèle QME de 57 tâches en second. Page catalogue « bientôt » `catalogue/amenagement-van/`, démo `/demo/angelique-van`. Fiche Gumroad, essai gratuit et packs à la mise en vente (agent Gumroad). |
 | T71 | Dossier sinistre habitation (nom de travail « SinistreFacile ») | Habitat / assurance | Particuliers sinistrés (dégât des eaux, incendie, climat, cambriolage, bris de glace) | en vente | 29 € | L | P1 | Cahier des charges de Quentin 13/11/2026 |
 | T72 | Assistant administratif après décès (nom de travail « AprèsVous ») | Famille / administratif | Proches d'une personne décédée | fiche | 39 € | L | P1 | Cahier des charges de Quentin 13/11/2026 |
 
@@ -521,6 +523,8 @@ ouvert : certification HDS non vérifiée. Bases intégrées vérifiées : Ciqua
 | T67 | `travaux` | TRV | pilote-travaux |
 | T08 | `habitudes` | HBT | suivi-habitudes (prévu) |
 | T100 | `colis` | PQT | suivi-colis (en vente le 30/11/2026) |
+| T101 | `organigramme` | RGN | organigramme (en vente le 30/11/2026) |
+| T102 | `amenagement-van` | VAN | amenagement-van (prévu) |
 | T11 | `entretien` | ENT | entretien-maison (prévu) |
 | T12 | `dettes` | DTT | remboursement-dettes (prévu) |
 | T14 | `abonnements` | ABN | suivi-abonnements (prévu) |
@@ -1393,6 +1397,16 @@ Fiche détaillée rédigée le 14/11/2026 sur délégation de Quentin : `fiches/
 ### T21 · Planificateur de voyage (`templates/voyage/`, préfixe VYG, 13 €)
 
 Fiche rédigée et appliquée sans validation intermédiaire (décisions de cadrage déléguées par Quentin).
+
+- **Version 2 « Road trip » (30/11/2026, réunion de Quentin avec Angélique Benoit, transmise par le GOD)** : heure de fin et
+  durée des activités ; mini Gantt horaire de chaque journée (hébergement du soir en tête, chevauchements en orange) ;
+  adresse, lien du site et image (photo de l'appareil ou de la galerie réduite à environ 60 Ko et synchronisée, 520 000
+  caractères d'images au plus par voyage, ou lien) pour chaque activité ; groupes pliables partout, état retenu sur
+  l'appareil (`qme-vyg-plis`) ; carte OpenStreetMap (Leaflet) des étapes, trajets à vol d'oiseau, hébergements et
+  activités, avec autocomplétion des adresses (IGN pour la France, Photon puis Nominatim pour l'étranger) ; code
+  couleur rouge (trajet ou hébergement manquant), orange (adresse, heure, réservation…), coche verte, résumé en tête,
+  bouton volant « À compléter » et liste cliquable qui ouvre le champ à remplir. Données version 2, migration sans perte
+  (tests `outils/templates/voyage.test.mjs`).
 
 - **Promesse** : « Le voyage tient dans ta poche. » L'itinéraire par étapes, le toit de chaque nuit, les
   activités jour par jour, le budget prévu puis réel et, au retour, qui doit quoi à qui.

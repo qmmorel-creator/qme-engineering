@@ -621,6 +621,28 @@
     Cache-Control = "no-cache"
 
 [[headers]]
+  for = "/templates/amenagement-van/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/templates/amenagement-van/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/templates/organigramme/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/templates/organigramme/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
   for = "/templates/colis/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
@@ -1254,6 +1276,13 @@
 [[redirects]]
   from = "/demo/angelique"
   to = "/templates/voyage/?demo=van&prenom=Ang%C3%A9lique"
+  status = 302
+  force = true
+
+# Démo d'Aménagement de Van pour Angélique Benoit (01/12/2026, après son accord écrit) : sa méthode, van fictif.
+[[redirects]]
+  from = "/demo/angelique-van"
+  to = "/templates/amenagement-van/?demo=angelique&prenom=Ang%C3%A9lique"
   status = 302
   force = true
 

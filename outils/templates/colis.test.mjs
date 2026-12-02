@@ -137,3 +137,50 @@ test('Pack Maison et famille : PQT inclus, prix imposé de 69 € (−30 %), les
   const autres = Object.values(PACKS).filter((k) => k !== pfa && !k.retire);
   for (const k of autres) assert.deepEqual(prixDuPack(k, [1200, 1300]), prixPack([1200, 1300]));
 });
+
+test('livraison estimée : migration sans perte, retard au-delà de la date, rien pour un colis clos ou attendu au relais', () => {
+  const e = etat([
+    { id: 'a', sens: 'recu', statut: 'livraison', livraison: '2026-11-28' },
+    { id: 'b', sens: 'envoye', statut: 'livre', livraison: '2026-11-20' },
+    { id: 'c', sens: 'recu', relais: true, statut: 'retrait', livraison: '2026-11-25' },
+    { id: 'd', sens: 'recu', statut: 'commande', livraison: '2026-11-30' },
+    { id: 'e', sens: 'recu', statut: 'commande', livraison: 'pas une date' },
+    { id: 'f', sens: 'recu', statut: 'commande' },
+  ]);
+  const r = Object.fromEntries(e.colis.map((c) => [c.id, R.retardLivraison(e, c, AUJ)]));
+  assert.equal(r.a, 2);
+  assert.equal(r.b, null, 'colis clos');
+  assert.equal(r.c, null, 'déjà au relais : alerte de retrait, pas de retard');
+  assert.equal(r.d, null, 'aujourd\'hui : pas encore en retard');
+  assert.equal(e.colis[4].livraison, '');
+  assert.equal(e.colis[5].livraison, '', 'ancienne donnée sans le champ : migrée vide');
+  const ancien = R.normaliserEtat(JSON.parse(JSON.stringify({ colis: [{ sens: 'recu', contenu: 'X', statut: 'livraison', numero: '42' }] })), AUJ, B);
+  assert.equal(ancien.colis[0].numero, '42');
+});
+
+test('calendrier : semaines du lundi au dimanche, colis rangés par jour de livraison estimée', () => {
+  const g = R.grilleMois('2026-11-17');
+  assert.equal(g.length, 6);
+  assert.equal(g[0][0], '2026-10-26');
+  assert.equal(g.at(-1)[6], '2026-12-06');
+  assert.ok(g.every((s) => s.length === 7));
+  assert.equal(R.grilleMois('2027-02-01').length, 4);
+  assert.equal(R.moisSuivant('2026-12-15', 1), '2027-01-01');
+  assert.equal(R.moisSuivant('2026-01-31', -1), '2025-12-01');
+  const e = etat([{ contenu: 'B', livraison: '2026-12-02' }, { contenu: 'A', livraison: '2026-12-02' }, { contenu: 'C' }]);
+  const j = R.colisParJour(e.colis);
+  assert.deepEqual(simple(Object.keys(j)), ['2026-12-02']);
+  assert.deepEqual(simple(j['2026-12-02'].map((c) => c.contenu)), ['A', 'B']);
+});
+
+test('Kanban : une colonne par statut dans l\'ordre des réglages, dernière colonne marquée finale, tri par livraison', () => {
+  const e = etat([
+    { id: 'a', sens: 'recu', statut: 'livraison', contenu: 'B', livraison: '2026-12-03' },
+    { id: 'b', sens: 'recu', statut: 'livraison', contenu: 'A', livraison: '2026-12-01' },
+    { id: 'c', sens: 'recu', statut: 'termine', contenu: 'C' },
+    { id: 'd', sens: 'envoye', statut: 'depose', contenu: 'D' },
+  ]);
+  const cols = R.colonnesKanban(e, 'recu', e.colis);
+  assert.deepEqual(simple(cols.map((c) => [c.statut.id, c.colis.map((x) => x.id), c.final])), [['commande', [], false], ['livraison', ['b', 'a'], false], ['retrait', [], false], ['termine', ['c'], true]]);
+  assert.equal(R.colonnesKanban(e, 'envoye', e.colis)[1].colis[0].id, 'd', 'chaque couloir ne prend que son sens');
+});

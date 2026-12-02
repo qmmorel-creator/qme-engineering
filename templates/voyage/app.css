@@ -727,3 +727,154 @@ en haut de l'Aperçu. */
 .demarrage,
 .demarrage li,
 .photo-carte{border-radius:var(--r-doux)}
+
+/* ============ Road trip v2 (30/11/2026) : pliage, code couleur, frise horaire, carte, images ============ */
+:root{--orange:#C9821F;--orange-pale:#FBEBD2;--rouge-pale:#F6E1DB;--vert-pale:#E1EEE3}
+/* Groupes pliables : tout l'en-tête est un bouton ; état retenu sur l'appareil */
+.pli-tete{display:block}
+.pli-bouton{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;cursor:pointer;border-radius:var(--r-doux)}
+.pli-bouton:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.pli-titre{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.pli-titre span{font-size:14px;font-weight:600;color:var(--discret)}
+.pli-bouton .chevron{flex:0 0 auto;transition:transform .15s ease;color:var(--texte-2)}
+.pli.ferme > .pli-tete .chevron,.pli.ferme > .jour-tete .chevron{transform:rotate(-90deg)}
+.pli.ferme > .pli-corps{display:none}
+.liste-cases .pli-tete{margin:0 0 8px;font-size:16px}
+.liste-cases.pli.ferme .pli-tete{margin:0}
+.plier-tout{margin:0 0 12px}
+/* Jour : en-tête cliquable, pastille et chevron à droite */
+.jour-tete{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer}
+.jour-droite{display:flex;align-items:center;gap:8px}
+.pli-bouton.rond{width:36px;min-height:36px;justify-content:center;border:1px solid var(--trait);background:var(--surface)}
+.jour.pli.ferme{gap:0}
+.jour > .pli-corps{display:grid;gap:10px}
+.jour.pli.ferme > .pli-corps{display:none}
+/* Pastilles de niveau : rouge, orange, coche verte */
+.niveau{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:13px;font-weight:800;line-height:1;color:#fff}
+.niveau.niv-rouge{background:var(--rouge)}
+.niveau.niv-orange{background:var(--orange)}
+.niveau.niv-ok{background:var(--vert)}
+.act-fin{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.fil-point{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+/* Résumé des contrôles en tête de vue */
+.controle-resume{border:1px solid var(--trait);border-left:6px solid var(--vert);border-radius:var(--r-doux);background:var(--surface);padding:6px 14px;margin:18px 0}
+.controle-resume.niv-ok{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--vert-pale)}
+.controle-resume.niv-ok > div{display:grid;gap:2px}
+.controle-resume.niv-ok span:not(.niveau){font-size:14px;color:var(--texte-2)}
+.controle-resume.niv-orange{border-left-color:var(--orange)}
+.controle-resume.niv-rouge{border-left-color:var(--rouge)}
+.controle-resume .titre-section{margin:4px 0;font-size:19px}
+.controle-resume .pli-corps{padding-bottom:10px}
+.compte{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;color:#fff!important;font-size:13px!important;font-weight:800!important}
+.compte.rouge{background:var(--rouge)}
+.compte.orange{background:var(--orange)}
+.controles{display:grid;gap:6px;margin:6px 0 10px}
+.controles .lien-ligne{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r-doux);background:var(--papier);border:1px solid transparent}
+.controles .lien-ligne:hover{border-color:var(--trait)}
+.ctrl.niv-rouge .lien-ligne{background:var(--rouge-pale)}
+.ctrl.niv-orange .lien-ligne{background:var(--orange-pale)}
+.controles .lien-ligne > span:last-child{display:grid;gap:1px}
+.controles .lien-ligne b{font-size:14px}
+.controles .lien-ligne small{font-size:12px;color:var(--texte-2)}
+.controles.petit .lien-ligne{padding:6px 8px}
+.ctrl-date{display:flex;align-items:center;gap:8px;font-size:15px;margin:14px 0 4px}
+.ctrl-date::first-letter{text-transform:uppercase}
+.a-completer{outline:3px solid var(--orange);outline-offset:4px;border-radius:var(--r-doux)}
+/* Alertes volantes : toujours visibles, ouvrent la liste */
+.alertes-volantes{position:fixed;right:16px;bottom:calc(20px + var(--safe-b));z-index:45;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 8px;border-radius:22px;border:1px solid var(--trait);background:var(--surface);color:var(--encre);font:inherit;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(36,34,31,.14)}
+.alertes-volantes.niv-rouge{border-color:var(--rouge)}
+.alertes-volantes.niv-orange{border-color:var(--orange)}
+.alertes-volantes.niv-ok{border-color:var(--vert);padding-left:10px}
+.alertes-volantes b{font-weight:700}
+/* Activités : heure de fin, vignette, lien du site */
+.activite{grid-template-columns:52px minmax(0,1fr) auto}
+.activite .heure{display:grid;line-height:1.15}
+.activite .heure small{font-weight:500;color:var(--discret);font-size:12px}
+.activite .lien-ligne{display:flex;align-items:center;gap:10px;min-width:0}
+.act-texte{display:grid;gap:2px;min-width:0}
+.vignette{flex:0 0 auto;width:56px;height:42px;object-fit:cover;border-radius:var(--r-doux);border:1px solid var(--trait);background:var(--sable)}
+.lien-site{display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:0 9px;border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--surface);color:var(--bleu);font-size:13px;font-weight:600;text-decoration:none}
+.lien-site:hover{border-color:var(--bleu)}
+/* Mini Gantt de la journée */
+.frise{border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--papier);padding:8px 10px 10px}
+.frise-tete{margin-bottom:6px}
+.frise-dort{display:block;font-size:14px;padding:6px 10px;border-radius:var(--r-doux);background:#EFE3C2;color:var(--encre)}
+.frise-dort.retour{background:var(--ciel);color:var(--ciel-texte)}
+.frise-dort.manque{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;font-size:14px;font-weight:700;padding:6px 10px;border-radius:var(--r-doux);background:var(--rouge);color:#fff}
+.vide-frise .frise-tete{margin:0}
+.frise-axe{position:relative;height:18px;margin:0 14px 2px}
+.frise-axe span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--discret);white-space:nowrap}
+.frise-piste{position:relative;height:calc(var(--lignes) * 34px);margin:0 14px}
+.frise-piste i{position:absolute;top:-2px;bottom:-2px;border-left:1px dashed var(--trait)}
+.frise-bloc{position:absolute;top:calc(var(--l) * 34px + 2px);height:30px;min-width:10px;padding:0 6px;border:0;border-radius:var(--r-doux);background:var(--bleu);color:#fff;font:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer;overflow:hidden}
+.frise-bloc span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:30px}
+.frise-bloc.t-transport{background:var(--ciel);color:var(--ciel-texte);border:1px solid #A9C6DA}
+.frise-bloc.fin-inconnue{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.0) 0 6px,rgba(255,255,255,.28) 6px 12px)}
+.frise-bloc.chevauche{background:var(--orange);outline:2px solid var(--rouge);outline-offset:-2px}
+.frise-bloc:focus-visible{outline:3px solid var(--jaune);outline-offset:1px}
+.frise-alerte{margin-top:8px;font-size:13px;font-weight:600;color:#8A5A12}
+/* Carte de l'itinéraire */
+.carte-voyage{height:420px;border:1px solid var(--trait);border-radius:var(--r-doux);background:var(--sable);z-index:0}
+.legende-carte{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--texte-2)}
+.legende-carte span{display:inline-flex;align-items:center;gap:6px}
+.legende-carte svg{width:16px;height:16px}
+.trait-carte{display:inline-block;width:26px;border-top:3px dotted var(--bleu)}
+.epingle{background:none;border:0}
+.epingle svg{display:block;filter:drop-shadow(0 1px 1px rgba(36,34,31,.35))}
+.leaflet-container{font-family:Outfit,system-ui,sans-serif}
+.leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:var(--r-doux);box-shadow:0 8px 24px rgba(36,34,31,.18)}
+.leaflet-popup-content{margin:14px 16px}
+.fiche-carte{display:grid;gap:4px;min-width:180px;font-size:14px}
+.fiche-carte .surtitre{margin:0}
+.fiche-carte b{font-size:15px}
+.fiche-carte span{color:var(--texte-2)}
+.fiche-carte .rang{display:flex;align-items:center;gap:8px;margin-top:6px}
+/* Fiches : adresse, lien, image */
+.autocompletion{position:relative}
+.autocompletion input{width:100%}
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:0;list-style:none;background:var(--surface);border:1px solid var(--trait);border-radius:var(--r-doux);box-shadow:0 12px 32px rgba(36,34,31,.12);max-height:260px;overflow:auto}
+.suggestions li{display:flex;flex-direction:column;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--trait);min-height:44px;font-weight:400}
+.suggestions li:last-child{border-bottom:0}
+.suggestions li[aria-selected="true"],.suggestions li:hover{background:var(--beurre,#FBF3DC)}
+.suggestions small{color:var(--texte-2);font-size:12px}
+.champ-adresse label,.champ-lien label{display:flex;flex-direction:column;gap:6px}
+.etat-adresse{font-weight:400}
+.etat-adresse.place{color:var(--vert)!important;font-weight:600}
+.etat-adresse.place::before{content:'✓ '}
+.rang-lien{display:flex;gap:8px;align-items:stretch}
+.rang-lien input{flex:1 1 auto;min-width:0}
+.rang-lien .btn{align-self:center}
+.champ-image{border:1px solid var(--trait);border-radius:var(--r-doux);padding:10px 12px 12px;gap:10px}
+.champ-image legend{padding:0 4px}
+.image-apercu{display:flex;align-items:center;justify-content:center;min-height:90px;border-radius:var(--r-doux);background:var(--papier);color:var(--discret);font-size:13px;font-weight:400;overflow:hidden}
+.image-apercu img{display:block;max-width:100%;max-height:220px;object-fit:contain}
+.btn.fichier{position:relative;overflow:hidden;cursor:pointer}
+.btn.fichier input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+@media (max-width:720px){
+  .alertes-volantes{right:12px;bottom:calc(var(--nav-h) + 12px + var(--safe-b));padding:4px 12px 4px 6px;min-height:40px}
+  .carte-voyage{height:320px}
+  .frise-axe span.secondaire{display:none}
+  .frise-axe,.frise-piste{margin:0 10px}
+  .activite{grid-template-columns:44px minmax(0,1fr);row-gap:4px}
+  .activite .act-fin{grid-column:2;justify-content:flex-start}
+  .vignette{width:48px;height:36px}
+  .fil-etape .act-fin,.fil-transport .act-fin{grid-column:2;justify-content:flex-start}
+  .jour-tete{grid-template-columns:auto minmax(0,1fr) auto}
+}
+@media print{
+  .pli.ferme > .pli-corps,.jour.pli.ferme > .pli-corps{display:block!important}
+  .alertes-volantes,.pli-bouton .chevron,.pli-bouton.rond,.bloc-carte,.controle-resume,.plier-tout{display:none!important}
+}
+.colonnes-apercu > div{min-width:0}
+.titre-section .pli-titre{font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:inherit;flex-basis:auto}
+.titre-section .pli-titre > span{font-size:14px;font-weight:600;color:var(--discret)}
+@media (max-width:720px){.titre-section .pli-titre > span{flex-basis:100%}}
+.activite .lien-ligne,.controles .lien-ligne{flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;width:100%}
+.act-texte,.controles .lien-ligne > span:last-child{text-align:left;justify-items:start}
+.activite .act-texte > span{font-size:13px;color:var(--discret)}
+.activite.transport-jour .act-texte > span{color:var(--ciel-texte)}
+.act-texte b,.controles .lien-ligne b{color:var(--encre)}
+.controle-resume.compact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px}
+.controle-resume.compact > b{font-size:17px}
+.controle-resume.compact .btn{margin-left:auto}

@@ -48,8 +48,9 @@
   let vue = 'colis';
   let annulation = null;
   // Préférences d'affichage propres à cet appareil (jamais enregistrées dans les données).
-  const affichage = Object.assign({ liste: 'tous', carte: 'tous', masquerClos: false, recherche: '' }, stock.lire(CLE_VUE_CARTE) || {});
-  const garderAffichage = () => stock.ecrire(CLE_VUE_CARTE, { liste: affichage.liste, carte: affichage.carte, masquerClos: affichage.masquerClos });
+  const affichage = Object.assign({ mode: 'liste', liste: 'tous', carte: 'tous', calendrier: 'tous', masquerClos: false, recherche: '' }, stock.lire(CLE_VUE_CARTE) || {});
+  const garderAffichage = () => stock.ecrire(CLE_VUE_CARTE, { mode: affichage.mode, liste: affichage.liste, carte: affichage.carte, calendrier: affichage.calendrier, masquerClos: affichage.masquerClos });
+  let moisCal = R.premierDuMois(auj());
 
   const etatVide = () => R.normaliserEtat(null, auj(), B);
   const normaliser = (d) => R.normaliserEtat(d, auj(), B);
@@ -233,6 +234,9 @@
       { sens: 'envoye', contenu: 'Livres de cours vendus', tiers: 'Acheteuse Vinted', plateforme: 'Vinted', montant: 24, typeMontant: 'rembourser', relais: true, reseau: 'Vinted Go', relaisNom: 'Casier Béthune', adresse: L.lille, transporteur: 'vinted-go', numero: 'VG92844120', statut: 'livre', historique: h([['preparer', 15], ['depose', 14, '17:30'], ['livraison', 13], ['livre', 11, '16:00']]) },
       { sens: 'envoye', contenu: 'Retour d\'une taille trop petite', tiers: 'Zalando', plateforme: 'Site du vendeur', montant: 49.95, typeMontant: 'rembourser', relais: false, adresse: L.paris, transporteur: 'colissimo', numero: '6A23109977314', statut: 'livre', historique: h([['preparer', 25], ['depose', 24, '12:20'], ['livraison', 23], ['livre', 21, '10:00']]) },
     ];
+    // Livraison estimée (jours relatifs à aujourd'hui), dans l'ordre de `brut` : deux retards (coque et sac à dos).
+    const estimees = [-3, -1, -2, -1, 3, -14, -18, -29, -41, -2, 2, 6, -11, -21];
+    brut.forEach((c, i) => { c.livraison = R.ajout(t, estimees[i]); });
     const e = R.normaliserEtat({ prenom: 'Camille', tutorielVu: false, colis: brut.map((c) => ({ ...c, creeLe: c.historique[0].le.slice(0, 10) })) }, t, B);
     e.tutorielVu = false;
     return e;
@@ -330,10 +334,11 @@
   }
 
   // ---------- Rendu : application ----------
-  const MARQUEUR = (forme, couleur) => `<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">${{ rond: `<circle cx="5" cy="5" r="5" fill="${couleur}"/>`, carre: `<rect width="10" height="10" fill="${couleur}"/>`, quart: `<path d="M0 10V0a10 10 0 0 1 10 10Z" fill="${couleur}"/>`, triangle: `<path d="M5 0 10 10H0Z" fill="${couleur}"/>` }[forme]}</svg>`;
+  const MARQUEUR = (forme, couleur) => `<svg class="marqueur" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">${{ rond: `<circle cx="5" cy="5" r="5" fill="${couleur}"/>`, carre: `<rect width="10" height="10" fill="${couleur}"/>`, quart: `<path d="M0 10V0a10 10 0 0 1 10 10Z" fill="${couleur}"/>`, triangle: `<path d="M5 0 10 10H0Z" fill="${couleur}"/>`, losange: `<path d="M5 0 10 5 5 10 0 5Z" fill="${couleur}"/>` }[forme]}</svg>`;
   const ICONES = {
     colis: MARQUEUR('rond', 'var(--rouge)'),
     carte: MARQUEUR('quart', 'var(--bleu)'),
+    calendrier: MARQUEUR('losange', '#7A5A8C'),
     stats: MARQUEUR('carre', 'var(--vert)'),
     reglages: MARQUEUR('triangle', 'var(--jaune)'),
     regler: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8" fill="var(--surface)"/><circle cx="15" cy="12" r="1.8" fill="var(--surface)"/><circle cx="10" cy="17" r="1.8" fill="var(--surface)"/></svg>',
@@ -341,9 +346,11 @@
     haut: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
     bas: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
     suppr: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    gauche: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+    droite: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
     lien: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   };
-  const ONGLETS = [['colis', 'Colis'], ['carte', 'Carte'], ['stats', 'Statistiques'], ['reglages', 'Réglages']];
+  const ONGLETS = [['colis', 'Colis'], ['carte', 'Carte'], ['calendrier', 'Calendrier'], ['stats', 'Statistiques'], ['reglages', 'Réglages']];
 
   // Formes des épingles : goutte = colis reçu, carré à pointe = colis envoyé, rond = les deux au même endroit.
   function svgForme(forme, couleur, nombre = 0, taille = 1) {
@@ -378,14 +385,14 @@
   function rendre() {
     if (!E || !$('#vue')) return;
     document.querySelectorAll('.onglet').forEach((b) => { if (b.dataset.vue === vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    const titres = { colis: 'Colis', carte: 'Carte', stats: 'Statistiques', reglages: 'Réglages' };
+    const titres = { colis: 'Colis', carte: 'Carte', calendrier: 'Calendrier', stats: 'Statistiques', reglages: 'Réglages' };
     document.title = `${titres[vue]} · Suivi des colis`;
     detruireCartes();
     $('#vue').className = `vue vue-${vue}`;
-    $('#vue').innerHTML = { colis: vueColis, carte: vueCarte, stats: vueStats, reglages: vueReglages }[vue]();
+    $('#vue').innerHTML = { colis: vueColis, carte: vueCarte, calendrier: vueCalendrier, stats: vueStats, reglages: vueReglages }[vue]();
     if (vue === 'carte') monterCarte();
     if (vue === 'reglages') brancherReglages();
-    if (vue === 'colis') brancherRecherche();
+    if (vue === 'colis') { brancherRecherche(); brancherKanban(); }
   }
 
   function changerVue(v) {
@@ -404,8 +411,6 @@
   function vueColis() {
     const t = auj();
     const alertes = R.trier(E, E.colis.filter((c) => { const a = R.alerteRetrait(E, c, t, B.alerteJours); return a && a.niveau !== 'ok'; }), t);
-    const q = R.cleNom(affichage.recherche);
-    const liste = R.trier(E, R.colisVisibles(E, affichage.liste, affichage.masquerClos).filter((c) => !q || R.cleNom([c.contenu, c.tiers, c.plateforme, c.relaisNom, c.adresse.libelle, c.numero].join(' ')).includes(q)), t);
     const tot = R.totaux(E);
     const bonjour = E.prenom ? `Bonjour ${esc(E.prenom)}` : 'Tes colis';
     if (!E.colis.length) {
@@ -418,11 +423,76 @@
         <div class="actions"><button class="btn primaire" data-action="nouveau" data-sens="recu">Je reçois un colis</button><button class="btn" data-action="nouveau" data-sens="envoye">J'envoie un colis</button></div></div>
       ${alertes.length ? `<section class="alertes" aria-label="Retraits à faire"><h2>${alertes.length > 1 ? `${alertes.length} colis à retirer vite` : 'Un colis à retirer vite'}</h2><ul>${alertes.map((c) => { const a = R.alerteRetrait(E, c, t, B.alerteJours); return `<li class="alerte-ligne ${a.niveau}"><b class="rebours">${a.jours < 0 ? 'Dépassée' : a.jours === 0 ? 'Aujourd\'hui' : `J-${a.jours}`}</b><span><b>${esc(c.contenu || 'Colis')}</b> · ${esc(c.relaisNom || c.reseau)} · ${esc(R.compteRebours(a.jours))} (${fmt(c.limite, { weekday: 'long', day: 'numeric', month: 'long' })})</span><button class="btn petit" data-action="voir-lieu" data-id="${c.id}">Voir sur la carte</button></li>`; }).join('')}</ul></section>` : ''}
       <div class="outils-liste">
+        <div class="segments" role="group" aria-label="Affichage des colis">${[['liste', 'Liste'], ['kanban', 'Kanban']].map(([v, l]) => `<button type="button" class="segment" data-action="filtre-mode" data-valeur="${v}" aria-pressed="${affichage.mode === v}">${l}</button>`).join('')}</div>
         ${filtreSens('Sens des colis affichés', 'filtre-liste', affichage.liste)}
         <label class="champ recherche"><span class="sr-only">Rechercher un colis</span><input type="search" id="recherche" placeholder="Rechercher : contenu, relais, numéro…" value="${esc(affichage.recherche)}"></label>
         <label class="case"><input type="checkbox" data-action="filtre-clos" ${affichage.masquerClos ? 'checked' : ''}> Masquer les colis terminés ou livrés</label>
       </div>
-      <ul class="liste-colis" id="liste-colis">${liste.length ? liste.map(carteColis).join('') : '<li class="vide-liste">Aucun colis ne correspond à ces filtres.</li>'}</ul>`;
+      <div id="zone-colis">${contenuColis()}</div>`;
+  }
+
+  // Colis filtrés par sens et recherche ; `avecClos` garde les colis clos (le Kanban les replie dans sa colonne).
+  function colisFiltres(avecClos = false) {
+    const q = R.cleNom(affichage.recherche);
+    return R.colisVisibles(E, affichage.liste, affichage.masquerClos && !avecClos).filter((c) => !q || R.cleNom([c.contenu, c.tiers, c.plateforme, c.relaisNom, c.adresse.libelle, c.numero].join(' ')).includes(q));
+  }
+  function contenuColis() {
+    if (affichage.mode === 'kanban') return vueKanban();
+    const liste = R.trier(E, colisFiltres(), auj());
+    return `<ul class="liste-colis" id="liste-colis">${liste.length ? liste.map(carteColis).join('') : '<li class="vide-liste">Aucun colis ne correspond à ces filtres.</li>'}</ul>`;
+  }
+
+  // ---------- Kanban ----------
+  // Une colonne par statut ; en « Les deux », un couloir Reçus et un couloir Envoyés, colonnes alignées par rang.
+  // Glisser une carte dans une autre colonne du même couloir change son statut ; « Déplacer vers… » fait de même au
+  // clavier et sur téléphone. « Masquer les terminés » replie la dernière colonne (son compteur reste visible).
+  function vueKanban() {
+    const t = auj();
+    const tous = colisFiltres(true);
+    const sens = affichage.liste === 'tous' ? ['recu', 'envoye'] : [affichage.liste];
+    const nbCol = Math.max(...sens.map((x) => R.statutsDe(E, x).length));
+    return `<div class="kanban" style="--nb:${nbCol}">${sens.map((x) => `
+      <section class="couloir" aria-label="${x === 'recu' ? 'Colis reçus' : 'Colis envoyés'}">
+        ${sens.length > 1 ? `<h2 class="couloir-titre">${svgForme(x === 'recu' ? 'goutte' : 'carre', 'var(--encre)', 0, 0.6)} ${x === 'recu' ? 'Reçus' : 'Envoyés'}</h2>` : ''}
+        <div class="colonnes">${R.colonnesKanban(E, x, tous).map((col) => {
+          const replie = col.final && affichage.masquerClos;
+          return `<section class="colonne ${replie ? 'repliee' : ''}" style="${styleStatut(col.statut)}" data-sens="${x}" data-statut="${col.statut.id}" aria-label="${esc(col.statut.nom)} : ${pluriel(col.colis.length, 'colis', 'colis')}">
+            <h3 class="colonne-tete"><span class="statut" style="${styleStatut(col.statut)}"><i></i>${esc(col.statut.nom)}</span><b class="compteur-col">${col.colis.length}</b></h3>
+            ${replie ? `<button type="button" class="btn petit lien" data-action="filtre-clos-afficher">Afficher</button>` : `<ul class="cartes-kanban">${col.colis.map((c) => carteKanban(c, t)).join('') || '<li class="vide-col">Aucun colis</li>'}</ul>`}
+          </section>`;
+        }).join('')}</div>
+      </section>`).join('')}</div>`;
+  }
+
+  function carteKanban(c, t) {
+    const retard = R.retardLivraison(E, c, t);
+    const a = R.alerteRetrait(E, c, t, B.alerteJours);
+    const lieu = c.relais ? (c.relaisNom || c.reseau) : (c.adresse.ville || c.adresse.libelle || '');
+    return `<li class="carte-kanban" draggable="true" data-id="${c.id}" style="${styleStatut(R.statutDe(E, c))}">
+      <div class="ck-tete">${svgForme(formeColis(c), teinte(R.statutDe(E, c)?.couleur).hex, 0, 0.55)}<button type="button" class="lien-colis" data-action="detail-colis" data-id="${c.id}">${esc(c.contenu || 'Colis')}</button></div>
+      <p class="ck-ligne">${c.sens === 'recu' ? 'De' : 'Pour'} ${esc(c.tiers || '—')}${lieu ? ` · ${esc(lieu)}` : ''}</p>
+      ${c.livraison ? `<p class="ck-ligne">Livraison ${fmt(c.livraison)}${retard ? ` <span class="badge-retard">+${retard} j</span>` : ''}</p>` : ''}
+      ${a && !R.estTermine(E, c) ? `<p class="ck-ligne limite ${a.niveau}">Retrait avant le ${fmt(c.limite)}</p>` : ''}
+      <button type="button" class="btn petit deplacer" data-action="deplacer" data-id="${c.id}" aria-label="Déplacer « ${esc(c.contenu || 'Colis')} » vers un autre statut">Déplacer vers…</button>
+    </li>`;
+  }
+
+  function modaleDeplacer(c) {
+    const statuts = R.statutsDe(E, c.sens);
+    const corps = `<p>« ${esc(c.contenu || 'Colis')} » (${SENS_NOM[c.sens].toLowerCase()}) est au statut <b>${esc(R.statutDe(E, c)?.nom || '')}</b>. Choisis le nouveau statut : le changement est daté dans l'historique.</p>
+      <div class="choix-statuts">${statuts.map((st) => `<button type="button" class="statut grand" style="${styleStatut(st)}" data-action="deplacer-vers" data-id="${c.id}" data-statut="${st.id}" ${st.id === c.statut ? 'disabled aria-current="true"' : ''}><i></i>${esc(st.nom)}</button>`).join('')}</div>`;
+    ouvrirModale('Déplacer vers…', corps, '<button class="btn" value="annuler">Annuler</button>');
+  }
+
+  // Glisser-déposer (souris) : seulement dans le couloir du même sens.
+  let glisse = null;
+  function brancherKanban() {
+    const k = $('.kanban');
+    if (!k) return;
+    k.addEventListener('dragstart', (e) => { const li = e.target.closest('.carte-kanban'); if (!li) return; glisse = colis(li.dataset.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.dataset.id); li.classList.add('glisse'); });
+    k.addEventListener('dragend', () => { glisse = null; k.querySelectorAll('.glisse,.cible').forEach((x) => x.classList.remove('glisse', 'cible')); });
+    k.addEventListener('dragover', (e) => { const col = e.target.closest('.colonne'); if (!col || !glisse || col.dataset.sens !== glisse.sens) return; e.preventDefault(); k.querySelectorAll('.cible').forEach((x) => x !== col && x.classList.remove('cible')); col.classList.add('cible'); });
+    k.addEventListener('drop', (e) => { const col = e.target.closest('.colonne'); if (!col || !glisse || col.dataset.sens !== glisse.sens) return; e.preventDefault(); const c = glisse; glisse = null; changerStatutColis(c, col.dataset.statut); });
   }
 
   function carteColis(c) {
@@ -434,6 +504,7 @@
     const lien = R.lienSuivi(tr, c.numero);
     const a = R.alerteRetrait(E, c, t, B.alerteJours);
     const clos = R.estTermine(E, c);
+    const retard = R.retardLivraison(E, c, t);
     const lieu = c.relais ? `<b>${esc(c.relaisNom || 'Point relais')}</b>${c.reseau ? ` · ${esc(c.reseau)}` : ''}` : `<b>${c.sens === 'recu' ? 'Livraison à l\'adresse' : 'Chez le destinataire'}</b>`;
     return `<li class="colis ${clos ? 'clos' : ''}" style="${styleStatut(R.statutDe(E, c))}">
       <div class="colis-tete">
@@ -445,6 +516,7 @@
       <ol class="frise" aria-label="Étapes : ${esc(statuts.map((s) => s.nom).join(', '))}">${statuts.map((s, i) => `<li class="${i < rang ? 'passe' : i === rang ? 'actuel' : ''}" ${i === rang ? 'aria-current="step"' : ''}><span class="sr-only">${esc(s.nom)}${i === rang ? ' (étape actuelle)' : ''}</span></li>`).join('')}</ol>
       <div class="colis-corps">
         <p class="lieu">${lieu}<br><span>${esc(c.adresse.libelle || 'Adresse non renseignée')}</span>${!R.aUnPoint(c) && c.adresse.libelle ? ' <small class="etiquette">pas sur la carte</small>' : ''}</p>
+        ${c.livraison ? `<p class="livraison ${retard ? 'en-retard' : ''}">Livraison estimée le <b>${fmt(c.livraison, { weekday: 'short', day: 'numeric', month: 'short' })}</b>${retard ? ` · <span class="badge-retard">En retard de ${pluriel(retard, 'jour')}</span>` : ''}</p>` : ''}
         ${c.relais && c.limite && !clos ? `<p class="limite ${a?.niveau || ''}">Retrait avant le <b>${fmt(c.limite, { weekday: 'short', day: 'numeric', month: 'short' })}</b> · ${esc(R.compteRebours(a.jours))}</p>` : ''}
         <p class="suivi">${tr ? esc(tr.nom) : 'Transporteur non renseigné'}${c.numero ? ` · <span class="numero">${esc(c.numero)}</span>` : ''}${lien ? ` <a class="btn lien petit" href="${esc(lien)}" target="_blank" rel="noopener">Suivre ${ICONES.lien}<span class="sr-only"> (page du transporteur, nouvel onglet)</span></a>` : ''}</p>
       </div>
@@ -461,20 +533,22 @@
     $('#recherche')?.addEventListener('input', (e) => {
       affichage.recherche = e.target.value;
       clearTimeout(minuterieRecherche);
-      minuterieRecherche = setTimeout(() => {
-        const t = auj();
-        const q = R.cleNom(affichage.recherche);
-        const liste = R.trier(E, R.colisVisibles(E, affichage.liste, affichage.masquerClos).filter((c) => !q || R.cleNom([c.contenu, c.tiers, c.plateforme, c.relaisNom, c.adresse.libelle, c.numero].join(' ')).includes(q)), t);
-        $('#liste-colis').innerHTML = liste.length ? liste.map(carteColis).join('') : '<li class="vide-liste">Aucun colis ne correspond à cette recherche.</li>';
-      }, 150);
+      minuterieRecherche = setTimeout(() => { $('#zone-colis').innerHTML = contenuColis(); brancherKanban(); }, 150);
     });
   }
 
+
   // Passe un colis à l'étape suivante ; un colis qui arrive au relais reçoit une date limite estimée s'il n'en a pas.
   function etapeSuivante(c) {
+    const suivant = R.statutsDe(E, c.sens)[R.rangStatut(E, c) + 1];
+    if (suivant) changerStatutColis(c, suivant.id);
+  }
+
+  // Change le statut (historique daté, annulable) ; un colis reçu qui arrive au relais reçoit une date limite estimée.
+  function changerStatutColis(c, statutId) {
     const statuts = R.statutsDe(E, c.sens);
-    const suivant = statuts[R.rangStatut(E, c) + 1];
-    if (!suivant) return;
+    const suivant = statuts.find((x) => x.id === statutId);
+    if (!suivant || c.statut === statutId) return;
     retenir();
     R.changerStatut(c, suivant.id, maintenant());
     let extra = '';
@@ -541,7 +615,7 @@
     return `<div class="fiche-lieu"><h3>${esc(relais ? relais.relaisNom || relais.reseau : 'Adresse de livraison')}</h3>
       <p class="discret">${relais?.reseau ? `${esc(relais.reseau)} · ` : ''}${esc(g.colis[0].adresse.libelle)}</p>
       ${g.colis.length > 1 ? `<p class="nb-lieu">${pluriel(g.colis.length, 'colis', 'colis')} à cet endroit</p>` : ''}
-      <ul>${g.colis.map((c) => { const a = R.alerteRetrait(E, c, t, B.alerteJours); return `<li>${svgForme(formeColis(c), teinte(R.statutDe(E, c)?.couleur).hex, 0, 0.55)}<span><b>${esc(c.contenu || 'Colis')}</b> ${pastilleStatut(c)}<small>${SENS_NOM[c.sens]} · ${c.sens === 'recu' ? 'de' : 'pour'} ${esc(c.tiers || '—')}</small>${a ? `<small class="limite ${a.niveau}">Retrait avant le ${fmt(c.limite)} · ${esc(R.compteRebours(a.jours))}</small>` : ''}</span><button class="btn petit lien" data-action="detail-colis" data-id="${c.id}">Ouvrir</button></li>`; }).join('')}</ul></div>`;
+      <ul>${g.colis.map((c) => { const a = R.alerteRetrait(E, c, t, B.alerteJours); return `<li>${svgForme(formeColis(c), teinte(R.statutDe(E, c)?.couleur).hex, 0, 0.55)}<span><b>${esc(c.contenu || 'Colis')}</b> ${pastilleStatut(c)}<small>${SENS_NOM[c.sens]} · ${c.sens === 'recu' ? 'de' : 'pour'} ${esc(c.tiers || '—')}</small>${c.livraison ? `<small class="${R.retardLivraison(E, c, t) ? 'en-retard' : ''}">Livraison estimée le ${fmt(c.livraison)}${R.retardLivraison(E, c, t) ? ' · en retard' : ''}</small>` : ''}${a ? `<small class="limite ${a.niveau}">Retrait avant le ${fmt(c.limite)} · ${esc(R.compteRebours(a.jours))}</small>` : ''}</span><button class="btn petit lien" data-action="detail-colis" data-id="${c.id}">Ouvrir</button></li>`; }).join('')}</ul></div>`;
   }
 
   function monterCarte() {
@@ -612,6 +686,66 @@
     garderAffichage();
     if (vue !== 'carte') changerVue('carte'); else majCarte(false);
     setTimeout(() => zoomerSur(R.cleLieu(c)), 120);
+  }
+
+  // ---------- Calendrier ----------
+  // Vue mensuelle : chaque colis au jour de sa livraison estimée, couleur de son statut, forme selon le sens.
+  // Sous 560 px, la grille laisse place à une liste par jour (CSS) : les deux sont rendues.
+  const JOURS_SEMAINE = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  const colisCalendrier = () => R.colisVisibles(E, affichage.calendrier, affichage.masquerClos);
+  function puceColis(c, t) {
+    const s = R.statutDe(E, c);
+    const retard = R.retardLivraison(E, c, t);
+    return `<button type="button" class="puce-colis ${retard ? 'en-retard' : ''}" style="${styleStatut(s)}" data-action="detail-colis" data-id="${c.id}" title="${esc(`${SENS_NOM[c.sens]} · ${c.contenu || 'Colis'} · ${s?.nom || ''}${retard ? ` · en retard de ${pluriel(retard, 'jour')}` : ''}`)}">${svgForme(formeColis(c), 'var(--t)', 0, 0.42)}<span>${esc(c.contenu || 'Colis')}</span><span class="sr-only"> (${SENS_NOM[c.sens]}, ${esc(s?.nom || '')}${retard ? ', en retard' : ''})</span></button>`;
+  }
+  function vueCalendrier() {
+    const t = auj();
+    const parJour = R.colisParJour(colisCalendrier());
+    const semaines = R.grilleMois(moisCal);
+    const titre = majusculeMois(moisCal);
+    const sansDate = colisCalendrier().filter((c) => !c.livraison).length;
+    const joursDuMois = semaines.flat().filter((d) => d.slice(0, 7) === moisCal.slice(0, 7) && parJour[d]);
+    const nbMois = joursDuMois.reduce((n, d) => n + parJour[d].length, 0);
+    const sensLegende = affichage.calendrier === 'tous' ? ['recu', 'envoye'] : [affichage.calendrier];
+    return `
+      <div class="vue-tete"><div><h1>Calendrier</h1><p>Chaque colis au jour de sa livraison estimée. ${pluriel(nbMois, 'colis prévu', 'colis prévus')} en ${esc(titre.toLowerCase())}.</p></div></div>
+      <div class="outils-carte">
+        ${filtreSens('Colis affichés dans le calendrier', 'filtre-calendrier', affichage.calendrier)}
+        <label class="case"><input type="checkbox" data-action="filtre-clos" ${affichage.masquerClos ? 'checked' : ''}> Masquer les colis terminés ou livrés</label>
+      </div>
+      <div class="nav-calendrier" role="group" aria-label="Choix du mois">
+        <button class="btn-icone" data-action="mois-prec" aria-label="Mois précédent">${ICONES.gauche}</button>
+        <h2 aria-live="polite">${esc(titre)}</h2>
+        <button class="btn-icone" data-action="mois-suiv" aria-label="Mois suivant">${ICONES.droite}</button>
+        <button class="btn petit" data-action="mois-auj" ${moisCal === R.premierDuMois(t) ? 'disabled' : ''}>Aujourd'hui</button>
+      </div>
+      <table class="calendrier" aria-label="${esc(titre)}">
+        <thead><tr>${JOURS_SEMAINE.map((j) => `<th scope="col">${j}</th>`).join('')}</tr></thead>
+        <tbody>${semaines.map((sem) => `<tr>${sem.map((d) => {
+          const hors = d.slice(0, 7) !== moisCal.slice(0, 7);
+          const liste = parJour[d] || [];
+          return `<td class="${hors ? 'hors' : ''} ${d === t ? 'auj' : ''}"><button type="button" class="jour-num" data-action="jour" data-date="${d}" aria-label="${esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))} : ${pluriel(liste.length, 'colis', 'colis')}">${Number(d.slice(8))}</button>
+            <div class="puces-jour">${liste.slice(0, 3).map((c) => puceColis(c, t)).join('')}${liste.length > 3 ? `<button type="button" class="plus-jour" data-action="jour" data-date="${d}">+ ${liste.length - 3} autre${liste.length - 3 > 1 ? 's' : ''}</button>` : ''}</div></td>`;
+        }).join('')}</tr>`).join('')}</tbody>
+      </table>
+      <div class="calendrier-liste">${joursDuMois.length ? joursDuMois.map((d) => `<section class="jour-liste ${d === t ? 'auj' : ''}"><h3><button type="button" data-action="jour" data-date="${d}">${esc(majuscule(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })))}</button>${d === t ? ' <small>aujourd\'hui</small>' : ''}</h3><div class="puces-jour">${parJour[d].map((c) => puceColis(c, t)).join('')}</div></section>`).join('') : '<p class="vide-liste">Aucun colis prévu ce mois-ci avec ces filtres.</p>'}</div>
+      <div class="legende-carte legende-calendrier"><ul>
+        ${affichage.calendrier !== 'envoye' ? `<li>${svgForme('goutte', 'var(--encre)', 0, 0.6)} Reçu</li>` : ''}${affichage.calendrier !== 'recu' ? `<li>${svgForme('carre', 'var(--encre)', 0, 0.6)} Envoyé</li>` : ''}
+        <li><span class="puce-retard-ex"></span> En retard (date estimée dépassée)</li>
+        ${sensLegende.map((x) => `<li class="legende-statuts"><span>${x === 'recu' ? 'Reçus' : 'Envoyés'} :</span>${R.statutsDe(E, x).map((st) => `<span class="statut mini" style="${styleStatut(st)}"><i></i>${esc(st.nom)}</span>`).join('')}</li>`).join('')}
+      </ul></div>
+      ${sansDate ? `<p class="aide">${pluriel(sansDate, 'colis', 'colis')} sans date de livraison estimée : ajoute-la dans sa fiche pour le voir ici.</p>` : ''}`;
+  }
+  const majuscule = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  const majusculeMois = (m) => majuscule(R.versDate(m).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
+
+  function modaleJour(d) {
+    const t = auj();
+    const liste = R.colisParJour(colisCalendrier())[d] || [];
+    const corps = liste.length
+      ? `<ul class="liste-jour">${liste.map((c) => { const r = R.retardLivraison(E, c, t); return `<li>${svgForme(formeColis(c), teinte(R.statutDe(E, c)?.couleur).hex, 0, 0.6)}<span><b>${esc(c.contenu || 'Colis')}</b> ${pastilleStatut(c)}<small>${SENS_NOM[c.sens]} · ${c.sens === 'recu' ? 'de' : 'pour'} ${esc(c.tiers || '—')}${c.relais ? ` · ${esc(c.relaisNom || c.reseau)}` : ''}</small>${r ? `<small class="en-retard">En retard de ${pluriel(r, 'jour')}</small>` : ''}</span><button type="button" class="btn petit lien" data-action="detail-colis" data-id="${c.id}">Ouvrir</button></li>`; }).join('')}</ul>`
+      : '<p>Aucun colis prévu ce jour-là avec ces filtres.</p>';
+    ouvrirModale(esc(majuscule(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))), corps, '<button class="btn primaire" value="ok">Fermer</button>');
   }
 
   // ---------- Statistiques ----------
@@ -761,7 +895,7 @@
   function modaleColis(id, sensNouveau = 'recu') {
     const c = id ? colis(id) : null;
     const sens = c?.sens || sensNouveau;
-    const v = c || { sens, contenu: '', tiers: '', plateforme: '', montant: null, typeMontant: sens === 'envoye' ? 'rembourser' : 'paye', relais: false, reseau: E.reseaux[0] || '', relaisNom: '', adresse: { libelle: '', lat: null, lon: null, ville: '', cp: '' }, numero: '', transporteur: '', statut: R.statutsDe(E, sens)[0]?.id, limite: '', historique: [], note: '' };
+    const v = c || { sens, contenu: '', tiers: '', plateforme: '', montant: null, typeMontant: sens === 'envoye' ? 'rembourser' : 'paye', relais: false, reseau: E.reseaux[0] || '', relaisNom: '', adresse: { libelle: '', lat: null, lon: null, ville: '', cp: '' }, numero: '', transporteur: '', statut: R.statutsDe(E, sens)[0]?.id, limite: '', livraison: '', historique: [], note: '' };
     const recu = sens === 'recu';
     const libAdresse = (relais) => (relais ? 'Adresse du point relais' : recu ? 'Adresse de livraison' : 'Adresse du destinataire');
     const corps = `
@@ -801,6 +935,9 @@
         <label class="champ">Numéro de suivi<input name="numero" maxlength="60" value="${esc(v.numero)}" autocomplete="off" spellcheck="false"></label>
       </div>
       <div class="rang-champs">
+        <label class="champ">Livraison estimée <small>Facultatif. Le colis passe « en retard » si elle est dépassée.</small><input type="date" name="livraison" value="${esc(v.livraison || '')}"></label>
+      </div>
+      <div class="rang-champs">
         <label class="champ">Statut<select name="statut">${options(R.statutsDe(E, sens).map((s) => [s.id, s.nom]), v.statut)}</select></label>
         <label class="champ bloc-relais" ${v.relais ? '' : 'hidden'}>Date limite de retrait <small>Sur le message du relais. Alerte ${B.alerteJours} jours avant.</small><input type="date" name="limite" value="${esc(v.limite)}"></label>
       </div>
@@ -830,6 +967,7 @@
         transporteur: String(f.get('transporteur') || ''),
         numero: String(f.get('numero') || '').trim(),
         limite: relais ? String(f.get('limite') || '') : '',
+        livraison: String(f.get('livraison') || ''),
         note: String(f.get('note') || '').trim(),
       });
       if (!c) { cible.statut = null; E.colis.push(cible); }
@@ -946,7 +1084,7 @@
       ['rose', 'Note le colis', 'Touche <b>Je reçois un colis</b> ou <b>J\'envoie un colis</b>. Pour un colis reçu, choisis l\'expéditeur dans ta liste ou tape un nouveau nom : il y est ajouté. Pour un colis envoyé, seule l\'adresse du destinataire compte.'],
       ['beurre', 'Relais et adresse', 'Coche <b>Point relais</b> pour choisir le réseau et noter le nom du relais. Tape l\'adresse et choisis-la dans les propositions de l\'API Adresse : le point apparaît sur la carte. Note la date limite de retrait : une alerte s\'affiche 2 jours avant.'],
       ['ciel', 'Suivi à la main', 'Le numéro de suivi et le transporteur font un lien direct vers sa page de suivi. Rien n\'est relevé automatiquement : à chaque nouvelle, touche <b>Passer à…</b>. Chaque changement de statut est daté dans l\'historique.'],
-      ['sable', 'La carte', 'Une épingle par lieu : goutte pour un colis reçu, carré pour un colis envoyé, couleur du statut. Les lieux proches se regroupent avec un compteur : touche pour zoomer. Plusieurs colis au même relais partagent une seule fiche.'],
+      ['sable', 'La carte', 'Une épingle par lieu : goutte pour un colis reçu, carré pour un colis envoyé, couleur du statut. Les lieux proches se regroupent avec un compteur : touche pour zoomer. Plusieurs colis au même relais partagent une seule fiche. Le <b>Calendrier</b> place chaque colis au jour de sa livraison estimée.'],
       ['rose', 'Tes réglages', 'Renomme, ajoute, colore et range tes statuts, pour les colis reçus et envoyés. Le dernier statut clôt le colis : il sert aux délais moyens par transporteur et par relais de l\'onglet <b>Statistiques</b>.'],
     ];
     const corps = `
@@ -1063,9 +1201,18 @@
       case 'etape': if (c) etapeSuivante(c); break;
       case 'colis-suppr': if (c && confirm(`Supprimer « ${c.contenu || 'ce colis'} » et son historique ?`)) { retenir(); E.colis = E.colis.filter((x) => x.id !== c.id); modale().close(); sauver(); rendre(); toast('Colis supprimé.', { libelle: 'Annuler', faire: annuler }); } break;
       case 'filtre-liste': affichage.liste = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'filtre-mode': affichage.mode = el.dataset.valeur === 'kanban' ? 'kanban' : 'liste'; garderAffichage(); rendre(); break;
+      case 'filtre-clos-afficher': affichage.masquerClos = false; garderAffichage(); rendre(); break;
+      case 'deplacer': if (c) modaleDeplacer(c); break;
+      case 'deplacer-vers': if (c) { modale().close(); changerStatutColis(c, el.dataset.statut); } break;
       case 'filtre-carte': affichage.carte = el.dataset.valeur; garderAffichage(); document.querySelectorAll('[data-action="filtre-carte"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.valeur === affichage.carte))); majCarte(true); break;
       case 'filtre-clos': affichage.masquerClos = el.checked; garderAffichage(); if (vue === 'carte') majCarte(true); else rendre(); break;
       case 'voir-tout': recadrerCarte(); break;
+      case 'filtre-calendrier': affichage.calendrier = el.dataset.valeur; garderAffichage(); rendre(); break;
+      case 'mois-prec': moisCal = R.moisSuivant(moisCal, -1); rendre(); break;
+      case 'mois-suiv': moisCal = R.moisSuivant(moisCal, 1); rendre(); break;
+      case 'mois-auj': moisCal = R.premierDuMois(auj()); rendre(); break;
+      case 'jour': modaleJour(el.dataset.date); break;
       case 'voir-groupe': zoomerSur(el.dataset.cle); break;
       case 'voir-lieu': if (c) voirColisSurCarte(c); break;
       case 'statut-monter': case 'statut-descendre': retenir(); R.deplacer(E.statuts[el.dataset.sens], i, action === 'statut-monter' ? -1 : 1); sauver(); rendre(); toast('Ordre des statuts modifié.', { libelle: 'Annuler', faire: annuler }); break;
