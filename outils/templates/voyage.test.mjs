@@ -429,3 +429,61 @@ test('les démos et le texte copié portent la fin et l\'adresse des activités'
   const t = R.itineraireTexte(e, BASE.modes);
   assert.match(t, /10:00-11:00 Visite \(2 rue Y\) · https:\/\/a\.fr/);
 });
+
+test('trajet : départ et retour placés sur la carte (lat/lon), anciennes données sans perte', () => {
+  const t = R.normaliserTransport({ date: '2026-06-14', mode: 'voiture', de: 'Maison', vers: 'Maison', deLat: '42.7869', deLon: '3.0353', versLat: 42.7869, versLon: 3.0353 });
+  egal(R.pointDe(t), { lat: 42.7869, lon: 3.0353 });
+  egal(R.pointVers(t), { lat: 42.7869, lon: 3.0353 });
+  // Trajet enregistré avant la mise à jour : texte seul, aucun point, rien de perdu.
+  const ancien = R.normaliserTransport({ id: 'x', date: '2026-06-10', mode: 'voiture', de: 'Le Barcarès', vers: 'Cap de Creus', prix: 3500 });
+  assert.equal(ancien.de, 'Le Barcarès');
+  assert.equal(ancien.prix, 3500);
+  assert.equal(R.pointDe(ancien), null);
+  assert.equal(R.pointVers(ancien), null);
+  // Coordonnées invalides ou incomplètes écartées.
+  assert.equal(R.pointDe(R.normaliserTransport({ deLat: '95', deLon: '3' })), null);
+  assert.equal(R.pointVers(R.normaliserTransport({ versLat: '42.1', versLon: '' })), null);
+  // Les coordonnées survivent à un aller-retour de normalisation (synchronisation).
+  const e = R.normaliser(JSON.parse(JSON.stringify(etat({ transports: [t] }))));
+  egal(R.pointDe(e.transports[0]), { lat: 42.7869, lon: 3.0353 });
+});
+
+test('étapes et trajets : nuits consécutives au même lieu ou au même hébergement regroupées (affichage seul)', () => {
+  const et = (id, lieu, a, d) => R.normaliserEtape({ id, lieu, arrivee: a, depart: d });
+  const e = etat({
+    etapes: [et('e1', 'Cadaqués', '2026-06-10', '2026-06-11'), et('e2', 'cadaques', '2026-06-11', '2026-06-12'), et('e3', 'Olot', '2026-06-12', '2026-06-13'), et('e4', 'Castellfollit', '2026-06-13', '2026-06-14'), et('e5', 'Figueres', '2026-06-15', '2026-06-16')],
+    nuits: [R.normaliserNuit({ id: 'h1', nom: 'Camping Garrotxa', arrivee: '2026-06-12', depart: '2026-06-14' })],
+    transports: [R.normaliserTransport({ id: 't1', date: '2026-06-12', mode: 'voiture', de: 'Cadaqués', vers: 'Olot' })],
+  });
+  const avant = JSON.stringify(e);
+  const blocs = R.blocsItineraire(R.itineraire(e, BASE.modes));
+  egal(blocs.map((b) => (b.type === 'etape' ? b.etapes.map((x) => x.id) : b.id)), [['e1', 'e2'], 't1', ['e3', 'e4'], ['e5']]);
+  assert.equal(blocs[0].nuits, 2);
+  assert.equal(blocs[0].depart, '2026-06-12');
+  egal(blocs[2].lieux, ['Olot', 'Castellfollit']);
+  egal(blocs[2].hebergements.map((h) => h.id), ['h1']);
+  egal(blocs.filter((b) => b.type === 'etape').map((b) => b.numero), [1, 2, 3]);
+  egal(R.numerosEtapes(e, BASE.modes), { e1: 1, e2: 1, e3: 2, e4: 2, e5: 3 });
+  assert.equal(JSON.stringify(e), avant, 'les données enregistrées ne changent pas');
+});
+
+test('tracé routier IGN : lecture, hors couverture, allègement, cadre France', () => {
+  const a = { lat: 42.7876, lon: 3.0346 }, b = { lat: 42.6987, lon: 2.8948 };
+  assert.ok(Math.abs(R.distanceKm(a, b) - 14.94) < 0.2);
+  assert.equal(R.cleTrajet(a, b), '42.78760,3.03460|42.69870,2.89480');
+  // Réponse IGN en [lon, lat] qui rejoint bien le départ et l'arrivée : gardée, en [lat, lon].
+  const coords = Array.from({ length: 2001 }, (_, i) => [a.lon + (b.lon - a.lon) * i / 2000, a.lat + (b.lat - a.lat) * i / 2000]);
+  const p = R.lireItineraireIgn({ geometry: { coordinates: coords } }, a, b);
+  egal(p[0], [42.7876, 3.0346]);
+  egal(p[p.length - 1], [42.6987, 2.8948]);
+  assert.ok(p.length <= 402 && p.length >= 100, `points gardés : ${p.length}`);
+  // Arrivée en Espagne « collée » à la frontière française par l'IGN : hors couverture, repli à vol d'oiseau.
+  const garrotxa = { lat: 42.1815, lon: 2.49 };
+  assert.equal(R.lireItineraireIgn({ geometry: { coordinates: [[3.0349, 42.7875], [2.4878, 42.3435]] } }, a, garrotxa), null);
+  // Réponses illisibles.
+  assert.equal(R.lireItineraireIgn(null, a, b), null);
+  assert.equal(R.lireItineraireIgn({ geometry: { coordinates: [[3, 'x'], [2.89, 42.69]] } }, a, b), null);
+  // Cadre France : Corse oui, Porto non.
+  assert.ok(R.dansCadreFrance({ lat: 41.92, lon: 8.74 }));
+  assert.ok(!R.dansCadreFrance({ lat: 41.15, lon: -8.61 }));
+});

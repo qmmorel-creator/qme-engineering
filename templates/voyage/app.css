@@ -495,6 +495,13 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .fil-transport{padding:4px 14px 4px 10px;font-size:14px;color:var(--texte-2)}
 .fil-trait{width:2px;height:100%;min-height:36px;justify-self:center;background:repeating-linear-gradient(var(--discret) 0 5px,transparent 5px 9px)}
 .fil-transport .lien-ligne span{font-size:14px;color:var(--texte-2)}
+.fil-groupe{align-items:start}
+.fil-groupe>.fil-point{margin-top:4px}
+.fil-groupe-corps{display:grid;gap:2px;min-width:0}
+.fil-nuits{display:grid;gap:0;margin:2px 0 0;padding:0;list-style:none}
+.fil .fil-nuits li{grid-template-columns:14px minmax(0,1fr);gap:8px;min-height:32px}
+.fil-trait.court{min-height:24px;justify-self:start;margin-left:6px}
+.fil-nuits .lien-ligne span{font-size:13px;color:var(--texte-2)}
 .nuits-table tr.passe td{color:var(--discret)}
 .nuits-table .btn.lien{min-height:0;padding:0;font-size:13px;text-align:left}
 .ligne-fac.st-aReserver{border-left:6px solid var(--jaune)}
@@ -819,6 +826,7 @@ en haut de l'Aperçu. */
 .legende-carte span{display:inline-flex;align-items:center;gap:6px}
 .legende-carte svg{width:16px;height:16px}
 .trait-carte{display:inline-block;width:26px;border-top:3px dotted var(--bleu)}
+.trait-route{display:inline-block;width:26px;border-top:4px solid var(--bleu);border-radius:2px}
 .epingle{background:none;border:0}
 .epingle svg{display:block;filter:drop-shadow(0 1px 1px rgba(36,34,31,.35))}
 .leaflet-container{font-family:Outfit,system-ui,sans-serif}
