@@ -278,6 +278,37 @@
     for (const b of blocs) if (b.type === 'etape') b.numero = ++n;
     return blocs;
   }
+  // Nuitées de la liste « Étapes et trajets » : nuits consécutives dans le même hébergement (ou sans hébergement à la
+  // même étape) regroupées en une ligne. Prix connu seulement si chaque hébergement tient entier dans la ligne.
+  function nuiteesItineraire(etat) {
+    const lignes = [];
+    for (const n of couverture(etat)) {
+      const cle = n.hebergements.length ? n.hebergements.map((h) => h.id).sort().join('+') : `sans|${n.etape?.id || ''}`;
+      const prec = lignes[lignes.length - 1];
+      if (prec && prec.cle === cle && prec.fin === n.date) {
+        prec.nuits++; prec.fin = ajout(n.date, 1); prec.statuts.push(n.statut);
+        if (n.etape && !prec.lieux.includes(n.etape.lieu)) prec.lieux.push(n.etape.lieu);
+        continue;
+      }
+      lignes.push({ type: 'nuit', cle, date: n.date, fin: ajout(n.date, 1), nuits: 1, hebergements: n.hebergements, lieux: n.etape ? [n.etape.lieu] : [], statuts: [n.statut] });
+    }
+    const ORDRE = ['sans', 'double', 'aReserver', 'libre', 'reserve'];
+    return lignes.map(({ statuts, ...l }) => {
+      const entiers = l.hebergements.every((h) => h.arrivee >= l.date && h.depart <= l.fin);
+      const prix = l.hebergements.length && entiers ? l.hebergements.reduce((t, h) => t + h.montant, 0) : 0;
+      return { ...l, statut: ORDRE.find((x) => statuts.includes(x)) || statuts[0], prix };
+    });
+  }
+  // Insère les nuitées dans les blocs de l'itinéraire : après l'étape où l'on dort, avant le trajet du lendemain.
+  function filAvecNuits(blocs, nuitees) {
+    const cle = (x) => `${x.date}|${x.type === 'transport' ? 0 : x.type === 'etape' ? 1 : 2}`;
+    const res = [...blocs];
+    for (const n of nuitees) {
+      const i = res.findIndex((x) => cle(x) > cle(n));
+      res.splice(i < 0 ? res.length : i, 0, n);
+    }
+    return res;
+  }
   // Numéro affiché de chaque étape (sur la carte comme dans la liste), d'après les blocs ci-dessus.
   function numerosEtapes(etat, modes = []) {
     const num = {};
@@ -600,7 +631,7 @@
     iso, versDate, ajout, ecart, estDate, estHeure, dates, maxDate, minDate,
     lireMontant, saisieMontant, euros, versCentimes, nouvelId, sansAccent,
     lireLien, lireImage, IMAGE_MAX, IMAGES_TOTAL_MAX, poidsImages, aUnPoint, minutes, duree, dureeTexte, frise, controles, pire, controlesDuJour, controlesDeLEtape, controlesDe, NIVEAUX,
-    blocsItineraire, numerosEtapes, pointsTrajet, pointDe, pointVers, distanceKm, cleTrajet, dansCadreFrance, lireItineraireIgn, simplifierTrace,
+    blocsItineraire, numerosEtapes, nuiteesItineraire, filAvecNuits, pointsTrajet, pointDe, pointVers, distanceKm, cleTrajet, dansCadreFrance, lireItineraireIgn, simplifierTrace,
     normaliserVoyageur, normaliserEtape, normaliserNuit, normaliserTransport, normaliserActivite, normaliserDepense, normaliserVirement, normaliserCase,
     etatVide, normaliser, nbJours, nbNuits, phase,
     nuitsHebergement, couvre, resteAPayer, couverture, horsVoyage, resumeNuits,

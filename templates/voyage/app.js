@@ -964,9 +964,14 @@
     const blocEtapes = (b) => b.etapes.length === 1
       ? `<li class="fil-etape"><span class="fil-point">${b.numero}</span>${ligneEtape(b, hebTxt(b.hebergements))}<span class="act-fin">${b.photos ? lienPhotos(b.photos, 'Photos', 'btn petit') : ''}${pastilleNiveau(ctrlBloc(b))}</span></li>`
       : `<li class="fil-etape fil-groupe"><span class="fil-point">${b.numero}</span><div class="fil-groupe-corps"><button class="lien-ligne" data-action="etape" data-id="${b.etapes[0].id}"><b>${esc(b.lieux.join(' · '))}</b><span>${dateCourte(b.date)} → ${dateCourte(b.depart)} · ${nuitsTxt(b.nuits)} d'affilée${hebTxt(b.hebergements)}</span></button><ul class="fil-nuits">${b.etapes.map((e) => `<li><span class="fil-trait court"></span><button class="lien-ligne" data-action="etape" data-id="${e.id}"><span>${esc(e.lieu)} · ${dateCourte(e.date)} → ${dateCourte(e.depart)} · ${e.nuits ? nuitsTxt(e.nuits) : 'de passage'}</span></button></li>`).join('')}</ul></div><span class="act-fin">${b.photos ? lienPhotos(b.photos, 'Photos', 'btn petit') : ''}${pastilleNiveau(ctrlBloc(b))}</span></li>`;
-    const blocs = R.blocsItineraire(it);
+    // Nuitée : « Nuit du lun. 14 au mar. 15 déc. · hébergement · lieu · prix », statut et alertes comme un trajet.
+    const periodeNuit = (n) => { const memeMois = n.date.slice(0, 7) === n.fin.slice(0, 7); return `${n.nuits > 1 ? `${nuitsTxt(n.nuits)} du` : 'Nuit du'} ${fmt(n.date, memeMois ? { weekday: 'short', day: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' })} au ${dateJour(n.fin)}`; };
+    const ctrlNuit = (n) => (n.hebergements.length ? n.hebergements.flatMap((h) => R.controlesDe(CTRL, 'nuit', h.id)) : CTRL.filter((c) => c.type === 'nuit' && !c.id && c.date >= n.date && c.date < n.fin));
+    const ligneNuitFil = (n) => `<li class="fil-transport fil-nuit"><span class="fil-trait"></span><button class="lien-ligne" ${n.hebergements.length ? `data-action="nuit" data-id="${n.hebergements[0].id}"` : `data-action="nouvelle-nuit" data-date="${n.date}"`}><span><b>${periodeNuit(n)}</b> · ${n.hebergements.length ? n.hebergements.map((h) => esc(h.nom)).join(' + ') : '<i>hébergement à trouver</i>'}${n.lieux.length ? ` · ${n.lieux.map(esc).join(', ')}` : ''}${n.prix ? ` · ${euros(n.prix)}` : ''}</span></button><span class="act-fin">${etiquetteStatut(n.statut)}${pastilleNiveau(ctrlNuit(n))}</span></li>`;
+    const blocs = R.filAvecNuits(R.blocsItineraire(it), R.nuiteesItineraire(E));
     const fil = it.length ? `<ol class="fil">${blocs.map((x) => x.type === 'etape'
       ? blocEtapes(x)
+      : x.type === 'nuit' ? ligneNuitFil(x)
       : `<li class="fil-transport"><span class="fil-trait"></span><button class="lien-ligne" data-action="transport" data-id="${x.id}"><span>${esc(x.mode)} · ${dateCourte(x.date)}${x.heure ? ` à ${x.heure}` : ''} · ${esc(x.de || '?')} → ${esc(x.vers || '?')}</span></button><span class="act-fin">${etiquetteStatut(x.statut)}${pastilleNiveau(R.controlesDe(CTRL, 'transport', x.id))}</span></li>`).join('')}</ol>` : '';
     const manquants = CTRL.filter((c) => c.type === 'transport' && !c.id);
     return `${enTete('Itinéraire', resumeVoyage(), actions)}
