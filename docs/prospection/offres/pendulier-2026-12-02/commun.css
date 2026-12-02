@@ -16,7 +16,7 @@ body{font:9.1pt/1.38 "Outfit",Arial,sans-serif;color:var(--ink);-webkit-print-co
 .hd .r{text-align:right}
 .hd .r h1{font-size:13pt;margin:0 0 3px;font-weight:700}
 .hd .r div{font-size:8.2pt;color:var(--mut)}
-.ft{position:absolute;left:22mm;right:14mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--ink);border-top:1px solid var(--line);padding-top:2.5mm}
+.ft{position:absolute;left:22mm;right:14mm;bottom:7mm;display:flex;justify-content:space-between;align-items:flex-end;line-height:1.35;font-size:7pt;gap:4mm;color:var(--ink);border-top:1px solid var(--line);padding-top:2.5mm}
 .eb{font-size:8pt;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--red);margin:0 0 2mm}
 h2{font-size:17.5pt;line-height:1.12;margin:0 0 2.5mm;font-weight:700;letter-spacing:-.01em}
 h3{font-size:8.2pt;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin:0 0 2mm;padding-bottom:1.4mm;border-bottom:1.4px solid var(--ink)}
@@ -33,3 +33,5 @@ td{padding:1.25mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
 .card{background:var(--beige);padding:3.5mm 4mm}
 .card .eb{color:var(--mut);font-size:7.2pt}
 .card b.t{display:block;font-size:11pt;margin-bottom:1.5mm}
+
+.ft span:last-child{white-space:nowrap}

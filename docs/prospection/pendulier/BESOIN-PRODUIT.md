@@ -60,10 +60,11 @@
 
 ## 7. Offre en cours (non signée, non envoyée au 02/12/2026)
 
-- Option 1 (devis QME-2026-014) : forfait unique de 2 200 € HT, sans abonnement ; corrections d'anomalies pendant
-  12 mois après la mise en service ; aucune évolution incluse.
-- Option 2 (devis QME-2026-015) : 1 300 € HT de mise en place, puis 100 € HT par mois (hébergement, sauvegardes,
-  maintenance, mises à jour, petit volume d'évolutions, support prioritaire) ; engagement 12 mois.
+- **Seule offre retenue par Quentin (02/12/2026, soir)** : devis QME-2026-014 v2, forfait unique de 2 200 € HT, sans
+  abonnement ; suivi des fonctionnalités pendant 3 mois et correction des anomalies pendant 12 mois après la mise en
+  service ; aucune évolution incluse.
+- Hébergement au choix de l'atelier, réglé directement par lui : Supabase gratuit, ou Supabase Pro (recommandé).
+- Le devis QME-2026-015 (abonnement) est abandonné.
 - Proposition technique et devis : `docs/prospection/offres/pendulier-2026-12-02/`.
 
 ## 8. Points ouverts (à préciser au cadrage, après signature)

@@ -1,20 +1,21 @@
-# L'Établi du Pendulier · devis QME-2026-014, QME-2026-015 et proposition technique (02/12/2026)
+# L'Établi du Pendulier · devis QME-2026-014 v2 et proposition technique v2 (02/12/2026)
 
-**Statut : NON envoyés.** Préparés le 02/12/2026 sur consigne de Quentin (via la session GOD), après la visio du jour
-avec Guillaume Beck. Envoi uniquement sur feu vert de Quentin. Besoin produit : `docs/prospection/pendulier/BESOIN-PRODUIT.md`.
+**Statut : NON envoyés.** Brouillon d'envoi Gmail `r-6524343981031333839` (fil de Guillaume Beck, Cc Floriane), à relire
+et envoyer par Quentin. Besoin produit : `docs/prospection/pendulier/BESOIN-PRODUIT.md`.
 
-| Fichier | Contenu |
+| Fichier | Statut |
 |---|---|
-| `QME-Devis-QME-2026-014-Etabli-du-Pendulier.pdf` (2 p.) | Option 1 : forfait unique 2 200 € HT, sans abonnement ; corrections 12 mois ; hébergement au nom de l'atelier (~25 €/mois, payé directement) ; acompte 1 100 €, solde 1 100 € |
-| `QME-Devis-QME-2026-015-Etabli-du-Pendulier.pdf` (2 p.) | Option 2 : mise en place 1 300 € HT + 100 € HT/mois (hébergement, sauvegardes, maintenance, mises à jour, 2 h d'évolutions/mois, support prioritaire) ; engagement 12 mois puis 1 mois de préavis ; acompte 650 €, solde 650 € ; première année 2 500 € HT |
-| `QME-Proposition-Etabli-du-Pendulier.pdf` (3 p.) | Proposition technique : modules, parcours tablette, PDF garantie, données et sécurité, déroulé, comparaison des deux formules |
+| `QME-Devis-QME-2026-014-v2-Etabli-du-Pendulier.pdf` (2 p.) | **À envoyer.** Forfait unique 2 200 € HT (1 100 + 1 100), suivi des fonctionnalités 3 mois, anomalies 12 mois, hébergement Supabase au choix de l'atelier, identité complète de l'émetteur |
+| `QME-Proposition-v2-Etabli-du-Pendulier.pdf` (3 p.) | **À envoyer.** Modules, parcours tablette, PDF garantie, données, déroulé, forfait, tableau Supabase gratuit / Pro |
+| `QME-Devis-QME-2026-014-Etabli-du-Pendulier.pdf`, `QME-Proposition-Etabli-du-Pendulier.pdf` | v1, remplacées avant envoi |
+| `QME-Devis-QME-2026-015-Etabli-du-Pendulier.pdf`, `devis-option2.html` | Option abonnement, **abandonnée** le 02/12/2026 (décision de Quentin) |
 
-Sources : `devis-option1.html`, `devis-option2.html`, `proposition.html`, `commun.css` (charte des devis ARVA et
-Antarès, police Outfit locale `assets/fonts/`), rendu Playwright A4 (Chromium).
+Sources : `devis-option1.html` (devis 014 v2), `proposition.html` (v2), `commun.css` (charte des devis ARVA et Antarès,
+police Outfit locale), rendu Playwright A4.
 
-À valider par Quentin avant envoi :
-- SIRET et adresse de l'émetteur (absents, comme sur les devis Antarès et ARVA) ;
-- hébergement de l'option 1 : comptes au nom de l'atelier, payés directement, environ 25 €/mois avec sauvegarde quotidienne ;
-- volume d'évolutions de l'option 2 : 2 h par mois, non reportables ;
-- taux horaire hors forfait : 65 € HT (repris du devis ARVA ; Antarès était à 50 € HT) ;
-- validité : 2 janvier 2027.
+Tarifs Supabase vérifiés le 02/12/2026 sur supabase.com/pricing et la documentation des sauvegardes : Free 0 $, mise en
+pause après 1 semaine d'inactivité, pas de sauvegarde automatique, 500 Mo de base, 1 Go de fichiers, support
+communautaire ; Pro à partir de 25 $/mois, jamais en pause, sauvegarde quotidienne conservée 7 jours, 8 Go de base,
+100 Go de fichiers, support par e-mail.
+
+Reste à confirmer par Quentin : taux horaire hors forfait après garantie (65 € HT, repris d'ARVA).
