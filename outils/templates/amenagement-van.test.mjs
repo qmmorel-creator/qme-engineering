@@ -17,31 +17,30 @@ const uid = () => `x${++n}`;
 
 const projet = (o = {}) => {
   const E = R.normaliserEtat({ projet: { debut: '2026-12-07', imprevus: 10 } }, AUJ);
-  E.etapes = R.appliquerModele(B.modeles.find((m) => m.id === 'qme'), uid);
+  E.etapes = R.appliquerModele(B.modeles[0], uid);
+  // Tâches enchaînées une à une : les règles de planning se testent sans les « même jour » du calendrier type.
+  R.tachesOrdonnees(E, true).forEach((x) => { x.t.avecPrecedente = false; });
   return Object.assign(E, o);
 };
 
-test('base intégrée : deux modèles de 10 étapes, codes uniques, vidéos YouTube du seul modèle d\'Angélique', () => {
-  assert.deepEqual(B.modeles.map((m) => m.id), ['angelique', 'qme']);
-  for (const m of B.modeles) {
-    const codes = m.etapes.map((e) => e.code);
-    assert.equal(new Set(codes).size, codes.length, m.id);
-    assert.equal(m.etapes.length, 10, m.id);
-    for (const e of m.etapes) for (const gr of e.groupes) {
-      assert.ok(gr.nom && gr.taches.length, `${m.id} : groupe vide dans ${e.nom}`);
-      for (const t of gr.taches) {
-        assert.ok(Number.isInteger(t.duree) && t.duree >= 1, t.nom);
-        if (m.id === 'qme') assert.ok(!t.video, `${t.nom} : le modèle QME n'a pas de vidéo`);
-        else if (t.video) assert.match(t.video, /^https:\/\/youtu\.be\/[\w-]{11}$/);
-      }
+test('base intégrée : la seule méthode d\'Angélique, 10 étapes, codes uniques, vidéos YouTube', () => {
+  assert.deepEqual(B.modeles.map((m) => m.id), ['angelique']);
+  const m = B.modeles[0];
+  const codes = m.etapes.map((e) => e.code);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.equal(m.etapes.length, 10);
+  for (const e of m.etapes) for (const gr of e.groupes) {
+    assert.ok(gr.nom && gr.taches.length, `groupe vide dans ${e.nom}`);
+    for (const t of gr.taches) {
+      assert.ok(Number.isInteger(t.duree) && t.duree >= 1, t.nom);
+      if (t.video) assert.match(t.video, /^https:\/\/youtu\.be\/[\w-]{11}$/);
     }
   }
-  const ang = B.modeles[0];
-  assert.equal(ang.etapes.reduce((s, e) => s + e.groupes.reduce((x, g) => x + g.taches.length, 0), 0), 270);
-  assert.equal(ang.etapes.flatMap((e) => e.groupes.flatMap((g) => g.taches)).filter((t) => t.video).length, 26);
-  const tous = new Set(B.modeles.flatMap((m) => m.etapes.map((e) => e.code)));
-  for (const p of B.pieces) assert.ok(!p.code || tous.has(p.code), p.id);
+  assert.equal(m.etapes.reduce((s, e) => s + e.groupes.reduce((x, g) => x + g.taches.length, 0), 0), 270);
+  assert.equal(m.etapes.flatMap((e) => e.groupes.flatMap((g) => g.taches)).filter((t) => t.video).length, 26);
+  for (const p of B.pieces) assert.ok(!p.code || codes.includes(p.code), p.id);
   for (const s of B.parcours) for (const id of s.sources) assert.ok(B.sourcesVasp.some((x) => x.id === id), id);
+  assert.doesNotMatch(B.provenance, /autorisation|modèle QME/);
 });
 
 test('modèle d\'Angélique : le calendrier type tient en jours de chantier, tâches du même jour en parallèle', () => {
