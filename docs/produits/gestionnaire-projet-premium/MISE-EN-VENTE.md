@@ -20,7 +20,7 @@ en gamme** pour les acheteurs du Gantt, Pack Chef de projet BTP fusionné en **�
 ## 2. Fiche Gumroad « Pilote de projets » (agent Gumroad)
 
 - **Nom** : Pilote de projets · Gantt, budget, équipe (QME). **Permalien : `pilote-de-projets`** (déjà utilisé par le site).
-- **Prix** : **59 € pendant 30 jours** (prix de lancement), **puis 79 €**. Le jour du passage à 79 €, mettre aussi à jour
+- **Prix** : **59 € pendant 30 jours** (prix de lancement), **puis 79 € le 01/01/2027** (rappel programmé par le GOD). Le jour du passage à 79 €, mettre aussi à jour
   le prix affiché de `catalogue/projets/` (bloc `prix`) puis `node outils/seo/donnees-structurees.mjs`.
 - **Résumé** : Tous vos projets, du planning au budget, dans un seul outil acheté une fois, sans abonnement.
 - **Description** : les 7 points « Ce que vous obtenez » de la page catalogue, puis les limites : pas de comptes séparés
@@ -50,4 +50,6 @@ en gamme** pour les acheteurs du Gantt, Pack Chef de projet BTP fusionné en **�
    `en/index.html` (« in French »).
 4. `node outils/essai/generer.mjs`, `node outils/connexion/generer.mjs`, `node outils/packs/generer.mjs`,
    `node outils/seo/donnees-structurees.mjs`, `node outils/sitemap/generer.mjs`, puis `npm test`.
-5. `docs/templates/IDEES.md` : statut `en vente`. À J+30 : prix 79 € (§ 2).
+5. `docs/templates/IDEES.md` : statut `en vente`.
+6. **01/01/2027 : passage à 79 €** sur Gumroad (agent Gumroad) et sur `catalogue/projets/` (bloc `prix` : « 79 € », retirer la
+   mention du lancement), puis `node outils/seo/donnees-structurees.mjs` et `npm test`.
