@@ -2,8 +2,8 @@
 // Les appels à l'API ne sont jamais mis en cache (données personnelles, toujours fraîches).
 // Le moteur des dépenses partagées vient du budget commun (../budget-commun/regles.js) : gardé aussi.
 // Seuls les anciens caches de CE template sont supprimés : d'autres templates partagent le domaine.
-const VERSION = 'voyage-20261202b';
-const COQUILLE = ['./', 'app.css?v=20261202b', 'donnees.js?v=20261122a', '../budget-commun/regles.js?v=20261127a', 'regles.js?v=20261202b', 'app.js?v=20261202b', 'vendor/leaflet.css?v=1.9.4', 'vendor/leaflet.js?v=1.9.4', 'icone.svg', 'manifest.webmanifest', '/assets/mes-templates.js?v=20261123b'];
+const VERSION = 'voyage-20261202c';
+const COQUILLE = ['./', 'app.css?v=20261202c', 'donnees.js?v=20261122a', '../budget-commun/regles.js?v=20261127a', 'regles.js?v=20261202b', 'app.js?v=20261202c', 'vendor/leaflet.css?v=1.9.4', 'vendor/leaflet.js?v=1.9.4', 'icone.svg', 'manifest.webmanifest', '/assets/mes-templates.js?v=20261123b'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting()));

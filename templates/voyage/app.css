@@ -495,7 +495,8 @@ mark{background:var(--beurre);border-radius:10px;padding:0 8px}
 .fil-transport{padding:4px 14px 4px 10px;font-size:14px;color:var(--texte-2)}
 .fil-trait{width:2px;height:100%;min-height:36px;justify-self:center;background:repeating-linear-gradient(var(--discret) 0 5px,transparent 5px 9px)}
 .fil-transport .lien-ligne span{font-size:14px;color:var(--texte-2)}
-.fil-nuit .fil-trait{background:repeating-linear-gradient(var(--jaune) 0 5px,transparent 5px 9px)}
+.fil-icone-nuit{display:flex;justify-self:center;align-self:center}
+.fil-icone-nuit svg{display:block}
 .fil-nuit .lien-ligne b{font-weight:600;color:var(--texte)}
 .fil-groupe{align-items:start}
 .fil-groupe>.fil-point{margin-top:4px}
