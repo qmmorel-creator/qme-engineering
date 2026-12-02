@@ -1,6 +1,36 @@
 [build]
   publish = "."
 
+# Verrou par mot de passe d'Aménagement de Van tant qu'il n'est pas en vente (demande de Quentin du 02/12/2026) :
+# netlify/edge-functions/verrou-van.js. Les fonctions edge passent avant les redirections (/demo/angelique-van).
+[[edge_functions]]
+  path = "/demo/angelique-van"
+  function = "verrou-van"
+
+[[edge_functions]]
+  path = "/demo/angelique-van/*"
+  function = "verrou-van"
+
+[[edge_functions]]
+  path = "/catalogue/amenagement-van"
+  function = "verrou-van"
+
+[[edge_functions]]
+  path = "/catalogue/amenagement-van/*"
+  function = "verrou-van"
+
+[[edge_functions]]
+  path = "/templates/amenagement-van"
+  function = "verrou-van"
+
+[[edge_functions]]
+  path = "/templates/amenagement-van/*"
+  function = "verrou-van"
+
+[[edge_functions]]
+  path = "/assets/templates-amenagement-van-*"
+  function = "verrou-van"
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -624,12 +654,23 @@
   for = "/templates/amenagement-van/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
-    Cache-Control = "public, max-age=0, must-revalidate"
+    Cache-Control = "private, no-store"
 
 [[headers]]
   for = "/templates/amenagement-van/sw.js"
   [headers.values]
-    Cache-Control = "no-cache"
+    Cache-Control = "private, no-store"
+
+[[headers]]
+  for = "/catalogue/amenagement-van/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "private, no-store"
+
+[[headers]]
+  for = "/assets/templates-amenagement-van-*"
+  [headers.values]
+    Cache-Control = "private, no-store"
 
 [[headers]]
   for = "/templates/organigramme/*"
