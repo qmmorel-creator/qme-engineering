@@ -66,6 +66,13 @@
   const coord = (v, max) => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max ? Math.round(n * 1e6) / 1e6 : null; };
   const point = (x = {}) => { const lat = coord(x.lat, 90), lon = coord(x.lon, 180); return lat === null || lon === null ? { lat: null, lon: null } : { lat, lon }; };
   const aUnPoint = (x) => !!x && typeof x.lat === 'number' && typeof x.lon === 'number';
+  // Départ et arrivée d'un trajet placés sur la carte (deLat/deLon, versLat/versLon) ; absents dans les anciennes données.
+  const pointsTrajet = (t = {}) => {
+    const de = point({ lat: t.deLat, lon: t.deLon }), vers = point({ lat: t.versLat, lon: t.versLon });
+    return { deLat: de.lat, deLon: de.lon, versLat: vers.lat, versLon: vers.lon };
+  };
+  const pointDe = (t) => (t && typeof t.deLat === 'number' && typeof t.deLon === 'number' ? { lat: t.deLat, lon: t.deLon } : null);
+  const pointVers = (t) => (t && typeof t.versLat === 'number' && typeof t.versLon === 'number' ? { lat: t.versLat, lon: t.versLon } : null);
   // Image d'une activité : photo réduite par l'application (data:image/jpeg|png|webp en base 64, 90 000 caractères
   // au plus, soit environ 65 Ko) ou lien https vers une image. Tout le reste est écarté.
   const IMAGE_MAX = 90000;
@@ -99,7 +106,7 @@
   function normaliserTransport(t = {}) {
     return {
       id: texte(t.id, 40) || nouvelId(), date: date(t.date), heure: heure(t.heure), mode: texte(t.mode, 20) || 'autre',
-      de: texte(t.de, 80), vers: texte(t.vers, 80), statut: statut(t.statut), prix: montant(t.prix), ref: texte(t.ref, 80),
+      de: texte(t.de, 80), vers: texte(t.vers, 80), ...pointsTrajet(t), statut: statut(t.statut), prix: montant(t.prix), ref: texte(t.ref, 80),
       note: texte(t.note, 500), modifLe: horo(t.modifLe),
     };
   }
@@ -248,6 +255,34 @@
     return elements.map((x) => (x.type === 'etape'
       ? { type: 'etape', id: x.e.id, date: x.e.arrivee, lieu: x.e.lieu, nuits: nuitsEtape(x.e), depart: x.e.depart, photos: x.e.photos || '', hebergements: etat.nuits.filter((h) => h.arrivee && h.arrivee < x.e.depart && x.e.arrivee < h.depart) }
       : { type: 'transport', id: x.t.id, date: x.t.date, mode: libMode(modes, x.t.mode), de: x.t.de, vers: x.t.vers, heure: x.t.heure, statut: x.t.statut }));
+  }
+  // Regroupement d'affichage (aucune donnée modifiée) : des étapes qui se suivent sans trajet entre elles, au même
+  // lieu ou dans le même hébergement, forment un seul bloc (« Garrotxa · 3 nuits »), numéroté une seule fois.
+  function blocsItineraire(it) {
+    const blocs = [];
+    const memeHeb = (a, b) => a.hebergements.some((h) => b.hebergements.some((k) => k.id === h.id));
+    for (const x of it) {
+      const prec = blocs[blocs.length - 1];
+      if (x.type === 'etape' && prec?.type === 'etape' && prec.depart === x.date && (sansAccent(prec.lieu) === sansAccent(x.lieu) || memeHeb(prec, x))) {
+        prec.etapes.push(x);
+        prec.nuits += x.nuits;
+        prec.depart = x.depart;
+        for (const h of x.hebergements) if (!prec.hebergements.some((k) => k.id === h.id)) prec.hebergements.push(h);
+        if (!prec.photos && x.photos) prec.photos = x.photos;
+        if (sansAccent(prec.lieu) !== sansAccent(x.lieu) && !prec.lieux.includes(x.lieu)) prec.lieux.push(x.lieu);
+        continue;
+      }
+      blocs.push(x.type === 'etape' ? { ...x, hebergements: [...x.hebergements], etapes: [x], lieux: [x.lieu] } : x);
+    }
+    let n = 0;
+    for (const b of blocs) if (b.type === 'etape') b.numero = ++n;
+    return blocs;
+  }
+  // Numéro affiché de chaque étape (sur la carte comme dans la liste), d'après les blocs ci-dessus.
+  function numerosEtapes(etat, modes = []) {
+    const num = {};
+    for (const b of blocsItineraire(itineraire(etat, modes))) if (b.type === 'etape') for (const e of b.etapes) num[e.id] = b.numero;
+    return num;
   }
   // Une ligne : « Lyon → (Train) → Turin · 2 nuits → (Voiture) → Côme · 3 nuits »
   function cheminTexte(etat, modes = []) {
@@ -526,6 +561,7 @@
     iso, versDate, ajout, ecart, estDate, estHeure, dates, maxDate, minDate,
     lireMontant, saisieMontant, euros, versCentimes, nouvelId, sansAccent,
     lireLien, lireImage, IMAGE_MAX, IMAGES_TOTAL_MAX, poidsImages, aUnPoint, minutes, duree, dureeTexte, frise, controles, pire, controlesDuJour, controlesDeLEtape, controlesDe, NIVEAUX,
+    blocsItineraire, numerosEtapes, pointsTrajet, pointDe, pointVers,
     normaliserVoyageur, normaliserEtape, normaliserNuit, normaliserTransport, normaliserActivite, normaliserDepense, normaliserVirement, normaliserCase,
     etatVide, normaliser, nbJours, nbNuits, phase,
     nuitsHebergement, couvre, resteAPayer, couverture, horsVoyage, resumeNuits,
