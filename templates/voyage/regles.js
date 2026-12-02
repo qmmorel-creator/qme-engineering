@@ -284,6 +284,45 @@
     for (const b of blocsItineraire(itineraire(etat, modes))) if (b.type === 'etape') for (const e of b.etapes) num[e.id] = b.numero;
     return num;
   }
+  // ---------- Tracé routier (service d'itinéraire IGN Géoplateforme, France seulement) ----------
+  const RAD = Math.PI / 180;
+  // Distance à vol d'oiseau en km entre deux points { lat, lon }.
+  function distanceKm(a, b) {
+    const dLat = (b.lat - a.lat) * RAD, dLon = (b.lon - a.lon) * RAD;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  // Clé de cache d'un trajet (5 décimales, environ 1 m).
+  const cleTrajet = (a, b) => `${a.lat.toFixed(5)},${a.lon.toFixed(5)}|${b.lat.toFixed(5)},${b.lon.toFixed(5)}`;
+  // Large cadre de la France métropolitaine et de la Corse : en dehors, inutile d'interroger l'IGN.
+  const dansCadreFrance = (p) => p.lat >= 41.2 && p.lat <= 51.3 && p.lon >= -5.6 && p.lon <= 9.8;
+  const ECART_MAX_KM = 3; // au-delà, l'IGN a « collé » le point au réseau français : trajet hors couverture
+  // Lit la réponse GeoJSON de l'IGN ([lon, lat]) : tracé allégé en [lat, lon], ou null si le tracé ne rejoint pas
+  // vraiment le départ et l'arrivée demandés (étranger, frontière).
+  function lireItineraireIgn(rep, a, b) {
+    const c = rep?.geometry?.coordinates;
+    if (!Array.isArray(c) || c.length < 2) return null;
+    const pt = (x) => ({ lat: Number(x[1]), lon: Number(x[0]) });
+    if (!c.every((x) => Array.isArray(x) && Number.isFinite(Number(x[0])) && Number.isFinite(Number(x[1])))) return null;
+    if (distanceKm(pt(c[0]), a) > ECART_MAX_KM || distanceKm(pt(c[c.length - 1]), b) > ECART_MAX_KM) return null;
+    return simplifierTrace(c.map(pt));
+  }
+  // Garde au plus environ 400 points par trajet (un point tous les 100 m au minimum), arrondis à 5 décimales.
+  function simplifierTrace(points) {
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += distanceKm(points[i - 1], points[i]);
+    const pas = Math.max(0.1, total / 400);
+    const r = (v) => Math.round(v * 1e5) / 1e5;
+    const res = [points[0]];
+    let cumul = 0;
+    for (let i = 1; i < points.length - 1; i++) {
+      cumul += distanceKm(points[i - 1], points[i]);
+      if (cumul >= pas) { res.push(points[i]); cumul = 0; }
+    }
+    res.push(points[points.length - 1]);
+    return res.map((p) => [r(p.lat), r(p.lon)]);
+  }
+
   // Une ligne : « Lyon → (Train) → Turin · 2 nuits → (Voiture) → Côme · 3 nuits »
   function cheminTexte(etat, modes = []) {
     const morceaux = [];
@@ -561,7 +600,7 @@
     iso, versDate, ajout, ecart, estDate, estHeure, dates, maxDate, minDate,
     lireMontant, saisieMontant, euros, versCentimes, nouvelId, sansAccent,
     lireLien, lireImage, IMAGE_MAX, IMAGES_TOTAL_MAX, poidsImages, aUnPoint, minutes, duree, dureeTexte, frise, controles, pire, controlesDuJour, controlesDeLEtape, controlesDe, NIVEAUX,
-    blocsItineraire, numerosEtapes, pointsTrajet, pointDe, pointVers,
+    blocsItineraire, numerosEtapes, pointsTrajet, pointDe, pointVers, distanceKm, cleTrajet, dansCadreFrance, lireItineraireIgn, simplifierTrace,
     normaliserVoyageur, normaliserEtape, normaliserNuit, normaliserTransport, normaliserActivite, normaliserDepense, normaliserVirement, normaliserCase,
     etatVide, normaliser, nbJours, nbNuits, phase,
     nuitsHebergement, couvre, resteAPayer, couverture, horsVoyage, resumeNuits,

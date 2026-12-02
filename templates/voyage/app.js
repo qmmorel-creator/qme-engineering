@@ -46,6 +46,10 @@
   // (api-adresse.data.gouv.fr en secours), Photon (OpenStreetMap) pour l'étranger, Nominatim en dernier recours.
   const API_IGN = ['https://data.geopf.fr/geocodage/search', 'https://api-adresse.data.gouv.fr/search/'];
   const API_PHOTON = 'https://photon.komoot.io/api/';
+  // Tracé routier : service d'itinéraire de la Géoplateforme IGN (gratuit, sans clé, France). Ailleurs : vol d'oiseau.
+  const API_ITINERAIRE = 'https://data.geopf.fr/navigation/itineraire';
+  const ATTRIBUTION_IGN = 'Itinéraires © <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener">IGN Géoplateforme</a>';
+  const CLE_ROUTES = 'voyage-routes-v1';
   const API_NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 
   // ---------- État ----------
@@ -306,7 +310,7 @@
 
   function deconnecter(message) {
     stock.suppr(CLE_CODE);
-    if (!session.demo) stock.suppr(CLE_CACHE);
+    if (!session.demo) { stock.suppr(CLE_CACHE); stock.suppr(CLE_ROUTES); routes = null; }
     session.code = null; session.jeton = null; session.demo = false; session.base = null; E = null;
     document.body.classList.remove('app');
     ecranConnexion(message);
@@ -996,8 +1000,8 @@
     const sans = E.etapes.filter((e) => !R.aUnPoint(e)).length + E.activites.filter((a) => a.date && !R.aUnPoint(a)).length + E.nuits.filter((h) => !R.aUnPoint(h)).length;
     const nb = (l) => l.filter(R.aUnPoint).length;
     const corps = window.L
-      ? `<div id="carte-voyage" class="carte-voyage" role="region" aria-label="Carte du voyage : étapes, trajets à vol d'oiseau, hébergements et activités"></div>
-        <p class="legende-carte"><span>${FORMES_CARTE.etape('1', '#3F6A94')} Étape, dans l'ordre</span><span><i class="trait-carte"></i> Trajet à vol d'oiseau</span><span>${FORMES_CARTE.nuit('#DCA94A')} Hébergement</span><span>${FORMES_CARTE.activite('#B85E48')} Activité</span><span>${FORMES_CARTE.extremite('#3F6A94')} Départ ou arrivée d'un trajet</span></p>
+      ? `<div id="carte-voyage" class="carte-voyage" role="region" aria-label="Carte du voyage : étapes, trajets, hébergements et activités"></div>
+        <p class="legende-carte"><span>${FORMES_CARTE.etape('1', '#3F6A94')} Étape, dans l'ordre</span><span><i class="trait-route"></i> Route (France)</span><span><i class="trait-carte"></i> À vol d'oiseau (étranger ou route indisponible)</span><span>${FORMES_CARTE.nuit('#DCA94A')} Hébergement</span><span>${FORMES_CARTE.activite('#B85E48')} Activité</span><span>${FORMES_CARTE.extremite('#3F6A94')} Départ ou arrivée d'un trajet</span></p>
         ${sans ? `<p class="mention">${pluriel(sans, 'lieu')} sans adresse choisie dans les propositions : ${sans > 1 ? 'ils ne sont' : 'il n\'est'} pas sur la carte. Ouvre la fiche et choisis une adresse proposée.</p>` : ''}`
       : '<p class="mention">Carte indisponible hors connexion : les lieux restent dans les listes ci-dessous.</p>';
     return groupe('carte', 'Carte du voyage', corps, `${pluriel(nb(E.etapes), 'étape')} · ${pluriel(nb(E.activites), 'activité')} placées`, 'bloc-carte');
@@ -1010,6 +1014,55 @@
     else carte.setView([46.6, 2.4], 5);
   }
   const ficheCarte = (surtitre, titre, detail, action, id, ctrl) => `<div class="fiche-carte"><p class="surtitre">${surtitre}</p><b>${esc(titre)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}<div class="rang">${pastilleNiveau(ctrl)}<button class="btn petit" data-action="${action}" data-id="${id}">Ouvrir la fiche</button></div></div>`;
+  // ---------- Tracés routiers IGN : cache sur l'appareil, appels un par un, repli à vol d'oiseau ----------
+  const STYLE_OISEAU = { color: '#3F6A94', weight: 3, opacity: 0.8, dashArray: '2 8', lineCap: 'round' };
+  const STYLE_ROUTE = { color: '#3F6A94', weight: 4, opacity: 0.85, lineCap: 'round', lineJoin: 'round' };
+  const JOUR = 864e5;
+  let routes = null;
+  const cacheRoutes = () => { if (!routes) { const x = stock.lire(CLE_ROUTES); routes = x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } return routes; };
+  // Valeur gardée : tracé [[lat, lon]…], ou 0 si le trajet est hors couverture (revérifié après 30 jours).
+  function routeEnCache(a, b) {
+    const x = cacheRoutes()[R.cleTrajet(a, b)];
+    if (!x || Date.now() - x.t > (x.p ? 180 : 30) * JOUR) return undefined;
+    return x.p || null;
+  }
+  function garderRoute(a, b, p) {
+    const c = cacheRoutes();
+    c[R.cleTrajet(a, b)] = { t: Date.now(), p };
+    const cles = Object.keys(c);
+    if (cles.length > 120) cles.sort((k, l) => c[k].t - c[l].t).slice(0, cles.length - 120).forEach((k) => delete c[k]);
+    stock.ecrire(CLE_ROUTES, c);
+  }
+  // Tracé routier d'un trajet : tableau de points, null si hors couverture, undefined si le service n'a pas répondu.
+  async function routeIgn(a, b) {
+    const deja = routeEnCache(a, b);
+    if (deja !== undefined) return deja;
+    if (R.distanceKm(a, b) < 0.3 || !R.dansCadreFrance(a) || !R.dansCadreFrance(b)) { garderRoute(a, b, 0); return null; }
+    const ctrl = new AbortController();
+    const minuterie = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const r = await fetch(`${API_ITINERAIRE}?resource=bdtopo-osrm&profile=car&optimization=fastest&getSteps=false&geometryFormat=geojson&start=${a.lon},${a.lat}&end=${b.lon},${b.lat}`, { signal: ctrl.signal });
+      if (!r.ok) { if (r.status >= 400 && r.status < 500 && r.status !== 429) garderRoute(a, b, 0); return r.status === 429 ? undefined : null; }
+      const p = R.lireItineraireIgn(await r.json(), a, b);
+      garderRoute(a, b, p || 0);
+      return p;
+    } catch { return undefined; } finally { clearTimeout(minuterie); }
+  }
+  async function tracerRoutes(c, troncons) {
+    const ajouterAttribution = () => { if (!c._attribIgn) { c.attributionControl.addAttribution(ATTRIBUTION_IGN); c._attribIgn = true; } };
+    if (troncons.some((t) => t.route)) ajouterAttribution();
+    if (!navigator.onLine) return;
+    for (const t of troncons) {
+      if (t.route || routeEnCache(t.a, t.b) !== undefined) continue;
+      const p = await routeIgn(t.a, t.b);
+      if (carte !== c) return; // carte refaite entre-temps
+      if (!p) continue;
+      t.ligne.remove();
+      t.ligne = L.polyline(p, STYLE_ROUTE).addTo(c);
+      t.route = true;
+      ajouterAttribution();
+    }
+  }
   function monterCarte() {
     const zone = $('#carte-voyage');
     if (!zone || !window.L) return;
@@ -1026,7 +1079,15 @@
       if (x.type === 'etape') { const e = E.etapes.find((y) => y.id === x.id); ajouterTrace(R.aUnPoint(e) ? e : null); }
       else { const t = E.transports.find((y) => y.id === x.id); ajouterTrace(R.pointDe(t)); ajouterTrace(R.pointVers(t)); }
     }
-    if (trace.length > 1) L.polyline(trace, { color: '#3F6A94', weight: 3, opacity: 0.8, dashArray: '2 8', lineCap: 'round' }).addTo(carte);
+    // Chaque tronçon part à vol d'oiseau, puis prend le tracé routier de l'IGN quand il est connu (France).
+    const troncons = [];
+    for (let i = 1; i < trace.length; i++) {
+      const a = { lat: trace[i - 1][0], lon: trace[i - 1][1] }, b = { lat: trace[i][0], lon: trace[i][1] };
+      const route = routeEnCache(a, b);
+      const ligne = route ? L.polyline(route, STYLE_ROUTE).addTo(carte) : L.polyline([trace[i - 1], trace[i]], STYLE_OISEAU).addTo(carte);
+      troncons.push({ a, b, ligne, route: !!route });
+    }
+    tracerRoutes(carte, troncons);
     // Les petites épingles (hébergement, activité, départ ou arrivée) posées sous une étape sont écartées pour rester visibles.
     const satellites = [];
     const centres = [];

@@ -826,6 +826,7 @@ en haut de l'Aperçu. */
 .legende-carte span{display:inline-flex;align-items:center;gap:6px}
 .legende-carte svg{width:16px;height:16px}
 .trait-carte{display:inline-block;width:26px;border-top:3px dotted var(--bleu)}
+.trait-route{display:inline-block;width:26px;border-top:4px solid var(--bleu);border-radius:2px}
 .epingle{background:none;border:0}
 .epingle svg{display:block;filter:drop-shadow(0 1px 1px rgba(36,34,31,.35))}
 .leaflet-container{font-family:Outfit,system-ui,sans-serif}
