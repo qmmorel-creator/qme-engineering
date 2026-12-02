@@ -1,13 +1,13 @@
-# L'Établi du Pendulier · devis QME-2026-014 v2 et proposition technique v2 (02/12/2026)
+# L'Établi du Pendulier · devis QME-2026-014 v3 et proposition technique v3 (02/12/2026)
 
-**Statut : NON envoyés.** Brouillon d'envoi Gmail `r-6524343981031333839` (fil de Guillaume Beck, Cc Floriane), à relire
+**Statut : NON envoyés.** Brouillon d'envoi Gmail `r4857081879467644178` (fil de Guillaume Beck, Cc Floriane), à relire
 et envoyer par Quentin. Besoin produit : `docs/prospection/pendulier/BESOIN-PRODUIT.md`.
 
 | Fichier | Statut |
 |---|---|
-| `QME-Devis-QME-2026-014-v2-Etabli-du-Pendulier.pdf` (2 p.) | **À envoyer.** Forfait unique 2 200 € HT (1 100 + 1 100), suivi des fonctionnalités 3 mois, anomalies 12 mois, hébergement Supabase au choix de l'atelier, identité complète de l'émetteur |
-| `QME-Proposition-v2-Etabli-du-Pendulier.pdf` (3 p.) | **À envoyer.** Modules, parcours tablette, PDF garantie, données, déroulé, forfait, tableau Supabase gratuit / Pro |
-| `QME-Devis-QME-2026-014-Etabli-du-Pendulier.pdf`, `QME-Proposition-Etabli-du-Pendulier.pdf` | v1, remplacées avant envoi |
+| `QME-Devis-QME-2026-014-v3-Etabli-du-Pendulier.pdf` (2 p.) | **À envoyer.** Forfait unique 2 700 € HT (1 350 + 1 350), suivi des fonctionnalités 3 mois, anomalies 12 mois, hébergement Supabase au choix de l'atelier, identité complète de l'émetteur |
+| `QME-Proposition-v3-Etabli-du-Pendulier.pdf` (3 p.) | **À envoyer.** « Pourquoi un outil sur mesure » (fourchettes indicatives données par Quentin), modules, parcours tablette, PDF garantie, données, déroulé, forfait, tableau Supabase gratuit / Pro |
+| v1 et v2 (`QME-Devis-QME-2026-014-*.pdf`, `QME-Proposition-*.pdf` sans v3) | remplacées avant envoi (v2 à 2 200 € HT) |
 | `QME-Devis-QME-2026-015-Etabli-du-Pendulier.pdf`, `devis-option2.html` | Option abonnement, **abandonnée** le 02/12/2026 (décision de Quentin) |
 
 Sources : `devis-option1.html` (devis 014 v2), `proposition.html` (v2), `commun.css` (charte des devis ARVA et Antarès,

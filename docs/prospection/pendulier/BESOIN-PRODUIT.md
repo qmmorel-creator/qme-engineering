@@ -60,7 +60,7 @@
 
 ## 7. Offre en cours (non signée, non envoyée au 02/12/2026)
 
-- **Seule offre retenue par Quentin (02/12/2026, soir)** : devis QME-2026-014 v2, forfait unique de 2 200 € HT, sans
+- **Seule offre retenue par Quentin (02/12/2026, soir)** : devis QME-2026-014 v3, forfait unique de 2 700 € HT, sans
   abonnement ; suivi des fonctionnalités pendant 3 mois et correction des anomalies pendant 12 mois après la mise en
   service ; aucune évolution incluse.
 - Hébergement au choix de l'atelier, réglé directement par lui : Supabase gratuit, ou Supabase Pro (recommandé).
