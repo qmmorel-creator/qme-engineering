@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Proposition technique · Kelly Castiglione-Rouvière</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.lead{font-size:10pt;margin:0 0 4mm;max-width:165mm}
+.c2{grid-template-columns:1fr 1fr}
+.card ul{font-size:8.4pt}
+.steps{counter-reset:s;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.steps>div{background:var(--beige);padding:3mm 3.5mm}
+.steps>div::before{counter-increment:s;content:counter(s);display:inline-block;width:6mm;height:6mm;line-height:6mm;text-align:center;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:8.5pt;margin-bottom:1.5mm}
+.steps b{display:block;font-size:9.6pt;margin-bottom:.8mm}
+.steps span{font-size:8.3pt;color:#3d3a36}
+.tl td:first-child{width:44mm;font-weight:700}
+.note{border-left:2mm solid var(--red);padding:2mm 4mm;background:var(--beige);font-size:8.5pt}
+section h3{margin-top:4.5mm}
+</style></head><body>
+
+<section class="page">
+  <div class="hd">
+    <div class="brand"><svg viewBox="0 0 80 80" width="34" height="34"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#141414"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><div><b>QME</b><small>Quentin Morel Engineering</small></div></div>
+    <div class="r"><h1>Proposition technique</h1><div>2 décembre 2026</div><div>Réf. devis QME-2026-016</div></div>
+  </div>
+
+  <div class="eb">Préparée pour Kelly Castiglione-Rouvière · nettoyage de locaux professionnels</div>
+  <h2>Chaque passage prouvé, chaque client informé</h2>
+  <p class="lead">Un outil simple : vos prestataires cochent la prestation sur leur téléphone, vous voyez en temps réel ce qui est fait, et chaque client reçoit en début de mois un rapport à votre nom.</p>
+
+  <div class="box">
+    <div class="eb">Ce que nous avons retenu</div>
+    <ul class="sm">
+      <li>Moins de 10 prestataires indépendants, qui interviennent dans des bureaux, cabinets médicaux, parties communes et lieux d'accueil.</li>
+      <li>Pour eux, une utilisation très simple : cocher ce qui est fait, signaler ce qui ne va pas.</li>
+      <li>Pour vous, une vision de ce qui est fait, au jour le jour.</li>
+      <li>Pour vos clients, un retour de ce qui a été fait dans le mois, par la solution la plus économique : un rapport PDF, sans espace client.</li>
+      <li>Des photos conservées 15 jours au plus.</li>
+    </ul>
+  </div>
+
+  <h3>Les modules</h3>
+  <div class="cols c2">
+    <div class="card"><div class="eb">Sur le téléphone du prestataire</div><b class="t">La prestation du jour</b>
+      <ul>
+        <li>Ses passages du jour, site par site</li>
+        <li>Arrivée et départ par QR code posé sur le site</li>
+        <li>Check-list propre au site et au type de local</li>
+        <li>Photos et signalement d'un problème</li>
+      </ul></div>
+    <div class="card"><div class="eb">Pour vous</div><b class="t">Le tableau de bord direction</b>
+      <ul>
+        <li>Passages du jour : faits, en cours, non faits</li>
+        <li>Signalements à traiter</li>
+        <li>Sites, check-lists et prestataires à régler vous-même</li>
+        <li>Récapitulatif du mois par prestataire et par site</li>
+      </ul></div>
+    <div class="card"><div class="eb">Pour vos clients</div><b class="t">Le rapport mensuel</b>
+      <ul>
+        <li>Un PDF par client, à votre nom et à vos couleurs</li>
+        <li>Dates et heures des passages, tâches réalisées, signalements</li>
+        <li>Envoyé automatiquement par e-mail en début de mois</li>
+      </ul></div>
+    <div class="card"><div class="eb">En coulisses</div><b class="t">Données et sauvegarde</b>
+      <ul>
+        <li>Photos supprimées automatiquement après 15 jours</li>
+        <li>Export de sauvegarde chaque semaine</li>
+        <li>Comptes à votre nom, données exportables</li>
+      </ul></div>
+  </div>
+
+  <p class="note" style="margin-top:4mm">Volontairement hors du périmètre : l'espace client en ligne, les devis, la facturation et la paie. L'outil peut évoluer plus tard vers un espace client, sur devis.</p>
+
+  <div class="ft"><span>QME · Quentin Morel Engineering · quentin.morel@qm-engineering.fr · qm-engineering.fr</span><span>Page 1 / 2</span></div>
+</section>
+
+<section class="page">
+  <div class="hd">
+    <div class="brand"><svg viewBox="0 0 80 80" width="34" height="34"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#141414"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><div><b>QME</b><small>Quentin Morel Engineering</small></div></div>
+    <div class="r"><h1>Proposition technique</h1><div>2 décembre 2026</div><div>Réf. devis QME-2026-016</div></div>
+  </div>
+
+  <h3 style="margin-top:0">Un passage, de bout en bout</h3>
+  <div class="steps">
+    <div><b>Arrivée</b><span>Le prestataire scanne le QR code du site : l'heure d'arrivée est enregistrée.</span></div>
+    <div><b>Prestation</b><span>Il coche la check-list du site, ajoute une photo si besoin.</span></div>
+    <div><b>Signalement</b><span>Un problème (casse, produit manquant, accès) ? Il le signale en deux touches.</span></div>
+    <div><b>Départ</b><span>Nouveau scan : la durée du passage est connue.</span></div>
+    <div><b>Direction</b><span>Vous voyez le passage dans le tableau de bord, en temps réel.</span></div>
+    <div><b>Fin du mois</b><span>Le rapport du client part tout seul, à votre nom.</span></div>
+  </div>
+
+  <h3>Prestataires indépendants et données</h3>
+  <ul class="sm">
+    <li>L'outil est une preuve de passage et un compte rendu de la prestation commandée, pas un outil de surveillance : aucune géolocalisation, le passage est prouvé sur le site par le QR code.</li>
+    <li>Les photos ne montrent ni personnes ni documents, en particulier dans les cabinets médicaux.</li>
+    <li>Chaque client ne reçoit que le rapport de ses propres sites. Données hébergées en Europe.</li>
+    <li>Pour le contrat avec vos prestataires, un avis de votre comptable ou d'un juriste reste conseillé ; je leur fournis une description précise de l'outil.</li>
+  </ul>
+
+  <h3>Déroulé du projet</h3>
+  <table class="sm tl">
+    <tr><td>Mi-décembre 2026</td><td>Cadrage avec vous : liste des sites, check-lists par type de local, prestataires, contenu du rapport mensuel, votre logo et vos couleurs.</td></tr>
+    <tr><td>Fin décembre à mi-janvier</td><td>Réalisation, avec un point d'étape.</td></tr>
+    <tr><td>Seconde quinzaine de janvier</td><td>Essais sur le terrain avec deux ou trois prestataires, pose des QR codes, ajustements.</td></tr>
+    <tr><td>Début février 2027</td><td>Mise en service pour tous les prestataires ; premier rapport mensuel envoyé début mars.</td></tr>
+  </table>
+
+  <h3>En résumé</h3>
+  <table class="sm">
+    <tr><td style="width:60mm"><b>Réalisation et mise en service</b></td><td>2 200 € HT, forfait unique, sans abonnement QME</td></tr>
+    <tr><td><b>Paiement</b></td><td>50 % à la signature, 50 % à la mise en service</td></tr>
+    <tr><td><b>Garantie</b></td><td>Corrections d'anomalies 12 mois ; suivi des fonctionnalités 3 mois après la mise en service</td></tr>
+    <tr><td><b>Hébergement</b></td><td>À votre choix : gratuit, ou environ 25 $ par mois avec sauvegarde quotidienne (détail dans le devis)</td></tr>
+  </table>
+  <p class="sm muted" style="margin-top:1.5mm">TVA non applicable, art. 293 B du CGI.</p>
+
+  <h3>Prochaines étapes</h3>
+  <ul class="sm">
+    <li>Vous me posez vos questions et me retournez le devis signé.</li>
+    <li>Nous fixons ensemble la date du cadrage, avant les fêtes.</li>
+  </ul>
+  <p style="margin-top:3mm"><b>Quentin Morel</b></p>
+
+  <div class="ft"><span>QME · Quentin Morel Engineering · quentin.morel@qm-engineering.fr · qm-engineering.fr</span><span>Page 2 / 2</span></div>
+</section>
+</body></html>
