@@ -655,11 +655,6 @@
     Cache-Control = "private, no-store"
 
 [[headers]]
-  for = "/catalogue/amenagement-van/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-
-[[headers]]
   for = "/assets/templates-amenagement-van-*"
   [headers.values]
     Cache-Control = "private, no-store"
