@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Le Carnet de réceptions · traiteur événementiel · démonstration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241f21; --ink2:#2f292b; --ink3:#3d3537; --fr:#b3175a; --fr-soft:#f8e3ec; --ab:#e8913a; --ab-soft:#fcefdf;
+  --bg:#f7f3ee; --panel:#fffdfa; --muted:#7a6d6f; --line:#e9e0d7; --line2:#f2ece5;
+  --sauge:#5d7a55; --sauge-soft:#e6eee0; --ard:#4e6a85; --ard-soft:#e3ebf3;
+  --ok:#4f6b45; --ok-bg:#e5eedf; --warn:#a85d12; --warn-bg:#fbecd9; --late:#a3173f; --late-bg:#f9e1e8; --idle:#6f6668; --idle-bg:#eeeae6;
+  --r:16px; --sh:0 1px 2px rgba(50,30,35,.04),0 8px 24px rgba(50,30,35,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:13.5px/1.5 "Jost",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.cg{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+.tnum{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit}
+svg{display:block}
+.fict{position:fixed;right:24px;top:22px;z-index:50;background:var(--ink);color:#f7e9ee;font:600 10px/1 "Jost",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:9px 13px;border-radius:999px}
+.app{display:grid;grid-template-columns:258px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#d9cfd1;padding:22px 14px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh}
+.wm{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
+.mono{width:44px;height:44px;border-radius:50%;background:var(--fr);color:#fff;display:grid;place-items:center;font:600 22px/1 "Cormorant Garamond";flex:none}
+.wm b{display:block;font:700 21px/1 "Cormorant Garamond";color:#fff;letter-spacing:.03em}
+.wm em{display:block;font:italic 500 17px/1.1 "Cormorant Garamond";color:var(--ab);margin-top:2px}
+.tool{margin:-10px 8px 18px;padding:10px 12px;border:1px solid #3d3537;border-radius:12px;font-size:11.5px;color:#b8acae;line-height:1.35}
+.tool b{display:block;color:#fbeef3;font:600 16px "Cormorant Garamond"}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#d9cfd1;text-decoration:none;font-weight:500}
+.nav a svg{width:18px;height:18px;flex:none;opacity:.85}
+.nav a:hover{background:#2f292b}
+.nav a.on{background:#352d30;color:#fff;box-shadow:inset 3px 0 0 var(--fr)}
+.nav .n{margin-left:auto;background:var(--fr);color:#fff;border-radius:999px;font-size:11px;font-weight:600;padding:1px 8px}
+.nav .sec{font:600 10px "Jost";letter-spacing:.14em;color:#857a7c;text-transform:uppercase;padding:16px 12px 6px}
+.side .foot{margin-top:auto;display:flex;gap:10px;align-items:center;padding:14px 8px 0;border-top:1px solid #352d30;font-size:12px;color:#9d9193;line-height:1.4}
+.side .foot b{color:#fbeef3;font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 12px "Jost";flex:none}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:16px;padding:18px 32px;background:rgba(247,243,238,.95);backdrop-filter:blur(6px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+.top h1{font-size:27px;margin:0;font-weight:700;line-height:1.1}
+.top .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.search{margin-left:auto;margin-right:250px;display:flex;align-items:center;gap:8px;background:#fffdfa;border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:270px;color:var(--muted);font-size:12.5px}
+.mtop{display:none}
+.content{padding:24px 32px 60px;display:flex;flex-direction:column;gap:20px}
+section[data-view]{display:none}
+section[data-view].on{display:contents}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card>header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.card>header h2{font-size:19px;margin:0;font-weight:700;line-height:1.15}
+.sp{flex:1}
+.muted{color:var(--muted)} .sm{font-size:12px}
+.body{padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.b{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;white-space:nowrap}
+.b.ok{background:var(--ok-bg);color:var(--ok)} .b.warn{background:var(--warn-bg);color:var(--warn)} .b.late{background:var(--late-bg);color:var(--late)} .b.idle{background:var(--idle-bg);color:var(--idle)} .b.fr{background:var(--fr-soft);color:var(--fr)} .b.ard{background:var(--ard-soft);color:var(--ard)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line2)}
+.li:last-child{border-bottom:0}
+.li .t{min-width:0;flex:1}
+.li .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t span{display:block;color:var(--muted);font-size:12px}
+.date{width:46px;flex:none;text-align:center;border:1px solid var(--line);border-radius:10px;padding:4px 0;background:#fff}
+.date b{display:block;font:700 19px/1 "Cormorant Garamond"} .date i{display:block;font:600 9.5px "Jost";letter-spacing:.1em;text-transform:uppercase;color:var(--fr);font-style:normal}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:8px 13px;font-weight:600;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn.pr{background:var(--fr);border-color:var(--fr);color:#fff}
+.btn.dk{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* accueil */
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#2a2326,#3a2a31 60%,#4a2b39);color:#f4e8ec;border-radius:20px;padding:28px 30px;display:grid;grid-template-columns:1.35fr auto 1fr;gap:28px;align-items:center;box-shadow:var(--sh)}
+.hero .deco{position:absolute;right:-30px;bottom:-40px;width:420px;opacity:.14;pointer-events:none}
+.hero .eb{margin:0 0 6px;font:600 11px "Jost";letter-spacing:.14em;text-transform:uppercase;color:var(--ab)}
+.hero .big{font:700 74px/0.95 "Cormorant Garamond";color:#fff;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.hero .big small{font:500 21px "Cormorant Garamond";font-style:italic;color:#f0d3de}
+.hero p{margin:10px 0 0;color:#dfcbd2;max-width:58ch;line-height:1.55}
+.ring{position:relative;width:148px;height:148px}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font:700 34px/1 "Cormorant Garamond";color:#fff;display:block}
+.ring span{font-size:11px;color:#dfcbd2;line-height:1.25;display:block;max-width:100px}
+.tiles{display:grid;gap:10px;position:relative}
+.tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 13px}
+.tile b{font:700 22px/1 "Cormorant Garamond";color:#fff;margin-right:6px}
+.tile span{font-size:12px;color:#e6d4da}
+.tile.alert{background:rgba(232,145,58,.17);border-color:rgba(232,145,58,.4)}
+.funnel{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:18px}
+.fs{position:relative;padding:12px 14px 12px 18px;border-right:1px dashed var(--line)}
+.fs:last-child{border-right:0}
+.fs .k{font:600 10.5px "Jost";letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fs .v{font:700 34px/1.05 "Cormorant Garamond";margin-top:4px}
+.fs .bar{height:6px;border-radius:9px;background:var(--line2);margin-top:8px;overflow:hidden}
+.fs .bar i{display:block;height:100%;border-radius:9px;background:var(--fr)}
+.fs p{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.35}
+.map{position:relative;background:#f1ebe3}
+.map svg{width:100%;height:auto}
+.pin{cursor:pointer}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* devis */
+.dem.on{background:var(--fr-soft);box-shadow:inset 3px 0 0 var(--fr)}
+.dem{cursor:pointer}
+.dv{display:grid;grid-template-columns:1fr 262px;gap:0}
+.dv .lines{padding:6px 0}
+.dl{display:grid;grid-template-columns:18px 1fr 52px 66px 74px;gap:8px;align-items:center;padding:9px 18px;border-bottom:1px solid var(--line2)}
+.dl .q,.dl .pu,.dl .m{text-align:right;font-variant-numeric:tabular-nums}
+.dl .m{font-weight:600}
+.dl label{display:flex;flex-direction:column}
+.dl label span{font-size:11.5px;color:var(--muted)}
+.dl input[type=checkbox]{width:16px;height:16px;accent-color:var(--fr)}
+.dl.off{opacity:.45}
+.dl.h{background:#faf6f1;font:600 10.5px "Jost";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:7px 18px}
+.aside{background:#faf5ef;border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.aside .row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.aside .tot{font:700 30px/1 "Cormorant Garamond";text-align:right}
+.slider{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.slider input{accent-color:var(--fr);width:100%}
+.slider b{font:700 26px/1 "Cormorant Garamond"}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* fiche */
+.tl{padding:8px 18px 14px}
+.tl .r{display:grid;grid-template-columns:64px 14px 1fr;gap:10px;align-items:start;padding:7px 0}
+.tl .h{font:700 17px/1.2 "Cormorant Garamond";text-align:right}
+.tl .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--fr);background:#fff;margin-top:4px;position:relative}
+.tl .r:not(:last-child) .dot::after{content:"";position:absolute;left:3px;top:12px;width:2px;height:34px;background:var(--line)}
+.tl .r.done .dot{background:var(--fr)}
+.tl b{font-weight:600} .tl span{display:block;color:var(--muted);font-size:12px}
+.menu{padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.menu .c{font:600 10.5px "Jost";letter-spacing:.12em;text-transform:uppercase;color:var(--fr)}
+.menu .d{font:600 18px/1.25 "Cormorant Garamond"}
+.al{display:inline-flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.al i{font-style:normal;font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--ab-soft);color:var(--warn);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;font:600 10.5px "Jost";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:8px 18px;border-bottom:1px solid var(--line2);background:#faf6f1}
+table.t td{padding:8px 18px;border-bottom:1px solid var(--line2)}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ck{display:flex;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid var(--line2);cursor:pointer}
+.ck input{width:17px;height:17px;accent-color:var(--fr)}
+.ck.d span{text-decoration:line-through;color:var(--muted)}
+.staff{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px}
+.staff .p{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff}
+.staff .p div span{font-size:11.5px;color:var(--muted);display:block;line-height:1.2}
+
+/* planning */
+.wk{display:grid;grid-template-columns:170px repeat(7,1fr);font-size:12px}
+.wk>div{border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);padding:7px 8px;min-height:44px}
+.wk .hd{background:#faf6f1;font:600 10.5px "Jost";letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-height:0}
+.wk .hd b{display:block;font:700 18px/1 "Cormorant Garamond";color:var(--ink);letter-spacing:0;text-transform:none}
+.wk .nm{display:flex;align-items:center;gap:8px}
+.wk .nm div span{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.ev{display:block;border-radius:7px;padding:3px 7px;font-weight:600;font-size:11px;line-height:1.25;margin-bottom:3px;color:#fff}
+.ev i{display:block;font-style:normal;font-weight:400;opacity:.9;font-size:10.5px}
+.gauge{height:8px;border-radius:9px;background:var(--line2);overflow:hidden}
+.gauge i{display:block;height:100%}
+
+/* téléphone */
+.phonewrap{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:10px 0 20px}
+.ph{width:380px;border-radius:44px;background:#16110f;padding:12px;box-shadow:0 20px 50px rgba(40,20,30,.25)}
+.ph .scr{border-radius:34px;overflow:hidden;background:var(--bg);height:780px;overflow-y:auto}
+.ph .nb{height:30px;display:flex;justify-content:center;align-items:center}
+.ph .nb i{width:110px;height:24px;border-radius:20px;background:#16110f}
+.ph .hd{background:var(--ink);color:#fff;padding:14px 18px 18px}
+.ph .hd small{color:var(--ab);font:600 10px "Jost";letter-spacing:.14em;text-transform:uppercase}
+.ph .hd h3{margin:4px 0 0;font-size:24px;line-height:1.1}
+.ph .hd p{margin:4px 0 0;font-size:12px;color:#dccfd3}
+.ph .in{padding:14px;display:flex;flex-direction:column;gap:12px}
+.ph .card>header{padding:11px 14px}
+.ph .card>header h2{font-size:17px}
+.now{background:var(--fr);color:#fff;border-radius:14px;padding:12px 14px}
+.now small{font:600 10px "Jost";letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.now b{display:block;font:700 22px/1.15 "Cormorant Garamond";margin-top:2px}
+.cnt{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+.cnt button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.cnt b{font:700 32px/1 "Cormorant Garamond"}
+.mobile-only{display:none}
+
+@media (max-width:1180px){.grid2,.grid3,.dv{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.funnel{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){
+  .app{display:block}.side,.top{display:none}
+  .mtop{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+  .mtop .mono{width:34px;height:34px;font-size:18px}
+  .mtop h1{font-size:20px;margin:0;line-height:1.1}.mtop .sub{font-size:11px;color:#d6c7cc}
+  .content{padding:14px;gap:14px}
+  .fict{top:64px;right:12px;font-size:8px;padding:5px 8px;background:var(--ab);color:var(--ink)}
+  .phonewrap{display:block;padding:0}
+  .ph{width:auto;border-radius:0;background:none;padding:0;box-shadow:none}
+  .ph .scr{height:auto;border-radius:0;overflow:visible}
+  .ph .nb,.ph .hd{display:none}
+  .ph .in{padding:0}
+  .ph:not(:first-child){display:none}
+}
+</style>
+</head>
+<body>
+<div class="fict">Exemple de données fictives</div>
+<div class="app">
+  <aside class="side">
+    <div class="wm"><span class="mono">B</span><div><b>BARTEAU</b><em>réceptions</em></div></div>
+    <div class="tool"><b>Le Carnet de réceptions</b>de la demande au jour&nbsp;J · devis · fiches · équipe</div>
+    <nav class="nav" id="nav">
+      <div class="sec">Au bureau</div>
+      <a href="#jour" data-v="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4"/></svg>Cette semaine <span class="n">3</span></a>
+      <a href="#demandes" data-v="demandes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>Demandes et devis <span class="n">5</span></a>
+      <a href="#fiche" data-v="fiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v3H8z"/><path d="M6 5H5v16h14V5h-1M9 12l2 2 4-4"/></svg>Fiche réception</a>
+      <a href="#planning" data-v="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Équipe et matériel</a>
+      <div class="sec">Sur le téléphone</div>
+      <a href="#jourj" data-v="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Le jour J</a>
+      <a href="#maries" data-v="maries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>Espace des mariés</a>
+    </nav>
+    <div class="foot"><span class="av" style="background:var(--fr)">B</span><div><b>Bureau · Carquefou</b><br>5 rue du Métropolitain</div></div>
+  </aside>
+  <div class="main">
+    <div class="top"><div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Réception, client, lieu, plat…</div></div>
+    <div class="mtop"><span class="mono">B</span><div><h1 id="mtitle"></h1><div class="sub" id="msubtitle"></div></div></div>
+    <div class="content">
+
+      <section data-view="jour" data-title="Cette semaine" data-sub="Jeudi 3 décembre 2026 · situation à 15 h">
+        <div class="hero">
+          <svg class="deco" viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><path d="M20 100h160"/><path d="M40 100a60 60 0 0 1 120 0"/><path d="M100 40v-8M92 32h16"/><path d="M60 100V86M140 100V86"/></g></svg>
+          <div>
+            <p class="eb">Traiteur événementiel · Loire-Atlantique, Maine-et-Loire, Vendée</p>
+            <div class="big tnum">7<small>réceptions en décembre · 539 convives</small></div>
+            <p>Séminaires de fin d'année, repas de Noël, un mariage d'hiver et la carte festive. Chaque réception part d'un devis accepté&nbsp;: menus, matériel et personnel en découlent sans ressaisie, jusqu'à la facture de solde.</p>
+          </div>
+          <div class="ring" id="ring"></div>
+          <div class="tiles">
+            <div class="tile"><b>2</b><span>réceptions ce week-end · 145 couverts</span></div>
+            <div class="tile alert"><b>1</b><span>nombre définitif attendu · mariage du 12/12 (J-9)</span></div>
+            <div class="tile alert"><b>120</b><span>flûtes à louer pour le 18/12 · stock insuffisant</span></div>
+          </div>
+        </div>
+        <div class="card"><header><h2>De la demande au jour J</h2><span class="sp"></span><span class="muted sm">saison 2026-2027 · toutes réceptions confondues</span></header><div class="funnel" id="funnel"></div></div>
+        <div class="grid2">
+          <div class="card"><header><h2>Les réceptions de décembre</h2><span class="sp"></span><span class="muted sm">cliquez une réception pour ouvrir sa fiche</span></header><div id="recs"></div></div>
+          <div class="card"><header><h2>Où l'on sert ce mois-ci</h2><span class="sp"></span><span class="muted sm">au départ de Carquefou</span></header><div class="map" id="map"></div>
+            <div class="legend"><span><i style="background:var(--fr)"></i>Particuliers</span><span><i style="background:var(--ard)"></i>Professionnels</span><span><i style="background:var(--ab)"></i>Demandes 2027</span></div></div>
+        </div>
+      </section>
+
+      <section data-view="demandes" data-title="Demandes et devis" data-sub="5 demandes à chiffrer · le devis devient la fiche réception une fois l'acompte reçu">
+        <div class="grid2" style="grid-template-columns:290px 1fr">
+          <div class="card"><header><h2>Demandes reçues</h2><span class="sp"></span><span class="b fr">5 nouvelles</span></header><div id="dems"></div></div>
+          <div class="card"><header><div><h2 id="dvT"></h2><div class="muted sm" id="dvS"></div></div><span class="sp"></span><span class="b warn" id="dvB">Devis en cours</span></header>
+            <div class="dv"><div class="lines" id="dvL"></div>
+              <div class="aside">
+                <div class="slider"><span class="muted sm">Convives</span><b id="cvV"></b><input type="range" min="20" max="240" step="5" id="cv"></div>
+                <div><span class="muted sm">Formule du repas</span><div class="chips" id="fm"></div></div>
+                <div class="row"><span>Total HT</span><b id="tHT"></b></div>
+                <div class="row muted sm"><span>TVA 10&nbsp;% (repas, service)</span><span id="t10"></span></div>
+                <div class="row muted sm"><span>TVA 20&nbsp;% (boissons, location)</span><span id="t20"></span></div>
+                <div class="tot" id="tTTC"></div>
+                <div class="row muted sm"><span>Soit par convive</span><span id="tPP"></span></div>
+                <div class="row sm"><span>Acompte à la signature (30&nbsp;%)</span><b id="tAc"></b></div>
+                <button class="btn pr" style="justify-content:center">Envoyer le devis en PDF</button>
+                <button class="btn dk" style="justify-content:center" onclick="location.hash='fiche'">Acompte reçu → créer la fiche réception</button>
+                <span class="muted sm">Tarifs fictifs pour la démonstration&nbsp;: vos formules et vos prix seront repris tels quels.</span>
+              </div></div></div>
+        </div>
+      </section>
+
+      <section data-view="fiche" data-title="Mariage de Léa &amp; Antoine" data-sub="Samedi 12 décembre · Domaine des Coteaux, Vallet · 140 convives · vin d'honneur et dîner servi">
+        <div class="card"><div class="funnel" id="fFun" style="grid-template-columns:repeat(6,1fr)"></div></div>
+        <div class="grid3">
+          <div class="card"><header><h2>Déroulé du jour J</h2><span class="sp"></span><span class="b ard">feuille de route</span></header><div class="tl" id="dr"></div></div>
+          <div class="card"><header><h2>Menu</h2><span class="sp"></span><span class="muted sm">validé après dégustation le 14/10</span></header><div class="menu" id="mn"></div></div>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card"><header><h2>Régimes et allergies</h2><span class="sp"></span><span class="b warn">6 convives</span></header><div id="rg"></div></div>
+            <div class="card"><header><h2>Personnel</h2><span class="sp"></span><span class="muted sm">1 serveur pour 18 convives</span></header><div class="staff" id="st"></div></div>
+          </div>
+        </div>
+        <div class="grid2" style="grid-template-columns:1.3fr 1fr">
+          <div class="card"><header><h2>Bon de sortie du matériel</h2><span class="sp"></span><span class="muted sm">calculé depuis le devis, marge de casse comprise · stock du 12/12</span></header><table class="t" id="mat"></table></div>
+          <div class="card"><header><h2>Avant le jour J</h2><span class="sp"></span><span class="muted sm">relances automatiques aux mariés</span></header><div id="av"></div></div>
+        </div>
+      </section>
+
+      <section data-view="planning" data-title="Équipe et matériel" data-sub="Semaine 50 · du lundi 7 au dimanche 13 décembre">
+        <div class="card"><header><h2>Qui sert où</h2><span class="sp"></span><span class="muted sm">salariés et extras · les heures partent vers la paie</span></header><div class="wk" id="wk"></div></div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
+          <div class="card"><header><h2>Matériel engagé · semaines 50 et 51</h2><span class="sp"></span><span class="b late">1 location à prévoir</span></header><div id="stk"></div></div>
+          <div class="card"><header><h2>À produire en cuisine</h2><span class="sp"></span><span class="muted sm">vendredi 11 et samedi 12 · additionné depuis les fiches</span></header><table class="t" id="prod"></table></div>
+        </div>
+      </section>
+
+      <section data-view="jourj" data-title="Le jour J · Manon" data-sub="Maître d'hôtel · mariage de Léa &amp; Antoine">
+        <div class="phonewrap">
+          <div class="ph"><div class="scr"><div class="nb"><i></i></div>
+            <div class="hd"><small>Samedi 12 décembre · 17 h 40</small><h3>Mariage de Léa &amp; Antoine</h3><p>Domaine des Coteaux, Vallet · 140 convives · 8 serveurs</p></div>
+            <div class="in" id="jj"></div></div></div>
+          <div class="ph"><div class="scr"><div class="nb"><i></i></div>
+            <div class="hd"><small>Chargement · Carquefou 13 h 00</small><h3>Camion frigorifique</h3><p>Liaison froide · départ 13 h 30 · 32 km</p></div>
+            <div class="in" id="ch"></div></div></div>
+        </div>
+      </section>
+
+      <section data-view="maries" data-title="Espace des mariés" data-sub="Léa &amp; Antoine · ce qu'ils confirment eux-mêmes">
+        <div class="phonewrap">
+          <div class="ph"><div class="scr"><div class="nb"><i></i></div>
+            <div class="hd"><small>Barteau Traiteur · votre réception</small><h3>Léa &amp; Antoine</h3><p>Samedi 12 décembre · Domaine des Coteaux, Vallet</p></div>
+            <div class="in" id="mr"></div></div></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const eur = (n, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
+const C = { fr: 'var(--fr)', ard: 'var(--ard)', ab: 'var(--ab)', sauge: 'var(--sauge)' };
+
+// ===== Données fictives =====
+const RECS = [
+  { d: 5, j: 'sam', t: 'Séminaire de fin d\'année · Atlantique Logistique', l: 'Saint-Herblain', n: 85, f: 'Cocktail déjeunatoire 14 pièces', s: ['ok', 'Fiche prête'], c: 'ard', x: 335, y: 236 },
+  { d: 6, j: 'dim', t: 'Anniversaire · 50 ans de Sophie', l: 'Carquefou', n: 60, f: 'Buffet froid et chaud', s: ['ok', 'Fiche prête'], c: 'fr', x: 380, y: 218 },
+  { d: 11, j: 'ven', t: 'Repas de Noël · Cabinet Ouest Expertise', l: 'Nantes', n: 42, f: 'Repas servi 3 plats', s: ['ok', 'Nombre définitif reçu'], c: 'ard', x: 360, y: 236 },
+  { d: 12, j: 'sam', t: 'Mariage de Léa & Antoine', l: 'Vallet', n: 140, f: 'Vin d\'honneur et dîner servi', s: ['warn', 'Nombre définitif attendu'], c: 'fr', x: 452, y: 262, open: 1 },
+  { d: 18, j: 'ven', t: 'Cocktail clients · Crédit de l\'Ouest', l: 'Angers', n: 120, f: 'Cocktail dînatoire 16 pièces', s: ['late', 'Flûtes à louer'], c: 'ard', x: 678, y: 132 },
+  { d: 19, j: 'sam', t: 'Gala · Cholet Basket Loisirs', l: 'Cholet', n: 92, f: 'Buffet et dessert à l\'assiette', s: ['idle', 'Acompte reçu'], c: 'ard', x: 588, y: 292 },
+  { d: 31, j: 'jeu', t: 'Carte festive du Réveillon', l: 'Retrait à Carquefou', n: '—', f: '38 commandes à emporter', s: ['idle', 'Commandes ouvertes'], c: 'fr', x: 404, y: 196 },
+];
+RECS[6].n = 0;
+const DEMS = [
+  { id: 0, t: 'Mariage de Camille & Thomas', l: 'Challans', d: 'sam. 26 juin 2027', n: 160, r: 'Formulaire du site · il y a 2 h', c: 'fr', x: 228, y: 370, fm: 1, opts: [1, 1, 1, 1, 1, 0] },
+  { id: 1, t: 'Mariage de Julie & Maxime', l: 'Les Sables-d\'Olonne', d: 'sam. 11 sept. 2027', n: 110, r: 'Téléphone · hier', c: 'fr', x: 268, y: 548, fm: 1, opts: [1, 1, 1, 1, 0, 1] },
+  { id: 2, t: 'Séminaire · Vendée Énergies', l: 'La Roche-sur-Yon', d: 'jeu. 18 mars 2027', n: 35, r: 'Mail · lundi', c: 'ard', x: 388, y: 470, fm: 0, opts: [0, 1, 1, 0, 0, 0] },
+  { id: 3, t: 'Baptême de Louise', l: 'Carquefou', d: 'dim. 25 avr. 2027', n: 45, r: 'Instagram · lundi', c: 'fr', x: 380, y: 218, fm: 2, opts: [1, 0, 1, 1, 0, 0] },
+  { id: 4, t: 'Repas d\'affaires · Atelier Lumen', l: 'Nantes', d: 'ven. 22 janv. 2027', n: 24, r: 'Mail · vendredi', c: 'ard', x: 360, y: 236, fm: 0, opts: [0, 1, 1, 1, 0, 0] },
+];
+const FORM = [
+  { k: 'Cocktail déjeunatoire', pu: 26.5, sub: '14 pièces salées et sucrées par convive' },
+  { k: 'Dîner servi 3 plats', pu: 52, sub: 'entrée, plat, dessert · pain et café' },
+  { k: 'Buffet froid et chaud', pu: 34, sub: 'deux plats chauds, desserts en verrines' },
+];
+const OPT = [
+  { k: 'Vin d\'honneur', sub: '10 pièces cocktail par convive', pu: 14.5, u: 'convive', tva: 10 },
+  { k: 'Service', sub: 'maître d\'hôtel et serveurs, 1 pour 18 convives, 9 h', pu: 0, u: 'service', tva: 10 },
+  { k: 'Art de la table', sub: 'assiettes, verrerie, couverts, nappage', pu: 7.9, u: 'convive', tva: 20 },
+  { k: 'Pièce montée ou wedding cake', sub: 'à la part', pu: 6.5, u: 'convive', tva: 10 },
+  { k: 'Forfait boissons', sub: 'vins, softs, eaux, champagne au dessert', pu: 18, u: 'convive', tva: 20 },
+  { k: 'Brunch du lendemain', sub: 'pour 60 % des convives', pu: 21, u: 'convive', tva: 10 },
+];
+const DR = [
+  ['13:00', 'Chargement à Carquefou', 'camion frigorifique, bon de sortie coché', 1],
+  ['15:00', 'Arrivée au domaine, mise en place', 'agencement du cocktail, espace traiteur, tables rondes', 1],
+  ['17:00', 'Vin d\'honneur', '10 pièces par convive · 3 ateliers', 0],
+  ['19:45', 'Entrée en salle', 'plan de table remis par les mariés', 0],
+  ['20:15', 'Entrée · 21:15 plat', 'envoi table par table, 8 serveurs', 0],
+  ['23:00', 'Wedding cake et café', 'découpe en salle, flûtes servies', 0],
+  ['00:30', 'Fin de service, rangement', 'vaisselle sale en caisses, retour dimanche', 0],
+];
+const MN = [
+  ['Vin d\'honneur', 'Huîtres de Bouin, gaspacho de betterave, cromesquis de canard nantais', ['Mollusques', 'Gluten']],
+  ['Entrée', 'Saint-Jacques snackées, beurre blanc nantais, poireaux fondants', ['Mollusques', 'Lait']],
+  ['Plat', 'Filet de veau, jus réduit au muscadet, écrasé de pommes de terre de Noirmoutier', ['Lait', 'Sulfites']],
+  ['Fromages', 'Curé nantais et chèvre de Vendée, pain aux noix', ['Lait', 'Fruits à coque', 'Gluten']],
+  ['Dessert', 'Wedding cake trois étages, framboise et vanille', ['Gluten', 'Œufs', 'Lait']],
+];
+const RG = [['Table 4', '1 sans gluten', 'warn'], ['Table 9', '2 végétariens', 'ok'], ['Table 11', '1 allergie fruits à coque', 'late'], ['Enfants', '12 menus enfant · table 14', 'idle']];
+const ST = [['Manon', 'Maître d\'hôtel', 'fr'], ['Julien', 'Chef de cuisine', 'ink'], ['Inès', 'Cuisine', 'ink'], ['Théo', 'Serveur', 'ard'], ['Clara', 'Serveuse', 'ard'], ['Hugo', 'Serveur', 'ard'], ['Yanis', 'Extra', 'ab'], ['Lina', 'Extra', 'ab'], ['Malo', 'Extra', 'ab'], ['Rose', 'Extra', 'ab']];
+const MAT = [
+  ['Assiettes plates Ø 27', 3, 434, 520], ['Assiettes à dessert', 1, 154, 300], ['Verres à vin 19 cl', 2, 308, 400], ['Verres à eau', 1, 154, 300],
+  ['Flûtes à champagne', 2, 308, 300], ['Couverts (jeux complets)', 1, 154, 260], ['Nappes rondes Ø 240', 0, 15, 22], ['Tables rondes 10 places', 0, 15, 18], ['Chafing dish', 0, 6, 10],
+];
+const AV = [['Dégustation du menu', '14 octobre · fait', 'ok'], ['Acompte de 30 %', 'reçu le 2 juillet', 'ok'], ['Visite technique du domaine', 'faite le 5 novembre · plan de la salle joint', 'ok'], ['Nombre définitif de convives (J-10)', 'demandé le 2 décembre · relance automatique ce soir', 'warn'], ['Plan de table et allergies', 'à saisir par les mariés dans leur espace', 'warn'], ['Facture de solde', 'prête, partira le 14 décembre', 'idle']];
+const TEAM = [['Manon', 'Maître d\'hôtel', 'fr'], ['Théo', 'Serveur', 'ard'], ['Clara', 'Serveuse', 'ard'], ['Hugo', 'Serveur', 'ard'], ['Yanis', 'Extra', 'ab'], ['Lina', 'Extra', 'ab'], ['Julien', 'Chef de cuisine', 'ink'], ['Inès', 'Cuisine', 'ink']];
+const DAYS = [['lun', 7], ['mar', 8], ['mer', 9], ['jeu', 10], ['ven', 11], ['sam', 12], ['dim', 13]];
+const WEEK = { 'Manon': { 11: ['ard', 'Noël Ouest Expertise', '18 h – 23 h'], 12: ['fr', 'Mariage Léa & Antoine', '13 h – 1 h'] }, 'Théo': { 11: ['ard', 'Noël Ouest Expertise', '18 h – 23 h'], 12: ['fr', 'Mariage Léa & Antoine', '15 h – 1 h'] }, 'Clara': { 12: ['fr', 'Mariage Léa & Antoine', '15 h – 1 h'] }, 'Hugo': { 11: ['ard', 'Noël Ouest Expertise', '18 h – 23 h'], 12: ['fr', 'Mariage Léa & Antoine', '15 h – 1 h'] }, 'Yanis': { 12: ['fr', 'Mariage Léa & Antoine', '16 h – 1 h'] }, 'Lina': { 12: ['fr', 'Mariage Léa & Antoine', '16 h – 1 h'] }, 'Julien': { 9: ['sauge', 'Production', 'fonds et sauces'], 10: ['sauge', 'Production', 'pièces cocktail'], 11: ['ard', 'Noël Ouest Expertise', 'cuisine 14 h – 22 h'], 12: ['fr', 'Mariage Léa & Antoine', 'cuisine 13 h – 0 h'] }, 'Inès': { 10: ['sauge', 'Production', 'pâtisserie'], 11: ['sauge', 'Production', 'wedding cake'], 12: ['fr', 'Mariage Léa & Antoine', 'cuisine 13 h – 0 h'] } };
+const STK = [['Flûtes à champagne', 420, 300, 'Pic du vendredi 18 : 120 à louer'], ['Assiettes plates Ø 27', 476, 520, ''], ['Nappes rondes Ø 240', 19, 22, ''], ['Camion frigorifique', 1, 1, 'Un départ par jour · samedi 12 réservé au mariage'], ['Tables rondes 10 places', 15, 18, '']];
+const PROD = [['Huîtres de Bouin (pièces)', 0, 420], ['Cromesquis de canard', 0, 420], ['Gaspacho de betterave (verrines)', 0, 420], ['Saint-Jacques (noix)', 0, 420], ['Filet de veau (kg)', 7.6, 25.2], ['Bûche de Noël (parts)', 42, 0], ['Wedding cake (parts)', 0, 140]];
+
+// ===== Accueil =====
+function ring(el, pct, big, lab, dark) {
+  const r = 62, c = 2 * Math.PI * r;
+  el.innerHTML = `<svg width="148" height="148" viewBox="0 0 148 148"><circle cx="74" cy="74" r="${r}" fill="none" stroke="${dark ? 'rgba(255,255,255,.14)' : 'var(--line)'}" stroke-width="12"/><circle cx="74" cy="74" r="${r}" fill="none" stroke="var(--ab)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 74 74)"/></svg><div class="c"><div><b>${big}</b><span>${lab}</span></div></div>`;
+}
+function renderJour() {
+  ring($('#ring'), 14 / 19, '14', 'mariages 2027 confirmés sur 19 devis', true);
+  const F = [['Demandes reçues', 64, 'site, téléphone, Instagram, salons'], ['Devis envoyés', 48, 'en moyenne 2 jours après la demande'], ['Visite ou dégustation', 26, 'le lieu vu, le menu goûté'], ['Acompte reçu', 21, 'la date est réservée'], ['Nombre définitif', 9, 'J-10 : couverts, régimes, plan de table'], ['Réalisées et soldées', 7, 'facture de solde partie']];
+  $('#funnel').innerHTML = F.map(([k, v, p]) => `<div class="fs"><div class="k">${k}</div><div class="v tnum">${v}</div><div class="bar"><i style="width:${v / 64 * 100}%"></i></div><p>${p}</p></div>`).join('');
+  $('#recs').innerHTML = RECS.map((r, i) => `<div class="li" style="cursor:pointer" onclick="location.hash='${r.open ? 'fiche' : 'jour'}'"><div class="date"><b>${r.d}</b><i>${r.j}</i></div><div class="t"><b>${r.t}</b><span>${r.l} · ${r.n ? r.n + ' convives · ' : ''}${r.f}</span></div><span class="b ${r.s[0]}">${r.s[1]}</span></div>`).join('');
+  $('#map').innerHTML = mapSVG();
+}
+function mapSVG() {
+  const towns = [['Nantes', 360, 236], ['Saint-Nazaire', 116, 210], ['Angers', 678, 132], ['Cholet', 588, 292], ['Challans', 228, 370], ['La Roche-sur-Yon', 388, 470], ['Les Sables-d\'Olonne', 268, 548], ['Clisson', 450, 296], ['Ancenis', 488, 168]];
+  const pins = RECS.map((r) => [r.x, r.y, C[r.c], r.d]).concat(DEMS.slice(0, 3).map((d) => [d.x, d.y, C.ab, '']));
+  return `<svg viewBox="0 0 800 620" role="img" aria-label="Carte schématique des réceptions de décembre">
+  <rect width="800" height="620" fill="#e3edf2"/>
+  <path d="M0 0H800V620H250C236 590 210 560 196 520C182 480 150 456 130 420C112 386 96 350 84 318C70 280 40 262 60 236C76 214 66 196 40 182C20 170 0 160 0 150Z" fill="#f1ebe3"/>
+  <path d="M100 216C160 226 220 230 290 236C330 240 350 240 372 234C420 220 460 184 500 176C560 166 610 150 660 140C700 132 740 128 800 122" fill="none" stroke="#9fbfd0" stroke-width="7" stroke-linecap="round"/>
+  <text x="560" y="150" fill="#7aa0b6" font-size="13" font-style="italic" font-family="Cormorant Garamond">la Loire</text>
+  <path d="M120 300C260 330 420 330 520 260C600 210 660 200 800 190" fill="none" stroke="#d9cfc4" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <path d="M120 300C200 420 330 470 470 470C580 470 680 420 800 400" fill="none" stroke="#d9cfc4" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="200" y="160" fill="#a89c90" font-size="15" letter-spacing="3" font-family="Jost">LOIRE-ATLANTIQUE · 44</text>
+  <text x="600" y="246" fill="#a89c90" font-size="15" letter-spacing="3" font-family="Jost">MAINE-ET-LOIRE · 49</text>
+  <text x="430" y="560" fill="#a89c90" font-size="15" letter-spacing="3" font-family="Jost">VENDÉE · 85</text>
+  ${towns.map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#8d8178"/><text x="${x + 7}" y="${y - 6}" fill="#5c524d" font-size="18" font-family="Jost">${n}</text>`).join('')}
+  <g><circle cx="380" cy="218" r="13" fill="var(--ink)"/><text x="380" y="223" fill="#fff" font-size="13" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700">B</text><text x="396" y="206" fill="var(--ink)" font-size="18" font-weight="600" font-family="Jost">Carquefou</text></g>
+  ${pins.map(([x, y, c, d], i) => `<g class="pin" transform="translate(${x + (i % 2 ? 9 : -9)},${y + 12})"><circle r="15" fill="${c}" stroke="#fff" stroke-width="2.5"/><text y="5" fill="#fff" font-size="14" text-anchor="middle" font-family="Jost" font-weight="600">${d}</text></g>`).join('')}
+  </svg>`;
+}
+
+// ===== Demandes et devis =====
+let cur = 0, conv = 160, fm = 1, opts = [];
+function renderDems() {
+  $('#dems').innerHTML = DEMS.map((d) => `<div class="li dem ${d.id === cur ? 'on' : ''}" onclick="pick(${d.id})"><span class="av" style="background:${C[d.c]}">${d.t.split(' ').pop()[0]}</span><div class="t"><b>${d.t}</b><span>${d.l} · ${d.d} · ${d.n} convives</span><span>${d.r}</span></div></div>`).join('');
+}
+function pick(i) { cur = i; const d = DEMS[i]; conv = d.n; fm = d.fm; opts = d.opts.slice(); $('#cv').value = conv; renderDems(); renderDevis(); }
+function renderDevis() {
+  const d = DEMS[cur];
+  $('#dvT').textContent = d.t; $('#dvS').textContent = `${d.l} · ${d.d} · demande reçue par ${d.r.split(' · ')[0].toLowerCase()}`;
+  $('#cvV').textContent = conv + ' convives';
+  $('#fm').innerHTML = FORM.map((f, i) => `<span class="chip ${i === fm ? 'on' : ''}" onclick="fm=${i};renderDevis()">${f.k}</span>`).join('');
+  const serveurs = Math.ceil(conv / 18), heures = 9;
+  const lines = [{ k: FORM[fm].k, sub: FORM[fm].sub, q: conv, pu: FORM[fm].pu, tva: 10, on: 1, fixed: 1 }].concat(OPT.map((o, i) => {
+    let q = conv, pu = o.pu, sub = o.sub;
+    if (i === 1) { q = (serveurs + 1) * heures; pu = 34; sub = `1 maître d'hôtel et ${serveurs} serveurs × ${heures} h`; }
+    if (i === 5) q = Math.round(conv * 0.6);
+    return { k: o.k, sub, q, pu, tva: o.tva, on: opts[i], i };
+  }));
+  let ht = 0, t10 = 0, t20 = 0;
+  $('#dvL').innerHTML = '<div class="dl h"><span></span><span>Prestation</span><span class="q">Quantité</span><span class="pu">P.U. HT</span><span class="m">Montant HT</span></div>' + lines.map((l) => {
+    const m = l.q * l.pu; if (l.on) { ht += m; if (l.tva === 10) t10 += m * 0.1; else t20 += m * 0.2; }
+    return `<div class="dl ${l.on ? '' : 'off'}"><input type="checkbox" ${l.on ? 'checked' : ''} ${l.fixed ? 'disabled' : `onchange="opts[${l.i}]=this.checked?1:0;renderDevis()"`}><label><b>${l.k}</b><span>${l.sub}</span></label><span class="q">${l.q}</span><span class="pu">${eur(l.pu, 2)}</span><span class="m">${eur(m)}</span></div>`;
+  }).join('');
+  const ttc = ht + t10 + t20;
+  $('#tHT').textContent = eur(ht); $('#t10').textContent = eur(t10); $('#t20').textContent = eur(t20);
+  $('#tTTC').textContent = eur(ttc) + ' TTC'; $('#tPP').textContent = eur(ttc / conv, 2); $('#tAc').textContent = eur(Math.round(ttc * 0.3));
+}
+
+// ===== Fiche réception =====
+function renderFiche() {
+  const S = [['Demande', '12 mai', 1], ['Devis v3', '30 juin', 1], ['Acompte', '2 juillet', 1], ['Dégustation', '14 oct.', 1], ['Nombre définitif', 'attendu', 0], ['Solde', '14 déc.', 0]];
+  $('#fFun').innerHTML = S.map(([k, v, ok]) => `<div class="fs"><div class="k">${k}</div><div class="v" style="font-size:24px;color:${ok ? 'var(--ink)' : 'var(--warn)'}">${ok ? '✓ ' : ''}${v}</div><div class="bar"><i style="width:${ok ? 100 : 30}%;background:${ok ? 'var(--fr)' : 'var(--ab)'}"></i></div></div>`).join('');
+  $('#dr').innerHTML = DR.map(([h, t, s, d]) => `<div class="r ${d ? 'done' : ''}"><div class="h">${h}</div><div class="dot"></div><div><b>${t}</b><span>${s}</span></div></div>`).join('');
+  $('#mn').innerHTML = MN.map(([c, d, a]) => `<div><div class="c">${c}</div><div class="d">${d}</div><div class="al">${a.map((x) => `<i>${x}</i>`).join('')}</div></div>`).join('') + '<span class="muted sm">Allergènes repris de vos fiches recettes (14 allergènes réglementaires).</span>';
+  $('#rg').innerHTML = RG.map(([t, d, c]) => `<div class="li"><div class="t"><b>${t}</b><span>${d}</span></div><span class="b ${c}">${c === 'late' ? 'allergie' : c === 'warn' ? 'régime' : c === 'ok' ? 'choix' : 'enfants'}</span></div>`).join('');
+  $('#st').innerHTML = ST.map(([n, r, c]) => `<div class="p"><span class="av" style="background:${c === 'ink' ? 'var(--ink)' : C[c]}">${n[0]}</span><div><b>${n}</b><span>${r}</span></div></div>`).join('');
+  $('#mat').innerHTML = '<tr><th>Article</th><th class="n">Par convive</th><th class="n">À sortir</th><th class="n">En stock</th><th></th></tr>' + MAT.map(([k, c, q, s]) => `<tr><td>${k}</td><td class="n">${c ? '× ' + c : '—'}</td><td class="n"><b>${q}</b></td><td class="n">${s}</td><td>${q > s ? '<span class="b late">louer ' + (q - s) + '</span>' : '<span class="b ok">ok</span>'}</td></tr>`).join('');
+  $('#av').innerHTML = AV.map(([t, s, c]) => `<div class="li"><div class="t"><b>${t}</b><span>${s}</span></div><span class="b ${c}">${c === 'ok' ? 'fait' : c === 'warn' ? 'en attente' : 'prévu'}</span></div>`).join('');
+}
+
+// ===== Équipe et matériel =====
+function renderPlanning() {
+  let h = '<div class="hd">Équipe</div>' + DAYS.map(([j, d]) => `<div class="hd">${j}<b>${d}</b></div>`).join('');
+  TEAM.forEach(([n, r, c]) => {
+    h += `<div class="nm"><span class="av" style="background:${c === 'ink' ? 'var(--ink)' : C[c]}">${n[0]}</span><div><b>${n}</b><span>${r}</span></div></div>`;
+    DAYS.forEach(([, d]) => { const e = (WEEK[n] || {})[d]; h += `<div>${e ? `<span class="ev" style="background:${C[e[0]]}">${e[1]}<i>${e[2]}</i></span>` : ''}</div>`; });
+  });
+  $('#wk').innerHTML = h;
+  $('#stk').innerHTML = STK.map(([k, b, s, n]) => { const over = b > s; const pct = Math.min(100, b / s * 100); return `<div class="li"><div class="t"><b>${k}</b><span>${n || 'besoin max ' + b + ' · stock ' + s}</span><div class="gauge" style="margin-top:6px"><i style="width:${pct}%;background:${over ? 'var(--late)' : 'var(--sauge)'}"></i></div></div><span class="b ${over ? 'late' : 'ok'}">${over ? (k.startsWith('Camion') ? 'en double' : 'manque ' + (b - s)) : 'ok'}</span></div>`; }).join('');
+  $('#prod').innerHTML = '<tr><th>Préparation</th><th class="n">Ven. 11</th><th class="n">Sam. 12</th></tr>' + PROD.map(([k, a, b]) => `<tr><td>${k}</td><td class="n">${a ? a.toLocaleString('fr-FR') : '—'}</td><td class="n"><b>${b ? b.toLocaleString('fr-FR') : '—'}</b></td></tr>`).join('');
+}
+
+// ===== Téléphone =====
+function renderJJ() {
+  $('#jj').innerHTML = `<div class="now"><small>Maintenant · 17 h 40</small><b>Vin d'honneur en cours</b><span style="font-size:12px;opacity:.9">fin à 19 h 30 · entrée en salle 19 h 45</span></div>
+  <div class="card"><div class="cnt"><button aria-label="moins">−</button><div style="text-align:center"><b class="tnum" id="cc">138</b><div class="muted sm">convives présents sur 140</div></div><button aria-label="plus" onclick="cc.textContent=+cc.textContent+1">+</button></div></div>
+  <div class="card"><header><h2>Allergies en salle</h2><span class="sp"></span><span class="b late">4</span></header>${RG.map(([t, d, c]) => `<div class="li"><div class="t"><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
+  <div class="card"><header><h2>Suite du déroulé</h2></header><div class="tl">${DR.slice(3).map(([h, t, s]) => `<div class="r"><div class="h">${h}</div><div class="dot"></div><div><b>${t}</b><span>${s}</span></div></div>`).join('')}</div></div>
+  <button class="btn pr" style="justify-content:center;padding:12px">Signaler un imprévu au bureau</button>`;
+  const L = [['Nappes rondes Ø 240 × 15', 1], ['Assiettes plates × 434', 1], ['Verres à vin × 308', 1], ['Flûtes × 300 + 8 en location', 0], ['Chafing dish × 6', 1], ['Bacs gastronormes · liaison froide 3 °C', 0], ['Wedding cake · caisse isotherme', 0], ['Trousse de secours et extincteur', 1]];
+  $('#ch').innerHTML = `<div class="card"><header><h2>Chargement</h2><span class="sp"></span><span class="b warn" id="chc"></span></header>${L.map(([t, d], i) => `<label class="ck ${d ? 'd' : ''}"><input type="checkbox" ${d ? 'checked' : ''} onchange="this.parentNode.classList.toggle('d',this.checked);chk()"><span>${t}</span></label>`).join('')}</div>
+  <div class="card"><div class="body sm"><b>Contact sur place</b><br>Régisseur du Domaine des Coteaux · accès par le portail est · quai de livraison derrière la salle</div></div>`;
+  chk();
+}
+function chk() { const a = document.querySelectorAll('#ch input'), n = [...a].filter((x) => x.checked).length; $('#chc').textContent = n + ' / ' + a.length; }
+function renderMaries() {
+  $('#mr').innerHTML = `<div class="now" style="background:var(--ab);color:var(--ink)"><small>À confirmer dès que possible · J-10</small><b>Votre nombre définitif de convives</b></div>
+  <div class="card"><div class="cnt"><button aria-label="moins" onclick="mc.textContent=+mc.textContent-1">−</button><div style="text-align:center"><b class="tnum" id="mc">140</b><div class="muted sm">adultes · plus 12 enfants</div></div><button aria-label="plus" onclick="mc.textContent=+mc.textContent+1">+</button></div></div>
+  <div class="card"><header><h2>Allergies et régimes</h2></header>${RG.slice(0, 3).map(([t, d]) => `<div class="li"><div class="t"><b>${t}</b><span>${d}</span></div><span class="b ok">noté</span></div>`).join('')}<div class="li"><div class="t"><b>+ Ajouter un convive</b><span>table, régime ou allergie</span></div></div></div>
+  <div class="card"><header><h2>Votre réception</h2></header>${AV.slice(0, 3).map(([t, s]) => `<div class="li"><div class="t"><b>${t}</b><span>${s}</span></div><span class="b ok">fait</span></div>`).join('')}<div class="li"><div class="t"><b>Plan de table</b><span>à déposer ici (photo ou fichier)</span></div><span class="b warn">à faire</span></div></div>
+  <button class="btn pr" style="justify-content:center;padding:12px">Confirmer mon nombre définitif</button>`;
+}
+
+// ===== Navigation =====
+function show() {
+  const mob = matchMedia('(max-width:600px)').matches;
+  const v = location.hash.slice(1) || (mob ? 'jourj' : 'jour');
+  document.querySelectorAll('section[data-view]').forEach((s) => s.classList.toggle('on', s.dataset.view === v));
+  document.querySelectorAll('[data-v]').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
+  const s = document.querySelector(`section[data-view="${v}"]`);
+  if (s) { $('#title').textContent = $('#mtitle').textContent = s.dataset.title; $('#subtitle').textContent = $('#msubtitle').textContent = s.dataset.sub; }
+  scrollTo(0, 0);
+}
+$('#cv').addEventListener('input', (e) => { conv = +e.target.value; renderDevis(); });
+renderJour(); pick(0); renderFiche(); renderPlanning(); renderJJ(); renderMaries();
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
