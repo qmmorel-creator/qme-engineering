@@ -66,6 +66,13 @@
   const coord = (v, max) => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max ? Math.round(n * 1e6) / 1e6 : null; };
   const point = (x = {}) => { const lat = coord(x.lat, 90), lon = coord(x.lon, 180); return lat === null || lon === null ? { lat: null, lon: null } : { lat, lon }; };
   const aUnPoint = (x) => !!x && typeof x.lat === 'number' && typeof x.lon === 'number';
+  // Départ et arrivée d'un trajet placés sur la carte (deLat/deLon, versLat/versLon) ; absents dans les anciennes données.
+  const pointsTrajet = (t = {}) => {
+    const de = point({ lat: t.deLat, lon: t.deLon }), vers = point({ lat: t.versLat, lon: t.versLon });
+    return { deLat: de.lat, deLon: de.lon, versLat: vers.lat, versLon: vers.lon };
+  };
+  const pointDe = (t) => (t && typeof t.deLat === 'number' && typeof t.deLon === 'number' ? { lat: t.deLat, lon: t.deLon } : null);
+  const pointVers = (t) => (t && typeof t.versLat === 'number' && typeof t.versLon === 'number' ? { lat: t.versLat, lon: t.versLon } : null);
   // Image d'une activité : photo réduite par l'application (data:image/jpeg|png|webp en base 64, 90 000 caractères
   // au plus, soit environ 65 Ko) ou lien https vers une image. Tout le reste est écarté.
   const IMAGE_MAX = 90000;
@@ -99,7 +106,7 @@
   function normaliserTransport(t = {}) {
     return {
       id: texte(t.id, 40) || nouvelId(), date: date(t.date), heure: heure(t.heure), mode: texte(t.mode, 20) || 'autre',
-      de: texte(t.de, 80), vers: texte(t.vers, 80), statut: statut(t.statut), prix: montant(t.prix), ref: texte(t.ref, 80),
+      de: texte(t.de, 80), vers: texte(t.vers, 80), ...pointsTrajet(t), statut: statut(t.statut), prix: montant(t.prix), ref: texte(t.ref, 80),
       note: texte(t.note, 500), modifLe: horo(t.modifLe),
     };
   }
@@ -249,6 +256,104 @@
       ? { type: 'etape', id: x.e.id, date: x.e.arrivee, lieu: x.e.lieu, nuits: nuitsEtape(x.e), depart: x.e.depart, photos: x.e.photos || '', hebergements: etat.nuits.filter((h) => h.arrivee && h.arrivee < x.e.depart && x.e.arrivee < h.depart) }
       : { type: 'transport', id: x.t.id, date: x.t.date, mode: libMode(modes, x.t.mode), de: x.t.de, vers: x.t.vers, heure: x.t.heure, statut: x.t.statut }));
   }
+  // Regroupement d'affichage (aucune donnée modifiée) : des étapes qui se suivent sans trajet entre elles, au même
+  // lieu ou dans le même hébergement, forment un seul bloc (« Garrotxa · 3 nuits »), numéroté une seule fois.
+  function blocsItineraire(it) {
+    const blocs = [];
+    const memeHeb = (a, b) => a.hebergements.some((h) => b.hebergements.some((k) => k.id === h.id));
+    for (const x of it) {
+      const prec = blocs[blocs.length - 1];
+      if (x.type === 'etape' && prec?.type === 'etape' && prec.depart === x.date && (sansAccent(prec.lieu) === sansAccent(x.lieu) || memeHeb(prec, x))) {
+        prec.etapes.push(x);
+        prec.nuits += x.nuits;
+        prec.depart = x.depart;
+        for (const h of x.hebergements) if (!prec.hebergements.some((k) => k.id === h.id)) prec.hebergements.push(h);
+        if (!prec.photos && x.photos) prec.photos = x.photos;
+        if (sansAccent(prec.lieu) !== sansAccent(x.lieu) && !prec.lieux.includes(x.lieu)) prec.lieux.push(x.lieu);
+        continue;
+      }
+      blocs.push(x.type === 'etape' ? { ...x, hebergements: [...x.hebergements], etapes: [x], lieux: [x.lieu] } : x);
+    }
+    let n = 0;
+    for (const b of blocs) if (b.type === 'etape') b.numero = ++n;
+    return blocs;
+  }
+  // Nuitées de la liste « Étapes et trajets » : nuits consécutives dans le même hébergement (ou sans hébergement à la
+  // même étape) regroupées en une ligne. Prix connu seulement si chaque hébergement tient entier dans la ligne.
+  function nuiteesItineraire(etat) {
+    const lignes = [];
+    for (const n of couverture(etat)) {
+      const cle = n.hebergements.length ? n.hebergements.map((h) => h.id).sort().join('+') : `sans|${n.etape?.id || ''}`;
+      const prec = lignes[lignes.length - 1];
+      if (prec && prec.cle === cle && prec.fin === n.date) {
+        prec.nuits++; prec.fin = ajout(n.date, 1); prec.statuts.push(n.statut);
+        if (n.etape && !prec.lieux.includes(n.etape.lieu)) prec.lieux.push(n.etape.lieu);
+        continue;
+      }
+      lignes.push({ type: 'nuit', cle, date: n.date, fin: ajout(n.date, 1), nuits: 1, hebergements: n.hebergements, lieux: n.etape ? [n.etape.lieu] : [], statuts: [n.statut] });
+    }
+    const ORDRE = ['sans', 'double', 'aReserver', 'libre', 'reserve'];
+    return lignes.map(({ statuts, ...l }) => {
+      const entiers = l.hebergements.every((h) => h.arrivee >= l.date && h.depart <= l.fin);
+      const prix = l.hebergements.length && entiers ? l.hebergements.reduce((t, h) => t + h.montant, 0) : 0;
+      return { ...l, statut: ORDRE.find((x) => statuts.includes(x)) || statuts[0], prix };
+    });
+  }
+  // Insère les nuitées dans les blocs de l'itinéraire : après l'étape où l'on dort, avant le trajet du lendemain.
+  function filAvecNuits(blocs, nuitees) {
+    const cle = (x) => `${x.date}|${x.type === 'transport' ? 0 : x.type === 'etape' ? 1 : 2}`;
+    const res = [...blocs];
+    for (const n of nuitees) {
+      const i = res.findIndex((x) => cle(x) > cle(n));
+      res.splice(i < 0 ? res.length : i, 0, n);
+    }
+    return res;
+  }
+  // Numéro affiché de chaque étape (sur la carte comme dans la liste), d'après les blocs ci-dessus.
+  function numerosEtapes(etat, modes = []) {
+    const num = {};
+    for (const b of blocsItineraire(itineraire(etat, modes))) if (b.type === 'etape') for (const e of b.etapes) num[e.id] = b.numero;
+    return num;
+  }
+  // ---------- Tracé routier (service d'itinéraire IGN Géoplateforme, France seulement) ----------
+  const RAD = Math.PI / 180;
+  // Distance à vol d'oiseau en km entre deux points { lat, lon }.
+  function distanceKm(a, b) {
+    const dLat = (b.lat - a.lat) * RAD, dLon = (b.lon - a.lon) * RAD;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  // Clé de cache d'un trajet (5 décimales, environ 1 m).
+  const cleTrajet = (a, b) => `${a.lat.toFixed(5)},${a.lon.toFixed(5)}|${b.lat.toFixed(5)},${b.lon.toFixed(5)}`;
+  // Large cadre de la France métropolitaine et de la Corse : en dehors, inutile d'interroger l'IGN.
+  const dansCadreFrance = (p) => p.lat >= 41.2 && p.lat <= 51.3 && p.lon >= -5.6 && p.lon <= 9.8;
+  const ECART_MAX_KM = 3; // au-delà, l'IGN a « collé » le point au réseau français : trajet hors couverture
+  // Lit la réponse GeoJSON de l'IGN ([lon, lat]) : tracé allégé en [lat, lon], ou null si le tracé ne rejoint pas
+  // vraiment le départ et l'arrivée demandés (étranger, frontière).
+  function lireItineraireIgn(rep, a, b) {
+    const c = rep?.geometry?.coordinates;
+    if (!Array.isArray(c) || c.length < 2) return null;
+    const pt = (x) => ({ lat: Number(x[1]), lon: Number(x[0]) });
+    if (!c.every((x) => Array.isArray(x) && Number.isFinite(Number(x[0])) && Number.isFinite(Number(x[1])))) return null;
+    if (distanceKm(pt(c[0]), a) > ECART_MAX_KM || distanceKm(pt(c[c.length - 1]), b) > ECART_MAX_KM) return null;
+    return simplifierTrace(c.map(pt));
+  }
+  // Garde au plus environ 400 points par trajet (un point tous les 100 m au minimum), arrondis à 5 décimales.
+  function simplifierTrace(points) {
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += distanceKm(points[i - 1], points[i]);
+    const pas = Math.max(0.1, total / 400);
+    const r = (v) => Math.round(v * 1e5) / 1e5;
+    const res = [points[0]];
+    let cumul = 0;
+    for (let i = 1; i < points.length - 1; i++) {
+      cumul += distanceKm(points[i - 1], points[i]);
+      if (cumul >= pas) { res.push(points[i]); cumul = 0; }
+    }
+    res.push(points[points.length - 1]);
+    return res.map((p) => [r(p.lat), r(p.lon)]);
+  }
+
   // Une ligne : « Lyon → (Train) → Turin · 2 nuits → (Voiture) → Côme · 3 nuits »
   function cheminTexte(etat, modes = []) {
     const morceaux = [];
@@ -526,6 +631,7 @@
     iso, versDate, ajout, ecart, estDate, estHeure, dates, maxDate, minDate,
     lireMontant, saisieMontant, euros, versCentimes, nouvelId, sansAccent,
     lireLien, lireImage, IMAGE_MAX, IMAGES_TOTAL_MAX, poidsImages, aUnPoint, minutes, duree, dureeTexte, frise, controles, pire, controlesDuJour, controlesDeLEtape, controlesDe, NIVEAUX,
+    blocsItineraire, numerosEtapes, nuiteesItineraire, filAvecNuits, pointsTrajet, pointDe, pointVers, distanceKm, cleTrajet, dansCadreFrance, lireItineraireIgn, simplifierTrace,
     normaliserVoyageur, normaliserEtape, normaliserNuit, normaliserTransport, normaliserActivite, normaliserDepense, normaliserVirement, normaliserCase,
     etatVide, normaliser, nbJours, nbNuits, phase,
     nuitsHebergement, couvre, resteAPayer, couverture, horsVoyage, resumeNuits,

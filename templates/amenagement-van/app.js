@@ -360,9 +360,8 @@
         </div>
         <fieldset class="champ"><legend>Jours où tu travailles sur le van</legend>${choixJours([true, true, true, true, true, true, true].map((_, i) => i >= 5))}
           <small>Le week-end seulement par défaut : coche tes jours. Les durées des tâches se comptent en jours de chantier.</small></fieldset>
-        <fieldset class="champ"><legend>Point de départ</legend>
-          ${B.modeles.map((m, i) => `<label class="case"><input type="radio" name="modele" value="${m.id}" ${i === 0 ? 'checked' : ''}><span><b>${esc(m.nom)}</b> · ${pluriel(m.etapes.length, 'étape')}, ${pluriel(m.etapes.reduce((s, e) => s + e.groupes.reduce((x, g) => x + g.taches.length, 0), 0), 'tâche')}</span></label>`).join('')}
-          <small>Masque ensuite les étapes qui ne concernent pas ton projet (pas de gaz, pas de galerie…), réordonne, ajoute tes propres tâches.</small></fieldset>
+        <input type="hidden" name="modele" value="${B.modeles[0].id}">
+        <div class="aide">Ton chantier suit <b>la méthode « Le van à la française » d'Angélique Benoit</b> : ${B.modeles[0].etapes.length} étapes, du plan à l'homologation, avec ses vidéos. Masque ensuite ce qui ne concerne pas ton van (pas de gaz, pas de galerie…), réordonne, ajoute tes propres tâches.</div>
         <p class="erreur" role="alert"></p>
         <div class="accueil-pied"><span class="aide-pied">Tu pourras saisir ton budget par étape juste après.</span><button class="btn primaire" type="submit">Créer mon projet</button></div>
       </form></div>`;

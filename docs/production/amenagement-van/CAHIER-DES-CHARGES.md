@@ -32,6 +32,8 @@ Produit lancé par Quentin le 01/12/2026, en partenariat avec Angélique Benoit 
 | 9 | Démo pour Angélique | **Oui, après son accord** : `/demo/angelique-van` avec ses étapes, publiée seulement une fois l'accord écrit reçu, transmise par la sous-conversation d'affiliation. |
 | 10 | Échéance | **Avant le giveaway de Noël** : PR prête à valider vers le 15/12/2026. |
 
+**Décision de Quentin du 02/12/2026** : l'outil ne propose plus que la méthode d'Angélique (modèle QME retiré) ; textes sans « avec son autorisation » ni mention d'un modèle plus court ; page produit publique avec des captures de sa méthode ; fiches méthode et parcours d'homologation QME conservés en compléments.
+
 Jalons (tâches du projet Nexora « Le van à la française-affiliation ») : J1 cadrage (fait le 01/12) ; J2 socle et
 modèle de données ; J3 étapes, planning et budget ; J4 homologation guidée et fiches méthode ; J5 prototype de lecture de
 facture et note de faisabilité ; J6 tests, captures, intégration au site, PR (vers le 15/12) ; J7 bascule sur les étapes

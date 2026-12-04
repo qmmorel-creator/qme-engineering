@@ -47,3 +47,5 @@ Vocabulaire attendu : van, aire de camping-car, spot, bivouac, vidange, plein d'
 Pastille et bloc « Partenariat » sur **Aménagement de Van** (pas le Planificateur de voyage, décision de Quentin du 01/12), affichés dès la fusion du template (PR #415), données dans `assets/partenaires.json`, procédure et
 proposition Gumroad : `partenariats/README.md`. Mention « Partenariat » (jamais « rémunéré »), bloc sans visuel tant que son accord écrit pour photo et logo manque ;
 liens Instagram et Patreon à lui demander.
+Visuels du bloc (01/12/2026, demande de Quentin) : photo de profil YouTube et logo du site ; confirmation écrite de
+l'usage de ses images à obtenir. Instagram : `https://www.instagram.com/le_van_a_la_francaise/` ; Patreon : adresse à demander.

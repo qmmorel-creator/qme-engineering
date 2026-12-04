@@ -22,14 +22,17 @@ for (const slug of Object.keys(donnees).filter((k) => !k.startsWith('_'))) {
   // Capture choisie dans _captures, telle que la page catalogue l'affiche (même version ?v=, mêmes dimensions).
   const choisie = donnees._captures[slug];
   if (!choisie) throw new Error(`Pas de capture choisie pour ${slug} dans _captures`);
-  const img = [...html.matchAll(/<img[^>]*src="(\/assets\/templates-[^"]+\.webp[^"]*)"[^>]*>/g)]
+  // Aperçu public (assets/apercu/) : pour un template dont la page catalogue et les captures sont verrouillées.
+  const publique = choisie.startsWith('apercu/');
+  const img = publique ? [`<img width="1600" height="1000">`, `/assets/${choisie}`] : [...html.matchAll(/<img[^>]*src="(\/assets\/templates-[^"]+\.webp[^"]*)"[^>]*>/g)]
     .find((m) => m[1].split('?')[0] === `/assets/${choisie}`);
   if (!img) throw new Error(`La capture ${choisie} n'est pas sur catalogue/${slug}/`);
   const larg = /width="(\d+)"/.exec(img[0])?.[1] || '1600';
   const haut = /height="(\d+)"/.exec(img[0])?.[1] || '1000';
   const fichier = path.join(racine, img[1].split('?')[0]);
   if (!fs.existsSync(fichier)) throw new Error(`Capture absente : ${img[1]}`);
-  const demo = html.includes(`/templates/${slug}/?demo`);
+  // Lien de démo de la page catalogue : démo standard, ou démo dédiée (/demo/…) pour un template verrouillé.
+  const demo = html.includes(`/templates/${slug}/?demo`) ? `/templates/${slug}/?demo` : (/href="(\/demo\/[a-z0-9-]+)"/.exec(html)?.[1] || '');
   // État de vente depuis PRODUITS (etat-vente.mjs) : bouton d'achat de la version française si en vente,
   // « Coming soon » sinon.
   cartes.push({ slug, theme, nom, accroche, reglesFr, src: img[1], larg, haut, demo, vente: etatVente(slug) });
@@ -44,7 +47,7 @@ const carte = (c) => `    <article class="mini-produit" data-theme="${c.theme}" 
         <p>${esc(c.accroche)}</p>${c.reglesFr ? '\n        <p class="regles-fr">Built on French rules: an English version would be adapted to your country.</p>' : ''}
         <div class="actions">
           <button class="btn interet" type="button" data-en="${c.slug}" data-nom="${esc(c.nom)}">I'd like it in English</button>${c.demo ? `
-          <a class="btn" href="/templates/${c.slug}/?demo" data-goatcounter-click="x-demo-${c.slug}" data-goatcounter-title="X campaign: demo ${esc(c.nom)}">Demo (in French)</a>` : ''}${c.vente.vente ? `
+          <a class="btn" href="${esc(c.demo)}" data-goatcounter-click="x-demo-${c.slug}" data-goatcounter-title="X campaign: demo ${esc(c.nom)}">Demo (in French)</a>` : ''}${c.vente.vente ? `
           <a class="btn" href="${esc(c.vente.lien)}" data-goatcounter-click="x-achat-${c.slug}" data-goatcounter-title="X campaign: buy ${esc(c.nom)}">${c.vente.prix === 0 ? 'Get it free' : `Buy · ${prixEn(c.vente.prix)}`}${c.vente.anglais ? '' : ' (French)'}</a>` : ''}
         </div>${c.vente.vente ? '' : '\n        <p class="regles-fr"><b>Coming soon</b></p>'}
         <p class="interet-note" data-en-note="${c.slug}" hidden></p>
