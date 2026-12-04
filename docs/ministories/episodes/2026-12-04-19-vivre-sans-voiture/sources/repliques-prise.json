@@ -1,0 +1,38 @@
+[
+ {
+  "id": "v01",
+  "texte": "Lâcher sa voiture ? Jamais.",
+  "debut_prise": 0.0,
+  "fin_prise": 1.705
+ },
+ {
+  "id": "v02",
+  "texte": "Et si le petit est malade ?",
+  "debut_prise": 1.925,
+  "fin_prise": 3.145
+ },
+ {
+  "id": "v03",
+  "texte": "Et la grève ? Et les courses ?",
+  "debut_prise": 3.365,
+  "fin_prise": 4.886
+ },
+ {
+  "id": "v04",
+  "texte": "Assurance, plein, parking : il n'a jamais compté.",
+  "debut_prise": 5.106,
+  "fin_prise": 8.483
+ },
+ {
+  "id": "v05",
+  "texte": "Une parade par urgence. Trois mille par an.",
+  "debut_prise": 8.703,
+  "fin_prise": 10.889
+ },
+ {
+  "id": "v06",
+  "texte": "Lâcher sa voiture ? Il hésite encore. Chiffre en main.",
+  "debut_prise": 11.249,
+  "fin_prise": 13.949
+ }
+]
