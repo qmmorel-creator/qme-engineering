@@ -28,20 +28,6 @@
     "templates_a_mettre_en_vente": []
   },
   {
-    "code": "PBT",
-    "slug": "chef-de-projet-btp",
-    "nom": "Pack Chef de projet BTP",
-    "permalien": "pack-chef-de-projet-btp",
-    "prix_cents": 19200,
-    "resume": "Votre opération pilotée de la première réunion à la levée des réserves.",
-    "description_html": "<p><strong>Votre opération pilotée de la première réunion à la levée des réserves.</strong></p>\n<p>Planning, comptes rendus, visas, qualité et réception : les registres du chef de projet, construits par un ingénieur qui les tient lui-même.</p>\n<p><strong>Pour qui ?</strong> Maître d’œuvre, bureau d’études, OPC ou conducteur de travaux : vous jonglez entre le planning, le compte rendu de la semaine, les documents à viser et les réserves à lever. Chaque sujet a son tableur ; aucun ne parle aux autres.</p>\n<p><strong>Le contenu du pack (8 templates) :</strong></p>\n<ul><li><strong>Planning Gantt rapide</strong> : Une ligne par tâche, liens, jours fériés et chemin critique. (45 € seul)</li><li><strong>Circuit de visa des documents</strong> : Indices, avis des viseurs et échéances, lot par lot. (39 € seul)</li><li><strong>Levée de réserves</strong> : Réserves par lot et entreprise, retards calculés. (39 € seul)</li><li><strong>Registre des non-conformités</strong> : Constat, cause, actions correctives et vérification. (20 € seul)</li><li><strong>Compte rendu et plan d'actions</strong> : Décisions et actions suivies de réunion en réunion. (15 € seul)</li><li><strong>Suivi de chantier par lot</strong> : Jalons, avenants, situations, journal et risques par lot. (40 € seul)</li><li><strong>Registre du DOE</strong> : Les pièces du DOE par lot et entreprise, relancées jusqu’au complet. (29 € seul)</li><li><strong>Conformité des sous-traitants</strong> : Agréments et pièces de vigilance, alertes avant expiration. (29 € seul)</li></ul>\n<p>256 € à l’achat séparé, 192 € en pack (−25 %).</p>\n<p><strong>Templates ajoutés plus tard :</strong> inclus. Chaque template ajouté au pack après votre achat s’ouvre aussi avec votre clé, sans supplément.</p>\n<p><strong>Essai gratuit :</strong> chaque outil du pack s’essaie 14 jours gratuitement, sans carte bancaire, sur qm-engineering.fr/essai. Si vous prenez ensuite le pack, vos données d’essai sont reprises.</p>\n<p><strong>Après l’achat :</strong> collez la clé reçue sur qm-engineering.fr/connexion : le tableau de bord du pack s’ouvre, avec un bouton par template, sur tous vos appareils. Achat unique, pas d’abonnement. Templates en français.</p>\n<p>Outils d’aide à l’organisation : ils ne remplacent pas un avis professionnel (juridique, financier, médical).</p>",
-    "lien_contenu": "https://qm-engineering.fr/connexion/",
-    "texte_bouton": "Ouvrir mon pack",
-    "texte_recu": "Merci ! Collez la clé de licence ci-dessous sur qm-engineering.fr/connexion : le tableau de bord de votre pack s’ouvre, avec un bouton par template.",
-    "templates_en_vente": "8/8",
-    "templates_a_mettre_en_vente": []
-  },
-  {
     "code": "PCA",
     "slug": "commercant-artisan",
     "nom": "Pack Commerçant et artisan",
@@ -250,5 +236,21 @@
     "texte_recu": "Merci ! Collez la clé de licence ci-dessous sur qm-engineering.fr/connexion : le tableau de bord de votre pack s’ouvre, avec un bouton par template.",
     "templates_en_vente": "6/6",
     "templates_a_mettre_en_vente": []
+  },
+  {
+    "code": "PBT",
+    "slug": "chef-de-projet",
+    "nom": "Pack Chef de projet",
+    "permalien": "pack-chef-de-projet",
+    "prix_cents": 23400,
+    "resume": "Vos projets pilotés du planning à la levée des réserves.",
+    "description_html": "<p><strong>Vos projets pilotés du planning à la levée des réserves.</strong></p>\n<p>Pilote de projets (planning Gantt, calendrier, charge, budget, risques, comptes rendus, tableau de bord), puis les registres du chantier et de la relation client : visas, suivi par lot, qualité, réception, DOE, sous-traitants, temps passé et propositions.</p>\n<p><strong>Pour qui ?</strong> Chef de projet, maître d’œuvre, OPC ou conducteur de travaux : vous menez plusieurs opérations à la fois, entre le planning, les réunions, les documents à viser, les réserves à lever et le temps réellement passé. Chaque sujet a son tableur ; aucun ne parle aux autres.</p>\n<p><strong>Le contenu du pack (9 templates) :</strong></p>\n<ul><li><strong>Pilote de projets</strong> : Tous tes projets, du planning au budget : Gantt, calendrier, charge, budget, risques et tableau de bord. (79 € seul)</li><li><strong>Circuit de visa des documents</strong> : Indices, avis des viseurs et échéances, lot par lot. (39 € seul)</li><li><strong>Suivi de chantier par lot</strong> : Jalons, avenants, situations, journal et risques par lot. (40 € seul)</li><li><strong>Registre des non-conformités</strong> : Constat, cause, actions correctives et vérification. (20 € seul)</li><li><strong>Levée de réserves</strong> : Réserves par lot et entreprise, retards calculés. (39 € seul)</li><li><strong>Registre du DOE</strong> : Les pièces du DOE par lot et entreprise, relancées jusqu’au complet. (29 € seul)</li><li><strong>Conformité des sous-traitants</strong> : Agréments et pièces de vigilance, alertes avant expiration. (29 € seul)</li><li><strong>Suivi du temps et rentabilité par mission</strong> : Le temps réellement passé, comparé au tarif et au devis. (19 € seul)</li><li><strong>Propositions commerciales</strong> : Contexte, options comparées et planning : une proposition claire. (19 € seul)</li></ul>\n<p>313 € à l’achat séparé, 234 € en pack (−25 %).</p>\n<p><strong>Templates ajoutés plus tard :</strong> inclus. Chaque template ajouté au pack après votre achat s’ouvre aussi avec votre clé, sans supplément.</p>\n<p><strong>Après l’achat :</strong> collez la clé reçue sur qm-engineering.fr/connexion : le tableau de bord du pack s’ouvre, avec un bouton par template, sur tous vos appareils. Achat unique, pas d’abonnement. Templates en français.</p>\n<p>Outils d’aide à l’organisation : ils ne remplacent pas un avis professionnel (juridique, financier, médical).</p>",
+    "lien_contenu": "https://qm-engineering.fr/connexion/",
+    "texte_bouton": "Ouvrir mon pack",
+    "texte_recu": "Merci ! Collez la clé de licence ci-dessous sur qm-engineering.fr/connexion : le tableau de bord de votre pack s’ouvre, avec un bouton par template.",
+    "templates_en_vente": "8/9",
+    "templates_a_mettre_en_vente": [
+      "Pilote de projets"
+    ]
   }
 ]
