@@ -345,6 +345,11 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   thème « Mini-story », à 20:15 (passage d'Instinct), **en plus** de la publication du jour : elles ne comptent pas dans la règle d'une
   publication par jour et ne déplacent aucune ligne (décision du 27/11/2026). Version TikTok : carton final ramené à 1,5 s (Instagram : 4 s). L'agent de contenu
   ne remplace jamais une ligne « Mini-story ».
+- **Compte Instagram @qme.qmengineering publié à la main** (décision de Quentin du 04/12/2026) : l'ancien compte
+  @qmengineering est désactivé. Les mini-stories restent produites et programmées dans le planning Instagram et le Drive
+  « QME - Vidéos Ministories » ; **Quentin les publie lui-même sur Instagram**. Instinct ne publie plus sur Instagram et
+  continue seulement TikTok (version TikTok inchangée). Une ligne « Mini-story » non publiée sur Instagram n'est pas une
+  erreur à signaler.
 - **Rangement après publication** (décision du 27/11/2026) : dès qu'une mini-story est publiée (Instagram et TikTok),
   **Instinct** déplace sa vidéo et sa version TikTok dans le sous-dossier Drive « Publiées »
   (`1SQ-ivu-pPCfd8Od6FD6vwq-tFkQb-DbP`) de « QME - Vidéos Ministories » (consigne `instagram/PROMPT-INSTINCT-v8.md`) ;
