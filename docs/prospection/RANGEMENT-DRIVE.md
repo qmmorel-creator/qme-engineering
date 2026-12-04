@@ -88,6 +88,7 @@ dans la racine `04 - Prospects & clients` ; note Bible dans le projet Nexora du 
 | Laurine Mebs · Optimind Formation | [dossier](https://drive.google.com/drive/folders/1sYswA4EX55gxDdTxAYr1IH9VS9vSIP7d) | comparatif des outils de révision (pièce jointe, `07 - Autres documents`) | `mcp-2b94d2fb-2a1f-4a5a-905e-122c2544e1e3` |
 | Armelle Derne · Qui Plus Est architectes urbanistes | [dossier](https://drive.google.com/drive/folders/1H2YsbxYxQdvwlHfJaProwcUcjBG_3oTA) | plaquette, références (liens « documents » du 02/11 et du 25/11) | `mcp-2e6c68f5-9bf0-4df0-b420-fb16e578b2d7` |
 | Laetitia Jeannet Aigueperse · CD Pétanque Haute-Vienne | [dossier](https://drive.google.com/drive/folders/1NrCWbB1VXV55Uj6MNX4wsU3l3esGH7Hb) | concept v2 « La mallette de l'arbitrage » (27/11) | `mcp-fd1c2579-e1c7-43a0-acc0-9d8f87bc55fc` |
+| Guillaume Beck · L'Établi du Pendulier | [dossier](https://drive.google.com/drive/folders/1yIjZ6p1cjo0dYK8HBHpEe20xeNfFJc-4) | devis QME-2026-014 et proposition (envoyés le 02/12) | `mcp-97b7b979-53ea-4b22-9162-0509659294fd` |
 | Christophe Yzet · Yuzu Agency (Odélia) | aucun (aucun PDF émis : liens seulement) | — | `mcp-f2398b09-55e2-4916-828f-256a8e8054bc` · `mcp-08bddce3-8d86-4a2b-9c46-2acfd2d18d38` |
 
 **Points ouverts**
