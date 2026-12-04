@@ -9,7 +9,9 @@ import { cartesEnTemplates, etatVente, prixEn, racine } from '../x/etat-vente.mj
 
 const lire = (f) => fs.readFileSync(path.join(racine, f), 'utf8');
 const cartes = (html) => html.split(/(?=<article )/).filter((a) => a.startsWith('<article ')).map((a) => a.slice(0, a.indexOf('</article>')));
-const slugDe = (c) => /href="\/templates\/([a-z0-9-]+)\/\?demo(?:=[a-z0-9-]+)?"/.exec(c)?.[1];
+// Démo standard /templates/<slug>/?demo, ou démo dédiée /demo/… d'un template verrouillé (slug lu dans le suivi GoatCounter).
+const slugDe = (c) => /href="\/templates\/([a-z0-9-]+)\/\?demo(?:=[a-z0-9-]+)?"/.exec(c)?.[1]
+  || /href="\/demo\/[a-z0-9-]+" data-goatcounter-click="(?:x-)?demo-([a-z0-9-]+?)(?:-accueil-en)?"/.exec(c)?.[1];
 const liensAchat = (c) => [...c.matchAll(/href="(https:\/\/qmengineering\.gumroad\.com\/l\/[^"]+)"/g)].map((m) => m[1]);
 
 function verifier(page) {
@@ -18,7 +20,7 @@ function verifier(page) {
   assert.ok(liste.length > 0, `${page} : aucune carte`);
   for (const c of liste) {
     const slug = slugDe(c);
-    assert.ok(slug, `${page} : carte sans lien de démo /templates/<slug>/?demo`);
+    assert.ok(slug, `${page} : carte sans lien de démo /templates/<slug>/?demo (ou /demo/…)`);
     const e = etatVente(slug);
     if (e.vente) {
       assert.ok(!/Coming soon/i.test(c), `${page} : ${slug} est en vente mais affiche « Coming soon »`);

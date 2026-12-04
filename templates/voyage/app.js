@@ -38,7 +38,7 @@
   const poste = (id) => B.postes.find((p) => p.id === id) || B.postes.at(-1);
   const CLE_PLIS = 'qme-vyg-plis';
   // Version des données de démo : une démo gardée sur l'appareil dans une version plus ancienne est refaite.
-  const DEMO_VERSION = 2;
+  const DEMO_VERSION = 3;
   // Carte : Leaflet et tuiles OpenStreetMap (gratuites, sans clé, attribution obligatoire).
   const TUILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>';
@@ -46,6 +46,10 @@
   // (api-adresse.data.gouv.fr en secours), Photon (OpenStreetMap) pour l'étranger, Nominatim en dernier recours.
   const API_IGN = ['https://data.geopf.fr/geocodage/search', 'https://api-adresse.data.gouv.fr/search/'];
   const API_PHOTON = 'https://photon.komoot.io/api/';
+  // Tracé routier : service d'itinéraire de la Géoplateforme IGN (gratuit, sans clé, France). Ailleurs : vol d'oiseau.
+  const API_ITINERAIRE = 'https://data.geopf.fr/navigation/itineraire';
+  const ATTRIBUTION_IGN = 'Itinéraires © <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener">IGN Géoplateforme</a>';
+  const CLE_ROUTES = 'voyage-routes-v1';
   const API_NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 
   // ---------- État ----------
@@ -306,7 +310,7 @@
 
   function deconnecter(message) {
     stock.suppr(CLE_CODE);
-    if (!session.demo) stock.suppr(CLE_CACHE);
+    if (!session.demo) { stock.suppr(CLE_CACHE); stock.suppr(CLE_ROUTES); routes = null; }
     session.code = null; session.jeton = null; session.demo = false; session.base = null; E = null;
     document.body.classList.remove('app');
     ecranConnexion(message);
@@ -500,7 +504,8 @@
       e.etapes = [
         et('Cap de Creus et Cadaqués', 10, 11, 'Parc naturel : stationnement de nuit et bivouac encadrés, à vérifier avant de choisir où dormir.', 'cap-de-creus', [42.2887, 3.2777]),
         et('Aiguamolls de l\'Empordà', 11, 12, 'Réserve naturelle : accès des chiens aux sentiers et observatoires à vérifier.', 'emporda', [42.2209, 3.0921]),
-        et('Garrotxa', 12, 14, 'Zone volcanique, hêtraie de la Fageda d\'en Jordà, chemins de campagne.', 'garrotxa', [42.1815, 2.4900]),
+        et('Garrotxa', 12, 13, 'Zone volcanique, hêtraie de la Fageda d\'en Jordà, chemins de campagne.', 'garrotxa', [42.1815, 2.4900]),
+        et('Garrotxa', 13, 14, 'Deuxième nuit au même camping : volcans et Besalú en balade.', '', [42.1815, 2.4900]),
       ];
       const h = (lieuNom, adresse, a, d, statut, montant, note = '', [lat, lon] = []) => R.normaliserNuit({ id: uid(), nom: lieuNom, adresse, lat, lon, arrivee: j(a), depart: j(d), statut, montant, acompte: statut === 'reserve' ? montant : 0, solde: statut === 'reserve', note });
       e.nuits = [
@@ -508,12 +513,13 @@
         h('Dans le van · aire ou camping (à choisir)', 'Secteur Sant Pere Pescador, Espagne', 11, 12, 'aReserver', 2500, 'Montant d\'exemple.', [42.1885, 3.0830]),
         h('Dans le van · camping en Garrotxa (à choisir)', 'Secteur Olot, 17800 Olot, Espagne', 12, 14, 'aReserver', 6000, 'Deux nuits, montant d\'exemple.', [42.1700, 2.4800]),
       ];
-      const tr = (n, heure, de, vers, prix, statut = 'reserve', ref = 'Van') => R.normaliserTransport({ id: uid(), date: j(n), heure, mode: 'voiture', de, vers, statut, prix, ref });
+      const tr = (n, heure, de, vers, prix, statut = 'reserve', ref = 'Van', pts = {}) => R.normaliserTransport({ id: uid(), date: j(n), heure, mode: 'voiture', de, vers, statut, prix, ref, ...pts });
+      const barcares = { lat: 42.7876, lon: 3.0346 };
       e.transports = [
-        tr(10, '08:30', 'Le Barcarès', 'Cap de Creus', 3500, 'reserve', 'Van · gazole et péage (exemple)'),
+        tr(10, '08:30', 'Le Barcarès', 'Cap de Creus', 3500, 'reserve', 'Van · gazole et péage (exemple)', { deLat: barcares.lat, deLon: barcares.lon }),
         tr(11, '11:00', 'Cap de Creus', 'Aiguamolls de l\'Empordà', 1500),
         tr(12, '13:00', 'Empordà', 'Garrotxa', 2500),
-        tr(14, '09:00', 'Garrotxa', 'Le Barcarès', 4000, 'reserve', 'Retour par Besalú et Figueres'),
+        tr(14, '09:00', 'Garrotxa', 'Le Barcarès', 4000, 'reserve', 'Retour par Besalú et Figueres', { versLat: barcares.lat, versLon: barcares.lon }),
       ];
       const ac = (n, heure, fin, titre, lieu, statut, prix, note = '', adresse = '', [lat, lon] = [], plus = {}) => R.normaliserActivite({ id: uid(), date: n === null ? '' : j(n), heure, fin, titre, lieu, adresse, lat, lon, statut, prix, note, ...plus });
       const verif = 'Suggestion : horaires, tarif et accès des chiens à vérifier.';
@@ -951,9 +957,21 @@
     const transports = [...E.transports].sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.heure || '').localeCompare(b.heure || ''));
     const it = R.itineraire(E, B.modes);
     const actions = `${bouton('nouvelle-etape', 'Étape', 'primaire petit')}${bouton('nouvelle-nuit', 'Hébergement', 'petit')}${bouton('nouveau-transport', 'Transport', 'petit')}`;
-    let numero = 0;
-    const fil = it.length ? `<ol class="fil">${it.map((x) => x.type === 'etape'
-      ? `<li class="fil-etape"><span class="fil-point">${++numero}</span><button class="lien-ligne" data-action="etape" data-id="${x.id}"><b>${esc(x.lieu)}</b><span>${dateCourte(x.date)} → ${dateCourte(x.depart)} · ${x.nuits ? nuitsTxt(x.nuits) : 'de passage'}${x.hebergements.length ? ` · ${x.hebergements.map((h) => esc(h.nom)).join(', ')}` : ''}</span></button><span class="act-fin">${x.photos ? lienPhotos(x.photos, 'Photos', 'btn petit') : ''}${pastilleNiveau(R.controlesDeLEtape(CTRL, x.id))}</span></li>`
+    const ligneEtape = (x, extra = '') => `<button class="lien-ligne" data-action="etape" data-id="${x.id}"><b>${esc(x.lieu)}</b><span>${dateCourte(x.date)} → ${dateCourte(x.depart)} · ${x.nuits ? nuitsTxt(x.nuits) : 'de passage'}${extra}</span></button>`;
+    const hebTxt = (l) => (l.length ? ` · ${l.map((h) => esc(h.nom)).join(', ')}` : '');
+    const ctrlBloc = (b) => b.etapes.flatMap((e) => R.controlesDeLEtape(CTRL, e.id));
+    // Bloc de nuits consécutives (même lieu ou même hébergement) : une ligne de tête et le détail de chaque étape.
+    const blocEtapes = (b) => b.etapes.length === 1
+      ? `<li class="fil-etape"><span class="fil-point">${b.numero}</span>${ligneEtape(b, hebTxt(b.hebergements))}<span class="act-fin">${b.photos ? lienPhotos(b.photos, 'Photos', 'btn petit') : ''}${pastilleNiveau(ctrlBloc(b))}</span></li>`
+      : `<li class="fil-etape fil-groupe"><span class="fil-point">${b.numero}</span><div class="fil-groupe-corps"><button class="lien-ligne" data-action="etape" data-id="${b.etapes[0].id}"><b>${esc(b.lieux.join(' · '))}</b><span>${dateCourte(b.date)} → ${dateCourte(b.depart)} · ${nuitsTxt(b.nuits)} d'affilée${hebTxt(b.hebergements)}</span></button><ul class="fil-nuits">${b.etapes.map((e) => `<li><span class="fil-trait court"></span><button class="lien-ligne" data-action="etape" data-id="${e.id}"><span>${esc(e.lieu)} · ${dateCourte(e.date)} → ${dateCourte(e.depart)} · ${e.nuits ? nuitsTxt(e.nuits) : 'de passage'}</span></button></li>`).join('')}</ul></div><span class="act-fin">${b.photos ? lienPhotos(b.photos, 'Photos', 'btn petit') : ''}${pastilleNiveau(ctrlBloc(b))}</span></li>`;
+    // Nuitée : « Nuit du lun. 14 au mar. 15 déc. · hébergement · lieu · prix », statut et alertes comme un trajet.
+    const periodeNuit = (n) => { const memeMois = n.date.slice(0, 7) === n.fin.slice(0, 7); return `${n.nuits > 1 ? `${nuitsTxt(n.nuits)} du` : 'Nuit du'} ${fmt(n.date, memeMois ? { weekday: 'short', day: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' })} au ${dateJour(n.fin)}`; };
+    const ctrlNuit = (n) => (n.hebergements.length ? n.hebergements.flatMap((h) => R.controlesDe(CTRL, 'nuit', h.id)) : CTRL.filter((c) => c.type === 'nuit' && !c.id && c.date >= n.date && c.date < n.fin));
+    const ligneNuitFil = (n) => `<li class="fil-transport fil-nuit"><span class="fil-icone-nuit" aria-hidden="true">${FORMES_CARTE.nuit('#DCA94A')}</span><button class="lien-ligne" ${n.hebergements.length ? `data-action="nuit" data-id="${n.hebergements[0].id}"` : `data-action="nouvelle-nuit" data-date="${n.date}"`}><span><b>${periodeNuit(n)}</b> · ${n.hebergements.length ? n.hebergements.map((h) => esc(h.nom)).join(' + ') : '<i>hébergement à trouver</i>'}${n.lieux.length ? ` · ${n.lieux.map(esc).join(', ')}` : ''}${n.prix ? ` · ${euros(n.prix)}` : ''}</span></button><span class="act-fin">${etiquetteStatut(n.statut)}${pastilleNiveau(ctrlNuit(n))}</span></li>`;
+    const blocs = R.filAvecNuits(R.blocsItineraire(it), R.nuiteesItineraire(E));
+    const fil = it.length ? `<ol class="fil">${blocs.map((x) => x.type === 'etape'
+      ? blocEtapes(x)
+      : x.type === 'nuit' ? ligneNuitFil(x)
       : `<li class="fil-transport"><span class="fil-trait"></span><button class="lien-ligne" data-action="transport" data-id="${x.id}"><span>${esc(x.mode)} · ${dateCourte(x.date)}${x.heure ? ` à ${x.heure}` : ''} · ${esc(x.de || '?')} → ${esc(x.vers || '?')}</span></button><span class="act-fin">${etiquetteStatut(x.statut)}${pastilleNiveau(R.controlesDe(CTRL, 'transport', x.id))}</span></li>`).join('')}</ol>` : '';
     const manquants = CTRL.filter((c) => c.type === 'transport' && !c.id);
     return `${enTete('Itinéraire', resumeVoyage(), actions)}
@@ -979,6 +997,7 @@
     etape: (n, c) => `<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="15" y="19.5" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff">${n}</text></svg>`,
     nuit: (c) => `<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="3" fill="${c}" stroke="#fff" stroke-width="2.5"/><path d="M6 14v-4h4v4M6 12h10v2" fill="none" stroke="#fff" stroke-width="1.6"/></svg>`,
     activite: (c) => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 1.5 18.5 17h-17Z" fill="${c}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+    extremite: (c) => `<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="#fff" stroke="${c}" stroke-width="3"/><circle cx="9" cy="9" r="2.5" fill="${c}"/></svg>`,
   };
   const COULEURS_NIVEAU = { rouge: '#B85E48', orange: '#C9821F', ok: '#4E8A5E' };
   function blocCarte() {
@@ -986,8 +1005,8 @@
     const sans = E.etapes.filter((e) => !R.aUnPoint(e)).length + E.activites.filter((a) => a.date && !R.aUnPoint(a)).length + E.nuits.filter((h) => !R.aUnPoint(h)).length;
     const nb = (l) => l.filter(R.aUnPoint).length;
     const corps = window.L
-      ? `<div id="carte-voyage" class="carte-voyage" role="region" aria-label="Carte du voyage : étapes, trajets à vol d'oiseau, hébergements et activités"></div>
-        <p class="legende-carte"><span>${FORMES_CARTE.etape('1', '#3F6A94')} Étape, dans l'ordre</span><span><i class="trait-carte"></i> Trajet à vol d'oiseau</span><span>${FORMES_CARTE.nuit('#DCA94A')} Hébergement</span><span>${FORMES_CARTE.activite('#B85E48')} Activité</span></p>
+      ? `<div id="carte-voyage" class="carte-voyage" role="region" aria-label="Carte du voyage : étapes, trajets, hébergements et activités"></div>
+        <p class="legende-carte"><span>${FORMES_CARTE.etape('1', '#3F6A94')} Étape, dans l'ordre</span><span><i class="trait-route"></i> Route (France)</span><span><i class="trait-carte"></i> À vol d'oiseau (étranger ou route indisponible)</span><span>${FORMES_CARTE.nuit('#DCA94A')} Hébergement</span><span>${FORMES_CARTE.activite('#B85E48')} Activité</span><span>${FORMES_CARTE.extremite('#3F6A94')} Départ ou arrivée d'un trajet</span></p>
         ${sans ? `<p class="mention">${pluriel(sans, 'lieu')} sans adresse choisie dans les propositions : ${sans > 1 ? 'ils ne sont' : 'il n\'est'} pas sur la carte. Ouvre la fiche et choisis une adresse proposée.</p>` : ''}`
       : '<p class="mention">Carte indisponible hors connexion : les lieux restent dans les listes ci-dessous.</p>';
     return groupe('carte', 'Carte du voyage', corps, `${pluriel(nb(E.etapes), 'étape')} · ${pluriel(nb(E.activites), 'activité')} placées`, 'bloc-carte');
@@ -1000,36 +1019,136 @@
     else carte.setView([46.6, 2.4], 5);
   }
   const ficheCarte = (surtitre, titre, detail, action, id, ctrl) => `<div class="fiche-carte"><p class="surtitre">${surtitre}</p><b>${esc(titre)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}<div class="rang">${pastilleNiveau(ctrl)}<button class="btn petit" data-action="${action}" data-id="${id}">Ouvrir la fiche</button></div></div>`;
+  // ---------- Tracés routiers IGN : cache sur l'appareil, appels un par un, repli à vol d'oiseau ----------
+  const STYLE_OISEAU = { color: '#3F6A94', weight: 3, opacity: 0.8, dashArray: '2 8', lineCap: 'round' };
+  const STYLE_ROUTE = { color: '#3F6A94', weight: 4, opacity: 0.85, lineCap: 'round', lineJoin: 'round' };
+  const JOUR = 864e5;
+  let routes = null;
+  const cacheRoutes = () => { if (!routes) { const x = stock.lire(CLE_ROUTES); routes = x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } return routes; };
+  // Valeur gardée : tracé [[lat, lon]…], ou 0 si le trajet est hors couverture (revérifié après 30 jours).
+  function routeEnCache(a, b) {
+    const x = cacheRoutes()[R.cleTrajet(a, b)];
+    if (!x || Date.now() - x.t > (x.p ? 180 : 30) * JOUR) return undefined;
+    return x.p || null;
+  }
+  function garderRoute(a, b, p) {
+    const c = cacheRoutes();
+    c[R.cleTrajet(a, b)] = { t: Date.now(), p };
+    const cles = Object.keys(c);
+    if (cles.length > 120) cles.sort((k, l) => c[k].t - c[l].t).slice(0, cles.length - 120).forEach((k) => delete c[k]);
+    stock.ecrire(CLE_ROUTES, c);
+  }
+  // Tracé routier d'un trajet : tableau de points, null si hors couverture, undefined si le service n'a pas répondu.
+  async function routeIgn(a, b) {
+    const deja = routeEnCache(a, b);
+    if (deja !== undefined) return deja;
+    if (R.distanceKm(a, b) < 0.3 || !R.dansCadreFrance(a) || !R.dansCadreFrance(b)) { garderRoute(a, b, 0); return null; }
+    const ctrl = new AbortController();
+    const minuterie = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const r = await fetch(`${API_ITINERAIRE}?resource=bdtopo-osrm&profile=car&optimization=fastest&getSteps=false&geometryFormat=geojson&start=${a.lon},${a.lat}&end=${b.lon},${b.lat}`, { signal: ctrl.signal });
+      if (!r.ok) { if (r.status >= 400 && r.status < 500 && r.status !== 429) garderRoute(a, b, 0); return r.status === 429 ? undefined : null; }
+      const p = R.lireItineraireIgn(await r.json(), a, b);
+      garderRoute(a, b, p || 0);
+      return p;
+    } catch { return undefined; } finally { clearTimeout(minuterie); }
+  }
+  async function tracerRoutes(c, troncons) {
+    const ajouterAttribution = () => { if (!c._attribIgn) { c.attributionControl.addAttribution(ATTRIBUTION_IGN); c._attribIgn = true; } };
+    if (troncons.some((t) => t.route)) ajouterAttribution();
+    if (!navigator.onLine) return;
+    for (const t of troncons) {
+      if (t.route || routeEnCache(t.a, t.b) !== undefined) continue;
+      const p = await routeIgn(t.a, t.b);
+      if (carte !== c) return; // carte refaite entre-temps
+      if (!p) continue;
+      t.ligne.remove();
+      t.ligne = L.polyline(p, STYLE_ROUTE).addTo(c);
+      t.route = true;
+      ajouterAttribution();
+    }
+  }
   function monterCarte() {
     const zone = $('#carte-voyage');
     if (!zone || !window.L) return;
     carte = L.map(zone, { scrollWheelZoom: false, tap: false });
     L.tileLayer(TUILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(carte);
     pointsCarte = [];
-    const icone = (html, taille) => L.divIcon({ html, className: 'epingle', iconSize: [taille, taille], iconAnchor: [taille / 2, taille / 2], popupAnchor: [0, -taille / 2] });
+    const icone = (html, taille, ancre = [taille / 2, taille / 2]) => L.divIcon({ html, className: 'epingle', iconSize: [taille, taille], iconAnchor: ancre, popupAnchor: [ancre[0] - taille / 2, -ancre[1]] });
     const etapes = R.trierEtapes(E.etapes).filter((e) => e.arrivee);
-    const placees = etapes.filter(R.aUnPoint);
-    if (placees.length > 1) L.polyline(placees.map((e) => [e.lat, e.lon]), { color: '#3F6A94', weight: 3, opacity: 0.8, dashArray: '2 8', lineCap: 'round' }).addTo(carte);
+    const numeros = R.numerosEtapes(E, B.modes);
+    // Tracé dans l'ordre du voyage : départ du premier trajet, étapes, arrivée du dernier (maison au retour…).
+    const trace = [];
+    const ajouterTrace = (p) => { if (!p) return; const d = trace[trace.length - 1]; if (!d || Math.abs(d[0] - p.lat) > 1e-4 || Math.abs(d[1] - p.lon) > 1e-4) trace.push([p.lat, p.lon]); };
+    for (const x of R.itineraire(E, B.modes)) {
+      if (x.type === 'etape') { const e = E.etapes.find((y) => y.id === x.id); ajouterTrace(R.aUnPoint(e) ? e : null); }
+      else { const t = E.transports.find((y) => y.id === x.id); ajouterTrace(R.pointDe(t)); ajouterTrace(R.pointVers(t)); }
+    }
+    // Chaque tronçon part à vol d'oiseau, puis prend le tracé routier de l'IGN quand il est connu (France).
+    const troncons = [];
+    for (let i = 1; i < trace.length; i++) {
+      const a = { lat: trace[i - 1][0], lon: trace[i - 1][1] }, b = { lat: trace[i][0], lon: trace[i][1] };
+      const route = routeEnCache(a, b);
+      const ligne = route ? L.polyline(route, STYLE_ROUTE).addTo(carte) : L.polyline([trace[i - 1], trace[i]], STYLE_OISEAU).addTo(carte);
+      troncons.push({ a, b, ligne, route: !!route });
+    }
+    tracerRoutes(carte, troncons);
+    // Les petites épingles (hébergement, activité, départ ou arrivée) posées sous une étape sont écartées pour rester visibles.
+    const satellites = [];
+    const centres = [];
+    const satellite = (ll, html, taille, dir, options) => { const m = L.marker(ll, { icon: icone(html, taille), ...options }).addTo(carte); satellites.push({ m, html, taille, dir, ancre: '' }); return m; };
+    const placeEtape = (p) => etapes.some((e) => R.aUnPoint(e) && Math.abs(e.lat - p.lat) < 0.005 && Math.abs(e.lon - p.lon) < 0.005);
+    for (const t of E.transports.filter((y) => y.date)) {
+      const ctrl = R.controlesDe(CTRL, 'transport', t.id);
+      for (const [p, sens] of [[R.pointDe(t), 'Départ'], [R.pointVers(t), 'Arrivée']]) {
+        if (!p || placeEtape(p)) continue;
+        satellite([p.lat, p.lon], FORMES_CARTE.extremite('#3F6A94'), 18, [0.71, 0.71], { title: `${sens} : ${sens === 'Départ' ? t.de : t.vers}`, zIndexOffset: 550 })
+          .bindPopup(ficheCarte(`${sens} du trajet · ${t.date ? dateCourte(t.date) : 'sans date'}`, sens === 'Départ' ? t.de : t.vers, `${libMode(t.mode)} · ${t.de || '?'} → ${t.vers || '?'}`, 'transport', t.id, ctrl));
+        pointsCarte.push([p.lat, p.lon]);
+      }
+    }
     for (const h of E.nuits.filter(R.aUnPoint)) {
       const ctrl = R.controlesDe(CTRL, 'nuit', h.id);
-      L.marker([h.lat, h.lon], { icon: icone(FORMES_CARTE.nuit('#DCA94A'), 22), title: h.nom }).addTo(carte)
+      satellite([h.lat, h.lon], FORMES_CARTE.nuit('#DCA94A'), 22, [0.71, -0.71], { title: h.nom, zIndexOffset: 600 })
         .bindPopup(ficheCarte(`Hébergement · ${h.arrivee ? `${dateCourte(h.arrivee)} → ${dateCourte(h.depart)}` : 'sans date'}`, h.nom, h.adresse, 'nuit', h.id, ctrl));
       pointsCarte.push([h.lat, h.lon]);
     }
     for (const a of E.activites.filter(R.aUnPoint)) {
       const ctrl = R.controlesDe(CTRL, 'activite', a.id);
-      L.marker([a.lat, a.lon], { icon: icone(FORMES_CARTE.activite(COULEURS_NIVEAU[R.pire(ctrl)] === COULEURS_NIVEAU.ok ? '#B85E48' : COULEURS_NIVEAU[R.pire(ctrl)]), 20), title: a.titre }).addTo(carte)
+      satellite([a.lat, a.lon], FORMES_CARTE.activite(COULEURS_NIVEAU[R.pire(ctrl)] === COULEURS_NIVEAU.ok ? '#B85E48' : COULEURS_NIVEAU[R.pire(ctrl)]), 20, [-0.71, -0.71], { title: a.titre, zIndexOffset: 550 })
         .bindPopup(ficheCarte(`Activité · ${a.date ? dateJour(a.date) : 'sans date'}${a.heure ? ` · ${a.heure}${a.fin ? `–${a.fin}` : ''}` : ''}`, a.titre, a.adresse || a.lieu, 'activite', a.id, ctrl));
       pointsCarte.push([a.lat, a.lon]);
     }
-    etapes.forEach((e, i) => {
+    const dejaNumerotes = new Set();
+    etapes.forEach((e) => {
       if (!R.aUnPoint(e)) return;
+      const n = numeros[e.id];
       const ctrl = R.controlesDeLEtape(CTRL, e.id);
-      L.marker([e.lat, e.lon], { icon: icone(FORMES_CARTE.etape(i + 1, COULEURS_NIVEAU[R.pire(ctrl)] === COULEURS_NIVEAU.ok ? '#3F6A94' : COULEURS_NIVEAU[R.pire(ctrl)]), 30), title: e.lieu, zIndexOffset: 500 }).addTo(carte)
-        .bindPopup(ficheCarte(`Étape ${i + 1} · ${dateCourte(e.arrivee)} → ${dateCourte(e.depart)}`, e.lieu, R.nuitsEtape(e) ? nuitsTxt(R.nuitsEtape(e)) : 'de passage', 'etape', e.id, ctrl));
+      L.marker([e.lat, e.lon], { icon: icone(FORMES_CARTE.etape(n, COULEURS_NIVEAU[R.pire(ctrl)] === COULEURS_NIVEAU.ok ? '#3F6A94' : COULEURS_NIVEAU[R.pire(ctrl)]), 30), title: e.lieu, zIndexOffset: dejaNumerotes.has(n) ? 450 : 500 }).addTo(carte)
+        .bindPopup(ficheCarte(`Étape ${n} · ${dateCourte(e.arrivee)} → ${dateCourte(e.depart)}`, e.lieu, R.nuitsEtape(e) ? nuitsTxt(R.nuitsEtape(e)) : 'de passage', 'etape', e.id, ctrl));
+      dejaNumerotes.add(n);
+      centres.push(L.latLng(e.lat, e.lon));
       pointsCarte.push([e.lat, e.lon]);
     });
+    const ecarter = () => {
+      const pe = centres.map((ll) => carte.latLngToLayerPoint(ll));
+      for (const x of satellites) {
+        const p = carte.latLngToLayerPoint(x.m.getLatLng());
+        const min = 15 + x.taille / 2 + 3; // rayon de l'étape + demi-épingle + marge
+        let proche = null, d = Infinity;
+        for (const q of pe) { const dd = p.distanceTo(q); if (dd < d) { d = dd; proche = q; } }
+        let ax = x.taille / 2, ay = x.taille / 2;
+        if (proche && d < min) {
+          let [vx, vy] = d < 2 ? x.dir : [(p.x - proche.x) / d, (p.y - proche.y) / d];
+          ax += p.x - (proche.x + vx * min); ay += p.y - (proche.y + vy * min);
+        }
+        const cle = `${Math.round(ax)},${Math.round(ay)}`;
+        if (cle !== x.ancre) { x.ancre = cle; x.m.setIcon(icone(x.html, x.taille, [Math.round(ax), Math.round(ay)])); }
+      }
+    };
+    carte.on('zoomend viewreset', ecarter);
     cadrerCarte();
+    ecarter();
   }
 
   // ---------- Jour par jour ----------
@@ -1199,10 +1318,11 @@
   };
 
   // ---------- Adresses : autocomplétion (France : IGN ; étranger : Photon, puis Nominatim) ----------
-  const champAdresse = (nom, libelle, valeur, x, { aide = '', placeholder = 'Adresse, lieu, ville…', max = 200, requis = false } = {}) => `<div class="champ champ-adresse">
+  // x : objet { lat, lon } déjà placé (ou null) ; pt : noms des champs cachés des coordonnées.
+  const champAdresse = (nom, libelle, valeur, x, { aide = '', placeholder = 'Adresse, lieu, ville…', max = 200, requis = false, pt = ['lat', 'lon'] } = {}) => `<div class="champ champ-adresse">
       <label for="ac-${nom}">${libelle}${aide ? `<small>${aide}</small>` : ''}</label>
-      <div class="autocompletion"><input id="ac-${nom}" name="${nom}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg-${nom}" aria-describedby="etat-${nom}" autocomplete="off" maxlength="${max}" ${requis ? 'required' : ''} value="${esc(valeur)}" placeholder="${esc(placeholder)}"><ul id="sugg-${nom}" class="suggestions" role="listbox" hidden></ul></div>
-      <input type="hidden" name="lat" value="${R.aUnPoint(x) ? x.lat : ''}"><input type="hidden" name="lon" value="${R.aUnPoint(x) ? x.lon : ''}">
+      <div class="autocompletion"><input id="ac-${nom}" name="${nom}" data-lat="${pt[0]}" data-lon="${pt[1]}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg-${nom}" aria-describedby="etat-${nom}" autocomplete="off" maxlength="${max}" ${requis ? 'required' : ''} value="${esc(valeur)}" placeholder="${esc(placeholder)}"><ul id="sugg-${nom}" class="suggestions" role="listbox" hidden></ul></div>
+      <input type="hidden" name="${pt[0]}" value="${R.aUnPoint(x) ? x.lat : ''}"><input type="hidden" name="${pt[1]}" value="${R.aUnPoint(x) ? x.lon : ''}">
       <small class="etat-adresse ${R.aUnPoint(x) ? 'place' : ''}" id="etat-${nom}" aria-live="polite">${R.aUnPoint(x) ? 'Placé sur la carte.' : 'Tape 3 lettres puis choisis une proposition : le lieu se place sur la carte.'}</small>
     </div>`;
   const uniques = (l) => l.filter((x, i) => x && l.indexOf(x) === i);
@@ -1250,6 +1370,7 @@
     const champ = $(`#ac-${nom}`), liste = $(`#sugg-${nom}`), etat = $(`#etat-${nom}`);
     if (!champ) return;
     const f = champ.form;
+    const cLat = f.elements[champ.dataset.lat || 'lat'], cLon = f.elements[champ.dataset.lon || 'lon'];
     let resultats = [], actif = -1, minuterie = null, demande = 0;
     const fermer = () => { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant'); actif = -1; };
     const montrer = () => {
@@ -1262,14 +1383,14 @@
       const r = resultats[i];
       if (!r) return;
       champ.value = (court ? r.nom : r.libelle).slice(0, Number(champ.maxLength) || 200);
-      f.lat.value = r.lat; f.lon.value = r.lon;
+      cLat.value = r.lat; cLon.value = r.lon;
       etat.textContent = 'Placé sur la carte.'; etat.classList.add('place');
       fermer();
       champ.closest('.champ')?.classList.remove('a-completer');
       champ.dispatchEvent(new Event('lieu-choisi', { bubbles: true }));
     };
     champ.addEventListener('input', () => {
-      f.lat.value = ''; f.lon.value = '';
+      cLat.value = ''; cLon.value = '';
       etat.classList.remove('place');
       etat.textContent = 'Choisis une proposition pour placer le lieu sur la carte.';
       clearTimeout(minuterie);
@@ -1298,6 +1419,13 @@
     champ.addEventListener('blur', () => setTimeout(fermer, 200));
   }
   const lirePoint = (fd) => ({ lat: fd.get('lat'), lon: fd.get('lon') });
+  // Point déjà connu pour un nom de lieu (étape ou hébergement du voyage) : sert à pré-placer le départ ou l'arrivée d'un trajet.
+  function pointDuLieu(nom) {
+    const k = R.sansAccent(nom || '');
+    if (!k) return null;
+    const x = [...E.etapes, ...E.nuits].find((y) => R.aUnPoint(y) && [y.lieu, y.nom].some((v) => v && R.sansAccent(v) === k));
+    return x ? { lat: x.lat, lon: x.lon } : null;
+  }
 
   // ---------- Image d'une activité : photo (appareil ou galerie) réduite en JPEG, ou lien ----------
   function chargerImage(fichier) {
@@ -1449,8 +1577,9 @@
 
   function modaleTransport(id, date = '', pre = {}) {
     const x = id ? trouver('transport', id) : null;
+    const deTxt = x?.de || pre.de || '', versTxt = x?.vers || pre.vers || '';
     const corps = `
-      <div class="rang-champs"><label class="champ">De<input name="de" maxlength="80" value="${esc(x?.de || pre.de || '')}"></label><label class="champ">Vers<input name="vers" maxlength="80" value="${esc(x?.vers || pre.vers || '')}"></label></div>
+      <div class="rang-champs">${champAdresse('de', 'De', deTxt, R.pointDe(x) || pointDuLieu(deTxt), { placeholder: 'Ville, adresse, maison…', max: 80, pt: ['deLat', 'deLon'] })}${champAdresse('vers', 'Vers', versTxt, R.pointVers(x) || pointDuLieu(versTxt), { placeholder: 'Ville, adresse, maison…', max: 80, pt: ['versLat', 'versLon'] })}</div>
       <div class="rang-champs"><label class="champ">Date<input type="date" name="date" value="${esc(x?.date || date)}"></label><label class="champ">Heure de départ<input type="time" name="heure" value="${esc(x?.heure || '')}"></label>
         <label class="champ">Mode<select name="mode">${B.modes.map(([k, l]) => `<option value="${k}" ${(x?.mode || 'train') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
       ${choixStatut('statut', x?.statut || 'aReserver')}
@@ -1463,8 +1592,9 @@
       if (!de && !vers) return 'Indique au moins le départ ou l\'arrivée du trajet.';
       const p = R.lireMontant(fd.get('prix'));
       if (p === null) return 'Prix illisible : écris par exemple 45,00.';
-      enregistrer('transport', R.normaliserTransport({ id: id || uid(), de, vers, date: lireDate(fd, 'date'), heure: fd.get('heure'), mode: fd.get('mode'), statut: fd.get('statut'), prix: p, ref: fd.get('ref'), note: fd.get('note') }), id, 'Transport enregistré.');
+      enregistrer('transport', R.normaliserTransport({ id: id || uid(), de, vers, deLat: fd.get('deLat'), deLon: fd.get('deLon'), versLat: fd.get('versLat'), versLon: fd.get('versLon'), date: lireDate(fd, 'date'), heure: fd.get('heure'), mode: fd.get('mode'), statut: fd.get('statut'), prix: p, ref: fd.get('ref'), note: fd.get('note') }), id, 'Transport enregistré.');
     });
+    brancherAdresse('de', { court: true }); brancherAdresse('vers', { court: true });
   }
 
   function modaleActivite(id, date = '') {

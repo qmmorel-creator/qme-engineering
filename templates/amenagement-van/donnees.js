@@ -1,6 +1,5 @@
-// Base intégrée d'Aménagement de Van (window.BASE) : modèle d'étapes, homologation, fiches méthode.
-// Aucune logique ici. Modèle d'étapes rédigé par QME (version provisoire du 01/12/2026) : durées
-// indicatives en jours de chantier, à ajuster par chacun.
+// Base intégrée d'Aménagement de Van (window.BASE) : la méthode d'Angélique Benoit, homologation, fiches méthode.
+// Aucune logique ici. Le modèle QME provisoire a été retiré le 02/12/2026 (décision de Quentin) : l'outil suit sa méthode.
 window.BASE = {
   version: '2026-12-01',
 
@@ -385,135 +384,7 @@ window.BASE = {
       ] },
     ],
   },
-  {
-    id: 'qme',
-    nom: 'Modèle QME : fourgon aménagé complet',
-    etapes: [
-      { code: 'plans', nom: 'Projet et plans', groupes: [
-        { nom: 'Définir le projet', taches: [
-          { nom: 'Lister mes usages : couchages, saisons, durée d\'autonomie', duree: 1 },
-          { nom: 'Fixer le budget global et la provision pour imprévus', duree: 1 },
-          { nom: 'Relever les cotes intérieures du fourgon', duree: 1 },
-        ] },
-        { nom: 'Implantation', taches: [
-          { nom: 'Dessiner l\'implantation à plat (2D)', duree: 2 },
-          { nom: 'Modéliser l\'aménagement en 3D', duree: 3 },
-          { nom: 'Matérialiser l\'implantation dans le fourgon (ruban, cartons)', duree: 1 },
-          { nom: 'Vérifier l\'implantation au regard des exigences d\'homologation', duree: 1 },
-          { nom: 'Figer les plans', duree: 1 },
-        ] },
-        { nom: 'Réseaux', taches: [
-          { nom: 'Bilan de consommation électrique et schéma', duree: 2 },
-          { nom: 'Schéma eau propre et eaux usées', duree: 1 },
-          { nom: 'Choisir l\'énergie de chauffage et de cuisson', duree: 1 },
-        ] },
-      ] },
-      { code: 'mecanique', nom: 'Mécanique', groupes: [
-        { nom: 'Révision', taches: [
-          { nom: 'Faire le point mécanique (freins, pneus, distribution, vidange)', duree: 1, artisan: true },
-          { nom: 'Remplacer les pièces d\'usure', duree: 2 },
-        ] },
-        { nom: 'Carrosserie', taches: [
-          { nom: 'Reprendre les joints et l\'étanchéité extérieure', duree: 1 },
-          { nom: 'Traiter les points de rouille visibles', duree: 1 },
-        ] },
-      ] },
-      { code: 'preparation', nom: 'Démontage et préparation', groupes: [
-        { nom: 'Démontage', taches: [
-          { nom: 'Déposer l\'habillage et le plancher d\'origine', duree: 1 },
-          { nom: 'Déposer la cloison de cabine (si prévu)', duree: 1 },
-        ] },
-        { nom: 'Préparation de la tôle', taches: [
-          { nom: 'Photographier l\'intérieur avant toute découpe', duree: 1 },
-          { nom: 'Aspirer, laver et dégraisser', duree: 1 },
-          { nom: 'Traiter la rouille et retoucher la peinture', duree: 2 },
-        ] },
-      ] },
-      { code: 'decoupes', nom: 'Ouvertures dans la carrosserie', groupes: [
-        { nom: 'Toit', taches: [
-          { nom: 'Poser les barres ou la galerie de toit', duree: 2 },
-          { nom: 'Découper et poser les lanterneaux', duree: 2 },
-          { nom: 'Poser le passe-toit des câbles solaires', duree: 1 },
-        ] },
-        { nom: 'Côtés', taches: [
-          { nom: 'Découper et poser les baies', duree: 2 },
-          { nom: 'Poser les aérations hautes et basses', duree: 1 },
-        ] },
-        { nom: 'Contrôle', taches: [
-          { nom: 'Tester l\'étanchéité au jet d\'eau', duree: 1 },
-        ] },
-      ] },
-      { code: 'isolation', nom: 'Isolation', groupes: [
-        { nom: 'Plancher', taches: [
-          { nom: 'Poser les tasseaux et l\'isolant du plancher', duree: 2 },
-          { nom: 'Poser le plancher', duree: 1 },
-        ] },
-        { nom: 'Parois et plafond', taches: [
-          { nom: 'Passer les gaines électriques avant fermeture', duree: 1 },
-          { nom: 'Isoler les parois', duree: 2 },
-          { nom: 'Isoler le plafond', duree: 1 },
-          { nom: 'Traiter la vapeur d\'eau (frein-vapeur)', duree: 1 },
-        ] },
-      ] },
-      { code: 'menuiserie', nom: 'Menuiserie et habillage', groupes: [
-        { nom: 'Structure', taches: [
-          { nom: 'Fixer l\'ossature (tasseaux)', duree: 2 },
-          { nom: 'Monter la cloison de séparation', duree: 1 },
-        ] },
-        { nom: 'Habillage', taches: [
-          { nom: 'Habiller les parois et le plafond', duree: 3 },
-        ] },
-        { nom: 'Mobilier', taches: [
-          { nom: 'Construire le lit', duree: 3 },
-          { nom: 'Construire le meuble de cuisine', duree: 4 },
-          { nom: 'Construire les rangements', duree: 3 },
-          { nom: 'Aménager le coin toilette ou douche', duree: 3 },
-          { nom: 'Aménager le coin repas', duree: 2 },
-        ] },
-      ] },
-      { code: 'electricite', nom: 'Électricité', groupes: [
-        { nom: 'Production et stockage', taches: [
-          { nom: 'Poser les panneaux solaires', duree: 1 },
-          { nom: 'Installer batterie, régulateur et coupleur', duree: 2 },
-        ] },
-        { nom: 'Distribution', taches: [
-          { nom: 'Câbler le 12 V : éclairage, prises, pompe', duree: 3 },
-          { nom: 'Installer le convertisseur 230 V (si prévu)', duree: 1 },
-        ] },
-      ] },
-      { code: 'eau-gaz', nom: 'Eau, chauffage et gaz', groupes: [
-        { nom: 'Eau', taches: [
-          { nom: 'Installer le réservoir d\'eau propre et la pompe', duree: 1 },
-          { nom: 'Installer le réservoir d\'eaux usées', duree: 1 },
-          { nom: 'Poser les canalisations et la robinetterie', duree: 2 },
-        ] },
-        { nom: 'Chauffage', taches: [
-          { nom: 'Installer le chauffage', duree: 2 },
-          { nom: 'Installer le chauffe-eau (si prévu)', duree: 1 },
-        ] },
-        { nom: 'Gaz', taches: [
-          { nom: 'Installer le coffre à bouteille étanche et ventilé', duree: 1 },
-          { nom: 'Faire réaliser le réseau gaz', duree: 1, artisan: true },
-        ] },
-      ] },
-      { code: 'mise-en-service', nom: 'Mise en service', groupes: [
-        { nom: 'Essais', taches: [
-          { nom: 'Contrôler l\'installation électrique', duree: 1 },
-          { nom: 'Faire contrôler l\'installation gaz', duree: 1, artisan: true },
-          { nom: 'Mettre en eau et chercher les fuites', duree: 1 },
-          { nom: 'Faire une nuit d\'essai', duree: 1 },
-        ] },
-      ] },
-      { code: 'homologation', nom: 'Homologation', groupes: [
-        { nom: 'Démarches', taches: [
-          { nom: 'Rassembler les pièces du dossier', duree: 2 },
-          { nom: 'Faire peser le véhicule', duree: 1 },
-          { nom: 'Passer la réception à titre isolé', duree: 1 },
-          { nom: 'Demander la nouvelle carte grise', duree: 1 },
-        ] },
-      ] },
-    ],
-  }],
+  ],
 
   // Homologation : réception à titre isolé (RTI) d'un fourgon aménagé en autocaravane par un particulier.
   // Rédigé par QME d'après les sources officielles ci-dessous, vérifiées le 01/12/2026 (sourcesDate).
@@ -581,7 +452,7 @@ window.BASE = {
   ],
 
   // Page « D'où viennent ces informations » (onglet Fiches) : texte à valider par Quentin et par Angélique avant la mise en ligne.
-  provenance: '<p><b>Le modèle « Méthode Le van à la française »</b> reprend les étapes d\'aménagement, leur ordre, leur calendrier type et les liens vidéo d\'<b>Angélique Benoit</b> (« Le van à la française », @le_van_a_la_francaise). © 2024 Angélique Benoit, repris avec son autorisation, en partenariat avec QME. Les vidéos liées aux tâches sont les siennes et s\'ouvrent sur YouTube.</p><p>Le modèle QME, les fiches méthode et le budget sont rédigés par QME ; le parcours d\'homologation, à partir des sources officielles citées dans l\'onglet Homologation.</p>',
+  provenance: '<p><b>Les étapes, leur ordre, le calendrier type et les vidéos</b> sont ceux de la méthode « Le van à la française » d\'<b>Angélique Benoit</b> (@le_van_a_la_francaise), créée pour celles et ceux qui aménagent leur van, en partenariat avec QME. © 2024 Angélique Benoit. Les vidéos liées aux tâches sont les siennes et s\'ouvrent sur YouTube.</p><p>Les fiches méthode, le budget et le parcours d\'homologation, établi à partir des sources officielles citées dans l\'onglet Homologation, sont rédigés par QME.</p>',
 
   fournisseurs: ['Magasin de bricolage', 'Site spécialisé van', 'Grande surface', 'Artisan', 'Occasion', 'Autre'],
 };
