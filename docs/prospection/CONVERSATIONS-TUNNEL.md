@@ -6,7 +6,8 @@ une conversation dédiée (session enfant de Master Tunnel de vente, `session_01
 
 | Prospect | Conversation dédiée | Fiche QME | Projet Nexora | Créée le | État |
 |---|---|---|---|---|---|
-| Kelly Castiglione-Rouvière · Conciergerie en Provence | `session_0183EW52yPwRk9FGb3W4JjWc` | `p-e432a83275` | `191a1d28-10e9-4888-989a-77e9f922f452` | 25/11/2026 | ouvert |
+| Kelly Castiglione-Rouvière · Conciergerie en Provence | `session_0183EW52yPwRk9FGb3W4JjWc` | `p-e432a83275` | `191a1d28-10e9-4888-989a-77e9f922f452` | 25/11/2026 | ouvert · devis QME-2026-016 (2 200 € HT) envoyé le 02/12, relance le 09/12 |
+| Guillaume Beck · L'Établi du Pendulier | `session_0183EW55MNLHd33qMu6vio2B` | `p-2d8cfa3696` | `1592c926-c615-4850-9416-0fdcfaf73e4c` | 28/11/2026 | ouvert · devis QME-2026-014 (2 700 € HT) envoyé le 02/12, relance le 09/12 |
 | Sarah Villar · École de musique de Givry | `session_0183EW55JfsQS9L7DdrxK9ba` | `p-56e007bdfc` | `5db68542-6675-4723-b980-65500cdb3a5c` | 25/11/2026 | ouvert |
 | Nathalie Delecroix · Compagnie Antarès | `session_0183EW55T5PbMQXnJLAUn5A6` | `p-58d468f351` | `60bd3e7f-b17f-40b1-8acf-2104aa1f6122` | 25/11/2026 | ouvert |
 | Antoine Ferrero · Nic-Impex (ARVA) | `session_0183EW53zRyAJz6c8MuPbdFN` | `p-db4bf92425` | `a6da0232-a666-433f-8944-295c93f391f7` | 25/11/2026 | ouvert |
