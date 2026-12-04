@@ -187,6 +187,7 @@ Les routines ne réveillent plus les masters : chacune a sa session `[Routine] �
 | Campagnes ciblées · pilotage groupé (remplace 11 pilotages) | `session_0183EW52pE2miT1o4M8xtHM1` | `trig_01W3htMxuRk8QrtGmNWmV8b8` | lun, mer, ven 18:23 | Sonnet |
 | Affiliation · envoi et surveillance | `session_0183EW53aHuXT9hbDtCk73XT` | `trig_01VDDyWReQGCkLyVfuFS273G` | lun–ven 9:07 et 14:07 (15 + 15) | Sonnet |
 | Prospection | `session_0183EW545AENKCXJb4YG9FEx` | `trig_014hMnEvYPaRtQwTCxrqUM29` | lun, mer, ven 18:41 | Opus |
+| Prospection · Dernières relances sur mesure (ponctuelle, 04/12/2026, Sonnet, rattachée à l'agent prospection) | `session_0183EW54w8aGcqfkRzX1DnYF` | aucune | à la demande | Sonnet |
 | Tunnel de vente | `session_0183EW55wF3UX4YTXVEi7YeP` | `trig_0113GpRrPxcpFDoRhimopinV` | lun–ven 19:17 | Opus |
 | Relances des actions de Quentin | `session_0183EW51sg7sXg9k5pEYMmVe` | `trig_01FoDTDbvY61F68xBHr3FFGJ` | lun–ven 8:43 | Sonnet |
 | Concept métier (pas de nouveau métier avant le 07/12) | `session_0183EW54v16zvctHcgCQUHgF` | `trig_015NDnxA7cEf8iGTwbwcGZa6` | lun, mer, ven 13:47 | Opus |
