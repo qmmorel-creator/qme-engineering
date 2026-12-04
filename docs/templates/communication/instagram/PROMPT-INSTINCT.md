@@ -10,7 +10,7 @@ Crée une nouvelle routine « Publications Instagram depuis Drive », sur le mod
 ## 1. Compte
 
 - Publie **exclusivement** sur le compte Instagram professionnel **@qmengineering**
-  (https://www.instagram.com/qmengineering/). Jamais sur un autre compte.
+  (https://www.instagram.com/qme.qmengineering/). Jamais sur un autre compte.
 - Si ta session Instagram actuelle (celle de ta « Veille Instagram ») est sur un autre compte, ne la
   modifie pas : ouvre une session séparée pour @qmengineering, ou utilise « Changer de compte » et
   reviens ensuite au compte de veille.
@@ -91,7 +91,7 @@ sans publier et alerte-moi (§ 7). Ne publie jamais une version partielle.
 
 ## 6. Après publication
 
-1. Ouvre https://www.instagram.com/qmengineering/ et le post le plus récent. Vérifie : légende
+1. Ouvre https://www.instagram.com/qme.qmengineering/ et le post le plus récent. Vérifie : légende
    complète, nombre et ordre des images (ou vidéo et couverture).
 2. Copie l'adresse du post (`https://www.instagram.com/p/…` ou `…/reel/…`).
 3. Dans le Sheet, sur la ligne du post : K = date et heure réelles (« AAAA-MM-JJ HH:MM »), L = adresse,
