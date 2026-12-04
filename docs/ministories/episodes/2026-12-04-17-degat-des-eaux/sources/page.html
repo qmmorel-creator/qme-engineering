@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le dégât des eaux · Mini-story QME</title>
+<!-- Projet d'animation de l'épisode. Rendu : node docs/videos/rendu.mjs <ce fichier> 28 --muet --taille-max 14
+     Toute l'image est fonction du temps : window.placer(ms) dessine l'image exacte de l'instant ms (rendu déterministe).
+     Données : timeline.js (généré depuis timeline.json, voix réelles mesurées). -->
+<style>
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212;}
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4;}
+:root{--creme:#F1EEE6;--noir:#141414;--jaune:#FFBE00;--jaune-pale:#FBEBC2;--bleu:#23528B;--rouge:#DE2D27;--moutarde:#EDB43A;--vert:#2E7D50}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--creme);font-family:'Outfit',sans-serif;color:var(--noir)}
+#scene{position:absolute;inset:0}
+#st{position:absolute;left:60px;right:130px;top:1350px;display:flex;justify-content:center;text-align:center}
+#st span{display:inline;background:var(--jaune-pale);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:6px 22px;border-radius:18px;font-weight:800;font-size:56px;line-height:1.45;letter-spacing:-.5px}
+#carton{position:absolute;inset:0;background:#141414;display:none}
+#carton img{position:absolute;left:0;width:1080px;top:50%;transform:translateY(-50%)}
+.pre{position:absolute;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="st"></div>
+<div id="carton"><img src="../assets/qme-carton-final-9x16-official.png" alt=""></div>
+<img class="pre" src="../assets/templates-sinistre-dossier.webp" alt=""><img class="pre" src="../assets/templates-sinistre-manquant.webp" alt="">
+<script src="timeline.js"></script>
+<script src="carreau.js"></script>
+<script>
+const C = {creme:'#F1EEE6', noir:'#141414', jaune:'#FFBE00', pale:'#FBEBC2', bleu:'#23528B', rouge:'#DE2D27', moutarde:'#EDB43A', vert:'#2E7D50', blanc:'#FFFFFF'};
+const PAS_POSE = 1000 / 12;              // poses tenues 2 images à 24 i/s : rendu « stop-motion » de la charte MiniStories
+const pose = (ms) => Math.floor(ms / PAS_POSE) * PAS_POSE;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const sortie = (x) => 1 - Math.pow(1 - x, 3);
+const rebond = (x) => { const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const euros = (v) => v.toLocaleString('fr-FR').replace(/\u202f|\s/g, '\u2009') + '\u00a0€';
+const T = window.TL;
+// Temps vidéo -> temps du montage de référence (scènes recalées sur la voix réelle), interpolation linéaire par morceaux.
+const recaler = (t) => { const M = T.montage; if (!M) return t; for (let i = 1; i < M.length; i++) if (t <= M[i][0]) return M[i - 1][1] + (t - M[i - 1][0]) * (M[i][1] - M[i - 1][1]) / (M[i][0] - M[i - 1][0]); return M[M.length - 1][1] + t - M[M.length - 1][0]; };
+
+// ---------- Mascotte : post-it jaune « A1 » (référence qme-mascot-original-reference.jpeg) ----------
+// Une seule fonction pour tout l'épisode : mêmes proportions, couleurs et traits d'un plan à l'autre.
+function mascotte({x, y, s = 1, expr = 'neutre', bras = 'bas', rot = 0, ecrase = 1}) {
+  // Module officiel docs/templates/communication/formats-test/mascotte/carreau.js (copié sans « export » dans carreau.js)
+  const expression = {joie: 'soulage', blase: 'neutre', inquiet: 'inquiet', choc: 'inquiet', panique: 'panique', fier: 'fier', neutre: 'neutre'}[expr];
+  const p = {montrer: 'montre', pouce: 'montre', haut: 'court', tete: 'court'}[bras] || 'debout';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s} ${s * ecrase}) translate(-160 -350)">${carreau({expression, pose: p, taille: 320})}</g>`;
+}
+
+// ---------- Décor Bauhaus (formes de la charte) ----------
+function decor(t, variante = 0) {
+  const d = Math.sin(pose(t) / 900) * 6;
+  const v = [
+    `<circle cx="${-40 + d}" cy="220" r="260" fill="${C.rouge}"/><circle cx="930" cy="420" r="90" fill="${C.noir}"/><rect x="820" y="1100" width="200" height="200" fill="${C.noir}"/><rect x="800" y="1080" width="200" height="200" fill="${C.bleu}" stroke="${C.noir}" stroke-width="10"/>`,
+    `<path d="M1080 0 v380 a380 380 0 0 1 -380 -380z" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><circle cx="120" cy="${1180 + d}" r="70" fill="${C.rouge}"/><path d="M0 1330 h260 l-130 -190z" fill="${C.noir}" opacity=".9"/>`,
+    `<circle cx="1000" cy="250" r="200" fill="${C.bleu}"/><rect x="40" y="200" width="120" height="120" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/>`,
+  ][variante];
+  return `<rect width="1080" height="1920" fill="${C.creme}"/>${v}`;
+}
+const sol = (y = 1300) => `<rect x="0" y="${y}" width="1080" height="12" fill="${C.noir}"/>`;
+
+// ---------- Accessoires (forme et couleur fixes dans tout l'épisode) ----------
+const etiquette = (x, y, txt, fond = C.noir, coul = '#fff', taille = 40) => { const w = txt.length * taille * .64 + 40; return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-taille * .8}" width="${w}" height="${taille * 1.3}" fill="${fond}"/><text y="${taille * .3}" font-size="${taille}" font-weight="800" letter-spacing="2" text-anchor="middle" fill="${coul}">${txt}</text></g>`; };
+const KRAFT = '#D9A35B', EAU = '#7FB2E0';
+// Plafond avec tache d'eau qui grandit (forme fixe)
+const plafond = (r = 1) => `<rect width="1080" height="150" fill="#E4DED2"/><rect y="150" width="1080" height="10" fill="${C.noir}"/><ellipse cx="430" cy="150" rx="${150 * r}" ry="${40 * r}" fill="${C.bleu}" opacity=".35"/>`;
+// Goutte (forme fixe)
+const goutte = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -40 C 14 -16 26 0 26 14 A26 26 0 0 1 -26 14 C -26 0 -14 -16 0 -40z" fill="${EAU}" stroke="${C.noir}" stroke-width="6"/>`;
+const gouttes = (l, x = 430, y0 = 190, y1 = 1180, per = 520) => { let g = ''; for (let k = 0; k < 3; k++) { const p = ((pose(l) + k * per / 3) % per) / per; g += goutte(x, y0 + p * (y1 - y0), .9); } return g; };
+// Seau (forme fixe)
+const seau = (x, y, n = 0) => `<g transform="translate(${x} ${y})"><path d="M-90 -120 L90 -120 L70 0 L-70 0z" fill="${C.rouge}" stroke="${C.noir}" stroke-width="9" stroke-linejoin="round"/><rect x="-90" y="${-120 + 8}" width="180" height="${Math.min(100, n)}" fill="${EAU}" opacity=".0"/><path d="M-80 -120 Q0 -210 80 -120" fill="none" stroke="${C.noir}" stroke-width="7"/></g>`;
+// Porte du voisin avec panneau « EN VACANCES »
+const porte = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-170" y="-560" width="340" height="560" fill="${C.noir}" transform="translate(12 12)"/><rect x="-170" y="-560" width="340" height="560" fill="${KRAFT}" stroke="${C.noir}" stroke-width="10"/><circle cx="110" cy="-280" r="18" fill="${C.jaune}" stroke="${C.noir}" stroke-width="6"/><text y="-610" font-size="44" font-weight="800" text-anchor="middle" letter-spacing="3">4e ÉTAGE</text></g>`;
+const panneau = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -150 L-80 -70 M0 -150 L80 -70" stroke="${C.noir}" stroke-width="6"/><rect x="-150" y="-70" width="300" height="130" fill="#fff" stroke="${C.noir}" stroke-width="8"/><text y="-12" font-size="40" font-weight="800" text-anchor="middle">EN VACANCES</text><text y="38" font-size="34" font-weight="800" text-anchor="middle" fill="${C.rouge}">☀ 15 jours</text></g>`;
+// Canapé (forme fixe) ; niveau d'eau n (0-1)
+const canape = (x, y, s = 1, mouille = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-220" y="-190" width="440" height="140" fill="${C.bleu}" stroke="${C.noir}" stroke-width="9"/><rect x="-260" y="-110" width="520" height="110" fill="${C.bleu}" stroke="${C.noir}" stroke-width="9"/><rect x="-260" y="-110" width="520" height="${110 * mouille}" fill="#173A63" opacity=".8"/><rect x="-290" y="-150" width="60" height="150" fill="${C.bleu}" stroke="${C.noir}" stroke-width="9"/><rect x="230" y="-150" width="60" height="150" fill="${C.bleu}" stroke="${C.noir}" stroke-width="9"/></g>`;
+// Parquet qui gondole (lames), amplitude a
+function parquet(y, a = 0, t = 0) { let g = ''; for (let i = 0; i < 9; i++) { const x = i * 125, h = Math.sin(i * 1.3 + t / 300) * a; g += `<path d="M${x} ${y} Q${x + 62} ${y - 40 * a - h * 20} ${x + 125} ${y}" fill="${KRAFT}" stroke="${C.noir}" stroke-width="7"/>`; } return `<rect x="0" y="${y}" width="1080" height="70" fill="${KRAFT}" stroke="${C.noir}" stroke-width="8"/>` + g; }
+// Feuille (facture) volante
+const feuille = (x, y, r = 0, txt = '?') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-80" y="-105" width="160" height="210" fill="${C.noir}" transform="translate(7 7)"/><rect x="-80" y="-105" width="160" height="210" fill="#fff" stroke="${C.noir}" stroke-width="7"/><text y="-50" font-size="26" font-weight="800" text-anchor="middle">FACTURE</text><text y="60" font-size="90" font-weight="800" text-anchor="middle" fill="${C.rouge}">${txt}</text></g>`;
+// Calendrier « jours ouvrés » : 5 cases, k barrées
+function cal5(x, y, k) { let g = `<g transform="translate(${x} ${y})"><rect x="-430" y="-160" width="860" height="320" fill="${C.noir}" transform="translate(12 12)"/><rect x="-430" y="-160" width="860" height="320" fill="#fff" stroke="${C.noir}" stroke-width="10"/><rect x="-430" y="-160" width="860" height="80" fill="${C.rouge}" stroke="${C.noir}" stroke-width="10"/><text y="-104" font-size="40" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="2">5 JOURS OUVRÉS POUR DÉCLARER</text>`; ['L', 'M', 'M', 'J', 'V'].forEach((j, i) => { const cx = -340 + i * 170; g += `<rect x="${cx - 70}" y="-50" width="140" height="170" fill="${i < k ? '#F6D7D0' : C.pale}" stroke="${C.noir}" stroke-width="7"/><text x="${cx}" y="60" font-size="80" font-weight="800" text-anchor="middle">${j}</text>`; if (i < k) g += `<path d="M${cx - 55} -35 L${cx + 55} 105 M${cx + 55} -35 L${cx - 55} 105" stroke="${C.rouge}" stroke-width="14" stroke-linecap="round"/>`; }); return g + '</g>'; }
+const parapluie = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-200 0 A200 170 0 0 1 200 0 Q150 -30 100 0 Q50 -30 0 0 Q-50 -30 -100 0 Q-150 -30 -200 0z" fill="${C.rouge}" stroke="${C.noir}" stroke-width="9" stroke-linejoin="round"/><path d="M0 0 V220 q0 40 -40 40" fill="none" stroke="${C.noir}" stroke-width="10" stroke-linecap="round"/></g>`;
+
+// ---------- Scènes (temps vidéo, calés sur la voix réelle) ----------
+const S = {};
+S.S1 = (t, l) => {                       // Samedi : ça goutte du plafond.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="980" cy="560" r="150" fill="${C.jaune}"/>` + plafond(.6 + prog(l, 0, 2200) * .5) + sol();
+  g += gouttes(l, 430, 190, 1180) + seau(430, 1300);
+  g += mascotte({x: 800, y: 1300, s: .62, expr: l < 900 ? 'neutre' : 'inquiet', bras: 'bas'});
+  return g;
+};
+S.S2 = (t, l) => {                       // Le voisin du dessus ? En vacances.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="100" cy="420" r="170" fill="${C.bleu}"/>` + sol();
+  g += porte(420, 1300);
+  const p = rebond(prog(pose(l), 1300, 1600));
+  if (p > 0) g += panneau(420, 900, Math.sin(pose(l) / 150) * 4 * p);
+  const tape = l < 1300 && Math.floor(l / 250) % 2;
+  g += mascotte({x: 820, y: 1300, s: .62, expr: l > 1500 ? 'choc' : 'inquiet', bras: tape ? 'montrer' : 'bas', rot: tape ? -6 : 0});
+  return g;
+};
+S.S3 = (t, l) => {                       // Le parquet gondole. Le canapé boit.
+  const a = prog(pose(l), 0, 1200), m = prog(pose(l), 1300, 2400);
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/>` + plafond(1.3) + gouttes(l, 430, 190, 1150, 420) + gouttes(l + 200, 700, 190, 1150, 480);
+  g += canape(560, 1180, 1, m) + parquet(1220, a, l);
+  g += `<rect x="0" y="1290" width="1080" height="${10 + 30 * m}" fill="${EAU}" opacity=".7"/>`;
+  g += mascotte({x: 900, y: 1300, s: .5, expr: 'panique', bras: 'tete', rot: (hash(pose(l)) - .5) * 8});
+  return g;
+};
+S.S4 = (t, l) => {                       // Les factures ? Introuvables.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="960" cy="380" r="170" fill="${C.rouge}"/>` + sol();
+  for (let i = 0; i < 6; i++) { const p = prog(pose(l), i * 150, i * 150 + 900); if (p > 0) g += feuille(200 + hash(i + 1) * 680, 1200 - sortie(p) * (700 + hash(i + 5) * 300), (hash(i + 2) - .5) * 60 + p * 90, '?'); }
+  g += mascotte({x: 540, y: 1300, s: .62, expr: l > 900 ? 'panique' : 'inquiet', bras: 'tete', rot: (hash(pose(l)) - .5) * 6});
+  return g;
+};
+S.S5 = (t, l) => {                       // Cinq jours pour déclarer. Il en reste deux.
+  const k = l < 1300 ? 0 : Math.min(3, 1 + Math.floor((l - 1300) / 250));
+  let g = `<rect width="1080" height="1920" fill="${k === 3 && Math.floor(l / 300) % 2 ? '#F6D7D0' : C.creme}"/>` + sol();
+  g += cal5(540, 760, k);
+  if (k === 3) g += etiquette(540, 1040, 'IL EN RESTE 2', C.rouge, '#fff', 56);
+  g += mascotte({x: 540, y: 1300, s: .5, expr: k === 3 ? 'panique' : 'inquiet', bras: k === 3 ? 'tete' : 'bas'});
+  return g;
+};
+S.S6 = (t, l) => {                       // Le dossier liste tout (vraie capture : dossier de démo, dégât des eaux)
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="1000" cy="260" r="200" fill="${C.jaune}"/>`;
+  const ap = rebond(prog(pose(l), 0, 400)), W = 980, k = W / 1058, H = 750 * k;
+  g += `<g transform="translate(540 820) scale(${ap}) translate(${-W / 2} ${-H / 2})"><rect x="14" y="14" width="${W}" height="${H}" fill="${C.noir}"/><image href="../assets/templates-sinistre-dossier.webp" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="none" stroke="${C.noir}" stroke-width="8"/></g>`;
+  g += etiquette(540, 300, 'DOSSIER SINISTRE', C.noir, '#fff', 50);
+  return g;
+};
+S.S7 = (t, l) => {                       // Même la facture manquante (vraie capture : preuve « Manquant »)
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="1000" cy="260" r="200" fill="${C.jaune}"/><rect x="0" y="1150" width="220" height="220" fill="${C.bleu}"/>`;
+  const W = 980, k = W / 1058;
+  const h1 = 150 * k, h2 = 215 * k, y1 = 520, y2 = y1 + h1 + 40;
+  g += `<g transform="translate(50 ${y1})"><rect x="12" y="12" width="${W}" height="${h1}" fill="${C.noir}"/><image href="../assets/templates-sinistre-filtres.webp" width="${W}" height="${h1}"/></g>`;
+  const p = rebond(prog(pose(l), 0, 350));
+  g += `<g transform="translate(540 ${y2 + h2 / 2}) scale(${.6 + .4 * p}) translate(${-W / 2} ${-h2 / 2})"><rect x="12" y="12" width="${W}" height="${h2}" fill="${C.noir}"/><image href="../assets/templates-sinistre-manquant.webp" width="${W}" height="${h2}"/><rect x="-6" y="-6" width="${W + 12}" height="${h2 + 12}" fill="none" stroke="${C.rouge}" stroke-width="${12 * prog(pose(l), 400, 600)}"/></g>`;
+  if (l > 500) g += etiquette(540, 400, 'FACTURE MANQUANTE : NOTÉE', C.noir, C.jaune, 46);
+  g += mascotte({x: 960, y: 1310, s: .42, expr: 'fier', bras: 'montrer'});
+  return g;
+};
+S.S8 = (t, l) => {                       // Boucle : ça goutte encore. Mais la déclaration est partie.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="980" cy="560" r="150" fill="${C.jaune}"/>` + plafond(1.1) + sol();
+  g += gouttes(l, 430, 190, 1000) + seau(250, 1300);
+  g += parapluie(430, 1010, .9);
+  const fin = t >= 15.6;
+  g += mascotte({x: 430, y: 1300, s: .55, expr: fin ? 'fier' : 'blase', bras: fin ? 'pouce' : 'bas'});
+  if (fin) { const p = rebond(prog(pose(l), 1400, 1700)); g += `<g transform="translate(800 1000) rotate(-8) scale(${p})">${etiquette(0, 0, 'DÉCLARÉ ✓', C.vert, '#fff', 60)}</g>`; }
+  return g;
+};
+
+const scene = document.getElementById('scene'), st = document.getElementById('st'), carton = document.getElementById('carton');
+// Sous-titres : une réplique = un sous-titre, calé sur la voix réelle, deux lignes au plus.
+const COUPES = { v02: 'Le voisin du dessus ?<br>En vacances.', v03: 'Le parquet gondole.<br>Le canapé boit.', v05: 'Cinq jours pour déclarer.<br>Il en reste deux.', v06: 'Le dossier liste tout.<br>Même la facture manquante.', v07: 'Ça goutte encore.<br>Mais la déclaration est partie.' };
+// Accroche v2 : texte à l'écran dès la première image, lisible sans le son
+const ACCROCHE = (tv) => tv < 2.2 ? `<g><rect x="72" y="232" width="936" height="300" fill="${C.noir}" transform="translate(14 14)"/><rect x="72" y="232" width="936" height="300" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><text x="540" y="362" font-size="80" font-weight="800" text-anchor="middle" fill="${C.noir}">POV : ton plafond fuit.</text><text x="540" y="472" font-size="70" font-weight="800" text-anchor="middle" fill="${C.rouge}">5 jours pour déclarer.</text></g>` : '';
+window.placer = (ms) => {
+  const tv = ms / 1000; const t = tv; window.__t = ms;
+  const fin = tv >= T.carton.debut;
+  carton.style.display = fin ? 'block' : 'none';
+  if (fin) { scene.innerHTML = ''; st.innerHTML = ''; return; }
+  const sc = T.scenes.find((s) => t >= s.debut && t < s.fin) || T.scenes[0];
+  scene.innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${S[sc.id](t, ms - sc.debut * 1000)}${ACCROCHE(tv)}</svg>`;
+  const v = T.voix.find((r) => tv >= r.t - .05 && tv < Math.min(r.fin + .12, T.carton.debut));
+  const cp = v && COUPES[v.id]; st.innerHTML = v ? `<span>${cp || v.texte.replace(/'/g, '’')}</span>` : '';
+};
+window.placer(0);
+</script>
+</body>
+</html>

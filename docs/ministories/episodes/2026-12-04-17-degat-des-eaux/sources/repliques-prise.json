@@ -1,0 +1,44 @@
+[
+ {
+  "id": "v01",
+  "texte": "Samedi : ça goutte du plafond.",
+  "debut_prise": 0.0,
+  "fin_prise": 1.895
+ },
+ {
+  "id": "v02",
+  "texte": "Le voisin du dessus ? En vacances.",
+  "debut_prise": 2.115,
+  "fin_prise": 3.877
+ },
+ {
+  "id": "v03",
+  "texte": "Le parquet gondole. Le canapé boit.",
+  "debut_prise": 4.096,
+  "fin_prise": 6.418
+ },
+ {
+  "id": "v04",
+  "texte": "Les factures ? Introuvables.",
+  "debut_prise": 6.638,
+  "fin_prise": 8.279
+ },
+ {
+  "id": "v05",
+  "texte": "Cinq jours pour déclarer. Il en reste deux.",
+  "debut_prise": 8.499,
+  "fin_prise": 10.842
+ },
+ {
+  "id": "v06",
+  "texte": "Le dossier liste tout. Même la facture manquante.",
+  "debut_prise": 11.062,
+  "fin_prise": 13.696
+ },
+ {
+  "id": "v07",
+  "texte": "Ça goutte encore. Mais la déclaration est partie.",
+  "debut_prise": 14.056,
+  "fin_prise": 16.592
+ }
+]
