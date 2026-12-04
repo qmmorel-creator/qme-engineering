@@ -505,6 +505,28 @@ My handover file tool tracks them per contractor. Sample data: 43 of 88 document
 Want one for your sites? qm-engineering.fr/x
 ```
 
+### X-25 · 12/12 · Vidéo · avant / après · planning et charge d'équipe
+
+```
+Two people off the same week. Nobody saw it until Monday.
+
+My leave tool checks each request against the team's rule. Sample data: a workshop limited to 1 away, a request for 7-11 Dec makes it 2, flagged in red.
+
+Want one for your team? qm-engineering.fr/x
+```
+
+### X-26 · 13/12 · Post · appel à réponse · associations et clubs
+
+```
+Running a club or an association?
+
+Reply with the one task that eats your evenings: memberships, rotas, payments, the annual meeting.
+
+I build small tools for exactly that, one per association, designed around how you already work.
+
+qm-engineering.fr/x
+```
+
 ### Vidéos : scénarios
 
 Chaque vidéo : accroche lisible dès la première seconde, 2 ou 3 plans de démo réels, sous-titres anglais, carton final
