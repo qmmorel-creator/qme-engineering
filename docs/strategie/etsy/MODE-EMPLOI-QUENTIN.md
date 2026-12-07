@@ -123,6 +123,13 @@ Quentin · QME
 
 **Dates du test** : J0 = **07/12/2026** (5 fiches publiées) ; J15 = **22/12/2026** (Etsy Ads) ; J30 = **06/01/2027** (bilan).
 
+**Lien de la boutique : `https://qmengineering.etsy.com`** (lien unique du programme Partage & Avantage, Marketing ›
+Partager et économiser). Etsy déduit de sa facture **6,5 %** de chaque commande éligible passée par ce lien jusqu'au
+**04/01/2027** (bonus des fêtes), puis **4 %** (conditions : « Voir conditions » sur la page du programme). À utiliser
+partout où la boutique est citée : bio TikTok et Instagram, messages au réseau. Pour un kit précis : « Partager une fiche
+produit » sur la même page, ou roue dentée de la fiche › Partager (lien lui aussi traçable). Jamais de lien vers
+qm-engineering.fr ou Gumroad à la place.
+
 | Quand | Quoi |
 |---|---|
 | J0 | 5 fiches publiées (§ 2). Aucune publicité Etsy Ads. |
