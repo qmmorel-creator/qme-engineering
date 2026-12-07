@@ -98,3 +98,8 @@ offert, aucune révocation, aucune modification de variable Netlify sans l'accor
 État au 27/11/2026 (Nexora) : aucun devis `accepte`, aucun client `signe`, aucun contrat. Dossiers les plus proches :
 ARVA (QME-2026-013, 19 500 € HT, brouillon, appel le 01/12), École de musique de Givry (QME-2026-011 v2, 790 € HT,
 envoyé), Compagnie Antarès (QME-2026-012, contre-proposition ~1 200 € HT en attente).
+
+## Identité de l'émetteur
+
+Devis, contrats, factures et bons de livraison portent le bloc émetteur de `docs/production/identite-qme.md`
+(Quentin Morel EI, SIRET 921 017 331 00023, TVA non applicable art. 293 B du CGI).

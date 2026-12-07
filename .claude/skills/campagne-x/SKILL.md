@@ -1,7 +1,10 @@
 ---
 name: campagne-x
-description: Produire et programmer les publications de la campagne X de QME (en anglais, uniquement sur le volet sur mesure), une par jour, avec une semaine d'avance, en variant les formats (post texte, image, vidéo), les accroches et les thèmes, pour alimenter la publication automatique par Instinct. À utiliser quand la tâche planifiée « Campagne X · contenu J+7 » se déclenche, ou quand Quentin demande « le post X du jour », « la vidéo X », « campagne X », « remplis X ».
+description: ABANDONNÉ le 07/12/2026, ne plus utiliser. Produire et programmer les publications de la campagne X de QME (en anglais, uniquement sur le volet sur mesure), une par jour, avec une semaine d'avance, en variant les formats (post texte, image, vidéo), les accroches et les thèmes, pour alimenter la publication automatique par Instinct. À utiliser quand la tâche planifiée « Campagne X · contenu J+7 » se déclenche, ou quand Quentin demande « le post X du jour », « la vidéo X », « campagne X », « remplis X ».
 ---
+
+> **ABANDONNÉ le 07/12/2026** (décision de Quentin) : campagne X et version anglaise du site arrêtées ; `/en/*` et
+> `/x` redirigent vers l'accueil. Ne plus utiliser ce skill. Archive : `docs/templates/communication/x/`.
 
 # Campagne X quotidienne (anglais, sur mesure, une semaine d'avance)
 

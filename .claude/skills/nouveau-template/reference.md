@@ -164,8 +164,8 @@ Obligatoire, dans la même PR que le template (la plaquette et la vidéo ne chan
   Elle présente l'offre Templates de façon générique (carte « Templates · dès … »). Seul changement admis :
   le prix « dès … » si le template le moins cher change, et seulement si Quentin le demande.
 - [ ] **Références PDF** (facultatif, **sur demande de Quentin** seulement) : page dédiée sur le modèle de
-      `docs/qme/references/Revision.dc.html` (dépôt Nexora), puis `node docs/qme/build.mjs` et
-      `node docs/qme/en/build.mjs`, PDF recopiés dans `assets/`, `?v=` des liens mis à jour.
+      `docs/qme/references/Revision.dc.html` (dépôt Nexora), puis `node docs/qme/build.mjs`,
+      PDF recopiés dans `assets/`, `?v=` des liens mis à jour.
 - [ ] **Vidéo de présentation** (facultatif, sur demande de Quentin) : générateur dans Nexora.
 - [ ] **`netlify.toml`** : en-têtes `noindex` et `sw.js` pour `/templates/<slug>/*`.
 - [ ] **`sitemap.xml`** : `node outils/sitemap/generer.mjs` (nouvelle page catalogue ; `outils/templates/sitemap.test.mjs` échoue sinon).
@@ -191,8 +191,8 @@ Quentin). Vérifier d'abord avec `get_product` que la fiche est publiée et que 
       `https://qmengineering.gumroad.com/l/<permalien>`, `data-goatcounter-click="achat-<slug>"`) en bouton
       principal, démo en second ; bouton « Je suis intéressé(e) » et sa note retirés ; bandeau final
       « Bientôt en vente » remplacé par le rappel standard (modèle : `docs/templates/communication/<slug>/section-site.html`).
-- [ ] **Vignette du catalogue** (20/11/2026) : capture choisie pour le template dans `outils/x/templates-en.json`
-      (`_captures`, une image `assets/templates-<slug>-*.webp` de sa page catalogue), puis
+- [ ] **Vignette du catalogue** (20/11/2026) : capture choisie pour le template dans `outils/templates/captures-catalogue.json`
+      (une image `assets/templates-<slug>-*.webp` de sa page catalogue), puis
       `node outils/templates/vignettes.mjs` : écrit `assets/vignettes/<slug>.webp` (480 × 300) et l'attribut
       `data-vignette` de la carte dans `templates/index.html`. Le script s'arrête si une carte n'a pas de capture
       choisie. À relancer si la capture choisie change.

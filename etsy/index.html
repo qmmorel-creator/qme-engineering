@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activer votre version web · QME</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Activation de la version web offerte avec un kit imprimable QME.">
+<meta name="theme-color" content="#FBF7F1">
+<link rel="stylesheet" href="/assets/fonts/outfit.css?v=20261113">
+<link rel="icon" type="image/svg+xml" href="/assets/qme-symbole.svg?v=20261026">
+<!-- Page d'activation des acheteurs Etsy (test du 07/12/2026). Volontairement sans prix, sans lien vers une autre boutique ni vers le
+     catalogue de la boutique (règle Etsy sur le contournement des frais). Elle vérifie le code, le range comme le ferait l'écran de
+     connexion du template, puis ouvre le template. Procédure : docs/strategie/etsy/MODE-EMPLOI-QUENTIN.md -->
+<style>
+:root{--papier:#FBF7F1;--surface:#fff;--encre:#24221F;--texte-2:#514C44;--discret:#6E685F;--trait:#E4DCCE;--rouge:#B85E48;--jaune:#DCA94A;--bleu:#3F6A94;--vert:#4E8A5E;--r:4px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--papier);color:var(--encre);font:400 17px/1.5 Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;opacity:.1}
+body::before{width:420px;height:420px;border-radius:50%;background:var(--jaune);right:-150px;top:-130px}
+body::after{width:260px;height:260px;background:var(--bleu);left:-90px;bottom:-90px;border-top-right-radius:100%}
+main{max-width:560px;margin:0 auto;padding:28px 16px 64px}
+.marque{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.marque .m{color:var(--bleu)}.marque .e{color:var(--jaune)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;letter-spacing:-.025em;margin:40px 0 10px;font-weight:800}
+.intro{color:var(--texte-2);margin:0 0 24px}
+form{background:var(--surface);border:1px solid var(--trait);border-radius:var(--r);padding:20px;display:grid;gap:12px}
+label{font-weight:700;font-size:15px}
+input{font:600 20px/1.2 Outfit,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:14px 12px;border:1px solid var(--trait);border-radius:var(--r);width:100%;color:var(--encre);background:#fff;font-variant-numeric:tabular-nums}
+input:focus{outline:3px solid var(--jaune);outline-offset:0}
+button{font:700 17px/1 Outfit,system-ui,sans-serif;min-height:52px;border:0;border-radius:var(--r);background:var(--encre);color:#fff;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--encre) 85%,var(--rouge))}
+button[disabled]{opacity:.6;cursor:wait}
+.aide{font-size:14px;color:var(--discret);margin:0}
+.message{font-size:15px;padding:12px 14px;border-radius:var(--r);margin:0}
+.message:empty{display:none}
+.message.erreur{background:#F6E2DC;color:#7A2E1C}
+.message.ok{background:#DDEBDF;color:#1F5130}
+.etapes{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px;counter-reset:e}
+.etapes li{counter-increment:e;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;color:var(--texte-2);font-size:15px}
+.etapes li::before{content:counter(e);width:32px;height:32px;border-radius:var(--r);background:var(--encre);color:#fff;font-weight:800;display:grid;place-items:center}
+.formes{display:flex;gap:8px;margin-top:36px}
+.formes i{width:12px;height:12px;display:block}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+@media (max-width:420px){input{font-size:17px;letter-spacing:.03em;padding:14px 10px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="marque"><svg viewBox="0 0 80 80" width="32" height="32" aria-hidden="true"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#24221F"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><span>Q<span class="m">M</span><span class="e">E</span></span></div>
+  <h1>Activez votre version web</h1>
+  <p class="intro">Saisissez le code d'accès personnel reçu par la messagerie Etsy après votre commande. Votre version web s'ouvre aussitôt, sur ce téléphone ou cet ordinateur.</p>
+  <form id="activer" novalidate>
+    <label for="code">Code d'accès</label>
+    <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXX-XXXX-XXXX-XXXX-XXXX" inputmode="text" required>
+    <p class="aide">Les tirets et les espaces sont facultatifs.</p>
+    <button type="submit" id="bouton">Ouvrir ma version web</button>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+  </form>
+  <ol class="etapes">
+    <li>Ajoutez ensuite la page à l'écran d'accueil de votre téléphone : elle s'ouvrira comme une application.</li>
+    <li>Pour l'ouvrir sur un autre appareil, revenez ici avec le même code : vous retrouverez vos données.</li>
+    <li>Le code est personnel : il ouvre vos données. Une question ? Écrivez-nous par la messagerie Etsy.</li>
+  </ol>
+  <div class="formes" aria-hidden="true"><i style="background:var(--rouge);border-radius:50%"></i><i style="background:var(--jaune);border-radius:2px"></i><i style="background:var(--bleu);clip-path:polygon(50% 0,100% 100%,0 100%)"></i></div>
+</main>
+<script>
+(() => {
+  // Templates vendus sur Etsy : préfixe du code → adresse du template. La clé de stockage suit la convention des
+  // templates (qme-<préfixe>-code, valeur JSON) : le template ouvert retrouve le code comme après sa propre connexion.
+  const PRODUITS = {
+    HBT: '/templates/habitudes/',
+    BDG: '/templates/budget/',
+    DCS: '/templates/papiers/',
+    RPS: '/templates/repas/',
+    REV: '/templates/revision/',
+  };
+  const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const $ = (s) => document.querySelector(s);
+  const message = (texte, type = 'erreur') => { const m = $('#message'); m.textContent = texte; m.className = `message ${texte ? type : ''}`; };
+
+  // Normalise la saisie : majuscules, sans espaces ; lettres ambiguës de la base 32 de Crockford (O→0, I/L→1).
+  function normaliser(brut) {
+    const s = String(brut || '').toUpperCase().replace(/[\s\-_.]/g, '');
+    const pre = s.slice(0, 3);
+    const reste = s.slice(3).replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (!PRODUITS[pre] || reste.length !== 16 || [...reste].some((c) => !ALPHABET.includes(c))) return null;
+    return { pre, code: `${pre}-${reste.slice(0, 4)}-${reste.slice(4, 8)}-${reste.slice(8, 12)}-${reste.slice(12)}` };
+  }
+
+  function ouvrir(pre, code) {
+    try { localStorage.setItem(`qme-${pre.toLowerCase()}-code`, JSON.stringify(code)); } catch { /* stockage bloqué */ }
+    location.href = PRODUITS[pre];
+  }
+
+  const depuisUrl = new URLSearchParams(location.search).get('code');
+  if (depuisUrl) { $('#code').value = depuisUrl; history.replaceState(null, '', location.pathname); }
+
+  $('#activer').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const n = normaliser($('#code').value);
+    if (!n) return message('Ce code n\'a pas le bon format. Vérifiez-le dans le message reçu sur Etsy (exemple : BDG-1A2B-3C4D-5E6F-7G8H).');
+    $('#bouton').disabled = true; message('Vérification…', 'ok');
+    try {
+      const r = await fetch('/api/templates/connexion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: n.code, produit: n.pre }) });
+      let corps = null; try { corps = await r.json(); } catch { /* corps vide */ }
+      if (r.status === 200 && (!corps?.produit || corps.produit === n.pre)) { message('Code reconnu, ouverture…', 'ok'); return ouvrir(n.pre, n.code); }
+      if (r.status === 401 || r.status === 403 || r.status === 400) { $('#bouton').disabled = false; return message(corps?.erreur || 'Ce code n\'est pas reconnu. Vérifiez-le, ou écrivez-nous par la messagerie Etsy.'); }
+      throw new Error(String(r.status));
+    } catch {
+      // Hors connexion ou serveur indisponible : le template revérifiera le code à son ouverture.
+      message('Vérification impossible pour le moment : ouverture de la version web…', 'ok');
+      ouvrir(n.pre, n.code);
+    }
+  });
+})();
+</script>
+</body>
+</html>

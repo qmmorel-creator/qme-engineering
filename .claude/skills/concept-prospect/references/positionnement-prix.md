@@ -23,3 +23,5 @@ Le concept Tignes Spirit (loueur de skis + appartements, saisonnier, ~10 à 20 p
 ## Comment l'écrire dans le mail (seulement s'il demande)
 « Pour vous donner un ordre de grandeur : un premier module comme <module> se situe en général entre X et Y € HT, selon <ce qui fait varier : nombre d'utilisateurs, connexion à votre logiciel, reprise des données>. Je vous ferai une proposition précise après notre échange, module par module. »
 Jamais de prix ferme, jamais de remise, jamais de prix total sans avoir parlé avec lui.
+
+Émetteur de tout devis ou PDF chiffré : bloc de `docs/production/identite-qme.md` (Quentin Morel EI, SIRET 921 017 331 00023).

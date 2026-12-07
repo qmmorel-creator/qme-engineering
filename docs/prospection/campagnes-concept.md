@@ -8,6 +8,7 @@ fichier sert à éviter les doublons de thèmes et à garder les écartés et le
 
 | Date | Thème | Page(s) | Vague Nexora | Envoyés | Réponses |
 |---|---|---|---|---|---|
+| 07/12/2026 | Concept métier n° 2 : vidangeurs agréés (assainissement non collectif), « Trois Volets » (sur mesure, à partir de 1 500 € HT) | `/concepts/vidangeurs/` (plaquette PDF de 4 pages) | `metier-vidangeurs` | 46 (validé par Quentin le 07/12) | — |
 | 28/11/2026 | Concept métier n° 1 : désamiantage, « Le Journal de zone » (sur mesure, à partir de 1 500 € HT) | `/concepts/desamiantage/` (plaquette PDF de 4 pages) | `metier-desamiantage` | en attente de validation | — |
 | 27/11/2026 | Le Carnet de hotte : dégraissage des hottes et conduits de cuisines professionnelles | `/concepts/degraissage-hottes/` (générique sur mesure, démo interactive, PDF) | `concept-degraissage-hottes` | 10 | à suivre |
 | 25/11/2026 | Registre des fluides frigorigènes (frigoristes et climaticiens) | `/concepts/frigoristes/` (générique) | `concept-frigoristes` | 10 | à suivre |
@@ -15,6 +16,28 @@ fichier sert à éviter les doublons de thèmes et à garder les écartés et le
 
 Pour les campagnes suivantes : **une page générique par thème** (`/concepts/<thème>/`), plus de page par entreprise.
 Détail des cibles « registres » : `cibles-registres-controle.md`.
+
+## 07/12/2026 · Concept métier n° 2 : les vidangeurs agréés (« Trois Volets »)
+
+- Métier : entreprises agréées par le préfet pour la vidange des installations d'assainissement non collectif (fosses
+  septiques et toutes eaux, micro-stations, bacs dégraisseurs), le transport et l'élimination des matières de vidange.
+- Justification : besoin propre au métier et encadré (arrêté du 7 septembre 2009 définissant les modalités d'agrément,
+  JO du 9 octobre 2009, relu le 07/12 : bordereau de suivi en trois volets par vidange avec les mentions de l'annexe II,
+  volet de la filière sans les coordonnées du propriétaire ; registre classé par dates conservé dix ans ; bilan d'activité
+  au préfet avant le 1er avril avec attestations des filières ; agrément de dix ans, quantité maximale annuelle par
+  filière) ; aucun template QME ne le couvre (catalogue, `outils/packs/donnees.mjs`, `IDEES.md`) ; modèles de bordereau
+  papier diffusés par les préfectures, aucun logiciel dédié repéré pour une PME de vidange (recherche du 07/12, non
+  exhaustive) ; entreprises de quelques salariés à quelques dizaines, équipées d'hydrocureurs (investissement lourd) ;
+  listes préfectorales publiques de plusieurs dizaines d'agréés par département (ex. Rhône, Alpes-Maritimes,
+  Loire-Atlantique).
+- Livrables : plaquette PDF de 4 pages (tournée et bordereau sur téléphone ; six étapes et trois signatures ; bordereau,
+  filières, registre ; bilan d'activité, outils reliés, « à partir de 1 500 € HT »), page `/concepts/vidangeurs/`,
+  modèle de mail `outils/prospection/campagnes/vidangeurs.mjs`, source de la plaquette
+  `docs/prospection/plaquettes/vidangeurs.html`. Données fictives.
+- Lot 1 : 46 entreprises (49 sourcées, 3 retirées le 07/12 sur décision de Quentin : taille peut-être supérieure à 50 salariés) (`docs/prospection/lots/vidangeurs-lot1.json`, écartés et réserves dans
+  `vidangeurs-lot1-ecartes.md`). Contrôles : `doublons` 0, Nexora 0 (`match` sur 49 adresses et 58 domaines), Gmail 0
+  (une requête par domaine, témoin OK), opposition 0.
+- Statut : en attente de validation de Quentin (via le GOD). Rien n'est mis en file avant.
 
 ## 28/11/2026 · Concept métier n° 1 : le désamiantage (« Le Journal de zone »)
 

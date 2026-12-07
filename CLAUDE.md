@@ -275,6 +275,23 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   rend compte au Master ; le Master lui transmet interactions et relances. Registre :
   `docs/prospection/CONVERSATIONS-TUNNEL.md` ; détail : `PROMPT-MASTER-TUNNEL-VENTE.md` § 1 bis. Hors affiliation.
 
+## Identité de l'émetteur sur les devis, propositions, contrats et factures (décisions de Quentin des 02 et 07/12/2026)
+
+- **Tout document commercial émis par QME** (devis, proposition, contrat, facture, bon de commande, PDF de concept
+  chiffré) porte l'identité complète de l'émetteur, **sans exception** (immatriculation au RNE du 03/12/2026) :
+  - **Quentin Morel EI**, QME · Quentin Morel Engineering (entrepreneur individuel, micro-entreprise) : la mention
+    « EI » accolée au nom est obligatoire ;
+  - **adresse : 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune** ;
+  - **SIRET : 921 017 331 00023** (SIREN 921 017 331, code APE 6201Z) ;
+  - quentin.morel@qm-engineering.fr · qm-engineering.fr ;
+  - « TVA non applicable, art. 293 B du CGI ».
+- Sur une **facture** s'ajoutent : date d'échéance, pénalités de retard et indemnité forfaitaire de recouvrement de 40 €
+  (client professionnel). Un document sans ces mentions ne part pas. Contrôle obligatoire avant tout brouillon d'envoi.
+- Référence unique : `docs/production/identite-qme.md`. Les documents déjà émis avec « SIRET en cours d'attribution »
+  restent tels quels (archives) ; tout nouveau document, nouvelle version de devis comprise, porte le SIRET.
+- **Ne jamais publier** les données personnelles de la synthèse d'immatriculation (n° de sécurité sociale, date et
+  lieu de naissance, conjoint, pièces d'identité) ; le dépôt est publié par Netlify.
+
 ## Templates
 
 - **Codes gratuits** : tout code d'accès offert (`npm run code -- <PRODUIT> 1`) est inscrit dans
@@ -387,12 +404,4 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   **sans visage ni voix de Quentin**, tout animé par Claude. Skill `.claude/skills/formats-test/`, calendrier et
   mesure : `docs/templates/communication/formats-test/README.md`. Thème « Test formats » dans le planning Instagram.
 
-## Campagne X (anglais, sur mesure)
-
-- **Publication quotidienne sur X** (décision du 18/11/2026) : skill `.claude/skills/campagne-x/`, en anglais uniquement, volet
-  sur mesure uniquement, une publication par jour (post, image ou vidéo en rotation, accroches et thèmes variés), produite une semaine
-  d'avance par l'agent de contenu unique, publiée à 10:00 heure de Californie (19:00 à Paris), publié par Instinct (Sheet « Planning
-  publications X », routine `PROMPT-INSTINCT-X.md`). Dossier :
-  `docs/templates/communication/x/` (journal `journal-x.md`, bannière du profil `banniere.html`). Lien de toutes les
-  publications : `qm-engineering.fr/x` → `/en/english-version/`, générée par `node outils/x/generer.mjs` (bouton
-  « I'd like it in English » : modules `en-<slug>` du compteur `/api/interets`).
+## Campagne X et version anglaise du site arrêtées (décision de Quentin du 07/12/2026)
