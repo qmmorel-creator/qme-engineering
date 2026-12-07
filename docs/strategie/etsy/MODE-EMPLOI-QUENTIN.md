@@ -70,6 +70,10 @@ tags, description, visuels) ; pas de « licence », « logiciel » ni « abonnem
 
 ## 3. À chaque commande (5 minutes)
 
+> **Automatisation** : la routine Instinct « Boutique Etsy QME » (`PROMPT-INSTINCT-ETSY.md`) fait ce paragraphe
+> seule (Sheet « QME · Etsy · Commandes », code généré par la session Licences, message envoyé par Instinct). Les étapes
+> ci-dessous servent de secours tant que la routine Licences n'est pas en place.
+
 Etsy envoie un e-mail « Vous avez fait une vente ». L'acheteur a déjà son kit PDF (téléchargement immédiat). Il reste à
 lui envoyer son code, **sous 24 h ouvrées** (promis dans le kit et la fiche).
 
