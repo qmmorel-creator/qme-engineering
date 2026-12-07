@@ -60,18 +60,6 @@
   "verifie": "2026-12-07"
  },
  {
-  "id": "dubillot-environnement-les-sorinieres",
-  "nom": "Dubillot Environnement",
-  "ville": "Les Sorinières",
-  "cp": "44840",
-  "departement": "44 Loire-Atlantique",
-  "email": "contact@dubillot.fr",
-  "site": "https://dubillot-environnement.fr/",
-  "source": "https://dubillot-environnement.fr/contact/",
-  "fait": "entreprise nantaise indépendante fondée en 1974, au service des particuliers depuis 1978",
-  "verifie": "2026-12-07"
- },
- {
   "id": "sarl-cornaire-et-fils-auzon",
   "nom": "SARL Cornaire et Fils",
   "ville": "Auzon",
@@ -384,18 +372,6 @@
   "verifie": "2026-12-07"
  },
  {
-  "id": "miquel-assainissement-lavelanet-de-comminges",
-  "nom": "Miquel Assainissement",
-  "ville": "Lavelanet-de-Comminges",
-  "cp": "31220",
-  "departement": "31 Haute-Garonne",
-  "email": "secretariat@miquel-vidange.com",
-  "site": "https://www.miquel-vidange.com/",
-  "source": "https://www.miquel-vidange.com/contact/",
-  "fait": "12 camions hydrocureurs et des dépôts à Villeneuve-de-Rivière et Saint-Girons",
-  "verifie": "2026-12-07"
- },
- {
   "id": "calis-heugleville-sur-scie",
   "nom": "CALIS",
   "ville": "Heugleville-sur-Scie",
@@ -489,18 +465,6 @@
   "site": "https://www.ecovide-environnement.fr/",
   "source": "https://www.ecovide-environnement.fr/contact/",
   "fait": "entreprise familiale agréée par la préfecture, fondée en 2008",
-  "verifie": "2026-12-07"
- },
- {
-  "id": "halbourg-et-fils-saint-pierre-benouville",
-  "nom": "Halbourg et Fils",
-  "ville": "Saint-Pierre-Bénouville",
-  "cp": "76890",
-  "departement": "76 Seine-Maritime",
-  "email": "contact@halbourg.com",
-  "site": "https://www.halbourg.fr/",
-  "source": "https://www.halbourg.fr/contact/",
-  "fait": "en activité depuis 1965 entre Rouen et Dieppe, agrément vidangeur et épandage des boues",
   "verifie": "2026-12-07"
  },
  {

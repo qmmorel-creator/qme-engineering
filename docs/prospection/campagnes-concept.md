@@ -8,7 +8,7 @@ fichier sert à éviter les doublons de thèmes et à garder les écartés et le
 
 | Date | Thème | Page(s) | Vague Nexora | Envoyés | Réponses |
 |---|---|---|---|---|---|
-| 07/12/2026 | Concept métier n° 2 : vidangeurs agréés (assainissement non collectif), « Trois Volets » (sur mesure, à partir de 1 500 € HT) | `/concepts/vidangeurs/` (plaquette PDF de 4 pages) | `metier-vidangeurs` | en attente de validation | — |
+| 07/12/2026 | Concept métier n° 2 : vidangeurs agréés (assainissement non collectif), « Trois Volets » (sur mesure, à partir de 1 500 € HT) | `/concepts/vidangeurs/` (plaquette PDF de 4 pages) | `metier-vidangeurs` | 46 (validé par Quentin le 07/12) | — |
 | 28/11/2026 | Concept métier n° 1 : désamiantage, « Le Journal de zone » (sur mesure, à partir de 1 500 € HT) | `/concepts/desamiantage/` (plaquette PDF de 4 pages) | `metier-desamiantage` | en attente de validation | — |
 | 27/11/2026 | Le Carnet de hotte : dégraissage des hottes et conduits de cuisines professionnelles | `/concepts/degraissage-hottes/` (générique sur mesure, démo interactive, PDF) | `concept-degraissage-hottes` | 10 | à suivre |
 | 25/11/2026 | Registre des fluides frigorigènes (frigoristes et climaticiens) | `/concepts/frigoristes/` (générique) | `concept-frigoristes` | 10 | à suivre |
@@ -34,7 +34,7 @@ Détail des cibles « registres » : `cibles-registres-controle.md`.
   filières, registre ; bilan d'activité, outils reliés, « à partir de 1 500 € HT »), page `/concepts/vidangeurs/`,
   modèle de mail `outils/prospection/campagnes/vidangeurs.mjs`, source de la plaquette
   `docs/prospection/plaquettes/vidangeurs.html`. Données fictives.
-- Lot 1 : 49 entreprises dans 29 départements (`docs/prospection/lots/vidangeurs-lot1.json`, écartés et réserves dans
+- Lot 1 : 46 entreprises (49 sourcées, 3 retirées le 07/12 sur décision de Quentin : taille peut-être supérieure à 50 salariés) (`docs/prospection/lots/vidangeurs-lot1.json`, écartés et réserves dans
   `vidangeurs-lot1-ecartes.md`). Contrôles : `doublons` 0, Nexora 0 (`match` sur 49 adresses et 58 domaines), Gmail 0
   (une requête par domaine, témoin OK), opposition 0.
 - Statut : en attente de validation de Quentin (via le GOD). Rien n'est mis en file avant.

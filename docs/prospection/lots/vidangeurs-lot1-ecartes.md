@@ -8,9 +8,9 @@ Contrôles : `doublons` (0 écarté, référence 3 316 adresses et 2 264 domaine
 
 ## Réserves sur des retenues
 
-- Taille non vérifiée (pas d'accès au répertoire SIRENE depuis la session) ; probablement au-delà de 50 salariés à
-  vérifier : Dubillot Environnement (fondée en 1974, équipe et parc importants), Miquel Assainissement (12 hydrocureurs),
-  Halbourg et Fils (deux centres de déchets).
+- Retirées du lot le 07/12 sur décision de Quentin (via le GOD), car elles dépassent peut-être 50 salariés (taille non
+  vérifiée dans SIRENE) : Dubillot Environnement (fondée en 1974, équipe et parc importants), Miquel Assainissement
+  (12 hydrocureurs), Halbourg et Fils (deux centres de déchets).
 - Agrément préfectoral non relevé sur les pages consultées (vidange de fosses proposée) : AVD Environnement, BFC Vidange, Charente
   Assainissement, Cornaire, SLTP, Auvergne Vidange, Easy Vidange, RTS Environnement, NT Hydrocureur, CALIS, Techn’Immo,
   A2S, Breizh Services, Chesnot Terrassement, Raoult,
