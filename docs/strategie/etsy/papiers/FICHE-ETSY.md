@@ -18,7 +18,11 @@ Classeur des papiers du foyer, kit imprimable PDF A4 : où est quoi, durées de 
 
 ## 13 tags (20 caractères au plus chacun)
 
-papiers maison · classement papiers · organisation admin · dossier familial · durée conservation · papiers importants · classeur imprimable · organiser maison · documents foyer · checklist papiers · kit administratif · classeur admin · rangement papiers
+À coller dans le champ « Tags » d'Etsy, puis « Ajouter » (virgules obligatoires) :
+
+```
+papiers maison, classement papiers, organisation admin, dossier familial, durée conservation, papiers importants, classeur imprimable, organiser maison, documents foyer, checklist papiers, kit administratif, classeur admin, rangement papiers
+```
 
 ## Visuels (2000 × 2000, dans l'ordre)
 

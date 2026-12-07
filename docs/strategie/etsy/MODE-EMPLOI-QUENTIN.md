@@ -61,7 +61,7 @@ Gestionnaire de boutique → **Annonces** → **Ajouter une annonce**. Tout le c
 5. **Description** : copier le bloc de la fiche tel quel, mention de transparence sur l'IA comprise (voir § 5).
 6. **Prix** : celui de la fiche. **Quantité** : 999.
 7. **Fichiers numériques** : téléverser le **kit PDF** du produit. Rien d'autre : le code arrive par message (§ 3).
-8. **Tags** : les 13 tags de la fiche, un par un. **Matériaux** : vide.
+8. **Tags** : coller la ligne de la fiche (tags séparés par des virgules), puis « Ajouter ». **Matériaux** : vide.
 9. **Section de boutique** : « Kits imprimables ».
 10. Vérifier l'aperçu, puis **Publier** (0,20 $ par fiche, pour 4 mois).
 

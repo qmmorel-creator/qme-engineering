@@ -18,7 +18,11 @@ Habit tracker en français, kit imprimable PDF A4 : suivi des habitudes, routine
 
 ## 13 tags (20 caractères au plus chacun)
 
-habit tracker · suivi habitudes · tracker habitudes · routine du matin · planner habitudes · routine du soir · défi 30 jours · bullet journal · suivi sommeil · mood tracker · objectifs 2027 · développement perso · planner imprimable
+À coller dans le champ « Tags » d'Etsy, puis « Ajouter » (virgules obligatoires) :
+
+```
+habit tracker, suivi habitudes, tracker habitudes, routine du matin, planner habitudes, routine du soir, défi 30 jours, bullet journal, suivi sommeil, mood tracker, objectifs 2027, développement perso, planner imprimable
+```
 
 ## Visuels (2000 × 2000, dans l'ordre)
 
