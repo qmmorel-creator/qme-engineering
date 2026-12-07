@@ -340,3 +340,10 @@ bouton « Ouvrir mon pack ». Aucune couverture : pas d'image `packs-<slug>-couv
 | PNS | Pack Écoles et formateurs | ShSmzOm_zm-_El2YWLbgYg== | /l/pack-enseignant | 111 € | **en vente** (27/11/2026) |
 | PFA | Pack Maison et famille | 99eGWGaue9QqJFk_Rh_4SA== | /l/pack-famille | 67 € | **en vente** (27/11/2026) |
 | PAR | Pack Papiers et décisions d’argent | M6p4-RqavJe9FM9mxSsokw== | /l/pack-argent | 60 € | **en vente** (27/11/2026) |
+
+## Passage du 07/12/2026 : écarts relevés (aucune publication, aucune création)
+
+| Produit | Identifiant Gumroad | Permalien | État | Suite |
+|---------|---------------------|-----------|------|-------|
+| Pilote de projets · Gantt, budget, équipe (QME) | K5sHgIFTc5n0kwhszLr58Q== | /l/pilote-de-projets | **brouillon non référencé** : 59 € lancement puis 79 €, couverture présente, aucun template `projets` dans `templates/`, `PRODUITS` ni `catalogue/` | pas publié ; origine et prix à confirmer par Quentin |
+| Aménagement de Van (VAN) | — | — | prêt (`ecart.mjs`), **sans fiche** : fiche partenariat « QME × Le Van à la Française » à appliquer après accord de Quentin (`partenariats/README.md` § Proposition pour Gumroad) | fiche non créée avant son accord |

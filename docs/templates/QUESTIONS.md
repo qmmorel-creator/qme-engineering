@@ -34,6 +34,7 @@ Ordre : bloquant d'abord, puis Gumroad, puis par lot. Dernière mise à jour : 1
 
 ## Gumroad (à faire dans l'éditeur, aucun outil ne le permet)
 
+- **Décisions attendues de Quentin (07/12/2026, agent Gumroad)** : (1) brouillon Gumroad « Pilote de projets » (59 € puis 79 €, permalien `pilote-de-projets`) créé hors registre, sans template dans le dépôt : à garder, supprimer ou rattacher à un template ; (2) fiche « Aménagement de Van · QME × Le Van à la Française » (29 €) : accord pour la créer en brouillon.
 - **Clés de licence à activer (27/11/2026)** : aucune (packs PNS, PFA et PAR activés et en vente le 27/11). Ces 3 packs et le Pack Associations n'ont pas de couverture.
 - Couverture en double à supprimer : Générateur de devis, Trésorerie prévisionnelle, Organisateur d'événement (garder la
   nouvelle couverture « evenementiel » ajoutée le 24/11, supprimer l'ancienne couverture mariage),
