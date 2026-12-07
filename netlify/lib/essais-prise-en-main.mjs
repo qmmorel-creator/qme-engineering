@@ -9,6 +9,14 @@
 // citer de libellé de bouton non vérifié dans l'application.
 // Un template ouvert à l'essai sans fiche ici fait échouer `npm test` (outils/templates/essai.test.mjs).
 export const PRISE_EN_MAIN = {
+  PJT: {
+    commencer: 'partez d\'un des 8 modèles de projet (ou d\'un projet vide), datez-le depuis le début ou à rebours depuis la date cible, puis ouvrez le Gantt.',
+    astuces: [
+      'quand une tâche glisse, les tâches qui en dépendent se décalent toutes seules, et le chemin critique se recalcule ;',
+      'les actions décidées en réunion deviennent des tâches, et le budget engagé se compare au prévu poste par poste.',
+    ],
+    aide: 'Un type de projet ou une façon de suivre le budget que l\'outil représente mal ?',
+  },
   RGN: {
     commencer: 'choisissez un modèle de départ (entreprise, association, club, école ou équipe projet), puis inscrivez les noms : l\'organigramme se dessine tout seul.',
     astuces: [
