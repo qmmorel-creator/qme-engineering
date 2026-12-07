@@ -9,7 +9,7 @@ const IMG = `${SITE}/assets/signature`;
 const F = 'font-family:Arial,Helvetica,sans-serif';
 
 export const RESEAUX = [
-  ['instagram', 'Instagram', 'https://www.instagram.com/qmengineering/'],
+  ['instagram', 'Instagram', 'https://www.instagram.com/qme.qmengineering/'],
   ['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/qme-qm-engineering/'],
   ['tiktok', 'TikTok', 'https://www.tiktok.com/@qme.qm.engineering'],
   ['youtube', 'YouTube', 'https://www.youtube.com/channel/UCZTdaekWbJG8_RekBbaecvA'],
