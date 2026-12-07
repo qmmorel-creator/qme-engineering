@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La semaine qui déborde · Mini-story QME</title>
+<!-- Projet d'animation de l'épisode. Rendu : node docs/videos/rendu.mjs <ce fichier> 28 --muet --taille-max 14
+     Toute l'image est fonction du temps : window.placer(ms) dessine l'image exacte de l'instant ms (rendu déterministe).
+     Données : timeline.js (généré depuis timeline.json, voix réelles mesurées). -->
+<style>
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212;}
+@font-face{font-family:'Outfit';font-weight:400 800;src:url('../assets/outfit-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4;}
+:root{--creme:#F1EEE6;--noir:#141414;--jaune:#FFBE00;--jaune-pale:#FBEBC2;--bleu:#23528B;--rouge:#DE2D27;--moutarde:#EDB43A;--vert:#2E7D50}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--creme);font-family:'Outfit',sans-serif;color:var(--noir)}
+#scene{position:absolute;inset:0}
+#st{position:absolute;left:60px;right:130px;top:1350px;display:flex;justify-content:center;text-align:center}
+#st span{display:inline;background:var(--jaune-pale);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:6px 22px;border-radius:18px;font-weight:800;font-size:56px;line-height:1.45;letter-spacing:-.5px}
+#carton{position:absolute;inset:0;background:#141414;display:none}
+#carton img{position:absolute;left:0;width:1080px;top:50%;transform:translateY(-50%)}
+.pre{position:absolute;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="st"></div>
+<div id="carton"><img src="../assets/qme-carton-final-9x16-official.png" alt=""></div>
+<img class="pre" src="../assets/templates-planner-tel.webp" alt=""><img class="pre" src="../assets/templates-planner-bilan.webp" alt="">
+<script src="timeline.js"></script>
+<script src="carreau.js"></script>
+<script>
+const C = {creme:'#F1EEE6', noir:'#141414', jaune:'#FFBE00', pale:'#FBEBC2', bleu:'#23528B', rouge:'#DE2D27', moutarde:'#EDB43A', vert:'#2E7D50', blanc:'#FFFFFF'};
+const PAS_POSE = 1000 / 12;              // poses tenues 2 images à 24 i/s : rendu « stop-motion » de la charte MiniStories
+const pose = (ms) => Math.floor(ms / PAS_POSE) * PAS_POSE;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const sortie = (x) => 1 - Math.pow(1 - x, 3);
+const rebond = (x) => { const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const euros = (v) => v.toLocaleString('fr-FR').replace(/\u202f|\s/g, '\u2009') + '\u00a0€';
+const T = window.TL;
+// Temps vidéo -> temps du montage de référence (scènes recalées sur la voix réelle), interpolation linéaire par morceaux.
+const recaler = (t) => { const M = T.montage; if (!M) return t; for (let i = 1; i < M.length; i++) if (t <= M[i][0]) return M[i - 1][1] + (t - M[i - 1][0]) * (M[i][1] - M[i - 1][1]) / (M[i][0] - M[i - 1][0]); return M[M.length - 1][1] + t - M[M.length - 1][0]; };
+
+// ---------- Mascotte : post-it jaune « A1 » (référence qme-mascot-original-reference.jpeg) ----------
+// Une seule fonction pour tout l'épisode : mêmes proportions, couleurs et traits d'un plan à l'autre.
+function mascotte({x, y, s = 1, expr = 'neutre', bras = 'bas', rot = 0, ecrase = 1}) {
+  // Module officiel docs/templates/communication/formats-test/mascotte/carreau.js (copié sans « export » dans carreau.js)
+  const expression = {joie: 'soulage', blase: 'neutre', inquiet: 'inquiet', choc: 'inquiet', panique: 'panique', fier: 'fier', neutre: 'neutre'}[expr];
+  const p = {montrer: 'montre', pouce: 'montre', haut: 'court', tete: 'court'}[bras] || 'debout';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s} ${s * ecrase}) translate(-160 -350)">${carreau({expression, pose: p, taille: 320})}</g>`;
+}
+
+// ---------- Décor Bauhaus (formes de la charte) ----------
+function decor(t, variante = 0) {
+  const d = Math.sin(pose(t) / 900) * 6;
+  const v = [
+    `<circle cx="${-40 + d}" cy="220" r="260" fill="${C.rouge}"/><circle cx="930" cy="420" r="90" fill="${C.noir}"/><rect x="820" y="1100" width="200" height="200" fill="${C.noir}"/><rect x="800" y="1080" width="200" height="200" fill="${C.bleu}" stroke="${C.noir}" stroke-width="10"/>`,
+    `<path d="M1080 0 v380 a380 380 0 0 1 -380 -380z" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><circle cx="120" cy="${1180 + d}" r="70" fill="${C.rouge}"/><path d="M0 1330 h260 l-130 -190z" fill="${C.noir}" opacity=".9"/>`,
+    `<circle cx="1000" cy="250" r="200" fill="${C.bleu}"/><rect x="40" y="200" width="120" height="120" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/>`,
+  ][variante];
+  return `<rect width="1080" height="1920" fill="${C.creme}"/>${v}`;
+}
+const sol = (y = 1300) => `<rect x="0" y="${y}" width="1080" height="12" fill="${C.noir}"/>`;
+
+// ---------- Accessoires (forme et couleur fixes dans tout l'épisode) ----------
+const etiquette = (x, y, txt, fond = C.noir, coul = '#fff', taille = 40) => { const w = txt.length * taille * .64 + 40; return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-taille * .8}" width="${w}" height="${taille * 1.3}" fill="${fond}"/><text y="${taille * .3}" font-size="${taille}" font-weight="800" letter-spacing="2" text-anchor="middle" fill="${coul}">${txt}</text></g>`; };
+const PI = ['#FFE066', '#FF9EB5', '#9ED8FF', '#B8F0A0', '#FFC27A'];   // couleurs fixes des post-it
+// Post-it (carré 150, coin replié), texte facultatif
+const postit = (x, y, r, c, txt = '', s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-75" y="-75" width="150" height="150" fill="${C.noir}" opacity=".25" transform="translate(8 8)"/><path d="M-75 -75 H75 V45 L45 75 H-75z" fill="${c}" stroke="${C.noir}" stroke-width="6" stroke-linejoin="round"/><path d="M75 45 H45 V75z" fill="${C.noir}" opacity=".25"/>${txt ? `<text y="14" font-size="${txt.length > 7 ? 26 : 34}" font-weight="800" text-anchor="middle" fill="${C.noir}">${txt}</text>` : ''}</g>`;
+// Bureau + écran (fixes)
+const bureau = () => `<rect x="0" y="1300" width="1080" height="16" fill="${C.noir}"/><rect x="200" y="760" width="560" height="380" fill="${C.noir}" transform="translate(14 14)"/><rect x="200" y="760" width="560" height="380" fill="#fff" stroke="${C.noir}" stroke-width="10"/><rect x="455" y="1140" width="50" height="110" fill="${C.noir}"/><rect x="380" y="1245" width="200" height="22" fill="${C.noir}"/>`;
+// Post-it du chaos : positions pseudo-aléatoires fixes
+const chaos = (n, l, cache = 0) => { let g = ''; for (let i = 0; i < n; i++) { const x = 160 + hash(i + 3) * 760, y = 560 + hash(i + 11) * 700, r = (hash(i + 7) - .5) * 40; const p = rebond(prog(pose(l), i * 40, i * 40 + 220)); if (p > 0) g += postit(x, y, r, PI[i % 5], '', .9 * p); } return g; };
+const croix = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${C.rouge}" stroke-width="18" stroke-linecap="round"><path d="M-50 -50 L50 50 M50 -50 L-50 50"/></g>`;
+const coche = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-50 0 L-15 35 L55 -45" fill="none" stroke="${C.vert}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const capture = (src, x, y, W, w0, h0, ap = 1) => { const H = h0 * W / w0; return `<g transform="translate(${x} ${y + H / 2}) scale(${ap}) translate(${-W / 2} ${-H / 2})"><rect x="12" y="12" width="${W}" height="${H}" fill="${C.noir}"/><image href="../assets/${src}" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="none" stroke="${C.noir}" stroke-width="7"/></g>`; };
+// Recadrage d'une capture : zone (cx, cy, cw, ch) de l'image (w0 × h0) affichée en W de large
+const recadre = (src, x, y, W, w0, h0, cx, cy, cw, ch, ap = 1) => { const H = ch * W / cw; return `<g transform="translate(${x} ${y + H / 2}) scale(${ap}) translate(${-W / 2} ${-H / 2})"><rect x="12" y="12" width="${W}" height="${H}" fill="${C.noir}"/><svg width="${W}" height="${H}" viewBox="${cx} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice"><image href="../assets/${src}" width="${w0}" height="${h0}"/></svg><rect width="${W}" height="${H}" fill="none" stroke="${C.noir}" stroke-width="7"/></g>`; };
+// Grille de la semaine en blocs (fin) : 5 colonnes, blocs colorés, un bloc libre
+const grille = (l, libre) => { let g = `<rect x="110" y="560" width="860" height="700" fill="#fff" stroke="${C.noir}" stroke-width="8"/>`; ['L', 'M', 'M', 'J', 'V'].forEach((j, i) => { g += `<text x="${196 + i * 172}" y="620" font-size="40" font-weight="800" text-anchor="middle">${j}</text>`; for (let k = 0; k < 4; k++) { const x = 126 + i * 172, y = 650 + k * 150, ok = !(i === 4 && k === 2); const p = sortie(prog(pose(l), (i * 4 + k) * 25, (i * 4 + k) * 25 + 200)); if (ok && p > 0) g += `<rect x="${x}" y="${y}" width="${140 * p}" height="130" rx="10" fill="${PI[(i + k) % 5]}" stroke="${C.noir}" stroke-width="5"/>`; if (!ok && libre) g += `<rect x="${x}" y="${y}" width="140" height="130" rx="10" fill="none" stroke="${C.vert}" stroke-width="8" stroke-dasharray="16 10"/>`; } }); return g; };
+
+// ---------- Scènes (temps vidéo, calés sur la voix réelle) ----------
+const S = {};
+S.S1 = (t, l) => {                       // Tout est urgent. Tout, cette semaine.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="980" cy="560" r="150" fill="${C.rouge}"/>` + bureau();
+  g += chaos(Math.min(9, Math.floor(l / 220)), l);
+  g += mascotte({x: 900, y: 1300, s: .62, expr: 'inquiet', bras: 'bas'});
+  if (l > 1100) { const p = rebond(prog(pose(l), 1100, 1400)); g += `<g transform="translate(480 1420) rotate(-5) scale(${p})">${etiquette(0, 0, 'URGENT', C.rouge, '#fff', 70)}</g>`; }
+  return g;
+};
+S.S2 = (t, l) => {                       // Un post-it. Deux. Douze.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/>` + bureau();
+  const n = l < 1250 ? 1 : l < 1650 ? 2 : 12;
+  g += chaos(9, 9999);
+  for (let i = 0; i < n; i++) g += postit(260 + (i % 4) * 190, 640 + Math.floor(i / 4) * 190, (hash(i + 40) - .5) * 30, PI[(i + 2) % 5], '', 1);
+  g += `<text x="540" y="560" font-size="170" font-weight="800" text-anchor="middle" fill="${C.rouge}" stroke="${C.noir}" stroke-width="6">${n}</text>`;
+  g += mascotte({x: 900, y: 1300, s: .62, expr: n === 12 ? 'panique' : 'inquiet', bras: n === 12 ? 'tete' : 'bas'});
+  return g;
+};
+S.S3 = (t, l) => {                       // Le rapport, le sport, les mails, le dentiste…
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="100" cy="500" r="140" fill="${C.bleu}"/>` + bureau() + chaos(12, 9999);
+  const L = [['RAPPORT', 0], ['SPORT', 700], ['MAILS', 1300], ['DENTISTE', 2000]];
+  L.forEach(([txt, d], i) => { const p = sortie(prog(pose(l), d, d + 350)); if (p > 0) g += postit(300 + i * 150, 820 + i * 60 - (1 - p) * 900, (i - 1.5) * 9, PI[i], txt, 1.35); });
+  const tremble = l > 2000 ? Math.sin(pose(l) / 40) * 6 : 0;
+  g += mascotte({x: 900 + tremble, y: 1300, s: .62, expr: 'panique', bras: 'tete'});
+  return g;
+};
+S.S4 = (t, l) => {                       // Vendredi : rien de fait. Enfin… presque.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="960" cy="380" r="0" fill="none"/>`;
+  g += etiquette(540, 470, 'VENDREDI 18 H', C.noir, C.jaune, 64);
+  const items = ['RAPPORT', 'SPORT', 'MAILS', 'DENTISTE', 'CAFÉ'];
+  items.forEach((txt, i) => { const x = 230 + (i % 3) * 310, y = 720 + Math.floor(i / 3) * 290; g += postit(x, y, (i - 2) * 4, PI[i], txt, 1.5); if (i < 4) { const p = rebond(prog(pose(l), 300 + i * 220, 500 + i * 220)); if (p > 0) g += croix(x, y, p); } });
+  const p = rebond(prog(pose(l), 2500, 2800)); if (p > 0) g += coche(540 + 2 * 0, 1010, p * 1.2);
+  g += mascotte({x: 880, y: 1320, s: .55, expr: l > 2500 ? 'fier' : 'blase', bras: l > 2500 ? 'pouce' : 'bas'});
+  return g;
+};
+S.S5 = (t, l) => {                       // Blocs de trente minutes (vraie capture : semaine en blocs sur téléphone)
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="1000" cy="260" r="200" fill="${C.jaune}"/>`;
+  g += etiquette(540, 300, 'BLOCS DE 30 MIN', C.noir, '#fff', 56);
+  g += capture('templates-planner-tel.webp', 470, 390, 560, 780, 1328, rebond(prog(pose(l), 0, 380)));
+  g += mascotte({x: 930, y: 1320, s: .4, expr: 'fier', bras: 'montrer'});
+  return g;
+};
+S.S6 = (t, l) => {                       // Vendredi : 81 % (vraie capture : bilan de la semaine, démo)
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="80" cy="300" r="180" fill="${C.bleu}"/>`;
+  g += etiquette(540, 470, 'BILAN DU VENDREDI', C.noir, C.jaune, 60);
+  const z = sortie(prog(pose(l), 0, 350));
+  if (z > 0) g += `<g transform="translate(0 ${(1 - z) * 200})">${recadre('templates-planner-bilan.webp', 540, 620, 900 * (.9 + .1 * z), 1600, 1000, 805, 280, 355, 165)}</g>`;
+  const k = prog(pose(l), 900, 1100);
+  if (k > 0) g += `<rect x="80" y="610" width="920" height="${165 * 900 / 355 + 20}" fill="none" stroke="${C.rouge}" stroke-width="${14 * k}"/>`;
+  g += mascotte({x: 880, y: 1320, s: .5, expr: 'joie', bras: 'haut'});
+  return g;
+};
+S.S7 = (t, l) => {                       // Boucle : Tout est urgent. Sauf ce bloc : libre.
+  let g = `<rect width="1080" height="1920" fill="${C.creme}"/><circle cx="980" cy="420" r="150" fill="${C.rouge}"/>` + `<rect x="0" y="1300" width="1080" height="16" fill="${C.noir}"/>`;
+  const libre = l > 1100;
+  g += `<g transform="translate(0 -130)">${grille(l, libre)}`;
+  if (libre) { const p = rebond(prog(pose(l), 1100, 1400)); g += `<g transform="translate(882 1170) rotate(-6) scale(${p})">${etiquette(0, 0, 'LIBRE', C.vert, '#fff', 52)}</g>`; }
+  g += '</g>';
+  g += mascotte({x: 540, y: 1310, s: .5, expr: libre ? 'joie' : 'neutre', bras: libre ? 'haut' : 'bas'});
+  return g;
+};
+
+const scene = document.getElementById('scene'), st = document.getElementById('st'), carton = document.getElementById('carton');
+const COUPES = { v01: 'Tout est urgent.<br>Tout, cette semaine.', v03: 'Le rapport, le sport,<br>les mails, le dentiste…', v04: 'Vendredi : rien de fait.<br>Enfin… presque.', v05: 'Blocs de trente minutes.<br>Vendredi : 81 %.', v06: 'Tout est urgent.<br>Sauf ce bloc : libre.' };
+const ACCROCHE = (tv) => tv < 2.2 ? `<g><rect x="72" y="232" width="936" height="300" fill="${C.noir}" transform="translate(14 14)"/><rect x="72" y="232" width="936" height="300" fill="${C.jaune}" stroke="${C.noir}" stroke-width="10"/><text x="540" y="362" font-size="72" font-weight="800" text-anchor="middle" fill="${C.noir}">POV : lundi 8 h.</text><text x="540" y="472" font-size="64" font-weight="800" text-anchor="middle" fill="${C.rouge}">37 post-it pour une semaine.</text></g>` : '';
+window.placer = (ms) => {
+  const tv = ms / 1000; const t = tv; window.__t = ms;
+  const fin = tv >= T.carton.debut;
+  carton.style.display = fin ? 'block' : 'none';
+  if (fin) { scene.innerHTML = ''; st.innerHTML = ''; return; }
+  const sc = T.scenes.find((s) => t >= s.debut && t < s.fin) || T.scenes[0];
+  scene.innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${S[sc.id](t, ms - sc.debut * 1000)}${ACCROCHE(tv)}</svg>`;
+  const v = T.voix.find((r) => tv >= r.t - .05 && tv < Math.min(r.fin + .12, T.carton.debut));
+  const cp = v && COUPES[v.id]; st.innerHTML = v ? `<span>${cp || v.texte.replace(/'/g, '’')}</span>` : '';
+};
+window.placer(0);
+</script>
+</body>
+</html>

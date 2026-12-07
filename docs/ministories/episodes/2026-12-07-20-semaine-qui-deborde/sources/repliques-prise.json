@@ -1,0 +1,38 @@
+[
+ {
+  "id": "v01",
+  "texte": "Tout est urgent. Tout, cette semaine.",
+  "debut_prise": 0.0,
+  "fin_prise": 2.139
+ },
+ {
+  "id": "v02",
+  "texte": "Un post-it. Deux. Douze.",
+  "debut_prise": 2.339,
+  "fin_prise": 4.231
+ },
+ {
+  "id": "v03",
+  "texte": "Le rapport, le sport, les mails, le dentiste…",
+  "debut_prise": 4.431,
+  "fin_prise": 7.562
+ },
+ {
+  "id": "v04",
+  "texte": "Vendredi : rien de fait. Enfin… presque.",
+  "debut_prise": 7.762,
+  "fin_prise": 10.521
+ },
+ {
+  "id": "v05",
+  "texte": "Blocs de trente minutes. Vendredi : quatre-vingt-un pour cent.",
+  "debut_prise": 10.721,
+  "fin_prise": 13.986
+ },
+ {
+  "id": "v06",
+  "texte": "Tout est urgent. Sauf ce bloc : libre.",
+  "debut_prise": 14.306,
+  "fin_prise": 16.65
+ }
+]
