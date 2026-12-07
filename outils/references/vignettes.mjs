@@ -1,5 +1,5 @@
 // node outils/references/vignettes.mjs → assets/vignettes/ref-<nom>.webp + src des images de références
-// Page Sur mesure (FR /sur-mesure/, EN /en/custom/), simplifiée le 22/11/2026 : les références sont des cartes compactes.
+// Page Sur mesure (/sur-mesure/), simplifiée le 22/11/2026 : les références sont des cartes compactes.
 // Chaque <img data-source="/assets/<capture>.webp?v=…"> y affiche une vignette tirée de sa capture d'origine :
 // 480 × 300 recadrée depuis le haut à gauche, ou la taille de data-taille="LxH" recadrée au centre (carte de tête).
 // Le script réécrit src, width et height (adresse versionnée par le contenu). À relancer après le changement d'une
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { ouvrirRendu, empreinte, majReprises } from '../lib/vignette.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const PAGES = ['sur-mesure/index.html', 'en/custom/index.html'];
+const PAGES = ['sur-mesure/index.html'];
 const dossier = path.join(racine, 'assets/vignettes');
 fs.mkdirSync(dossier, { recursive: true });
 

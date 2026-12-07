@@ -1,7 +1,7 @@
 // node outils/templates/vignettes.mjs → assets/vignettes/<slug>.webp + attribut data-vignette des cartes de templates/index.html
 // Vignettes du catalogue (20/11/2026) : une petite capture par template, affichée sur chaque outil quand on ouvre un
 // thème de /templates/ (assets/site.js). Source : la capture déjà choisie pour chaque template dans
-// outils/x/templates-en.json (_captures), la même que la page /en/english-version/. Recadrage 16:10 depuis le haut à
+// outils/templates/captures-catalogue.json. Recadrage 16:10 depuis le haut à
 // gauche (là où sont le titre et les chiffres), 480 × 300 px, WebP. Rendu : outils/lib/vignette.mjs (Chromium de
 // Playwright, canvas). À relancer après l'ajout d'un template ou le changement de sa capture choisie.
 import fs from 'node:fs';
@@ -11,14 +11,14 @@ import { ouvrirRendu, empreinte, majReprises } from '../lib/vignette.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LARG = 480, HAUT = 300, QUALITE = 0.8;
-const captures = JSON.parse(fs.readFileSync(path.join(racine, 'outils/x/templates-en.json'), 'utf8'))._captures;
+const captures = JSON.parse(fs.readFileSync(path.join(racine, 'outils/templates/captures-catalogue.json'), 'utf8'));
 const fichierCatalogue = path.join(racine, 'templates/index.html');
 let catalogue = fs.readFileSync(fichierCatalogue, 'utf8');
 
 // Chaque carte du catalogue doit avoir sa capture choisie, et inversement.
 const slugs = [...catalogue.matchAll(/<li class="carte[^"]*" data-slug="([^"]+)"/g)].map((m) => m[1]);
 const sansCapture = slugs.filter((s) => !captures[s]);
-if (sansCapture.length) throw new Error(`Capture à choisir dans outils/x/templates-en.json (_captures) pour : ${sansCapture.join(', ')}`);
+if (sansCapture.length) throw new Error(`Capture à choisir dans outils/templates/captures-catalogue.json pour : ${sansCapture.join(', ')}`);
 
 const dossier = path.join(racine, 'assets/vignettes');
 fs.mkdirSync(dossier, { recursive: true });

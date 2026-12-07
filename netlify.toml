@@ -901,15 +901,17 @@
   status = 301
   force = true
 
+# Version anglaise du site retirée (décision de Quentin du 07/12/2026) : toute ancienne adresse /en/… renvoie
+# à l'accueil français, pour qu'aucune page indexée ou partagée ne tombe en 404.
 [[redirects]]
-  from = "/en/references"
-  to = "/en/custom/#references"
+  from = "/en"
+  to = "/"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/en/method"
-  to = "/en/custom/#method"
+  from = "/en/*"
+  to = "/"
   status = 301
   force = true
 
@@ -1384,12 +1386,11 @@
   status = 302
   force = true
 
-# Campagne X en anglais (volet sur mesure, 18/11/2026) : lien court du profil X et des publications,
-# vers la page /en/english-version/ (générée par outils/x/generer.mjs). Sans « & » dans le lien affiché.
+# Campagne X arrêtée (décision de Quentin du 07/12/2026) : l'ancien lien court du profil X renvoie à l'accueil.
 [[redirects]]
   from = "/x"
-  to = "/en/english-version/?utm_source=x&utm_medium=social&utm_campaign=x-custom"
-  status = 302
+  to = "/"
+  status = 301
   force = true
 
 # Test « Combien te coûte ta désorganisation ? » (21/11/2026) : lien court des réseaux et des partages,

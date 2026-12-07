@@ -11,10 +11,9 @@ test('modules : un par template, slug → nom', () => {
   assert.equal(MODULES.flotte, 'Gestion de flotte de véhicules');
   assert.equal(MODULES.revision, 'Planning de révision');
   assert.equal(MODULES['secret-santa'], 'Secret Santa');
-  // + pack sur mesure ; puis campagne X : une version anglaise par template + sur mesure en anglais.
-  assert.equal(Object.keys(MODULES).length, 2 * Object.keys(PRODUITS).length + Object.keys(PACKS).length + 2);
-  assert.equal(MODULES['en-flotte'], 'Gestion de flotte de véhicules · version anglaise');
-  assert.equal(MODULES['en-sur-mesure'], 'Outil sur mesure en anglais');
+  // + pack sur mesure (la campagne X en anglais et ses modules en-<slug> sont arrêtés depuis le 07/12/2026).
+  assert.equal(Object.keys(MODULES).length, Object.keys(PRODUITS).length + Object.keys(PACKS).length + 1);
+  assert.equal(MODULES['en-flotte'], undefined);
   assert.equal(MODULES['pack-argent'], PACKS.PAR.nom);
   assert.equal(MODULES['pack-sur-mesure'], 'Pack sur mesure');
   assert.equal(MODULES.patrimoine, 'Inventaire valorisé');
