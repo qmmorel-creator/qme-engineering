@@ -13,6 +13,7 @@ attendue à côté de chaque champ). Aucun graphisme ne porte d'adresse de site 
 |---|---|---|
 | `icone-boutique-500.png` | 500 × 500 | Icône de la boutique (affichée en rond) |
 | `banniere-3360x840.jpg` | 3360 × 840 | Bannière, format « grande bannière » ; le texte est dans la zone centrale, que le téléphone ne rogne pas |
+| `banniere-recu-760x100.png` | 760 × 100 | Infos et apparence → Bannière de reçu de commande |
 | `banniere-mini-1200x160.jpg` | 1200 × 160 | Bannière, format « mini-bannière » (si Etsy propose ce format à la place) |
 | `photo-profil-400.png` | 400 × 400 | Photo du propriétaire ; à remplacer par une photo de Quentin s'il le souhaite (une vraie photo inspire plus confiance) |
 | `a-propos-1-le-principe-1500x1000.jpg` | 1500 × 1000 | Section « À propos », photo 1 |
