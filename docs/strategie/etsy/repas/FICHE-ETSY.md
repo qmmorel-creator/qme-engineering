@@ -18,7 +18,11 @@ Menu de la semaine et liste de courses, planner repas imprimable PDF A4 en fran�
 
 ## 13 tags (20 caractères au plus chacun)
 
-menu de la semaine · planning repas · liste de courses · meal planner · menu semaine · planner cuisine · organisation repas · menus famille · batch cooking · liste courses · planning menus · repas imprimable · budget courses
+À coller dans le champ « Tags » d'Etsy, puis « Ajouter » (virgules obligatoires) :
+
+```
+menu de la semaine, planning repas, liste de courses, meal planner, menu semaine, planner cuisine, organisation repas, menus famille, batch cooking, liste courses, planning menus, repas imprimable, budget courses
+```
 
 ## Visuels (2000 × 2000, dans l'ordre)
 

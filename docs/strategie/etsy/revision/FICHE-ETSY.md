@@ -18,7 +18,11 @@ Planning de révision étudiant en français, PDF imprimable A4 bac, brevet, con
 
 ## 13 tags (20 caractères au plus chacun)
 
-planning révision · planner étudiant · révision bac · organisation études · planning examens · fiches de révision · agenda étudiant · révision brevet · planner révision · concours révision · emploi du temps · méthode de travail · cadeau étudiant
+À coller dans le champ « Tags » d'Etsy, puis « Ajouter » (virgules obligatoires) :
+
+```
+planning révision, planner étudiant, révision bac, organisation études, planning examens, fiches de révision, agenda étudiant, révision brevet, planner révision, concours révision, emploi du temps, méthode de travail, cadeau étudiant
+```
 
 ## Visuels (2000 × 2000, dans l'ordre)
 

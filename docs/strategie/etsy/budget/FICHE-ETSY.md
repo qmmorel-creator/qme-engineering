@@ -18,7 +18,11 @@ Planner budget mensuel en français, kit imprimable PDF A4 + application web off
 
 ## 13 tags (20 caractères au plus chacun)
 
-budget mensuel · planner budget · budget français · gestion budget · suivi des dépenses · budget familial · budget 2027 · tableau budget · épargne mensuelle · budget 50 30 20 · finances perso · budget imprimable · application budget
+À coller dans le champ « Tags » d'Etsy, puis « Ajouter » (virgules obligatoires) :
+
+```
+budget mensuel, planner budget, budget français, gestion budget, suivi des dépenses, budget familial, budget 2027, tableau budget, épargne mensuelle, budget 50 30 20, finances perso, budget imprimable, application budget
+```
 
 ## Visuels (2000 × 2000, dans l'ordre)
 
