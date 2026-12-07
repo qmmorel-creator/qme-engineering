@@ -70,6 +70,10 @@ tags, description, visuels) ; pas de « licence », « logiciel » ni « abonnem
 
 ## 3. À chaque commande (5 minutes)
 
+> **Automatisation** : la routine Instinct « Boutique Etsy QME » (`PROMPT-INSTINCT-ETSY.md`) fait ce paragraphe
+> seule (Sheet « QME · Etsy · Commandes », code généré par la session Licences, message envoyé par Instinct). Les étapes
+> ci-dessous servent de secours tant que la routine Licences n'est pas en place.
+
 Etsy envoie un e-mail « Vous avez fait une vente ». L'acheteur a déjà son kit PDF (téléchargement immédiat). Il reste à
 lui envoyer son code, **sous 24 h ouvrées** (promis dans le kit et la fiche).
 
@@ -122,6 +126,13 @@ Quentin · QME
 ## 4. Pendant le test (J0 à J30)
 
 **Dates du test** : J0 = **07/12/2026** (5 fiches publiées) ; J15 = **22/12/2026** (Etsy Ads) ; J30 = **06/01/2027** (bilan).
+
+**Lien de la boutique : `https://qmengineering.etsy.com`** (lien unique du programme Partage & Avantage, Marketing ›
+Partager et économiser). Etsy déduit de sa facture **6,5 %** de chaque commande éligible passée par ce lien jusqu'au
+**04/01/2027** (bonus des fêtes), puis **4 %** (conditions : « Voir conditions » sur la page du programme). À utiliser
+partout où la boutique est citée : bio TikTok et Instagram, messages au réseau. Pour un kit précis : « Partager une fiche
+produit » sur la même page, ou roue dentée de la fiche › Partager (lien lui aussi traçable). Jamais de lien vers
+qm-engineering.fr ou Gumroad à la place.
 
 | Quand | Quoi |
 |---|---|
