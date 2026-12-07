@@ -33,17 +33,15 @@ frais si le solde ne suffit pas), téléphone pour la double authentification, l
 1. **etsy.com/fr/sell** → « Commencer ». Créer le compte avec l'adresse pro `quentin.morel@qm-engineering.fr`.
 2. **Préférences de la boutique** : langue **français**, pays **France**, devise **euro (EUR)** (sinon 2,5 % de frais
    de conversion à chaque vente).
-3. **Nom de la boutique** (4 à 20 caractères, sans espace) : à choisir ; proposition : `QMEkits` ou `QMEorganisation`.
-   Le nom peut être changé plus tard.
+3. **Nom de la boutique** : **`QMEngineering`** (décision de Quentin du 07/12/2026).
 4. **Première fiche** : Etsy en exige une pour terminer l'ouverture. Prendre le Budget (§ 2), qui sert de modèle.
 5. **Paiements (Etsy Payments)** : type de vendeur **entreprise individuelle** (micro-entreprise), identité de
-   Quentin, adresse **5G Rue François Mermet, 69160 Tassin-la-Demi-Lune**, IBAN. Si Etsy demande un numéro SIRET, il
-   est **en cours d'attribution** : vérifier si le formulaire permet de le compléter plus tard ; sinon, c'est un
-   blocage à signaler au GOD (la boutique attend le numéro).
+   Quentin, adresse **5G Rue François Mermet, 69160 Tassin-la-Demi-Lune**, **SIRET 921 017 331 00023** (code APE 6201Z),
+   IBAN.
 6. **Facturation** : carte bancaire pour les frais. Activer la **double authentification**.
 7. **Informations légales du vendeur professionnel** (obligatoires dans l'UE, menu Paramètres) : QME · Quentin Morel
-   Engineering (micro-entreprise), adresse ci-dessus, `quentin.morel@qm-engineering.fr`, SIRET « en cours
-   d'attribution », « TVA non applicable, art. 293 B du CGI ».
+   Engineering (micro-entreprise), adresse ci-dessus, `quentin.morel@qm-engineering.fr`, SIRET 921 017 331 00023,
+   « TVA non applicable, art. 293 B du CGI ».
 8. **Politiques de la boutique** : articles numériques **non retournés ni échangés**, sauf fichier défectueux (on
    renvoie le fichier ou on rembourse). Délai de réponse : 24 h ouvrées.
 9. **Profil** : logo (symbole QME, `assets/qme-symbole.svg` exporté en carré 500 × 500), courte présentation :
@@ -138,15 +136,14 @@ Quentin · QME
 | 0 vente et ≥ 300 vues | Une itération de 15 jours (prix 7,90 €, nouvelles couvertures), puis arrêt si toujours 0 |
 | Avertissement d'Etsy sur une fiche | Retirer la fiche, lire le motif, décision de Quentin avant toute autre publication |
 
-## 5. Points qui restent à la décision de Quentin
+## 5. Décisions de Quentin (07/12/2026)
 
-- **Mention de transparence sur l'IA** (dans chaque description) : la page d'aide d'Etsy exige de déclarer les créations
-  réalisées avec l'IA (« Seller-prompted AI creations must disclose the use of AI »). Les visuels n'utilisent aucune
-  image générée (pages réelles et captures réelles), mais les textes et la mise en page des kits ont été produits avec
-  un assistant IA. La mention est donc recommandée ; la retirer serait un risque de non-conformité.
-- **SIRET** « en cours d'attribution » : voir § 1, étape 5.
-- **Référent de la boutique** : à désigner par le GOD (l'étude proposait l'agent Gumroad pour les fiches ; les codes
-  relèvent du sous-master Licences).
+- **Mention de transparence sur l'IA** : gardée dans chaque description (règle Etsy : « Seller-prompted AI creations must
+  disclose the use of AI »). Ne pas la retirer.
+- **Nom de la boutique** : `QMEngineering`. **SIRET** : 921 017 331 00023 (référence : `docs/production/identite-qme.md`).
+- **Codes d'accès des commandes** : générés par la session **[Production] Licences**
+  (`session_0183EW533FcUsTe1HcA8zwfT`), qui tient le registre « Codes Etsy » ; Quentin lui transmet le numéro de commande
+  et le produit (§ 3).
 
 ## 6. Régénérer les fichiers
 

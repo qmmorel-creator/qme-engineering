@@ -26,13 +26,7 @@ Visuels des fiches (6 par produit) : `docs/strategie/etsy/<produit>/visuels/`.
 
 ## 2. Identité
 
-**Nom de la boutique** (4 à 20 caractères, sans espace ; à choisir par Quentin) :
-
-| Proposition | Pour | Contre |
-|---|---|---|
-| `QMEkits` (7) | court, dit ce qu'on vend | « kits » peu cherché seul |
-| `QMEorganisation` (15) | mot que cherchent les acheteurs | plus long |
-| `QMEmaison` (9) | ton chaleureux, catalogue maison | moins clair pour les révisions |
+**Nom de la boutique** : **`QMEngineering`** (décision de Quentin du 07/12/2026).
 
 **Titre de la boutique** (sous le nom, 55 caractères au plus) :
 
@@ -109,7 +103,7 @@ Au lancement, une seule section « Kits imprimables » suffit ; les autres serve
 > l'outil et ne sont ni vendues ni partagées.
 
 **Informations légales du vendeur** : QME · Quentin Morel Engineering (micro-entreprise), 5G Rue François Mermet,
-69160 Tassin-la-Demi-Lune, quentin.morel@qm-engineering.fr, SIRET en cours d'attribution, TVA non applicable,
+69160 Tassin-la-Demi-Lune, quentin.morel@qm-engineering.fr, SIRET 921 017 331 00023, TVA non applicable,
 art. 293 B du CGI.
 
 ## 6. Questions fréquentes (FAQ de la boutique)
