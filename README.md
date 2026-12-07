@@ -21,22 +21,22 @@ Site promotionnel de Quentin Morel Engineering (QME).
     ou aux packs en bas des fiches) ;
   - `index.html` (accueil) : deux portes « Outils pour les pros » (`/pro/`) et « Outils pour la vie perso » (`/perso/`),
     chacune avec une bande de 4 vignettes d'outils en vente, puis une carte « Sur mesure » (4 vignettes de références),
-    puis le film (22/11/2026). `en/index.html` : portes Custom tools et Templates, avec leurs vignettes. Adresses des
+    puis le film (22/11/2026). Adresses des
     vignettes tenues à jour sur les deux accueils par `outils/templates/vignettes.mjs` et `outils/references/vignettes.mjs`
     (`PAGES_REPRISE` de `outils/lib/vignette.mjs`) ;
   - `sur-mesure/` : une seule page pour le volet entreprise, avec les PDF à télécharger, l'offre, `#references`,
     `#videos`, `#methode` (méthode, formats, présentation de Quentin) et un appel au contact. Les anciennes pages
-    `/references/` et `/methode/` (et `/en/references/`, `/en/method/`) redirigent en 301 vers ces sections
+    `/references/` et `/methode/` redirigent en 301 vers ces sections
     (`netlify.toml`), pour les liens déjà publiés. Depuis le 22/11/2026, références en cartes compactes (Thalvego en
     carte de tête sur deux colonnes, puis une carte par référence ; cartes horizontales sur mobile) et vidéos côte à
     côte. Images : vignettes `assets/vignettes/ref-*.webp` tirées de la capture d'origine (`data-source` de chaque
-    `<img>`) par `node outils/references/vignettes.mjs` (FR et EN), qui réécrit `src`, `width` et `height` ;
+    `<img>`) par `node outils/references/vignettes.mjs`, qui réécrit `src`, `width` et `height` ;
   - `templates/` (catalogue, simplifié le 20/11/2026) : recherche et filtre Professionnel / Vie personnelle en tête,
     puis une tuile par thème (nombre d'outils, prix d'entrée, trois exemples), groupées Pro / Perso ; un clic sur une
     tuile affiche les outils du thème (`?theme=…`), chacun avec sa vignette, « Tous les thèmes » ramène aux tuiles ;
     une recherche affiche directement les outils trouvés. Vignettes : `assets/vignettes/<slug>.webp` (480 × 300,
     12 Ko en moyenne, chargées seulement à l'ouverture d'un thème), tirées de la capture choisie dans
-    `outils/x/templates-en.json` (`_captures`) par `node outils/templates/vignettes.mjs`, qui écrit aussi l'attribut
+    `outils/templates/captures-catalogue.json` par `node outils/templates/vignettes.mjs`, qui écrit aussi l'attribut
     `data-vignette` des cartes. Templates en préparation masqués par défaut (« Afficher aussi les N en
     préparation », `?avenir=1`), toujours montrés pendant une recherche. Les anciennes vues « Disponibles maintenant »,
     accordéon et « Sommaire » sont supprimées (`?vue=sommaire` est ignoré). Les tuiles et la liste sont construites par
@@ -46,7 +46,7 @@ Site promotionnel de Quentin Morel Engineering (QME).
     prix complète est sur `/packs/` seulement) ; lien « Proposer une idée de template » en tête du catalogue, relié au
     formulaire Netlify `idee` ;
   - `catalogue/<slug>/` (une page par template), `contact/` (formulaire Netlify `contact` ; depuis le 23/11/2026, 4 vignettes
-    de références sous le texte, lien vers `/sur-mesure/#references`, idem `en/contact/`). Les anciennes ancres
+    de références sous le texte, lien vers `/sur-mesure/#references`). Les anciennes ancres
     (`/#contact`, `/#references`, `/templates/#gantt`…) redirigent vers la bonne page.
 - Compteur d'intérêt : bouton « Je suis intéressé(e) » des pages « Mise en vente prochaine » →
   `POST /api/interets` (`netlify/functions/interets.mjs`, logique `netlify/lib/interets.mjs`, Netlify
@@ -131,13 +131,9 @@ Site promotionnel de Quentin Morel Engineering (QME).
 - Le même code administrateur ouvre aussi tous les templates à titre personnel : saisi dans une
   application (elle envoie son préfixe), il donne un espace de données propre à Quentin pour ce template
   (`codeAdminProduit`) ; saisi sur `/connexion/`, il est enregistré pour tous les templates de `PRODUITS`.
-- `en/` : version anglaise, mêmes rubriques (`en/custom/` avec `#references`, `#videos` et `#method`, `en/templates/`,
-  `en/contact/`) ; drapeaux français / anglais en tête de page, balises `hreflang` entre
-  pages jumelles
-- `assets/QME-brochure-en.pdf`, `assets/QME-references-en.pdf`, `assets/qme-presentation-en.mp4` (et son
-  affiche) : plaquette, références et vidéo en anglais. Sources et scripts de génération dans le dépôt
-  Nexora, `docs/qme/en/`
-- `assets/qme-presentation.mp4` et `assets/qme-presentation-en.mp4` (60 s) : vidéo de démonstration. Depuis le
+- Version anglaise du site (`en/`, PDF et vidéos en anglais, sélecteur de langue, `hreflang`) retirée le 07/12/2026
+  (décision de Quentin) : `/en/*` et `/x` redirigent en 301 vers l'accueil (`netlify.toml`).
+- `assets/qme-presentation.mp4` (60 s) : vidéo de démonstration. Depuis le
   03/11/2026 (nexora#1488), musique « Corporate » de litesaturation (Pixabay, licence Pixabay : usage
   commercial sans attribution), normalisée à -16 LUFS, fondu de sortie de 3 s ; image inchangée. Les
   musiques des vidéos tournent sur 4 pistes, décrites dans le dépôt Nexora, `docs/qme/musiques/`
@@ -155,26 +151,18 @@ Site promotionnel de Quentin Morel Engineering (QME).
   stockage `netlify/lib/defi-store.mjs` : Netlify Blobs à Francfort, un fichier par participant), jetons personnels
   signés (HMAC de `TEMPLATES_SECRET`), aucune donnée hors pseudo, habitude, pari et jours cochés ; effacement 30 jours
   après la fin (`defi-purge.mjs`, quotidien) ; mention dans `confidentialite/`. Tests : `outils/templates/defi.test.mjs`.
-- `en/english-version/` : page de la campagne X (anglais, sur mesure), générée par `node outils/x/generer.mjs` depuis
-  `outils/x/templates-en.json` et les pages `catalogue/` : les 97 templates avec une capture, la mention « French
-  interface » et un bouton « I'd like it in English » (compteur `/api/interets`, modules `en-<slug>`, e-mail
-  facultatif). Lien court `/x` (302, `utm_campaign=x-custom`). Image de partage `assets/x-english-version.png`
-  (source `docs/templates/communication/x/partage.html`).
 - `assets/site.css` : styles
 - `assets/site.js` : interactions du menu et soumission du formulaire (Netlify Forms)
 - `assets/*.png` : identité visuelle QME
 - `assets/*.webp` : captures des références (données fictives ou anonymisées). Thalvego (`thalvego-*.webp`,
   bloc mis en avant en tête des références) vient du site vitrine du dépôt `thalvego` ; NutriQuest
   (`nutriquest-journee.webp`) est rendu avec des données inventées. Sources et PDF : dépôt Nexora, `docs/qme/`
-  (`node docs/qme/build.mjs`, puis `node docs/qme/en/build.mjs`)
+  (`node docs/qme/build.mjs`)
 - `assets/thalvego-film.mp4` (52 s, 1280 × 720, 6,9 Mo) et son affiche : film du site vitrine Thalvego
   (dépôt `thalvego`, `site-vitrine/film/`), réencodé en 720p ; lu seulement au clic (`preload="none"`)
-- Section « Vidéos » (`#videos`, FR et EN) : film Thalvego et `assets/wod-motion-competition.mp4` (30 s,
+- Section « Vidéos » (`#videos`) : film Thalvego et `assets/wod-motion-competition.mp4` (30 s,
   720p, 3,1 Mo, spot WOD Motion d'une compétition fictive « QME Affiliates Cup », musique synthétisée ;
   générateur dans le dépôt Nexora, `docs/qme/wod-competition/`). Plaquette et références y renvoient.
-- `assets/wod-motion-competition-en.mp4` (30 s, 720p, 3,1 Mo) et son affiche : version anglaise du spot, servie
-  par `en/index.html` depuis le 03/11/2026 (nexora#1491). Textes de `config-en.json`, musique « Motivational
-  Corporate Bed Music » d'osynthw (Pixabay, piste 2 de la rotation), normalisée à -14 LUFS
 - `netlify.toml` : configuration de publication Netlify
 
 ## Développement local
@@ -185,13 +173,10 @@ le site publié sur Netlify (Netlify Forms).
 
 ## Formulaire
 
-Le formulaire de contact (pages française et anglaise) utilise **Netlify Forms** : formulaire
+Le formulaire de contact utilise **Netlify Forms** : formulaire
 `contact`, déclaré par `data-netlify="true"` dans le HTML et envoyé en `fetch` (encodage
 `application/x-www-form-urlencoded`) vers la racine du site par `assets/site.js`. Le champ caché
-`company_website` sert de pot de miel (`netlify-honeypot`) ; le champ caché `langue` indique la page
-d'origine (`fr` ou `en`).
-
-Sur la page anglaise, les libellés sont traduits mais les valeurs envoyées (`need`) restent en français.
+`company_website` sert de pot de miel (`netlify-honeypot`).
 
 Prérequis côté Netlify (site `qme-engineering`) :
 
@@ -229,7 +214,7 @@ Liste des idées : `docs/templates/IDEES.md`. Méthode de développement : skill
 
 ## Pages du site
 
-- `/` et `/en/` : deux offres présentées à égalité en tête (« Sur mesure » et « Templates »), puis une
+- `/` : deux offres présentées à égalité en tête (« Sur mesure » et « Templates »), puis une
   section `#templates` après l'offre sur mesure.
 - `/templates/` : catalogue des templates (indexé), fiche du planning de révision, fonctionnement, FAQ.
 - `/guides/` (depuis le 15/11/2026) : guides pratiques indexés (facture impayée, levée des réserves, budget à deux),

@@ -43,7 +43,6 @@ for sl,prix,perma,num in items:
     else:
         t,n=re.subn(r'<p><b>Bientôt en vente\.</b> La démo est libre dès maintenant\. À la mise en vente : achat unique sur Gumroad',r'<p><b>Comment ça marche :</b> achat unique sur Gumroad',t,count=1)
     assert n==1,(sl,'rappel')
-    t=t.replace('<a href="/catalogue/gantt/" hreflang="fr"',f'<a href="/catalogue/{sl}/" hreflang="fr"')
     ecrire(p,t)
     retirer_bientot(sl)
     # Carte : retirée de « Bientôt », ajoutée en fin de vitrine

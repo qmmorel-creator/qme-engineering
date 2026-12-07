@@ -34,3 +34,21 @@ test('netlify.toml : chaque application de templates/ est en noindex et son sw.j
   });
   assert.deepEqual(manquants, []);
 });
+
+// Version anglaise et campagne X retirées (décision de Quentin du 07/12/2026) : les anciennes adresses /en/… et /x
+// renvoient en 301 vers l'accueil, et aucune page publique ne pointe encore vers /en/.
+test('netlify.toml : /en, /en/* et /x redirigent en 301 vers l\'accueil, sans page anglaise restante', async () => {
+  const blocs = texte.split(/^\[\[redirects\]\]/m).slice(1);
+  for (const de of ['/en', '/en/*', '/x']) {
+    const b = blocs.find((x) => new RegExp(`^\\s*from = "${de.replace(/[*/]/g, '\\$&')}"\\s*$`, 'm').test(x));
+    assert.ok(b, `redirection ${de} absente`);
+    assert.match(b, /^\s*to = "\/"\s*$/m, `${de} doit renvoyer à /`);
+    assert.match(b, /^\s*status = 301\s*$/m, `${de} doit être en 301`);
+  }
+  const { existsSync } = await import('node:fs');
+  const { execSync } = await import('node:child_process');
+  const racine = new URL('../../', import.meta.url).pathname;
+  assert.ok(!existsSync(new URL('../../en', import.meta.url)), 'le dossier en/ doit rester supprimé');
+  const liens = execSync("grep -rlE 'href=\"/en/|hreflang=\"en\"' --include=*.html --exclude-dir=node_modules --exclude-dir=docs --exclude-dir=.git . || true", { cwd: racine, encoding: 'utf8' }).trim();
+  assert.equal(liens, '', `pages qui pointent encore vers /en/ :\n${liens}`);
+});
