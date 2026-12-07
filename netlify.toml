@@ -51,6 +51,13 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+# Page d'activation des acheteurs Etsy (test du 07/12/2026) : jamais indexée, jamais mise en cache.
+[[headers]]
+  for = "/etsy/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 # Tableau de bord des acheteurs d'un pack : jamais indexé.
 [[headers]]
   for = "/packs/espace/*"

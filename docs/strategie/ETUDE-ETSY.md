@@ -3,6 +3,10 @@
 Étude du 07/12/2026, demandée par Quentin via le GOD. Aucun compte n'a été touché (ni Etsy, ni Gumroad).
 Point de départ : 1 vente en 90 jours ; prospection par e-mail et affiliation sans résultat.
 
+> **Décision du 07/12/2026 (Quentin, via le GOD)** : test lancé, voie A. Les 5 produits retenus sont Habitudes,
+> Budget, Papiers du foyer, Repas et Planning de révision ; Micro-entreprise reste en réserve. Kits, fiches, visuels et
+> procédure : `docs/strategie/etsy/MODE-EMPLOI-QUENTIN.md`.
+
 **Fiabilité des sources.** Les pages juridiques d'Etsy (`etsy.com/legal/...` : règlement vendeur, frais,
 articles interdits, services) ont renvoyé une erreur **HTTP 403** à la lecture automatique : elles n'ont **pas** été
 lues. Seule la page d'aide officielle « What Can I Sell on Etsy? » a été lue en entier. Le reste vient de
