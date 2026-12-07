@@ -109,6 +109,7 @@ Quentin) `session_0183EW51foEvDdu3DjCYUAin`.
 | Anthony · PÜLS (agence) | `session_0183EW53BTjAKKcxw2CtenKE` |
 | Christian Bardin · OZ et sa Ruin'e | `session_0183EW51gKkAczNk3foHzzqB` |
 | Angélique Benoit · Le van à la française | `session_0183EW51nnS4WjUqsixs71qM` |
+| Ana Alice · La Casa Bloom (07/12/2026) | `session_0183EW55YnvrrmEijxBWhZ4V` |
 | Template révision privé Laurine (terminée) | `session_0183EW52NMneAfhU45TUHTEM` |
 | Prospection influenceurs et plaquette (terminée) | `session_0183EW53g3w1Gy5kmvKoNJCw` |
 
