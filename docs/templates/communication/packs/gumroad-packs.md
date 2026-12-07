@@ -8,7 +8,7 @@ Réglages à faire à la main dans l’éditeur Gumroad, pour chaque pack : bloc
 |---|---|---|---|---|
 | Pack Associations et clubs | pack-associations | 171 € | 8/8 | — |
 | Pack Budget perso et famille | pack-budget-perso-famille | 47 € | 5/5 | — |
-| Pack Chef de projet BTP | pack-chef-de-projet-btp | 192 € | 8/8 | — |
+| Pack Chef de projet | pack-chef-de-projet | 234 € | 9/9 | — |
 | Pack Commerçant et artisan | pack-commercant-artisan | 95 € | 5/5 | — |
 | Pack Écoles et formateurs | pack-enseignant | 83 € | 4/4 | — |
 | Pack Étudiant | pack-etudiant | 69 € | 7/7 | — |

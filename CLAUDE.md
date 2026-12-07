@@ -96,6 +96,17 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   les skills ci-dessous. Les anciennes tâches (Publications du jour, Vidéo démo du jour, Reel du soir, Campagne X,
   diaporamas J+14) sont supprimées : ne pas en recréer. Détail : `docs/templates/communication/ROUTINES-RESEAUX.md`.
 
+## Instagram : compte @qme.qmengineering, publié à la main (décision de Quentin du 02/12/2026)
+
+- Le compte Instagram de QME est désormais **@qme.qmengineering** (https://www.instagram.com/qme.qmengineering/).
+- **Quentin publie lui-même les publications Instagram, à la main.** Aucune session ni tâche planifiée ne publie sur
+  Instagram ; ce qui porte sur Instagram dans les sections ci-dessous (agent de contenu, Instinct, mini-stories,
+  vidéos) est à relire à la lumière de cette décision avant d'agir.
+- **Décisions du 04/12/2026** : l'agent de contenu et les mini-stories **continuent de produire** le contenu Instagram
+  (visuels, vidéos, légendes déposés dans Drive et inscrits au planning), que Quentin publie à la main ; **Instinct ne
+  publie plus sur Instagram mais continue de publier sur TikTok** (@qme.qm.engineering). Tous les liens du site et de la
+  signature pointent vers https://www.instagram.com/qme.qmengineering/.
+
 ## Signature graphique dans tous les mails (décision du 22/11/2026)
 
 - **Tout e-mail rédigé pour Quentin** (brouillon Gmail ou envoi) porte sa signature graphique « Bandeau » dans la version

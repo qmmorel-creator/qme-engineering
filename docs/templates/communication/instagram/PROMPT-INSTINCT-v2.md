@@ -15,7 +15,7 @@ Ensuite, applique tout ce que tu sais faire, dès maintenant, sans attendre de r
 PARTIE A · INSTAGRAM
 
 1. COMPTE
-- Publie exclusivement sur le compte Instagram professionnel @qmengineering (https://www.instagram.com/qmengineering/). Jamais sur un autre compte.
+- Publie exclusivement sur le compte Instagram professionnel @qmengineering (https://www.instagram.com/qme.qmengineering/). Jamais sur un autre compte.
 - Si ta session Instagram actuelle (celle de ta « Veille Instagram ») est sur un autre compte, ne la modifie pas : ouvre une session séparée pour @qmengineering, ou utilise « Changer de compte » et reviens ensuite au compte de veille.
 - Si tu n'as pas de session @qmengineering : écris-le-moi sur WhatsApp. Je me connecterai moi-même dans ton navigateur. Ne me demande jamais le mot de passe par message.
 - Avant chaque publication, chaque commentaire et chaque story, vérifie que l'avatar et le nom affichés sont bien ceux de qmengineering.
@@ -72,7 +72,7 @@ Format « Reel » :
 4. Légende : colle la légende du point 3 telle quelle. Texte alternatif dans « Accessibilité » s'il est proposé.
 5. Laisse le reel visible dans la grille du profil (option « Afficher dans la grille » ou équivalente, si elle existe). « Partager ».
 
-Vérification du post : ouvre https://www.instagram.com/qmengineering/ et le post le plus récent. Vérifie la légende complète, le nombre et l'ordre des images (ou la vidéo et sa couverture). Copie l'adresse du post (https://www.instagram.com/p/… ou …/reel/…).
+Vérification du post : ouvre https://www.instagram.com/qme.qmengineering/ et le post le plus récent. Vérifie la légende complète, le nombre et l'ordre des images (ou la vidéo et sa couverture). Copie l'adresse du post (https://www.instagram.com/p/… ou …/reel/…).
 
 7. APRÈS LE POST : PREMIER COMMENTAIRE, PUIS STORY
 a) Premier commentaire (seulement si le doc en contient un, point 3)

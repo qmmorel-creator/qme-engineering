@@ -216,3 +216,13 @@ test('pages de pack en vente : essai gratuit annoncé sous l’achat et proposé
   const css = readFileSync(new URL('../../assets/packs.css', import.meta.url), 'utf8');
   assert.match(css, /\.t-pied a\{[^}]*min-height:44px/, 'liens des cartes : 44 px au doigt');
 });
+
+test('Pack Chef de projet (fusion du 02/12/2026) : une clé achetée avant la fusion ouvre toujours le Gantt et le compte rendu, plus les nouveaux templates', () => {
+  for (const code of [genererCodePack(SECRET, 'PBT'), codePackDepuisLicence(SECRET, 'PBT', 'ABCD1234-EF567890-AB12CD34-EF56AB78')]) {
+    const acces = verifierCodePack(SECRET, code);
+    for (const p of ['GNT', 'CRA', 'VSA', 'RSV', 'NCF', 'CHT', 'RDE', 'STR', 'PJT', 'TMP', 'PCM']) assert.ok(acces.produits.includes(p), p);
+    for (const p of acces.produits) assert.ok(verifierCode(SECRET, codePackProduit(SECRET, 'PBT', acces.id, p)), `code de ${p}`);
+  }
+  assert.deepEqual(PACKS.PBT.produits.filter((p) => ['GNT', 'CRA', 'RGN'].includes(p)), [], 'aucun doublon avec Pilote de projets dans le pack vendu');
+  assert.equal(prixPack(PACKS.PBT.produits.map((p) => ({ PJT: 7900, VSA: 3900, CHT: 4000, NCF: 2000, RSV: 3900, RDE: 2900, STR: 2900, TMP: 1900, PCM: 1900 })[p])).prix, 23400);
+});

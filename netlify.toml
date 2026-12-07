@@ -696,6 +696,17 @@
     Cache-Control = "no-cache"
 
 [[headers]]
+  for = "/templates/projets/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/templates/projets/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
   for = "/templates/entretien/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
@@ -833,6 +844,13 @@
 [[redirects]]
   from = "/catalogue/parcs-multi-sites/*"
   to = "/catalogue/maintenance/"
+  status = 301
+  force = true
+
+# Pack Chef de projet BTP devenu « Pack Chef de projet » le 02/12/2026 : l'ancienne adresse reste valable.
+[[redirects]]
+  from = "/packs/chef-de-projet-btp/*"
+  to = "/packs/chef-de-projet/"
   status = 301
   force = true
 
@@ -1402,6 +1420,6 @@
 # Fiche : docs/templates/communication/prospection-linkedin/packs-btp-enseignant.md
 [[redirects]]
   from = "/btp"
-  to = "/packs/chef-de-projet-btp/?utm_source=linkedin&utm_medium=dm&utm_campaign=prosp-btp"
+  to = "/packs/chef-de-projet/?utm_source=linkedin&utm_medium=dm&utm_campaign=prosp-btp"
   status = 302
   force = true

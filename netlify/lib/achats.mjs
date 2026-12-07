@@ -27,6 +27,7 @@ import { PRISE_EN_MAIN } from './essais-prise-en-main.mjs';
 import { ajouterAchat } from './comptes.mjs';
 import { oppositionDe } from './preferences.mjs';
 import { TEMPLATES } from '../../outils/packs/donnees.mjs';
+import { produitsAccessibles } from './packs.mjs';
 
 export const SUIVI_ACHAT = { jours: 3, rattrapage: 4, conservation: 30 };
 
@@ -43,7 +44,7 @@ export function produitVendu(idGumroad, prives = configPrives()) {
   const t = Object.keys(PRODUITS).find((p) => PRODUITS[p].gumroad === idGumroad);
   if (t) return { type: 'template', code: t, nom: PRODUITS[t].nom, produits: [t] };
   const k = Object.keys(PACKS).find((p) => PACKS[p].gumroad === idGumroad);
-  if (k) return { type: 'pack', code: k, nom: PACKS[k].nom, produits: PACKS[k].produits.filter((p) => PRODUITS[p]) };
+  if (k) return { type: 'pack', code: k, nom: PACKS[k].nom, produits: produitsAccessibles(k, {}, PRODUITS) };
   return null;
 }
 

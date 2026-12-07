@@ -17,7 +17,7 @@ const gain = (exemplePrix * COMMISSION / 100).toLocaleString('fr-FR', { minimumF
 
 const png = (f) => `<img alt="" src="data:image/png;base64,${readFileSync(join(racine, 'assets/signature', f)).toString('base64')}">`;
 const RESEAUX = [
-  ['Instagram', 'https://www.instagram.com/qmengineering/', png('instagram.png')],
+  ['Instagram', 'https://www.instagram.com/qme.qmengineering/', png('instagram.png')],
   ['TikTok', 'https://www.tiktok.com/@qme.qm.engineering', png('tiktok.png')],
   ['LinkedIn', 'https://www.linkedin.com/company/qme-qm-engineering/', png('linkedin.png')],
   ['YouTube', 'https://www.youtube.com/channel/UCZTdaekWbJG8_RekBbaecvA', png('youtube.png')],
