@@ -23,6 +23,9 @@ attendue à côté de chaque champ). Aucun graphisme ne porte d'adresse de site 
 | `logo-qme-1600x600.png` | 1600 × 600 | Logo complet sur fond papier (documents, réseaux) |
 | `logo-qme-transparent-1600x600.png` | 1600 × 600 | Logo complet sur fond transparent |
 
+Vidéo à la une (Votre boutique › Données essentielles › Vidéo à la une) : `video/qme-etsy-accueil.mp4`, 15 s,
+1920 × 1080, musique QME. Régénérer : `node docs/strategie/etsy/boutique/video.mjs`.
+
 Visuels des fiches (6 par produit) : `docs/strategie/etsy/<produit>/visuels/`.
 
 ## 2. Identité
