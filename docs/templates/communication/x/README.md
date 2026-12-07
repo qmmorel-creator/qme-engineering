@@ -527,6 +527,38 @@ I build small tools for exactly that, one per association, designed around how y
 qm-engineering.fr/x
 ```
 
+### X-27 · 14/12 · Image · chiffre vrai · facturation et relances
+
+```
+€20,540 overdue. 7 invoices late, 3 reminders due today.
+
+That's the sample data in my unpaid invoices tool: each invoice, how late it is, and the next reminder to send.
+
+Want one for your business? qm-engineering.fr/x
+```
+
+### X-28 · 15/12 · Post · conseil honnête · méthode et délais
+
+```
+Honest advice before any custom tool: start with one screen, not ten.
+
+The one you would open every morning. If it saves you time within two weeks, we add the next one.
+
+A first prototype takes a few days.
+
+qm-engineering.fr/en/custom/#method
+```
+
+### X-29 · 16/12 · Image · question directe · terrain et téléphone
+
+```
+On a 32-home building project, which issue blocks you first?
+
+My site tool lists them for the project manager. Sample data: 7 blocking points, works invoiced at 76%, one milestone 9 days late.
+
+Want one for your projects? qm-engineering.fr/x
+```
+
 ### Vidéos : scénarios
 
 Chaque vidéo : accroche lisible dès la première seconde, 2 ou 3 plans de démo réels, sous-titres anglais, carton final
