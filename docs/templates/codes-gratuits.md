@@ -23,3 +23,4 @@ le statut à `expiré`.
 |---|---|---|---|---|---|---|
 | 30/11/2026 | Suivi d'un animal de compagnie | `ANGELIQUE-ANM-VFB25` | `KViiZbxU-ehmDPqcXpqUlQ==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), via le CR de la visio du 30/11 envoyé par Quentin | actif |
 | 30/11/2026 | Carnet de voiture | `ANGELIQUE-CAR-59SMA` | `8VmF4IQe0TsrQvt7_ljGbA==` | 100 %, 1 utilisation, sans expiration | Angélique Benoit (Le van à la française, a-32), via le CR de la visio du 30/11 envoyé par Quentin | actif |
+| 07/12/2026 | Mon Budget (BDG, /l/budget-foyer) | `FLORIANE-BUDGET` | `EWebTmCci9KJZI22IWShiA==` | 100 %, 1 utilisation, sans expiration | Floriane Jolliot | créé 07/12, à transmettre |
