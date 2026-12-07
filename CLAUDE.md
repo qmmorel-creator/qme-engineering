@@ -102,6 +102,10 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 - **Quentin publie lui-même les publications Instagram, à la main.** Aucune session ni tâche planifiée ne publie sur
   Instagram ; ce qui porte sur Instagram dans les sections ci-dessous (agent de contenu, Instinct, mini-stories,
   vidéos) est à relire à la lumière de cette décision avant d'agir.
+- **Décisions du 04/12/2026** : l'agent de contenu et les mini-stories **continuent de produire** le contenu Instagram
+  (visuels, vidéos, légendes déposés dans Drive et inscrits au planning), que Quentin publie à la main ; **Instinct ne
+  publie plus sur Instagram mais continue de publier sur TikTok** (@qme.qm.engineering). Tous les liens du site et de la
+  signature pointent vers https://www.instagram.com/qme.qmengineering/.
 
 ## Signature graphique dans tous les mails (décision du 22/11/2026)
 
