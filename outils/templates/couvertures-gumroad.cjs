@@ -1,6 +1,7 @@
 // Couvertures Gumroad (1280 × 720) au style Pastel, une par template, à partir des captures du site.
 // Lancer depuis la racine du dépôt avec un serveur sur le port 8899 : python3 -m http.server 8899 --directory .
 // Usage : node couvertures.cjs [dossier de sortie] (défaut : assets/ du dépôt)
+// SANS_SERVEUR=1 : les fichiers du dépôt sont servis par Playwright (page.route), sans serveur local.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const R = process.cwd();
@@ -15,6 +16,7 @@ const T = {
   devis: ['Générateur de devis', 'Des devis justes au centime.', 'Catalogue · remises · TVA · mentions vérifiées'],
   evenementiel: ["Organisateur d'événement", 'Mariage, séminaire, salon ou fête.', 'Rétroplanning · budget · invités · plan de table · jour J'],
   flotte: ['Gestion de flotte', 'Ta flotte, sans échéance oubliée.', 'Réservations · entretiens · contrôles · coût au km'],
+  projets: ['Pilote de projets', 'Tous tes projets, du planning au budget.', 'Gantt · calendrier · charge · budget · risques · tableau de bord'],
   gantt: ['Planning Gantt rapide', 'Ton planning en une ligne par tâche.', 'Liens · jours fériés calculés · chemin critique · A3'],
   inscriptions: ['Inscriptions associatives', 'Chaque place, chaque famille, chaque euro.', "Liste d'attente · quotient familial · échéances · appel"],
   'micro-entreprise': ['Micro-entreprise', 'Ton livre des recettes, à jour.', 'Cotisations estimées · seuils de TVA · export CSV'],
@@ -143,6 +145,14 @@ h1{margin:0;font-size:${h1.length > 34 ? 52 : 62}px;font-weight:700;letter-spaci
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  if (process.env.SANS_SERVEUR) {
+    const TYPES = { '.html': 'text/html', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+    await p.route('http://localhost:8899/**', (r) => {
+      const f = `${R}${decodeURIComponent(new URL(r.request().url()).pathname)}`;
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ status: 200, contentType: TYPES[f.slice(f.lastIndexOf('.'))] || 'application/octet-stream', body: fs.readFileSync(f) });
+    });
+  }
   // SEUL=slug1,slug2 : ne régénérer que ces couvertures (les autres restent intactes).
   const slugs = process.env.SEUL ? process.env.SEUL.split(',') : Object.keys(T);
   for (const s of slugs) { const i = Object.keys(T).indexOf(s);

@@ -36,8 +36,10 @@ export function prixPack(prixCentimes) {
 
 // Templates accessibles avec un pack (décision de Quentin du 23/11/2026 : l'option « Pack évolutif » est supprimée) :
 // un pack ouvre tous ses templates en vente, y compris ceux ajoutés au pack après l'achat, sans supplément.
+// `conserves` : templates sortis d'un pack, toujours ouverts à ses clés pour ne rien retirer aux acheteurs d'avant.
 export function produitsAccessibles(code, _options = {}, connus = {}) {
-  return PACKS[code].produits.filter((p) => connus[p]);
+  const pack = PACKS[code];
+  return [...new Set([...pack.produits, ...(pack.conserves || [])])].filter((p) => connus[p]);
 }
 
 // Préfixe de pack : 3 lettres sans I, L, O, U, distinct de tout préfixe de template.
@@ -45,7 +47,9 @@ export function produitsAccessibles(code, _options = {}, connus = {}) {
 export const PACKS = {
   PFG: { slug: 'freelance-gestion', nom: 'Pack Freelance : chiffrer, facturer, encaisser', produits: ['TJM', 'PRX', 'DVS', 'MCE', 'RCV', 'TRS', 'TMP'], gumroad: 'TdGXvyeaHjN_iKZ4zHr9gw==', permalien: 'pack-freelance-gestion' },
   PFC: { slug: 'freelance-clients', nom: 'Pack Freelance : trouver ses clients', produits: ['APD', 'CRM', 'PCM', 'KRF', 'CED', 'CAN'], gumroad: 'jE3iyCKKK07ALZrBhP7j_w==', permalien: 'pack-freelance-clients' },
-  PBT: { slug: 'chef-de-projet-btp', nom: 'Pack Chef de projet BTP', produits: ['GNT', 'VSA', 'RSV', 'NCF', 'CRA', 'CHT', 'RDE', 'STR'], gumroad: 'Oi7gqrAFzTtGi5bCk205ZA==', permalien: 'pack-chef-de-projet-btp' },
+  // Pack Chef de projet BTP devenu « Pack Chef de projet » le 02/12/2026 (décision de Quentin) : Pilote de projets remplace
+  // le Gantt et le compte rendu ; GNT et CRA restent ouverts aux clés du pack (acheteurs d'avant la fusion).
+  PBT: { slug: 'chef-de-projet', nom: 'Pack Chef de projet', produits: ['PJT', 'VSA', 'CHT', 'NCF', 'RSV', 'RDE', 'STR', 'TMP', 'PCM'], conserves: ['GNT', 'CRA'], gumroad: 'Oi7gqrAFzTtGi5bCk205ZA==', permalien: 'pack-chef-de-projet-btp' },
   PPE: { slug: 'petite-entreprise', nom: 'Pack Petite entreprise', produits: ['CNG', 'NDF', 'ARD', 'TRS', 'CRA', 'TDB', 'EQP', 'ENP', 'DRP', 'RGN'], gumroad: 'hHV1OaACgMmSJW0Vkv0SXQ==', permalien: 'pack-petite-entreprise' },
   PMG: { slug: 'moyens-generaux', nom: 'Pack Moyens généraux', produits: ['PRC', 'VHC', 'ARD', 'GMA', 'VRF', 'SDR', 'BSC', 'CTR', 'ACH', 'EVT'], gumroad: '1CYQ2oN8TLxj6g8e44Kw9g==', permalien: 'pack-moyens-generaux' },
   PAR: { slug: 'argent', nom: 'Pack Papiers et décisions d’argent', produits: ['TDV', 'PTM', 'DCS', 'RBS', 'CPT'], gumroad: 'M6p4-RqavJe9FM9mxSsokw==', permalien: 'pack-argent' },
