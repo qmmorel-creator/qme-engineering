@@ -106,7 +106,8 @@ Au lancement, une seule section « Kits imprimables » suffit ; les autres serve
 > données que vous saisissez dans la version web vous appartiennent ; elles servent seulement à faire fonctionner
 > l'outil et ne sont ni vendues ni partagées.
 
-**Informations légales du vendeur** : QME · Quentin Morel Engineering (micro-entreprise), 5G Rue François Mermet,
+**Informations légales du vendeur** : **Quentin Morel EI**, QME · Quentin Morel Engineering (entrepreneur individuel,
+micro-entreprise), 5G Rue François Mermet,
 69160 Tassin-la-Demi-Lune, quentin.morel@qm-engineering.fr, SIRET 921 017 331 00023, TVA non applicable,
 art. 293 B du CGI.
 

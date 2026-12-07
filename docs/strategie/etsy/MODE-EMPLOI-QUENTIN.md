@@ -39,8 +39,8 @@ frais si le solde ne suffit pas), téléphone pour la double authentification, l
    Quentin, adresse **5G Rue François Mermet, 69160 Tassin-la-Demi-Lune**, **SIRET 921 017 331 00023** (code APE 6201Z),
    IBAN.
 6. **Facturation** : carte bancaire pour les frais. Activer la **double authentification**.
-7. **Informations légales du vendeur professionnel** (obligatoires dans l'UE, menu Paramètres) : QME · Quentin Morel
-   Engineering (micro-entreprise), adresse ci-dessus, `quentin.morel@qm-engineering.fr`, SIRET 921 017 331 00023,
+7. **Informations légales du vendeur professionnel** (obligatoires dans l'UE, menu Paramètres) : **Quentin Morel EI**, QME · Quentin Morel
+   Engineering (entrepreneur individuel, micro-entreprise), adresse ci-dessus, `quentin.morel@qm-engineering.fr`, SIRET 921 017 331 00023,
    « TVA non applicable, art. 293 B du CGI ».
 8. **Politiques de la boutique** : articles numériques **non retournés ni échangés**, sauf fichier défectueux (on
    renvoie le fichier ou on rembourse). Délai de réponse : 24 h ouvrées.
@@ -120,6 +120,8 @@ Quentin · QME
 **Code perdu** : retrouver la ligne de la commande dans la section « Codes Etsy » du registre et renvoyer le même code.
 
 ## 4. Pendant le test (J0 à J30)
+
+**Dates du test** : J0 = **07/12/2026** (5 fiches publiées) ; J15 = **22/12/2026** (Etsy Ads) ; J30 = **06/01/2027** (bilan).
 
 | Quand | Quoi |
 |---|---|
