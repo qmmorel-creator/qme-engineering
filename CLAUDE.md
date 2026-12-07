@@ -275,17 +275,22 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   rend compte au Master ; le Master lui transmet interactions et relances. Registre :
   `docs/prospection/CONVERSATIONS-TUNNEL.md` ; détail : `PROMPT-MASTER-TUNNEL-VENTE.md` § 1 bis. Hors affiliation.
 
-## Identité de l'émetteur sur les devis, propositions, contrats et factures (décision de Quentin du 02/12/2026)
+## Identité de l'émetteur sur les devis, propositions, contrats et factures (décisions de Quentin des 02 et 07/12/2026)
 
 - **Tout document commercial émis par QME** (devis, proposition, contrat, facture, bon de commande, PDF de concept
-  chiffré) porte l'identité complète de l'émetteur, **sans exception** :
-  - Quentin Morel, QME · Quentin Morel Engineering (micro-entreprise) ;
+  chiffré) porte l'identité complète de l'émetteur, **sans exception** (immatriculation au RNE du 03/12/2026) :
+  - **Quentin Morel EI**, QME · Quentin Morel Engineering (entrepreneur individuel, micro-entreprise) : la mention
+    « EI » accolée au nom est obligatoire ;
   - **adresse : 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune** ;
-  - **SIRET : « en cours d'attribution »** tant que le numéro n'est pas attribué (le remplacer partout dès qu'il est
-    connu, et mettre ce paragraphe à jour) ;
+  - **SIRET : 921 017 331 00023** (SIREN 921 017 331, code APE 6201Z) ;
   - quentin.morel@qm-engineering.fr · qm-engineering.fr ;
   - « TVA non applicable, art. 293 B du CGI ».
-- Un document sans ces mentions ne part pas. Contrôle obligatoire avant tout brouillon d'envoi.
+- Sur une **facture** s'ajoutent : date d'échéance, pénalités de retard et indemnité forfaitaire de recouvrement de 40 €
+  (client professionnel). Un document sans ces mentions ne part pas. Contrôle obligatoire avant tout brouillon d'envoi.
+- Référence unique : `docs/production/identite-qme.md`. Les documents déjà émis avec « SIRET en cours d'attribution »
+  restent tels quels (archives) ; tout nouveau document, nouvelle version de devis comprise, porte le SIRET.
+- **Ne jamais publier** les données personnelles de la synthèse d'immatriculation (n° de sécurité sociale, date et
+  lieu de naissance, conjoint, pièces d'identité) ; le dépôt est publié par Netlify.
 
 ## Templates
 

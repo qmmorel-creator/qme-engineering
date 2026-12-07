@@ -277,6 +277,9 @@ MRR                = mensuelHt des contrats actifs ; ARR = MRR × 12
 
 - TVA : les devis portent « TVA non applicable, art. 293 B du CGI » (HT = net à payer). Si cette mention change, c'est
   Quentin qui le dit.
+- Émetteur (immatriculation du 03/12/2026) : « Quentin Morel EI, QME · Quentin Morel Engineering, 5G Rue François
+  Mermet, 69160 Tassin-la-Demi-Lune, SIRET 921 017 331 00023 » sur chaque devis, proposition, contrat et facture
+  (`docs/production/identite-qme.md`). Plus jamais « SIRET en cours d'attribution ».
 - Chaque devis est **recalculé** à partir de ses champs Nexora et comparé au PDF. Un écart d'un centime bloque l'envoi
   et est signalé.
 
