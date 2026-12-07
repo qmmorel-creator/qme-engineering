@@ -275,6 +275,18 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   rend compte au Master ; le Master lui transmet interactions et relances. Registre :
   `docs/prospection/CONVERSATIONS-TUNNEL.md` ; détail : `PROMPT-MASTER-TUNNEL-VENTE.md` § 1 bis. Hors affiliation.
 
+## Identité de l'émetteur sur les devis, propositions, contrats et factures (décision de Quentin du 02/12/2026)
+
+- **Tout document commercial émis par QME** (devis, proposition, contrat, facture, bon de commande, PDF de concept
+  chiffré) porte l'identité complète de l'émetteur, **sans exception** :
+  - Quentin Morel, QME · Quentin Morel Engineering (micro-entreprise) ;
+  - **adresse : 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune** ;
+  - **SIRET : « en cours d'attribution »** tant que le numéro n'est pas attribué (le remplacer partout dès qu'il est
+    connu, et mettre ce paragraphe à jour) ;
+  - quentin.morel@qm-engineering.fr · qm-engineering.fr ;
+  - « TVA non applicable, art. 293 B du CGI ».
+- Un document sans ces mentions ne part pas. Contrôle obligatoire avant tout brouillon d'envoi.
+
 ## Templates
 
 - **Codes gratuits** : tout code d'accès offert (`npm run code -- <PRODUIT> 1`) est inscrit dans
