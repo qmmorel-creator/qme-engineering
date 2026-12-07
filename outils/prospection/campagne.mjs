@@ -106,7 +106,9 @@ if (commande === 'messages') {
   const { execFileSync } = await import('node:child_process');
   const racine = new URL('../../', import.meta.url).pathname;
   const fichierLot = relative(racine, resolve(f));
-  const ignore = (chemin) => chemin === fichierLot || (propre && chemin.includes(propre));
+  // Les fichiers d'écartés (« *ecart* ») de la campagne restent dans la référence : ils notent des contacts déjà
+  // prospectés par d'anciennes vagues (constaté le 28/11 : trois doublons btp passés au travers).
+  const ignore = (chemin) => chemin === fichierLot || (propre && chemin.includes(propre) && !/ecart/i.test(chemin.split('/').pop()));
   const greper = (motif, chemins) => execFileSync('git', ['-C', racine, 'grep', '-oIE', motif, '--', ...chemins], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     .split('\n').map((l) => { const i = l.indexOf(':'); return [l.slice(0, i), l.slice(i + 1)]; }).filter(([c, v]) => v && !ignore(c));
   for (const [c, e] of greper('[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}', ['docs', 'outils', 'concepts'])) if (!/qm-engineering\.fr$/i.test(e)) noter(e, `dépôt (${c})`);

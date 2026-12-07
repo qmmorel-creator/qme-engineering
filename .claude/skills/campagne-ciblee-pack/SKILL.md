@@ -105,6 +105,8 @@ d'eux ne reçoit rien :
    les envois OVH de la file (leurs copies ne ressortent pas dans la boîte connectée) : ceux-là, seul `doublons` les
    couvre.
 Le journal de la campagne note, par lot, le nombre d'écartés par contrôle.
+Dans un fichier d'écartés (`*-ecartes.md`), noter pour chaque entreprise **l'adresse ou le domaine**, pas seulement le
+nom : `doublons` ne compare que des adresses et des domaines, et il lit ces fichiers même avec `--campagne`.
 
 ## 5. Validation par Quentin
 
