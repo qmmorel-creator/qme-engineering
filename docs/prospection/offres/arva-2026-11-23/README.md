@@ -11,4 +11,5 @@ Ne pas ranger dans Drive (`02 - Proposition`, `03 - Devis`) avant l'envoi réel.
 Reconstitués le 27/11/2026 à l'identique par rejeu des écritures de la session d'origine
 (`session_0183EW53eNy4YyU5bYDN8s5g`, archivée, dossier temporaire perdu).
 
-À compléter avant envoi : SIRET et adresse de l'émetteur, régime de TVA (mention art. 293 B à confirmer), dates.
+07/12/2026 : identité légale appliquée (Quentin Morel EI, adresse, SIRET 921 017 331 00023, APE 6201Z, TVA non applicable art. 293 B), d'après `docs/production/identite-qme.md` (branche claude/identite-siret). Contenu, montants et dates de l'offre inchangés.
+À revoir avant envoi : périmètre et prix selon l'expression du besoin d'ARVA (appel du 01/12), dates.
