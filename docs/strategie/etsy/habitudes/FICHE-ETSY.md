@@ -82,4 +82,4 @@ Kit conçu par QME ; textes et mise en page réalisés avec l'aide d'outils d'in
   le message envoyé après l'achat.
 - Pas de mot « licence », « logiciel » ni « abonnement » dans le titre : l'article est le kit imprimable, la version web
   est un bonus.
-- Mention de transparence (règle Etsy sur l'IA, à garder sauf décision contraire de Quentin) : « Kit conçu par QME ; textes et mise en page réalisés avec l'aide d'outils d'intelligence artificielle, puis relus. Visuels : pages réelles du kit et captures réelles de la version web, sans image générée. »
+- Mention de transparence (règle Etsy sur l'IA, gardée par décision de Quentin du 07/12/2026) : « Kit conçu par QME ; textes et mise en page réalisés avec l'aide d'outils d'intelligence artificielle, puis relus. Visuels : pages réelles du kit et captures réelles de la version web, sans image générée. »
