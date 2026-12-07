@@ -46,6 +46,8 @@ const fichiers = {
   </div>`],
   // Petite bannière (ancien format, encore utilisé) : 1200 × 160.
   'banniere-mini-1200x160.jpg': [1200, 160, 'jpeg', `<div style="width:1200px;height:160px;background:${C.papier};display:flex;align-items:center;gap:26px;padding:0 50px;position:relative;overflow:hidden"><div style="position:absolute;right:-50px;top:-80px;width:220px;height:220px;border-radius:50%;background:${C.jaune};opacity:.45"></div>${symb(80)}${mot(64)}<div style="font-size:34px;color:${C.texte2};margin-left:24px;white-space:nowrap">Kits imprimables · version web offerte</div></div>`],
+  // Bannière du reçu de commande : 760 × 100 (Infos et apparence).
+  'banniere-recu-760x100.png': [760, 100, 'png', `<div style="width:760px;height:100px;background:${C.papier};display:flex;align-items:center;gap:16px;padding:0 28px;position:relative;overflow:hidden"><div style="position:absolute;right:-30px;top:-60px;width:150px;height:150px;border-radius:50%;background:${C.jaune};opacity:.45"></div>${symb(52)}${mot(42)}<div style="font-size:21px;color:${C.texte2};margin-left:14px;white-space:nowrap">Merci pour votre commande !</div></div>`],
   // Section « À propos » : 3 images 1500 × 1000.
   'a-propos-1-le-principe-1500x1000.jpg': [1500, 1000, 'jpeg', `<div style="width:1500px;height:1000px;background:${C.papier};padding:90px;position:relative;overflow:hidden">
     <div style="position:absolute;right:-120px;bottom:-120px;width:460px;height:460px;border-radius:50%;background:${C.jaune};opacity:.35"></div>
