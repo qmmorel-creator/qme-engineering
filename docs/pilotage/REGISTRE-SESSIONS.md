@@ -138,6 +138,7 @@ Quentin) `session_0183EW51foEvDdu3DjCYUAin`.
 | Mini-story QME du jour | nouvelle session à chaque passage (master Mini-stories) | lun, mer, ven 8:40 |
 | Dernière relance prospection (395 mails) | [MASTER] Prospection | rappel unique 02/12 8:31 |
 | Affiliation : pause des fêtes / reprise | [MASTER] Suivi influenceurs | rappels uniques 18/12 16:30 et 05/01/2027 8:30 |
+| Boutique Etsy QME (Instinct, hors Claude ; prompt `docs/strategie/etsy/PROMPT-INSTINCT-ETSY.md`, PR #452) | Instinct ; codes par [Production] Licences `session_0183EW533FcUsTe1HcA8zwfT` (routine à créer, décision de Quentin en attente) | lun–sam 9:15 et 17:15 ; Etsy Ads le 22/12 ; bilan J30 le 06/01/2027 |
 
 Plus aucune tâche désactivée : les 36 tâches désactivées ou obsolètes ont été supprimées le 29/11/2026 (accord explicite
 de Quentin), après vérification que leurs masters subsistent.
@@ -148,6 +149,8 @@ de Quentin), après vérification que leurs masters subsistent.
 |---|---|
 | Nexora #1813 (recherche QME par e-mail et site) | traité dans la session GOD, PR qmmorel-creator/nexora#1814 |
 | Sessions arrêtées et compte rendu (audit du 27/11, terminé) | `session_0183EW52M87qRnEdJTbVsNUz` |
+| [Étude] Etsy pour les templates QME (test de 30 jours, boutique ouverte le 07/12/2026) | `session_0183EW54Gxu4wEJahku4CBFq` |
+| [Site] Suppression de la version anglaise (PR #445 fusionnée le 07/12, terminé) | `session_0183EW51ZqaLnV5waGmwKtiB` |
 
 ## Hors QME (même compte)
 
@@ -161,6 +164,7 @@ d'usage du compte.
 
 ## Journal du registre
 
+- 07/12/2026 : test Etsy (boutique QMEngineering ouverte le 07/12, 5 kits) : session [Étude] Etsy rattachée au GOD, routine Instinct « Boutique Etsy QME » inscrite. Version anglaise du site et campagne X arrêtées (PR #445) ; la consigne de l'agent de contenu doit encore retirer X (accord de Quentin requis dans sa session).
 - 27/11/2026 : création. BTP, auto-écoles et gîtes rattachées au master Audit campagnes ciblées. Bilan hebdomadaire
   rattaché au GOD (nouvelle tâche ; l'ancienne, dans la session `cse_0183EW534wKDLESuAkAQHqve`, est désactivée).
   Cinq tâches planifiées dont la session n'existait plus supprimées. Heure des mini-stories alignée sur 20:15.
