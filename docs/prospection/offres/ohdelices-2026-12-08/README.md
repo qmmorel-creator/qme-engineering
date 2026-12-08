@@ -1,14 +1,14 @@
 # Oh ! Délices Paysans · devis QME-2026-017 et proposition technique (08/12/2026)
 
-**Statut : NON envoyés, prix à valider par Quentin.** Aucun brouillon Gmail tant que le prix n'est pas validé (un
-brouillon avec pièces jointes ne se modifie pas : il faudrait le refaire).
+**Statut : NON envoyés, prix validé par Quentin le 08/12 (via le GOD)** : 2 500 € HT, remise 300 € (12 %), net
+2 200 € HT (maximum fixé par Quentin), 1 100 + 1 100 €. Brouillon Gmail à relire par Quentin avant envoi.
 
 Sources : compte rendu de Quentin après sa discussion avec Alice Bacquart et ses arbitrages du 08/12/2026 (session GOD,
 transmis à la conversation dédiée `[Tunnel] Alice Bacquart · Oh ! Délices Paysans`).
 
 | Fichier | Statut |
 |---|---|
-| `2026-12-08 - Devis - Oh ! Délices Paysans.pdf` (2 p.) | Brouillon. Forfait unique 8 000 € HT (4 000 + 4 000), sans abonnement, validité 08/01/2027, premier planning pour mars 2027 sous réserve d'une signature au plus tard le 08/01/2027, identité légale complète (EI, SIRET 921 017 331 00023, APE 6201Z) |
+| `2026-12-08 - Devis - Oh ! Délices Paysans.pdf` (2 p.) | Brouillon. Forfait 2 500 € HT, remise 300 €, net 2 200 € HT (1 100 + 1 100), sans abonnement, validité 08/01/2027, premier planning pour mars 2027 sous réserve d'une signature au plus tard le 08/01/2027, identité légale complète (EI, SIRET 921 017 331 00023, APE 6201Z) |
 | `2026-12-08 - Proposition - Oh ! Délices Paysans.pdf` (3 p.) | Brouillon. Besoin retenu, modules, cycle mensuel, moteur, comptes et données, déroulé jusqu'à mars 2027, forfait, abonnements techniques à la charge de la boutique (Supabase gratuit / Pro), éléments à préciser au lancement (une ligne) |
 
 Sources : `devis.html`, `proposition.html`, `commun.css` (charte des offres Pendulier, ARVA et Antarès, police Outfit
@@ -31,8 +31,9 @@ locale), rendu Playwright A4.
 | Recette sur un vrai mois, formation, mise en service | 12 |
 | **Total** | **128 h = 16 j × 500 € = 8 000 € HT** |
 
-**Écart à trancher par Quentin** : la fourchette annoncée à Alice le 17/11 était de 1 000 à 5 000 € de mise en place.
-8 000 € la dépasse ; 5 000 € correspondrait à un TJM effectif de 312,50 €.
+**Décision de Quentin (08/12)** : 8 000 € jugé trop cher. Prix affiché 2 500 € HT, remise 300 € (12 %), net 2 200 € HT,
+périmètre inchangé. Le chiffrage en heures reste la référence interne de rentabilité : 2 200 € / 128 h = 17,19 €/h,
+soit un TJM effectif de 137,50 €.
 
 ## Hypothèses retenues
 
