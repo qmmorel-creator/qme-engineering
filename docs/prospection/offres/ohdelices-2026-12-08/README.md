@@ -9,7 +9,7 @@ transmis à la conversation dédiée `[Tunnel] Alice Bacquart · Oh ! Délices P
 | Fichier | Statut |
 |---|---|
 | `2026-12-08 - Devis - Oh ! Délices Paysans.pdf` (2 p.) | Brouillon. Forfait unique 8 000 € HT (4 000 + 4 000), sans abonnement, validité 08/01/2027, premier planning pour mars 2027 sous réserve d'une signature au plus tard le 08/01/2027, identité légale complète (EI, SIRET 921 017 331 00023, APE 6201Z) |
-| `2026-12-08 - Proposition - Oh ! Délices Paysans.pdf` (3 p.) | Brouillon. Besoin retenu, modules, cycle mensuel, moteur, comptes et données, déroulé jusqu'à mars 2027, forfait, abonnements techniques à la charge de la boutique (Supabase gratuit / Pro), points à confirmer au cadrage |
+| `2026-12-08 - Proposition - Oh ! Délices Paysans.pdf` (3 p.) | Brouillon. Besoin retenu, modules, cycle mensuel, moteur, comptes et données, déroulé jusqu'à mars 2027, forfait, abonnements techniques à la charge de la boutique (Supabase gratuit / Pro), éléments à préciser au lancement (une ligne) |
 
 Sources : `devis.html`, `proposition.html`, `commun.css` (charte des offres Pendulier, ARVA et Antarès, police Outfit
 locale), rendu Playwright A4.
@@ -34,12 +34,12 @@ locale), rendu Playwright A4.
 **Écart à trancher par Quentin** : la fourchette annoncée à Alice le 17/11 était de 1 000 à 5 000 € de mise en place.
 8 000 € la dépasse ; 5 000 € correspondrait à un TJM effectif de 312,50 €.
 
-## Hypothèses retenues, à confirmer au cadrage
+## Hypothèses retenues
 
-- Jours d'ouverture : le compte rendu parle de 5 jours par semaine ; le site de la boutique indique lundi 15h-19h,
-  mardi à jeudi 9h-13h et 15h-19h, vendredi et samedi 9h-19h, fermé le dimanche.
-- Effectif réglable par jour et par créneau ; contraintes de départ : incompatibilités, jour impossible, formation
-  (jamais seul) ; nombre d'administrateurs, fériés travaillés et date limite de saisie à préciser.
+- Éléments à préciser au lancement du projet (décision de Quentin du 08/12, via le GOD) : jours d'ouverture et
+  horaires, effectif type, contraintes initiales, nombre d'administrateurs, fériés travaillés, date limite de saisie.
+  Simples réglages de l'outil, sans effet sur le prix : ni questions à Alice, ni hypothèse chiffrée. Une seule ligne
+  dans la proposition.
 - Hébergement de l'application et envoi des e-mails sur des offres gratuites ; base Supabase au nom de la boutique
   (tarifs vérifiés le 02/12/2026 pour l'offre Pendulier). Taux hors garantie 65 € HT/h (repris des offres envoyées).
 - Échéancier 50 / 50 comme les offres déjà envoyées.
