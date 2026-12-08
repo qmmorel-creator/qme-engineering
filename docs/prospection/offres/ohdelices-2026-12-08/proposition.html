@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Proposition technique · Oh ! Délices Paysans</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.lead{font-size:10pt;margin:0 0 4mm;max-width:165mm}
+.c2{grid-template-columns:1fr 1fr}
+.card ul{font-size:8.4pt}
+.steps{counter-reset:s;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.steps>div{background:var(--beige);padding:3mm 3.5mm}
+.steps>div::before{counter-increment:s;content:counter(s);display:inline-block;width:6mm;height:6mm;line-height:6mm;text-align:center;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:8.5pt;margin-bottom:1.5mm}
+.steps b{display:block;font-size:9.6pt;margin-bottom:.8mm}
+.steps span{font-size:8.3pt;color:#3d3a36}
+.tl td:first-child{width:40mm;font-weight:700}
+.cmp th:not(:first-child),.cmp td:not(:first-child){width:52mm}
+.note{border-left:2mm solid var(--red);padding:2mm 4mm;background:var(--beige);font-size:8.5pt}
+section h3{margin-top:4.5mm}
+.hyp td:first-child{width:50mm;font-weight:700}
+</style></head><body>
+
+<!-- ===================== PAGE 1 ===================== -->
+<section class="page">
+  <div class="hd">
+    <div class="brand"><svg viewBox="0 0 80 80" width="34" height="34"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#141414"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><div><b>QME</b><small>Quentin Morel Engineering</small></div></div>
+    <div class="r"><h1>Proposition technique</h1><div>8 décembre 2026</div><div>Réf. devis QME-2026-017</div></div>
+  </div>
+
+  <div class="eb">Préparée pour Oh ! Délices Paysans · Mme Alice Bacquart</div>
+  <h2>Un planning de permanences juste, en quelques clics</h2>
+  <p class="lead">Chaque producteur saisit ses indisponibilités du mois suivant ; l'outil propose le meilleur planning possible en respectant les quotas et les contraintes de chacun ; vous gardez toujours la main pour l'ajuster, puis chacun retrouve ses permanences sur son téléphone.</p>
+
+  <div class="box">
+    <div class="eb">Ce que nous avons retenu de notre échange</div>
+    <ul class="sm">
+      <li>Une quarantaine de producteurs dans l'annuaire ; une partie seulement tient des permanences.</li>
+      <li>La boutique doit être tenue matin et après-midi, sur les jours d'ouverture.</li>
+      <li>Chacun participe en proportion de ses ventes : un quota mensuel (par exemple 25 % ou 30 % du temps), et un nombre de samedis et de jours fériés, plus difficiles à remplir.</li>
+      <li>Des contraintes propres à certains producteurs, appelées à s'enrichir : incompatibilités, jour impossible, personne en formation jamais seule au magasin.</li>
+      <li>Un administrateur lance le calcul et garde toujours la main sur le planning ; un échange de dernière minute doit rester possible.</li>
+    </ul>
+  </div>
+
+  <h3>Les modules</h3>
+  <div class="cols c2">
+    <div class="card"><div class="eb">L'annuaire</div><b class="t">Les producteurs et leurs règles</b>
+      <ul>
+        <li>Fiche de chaque producteur, reprise une fois depuis votre base Baserow</li>
+        <li>Quota mensuel en %, fixé par l'administrateur ; samedis et fériés en découlent</li>
+        <li>Contraintes ajoutées ou retirées sur la fiche, sans développement</li>
+        <li>Un compte personnel par producteur (identifiant et mot de passe)</li>
+      </ul></div>
+    <div class="card"><div class="eb">Chaque mois</div><b class="t">Indisponibilités et calcul</b>
+      <ul>
+        <li>Ouverture de la saisie et rappel par e-mail, avec une date limite</li>
+        <li>Chaque producteur coche ses indisponibilités sur son téléphone</li>
+        <li>L'administrateur lance le calcul : le meilleur planning possible</li>
+        <li>Créneaux non pourvus et règles non tenues listés clairement</li>
+      </ul></div>
+    <div class="card"><div class="eb">L'administrateur</div><b class="t">La main sur le planning</b>
+      <ul>
+        <li>Modification à la main de n'importe quel créneau, avec alerte si une règle n'est plus respectée</li>
+        <li>Publication du planning, annoncée par e-mail</li>
+        <li>Tableau de bord des quotas : réalisé contre quota, samedis et fériés, historique</li>
+        <li>Planning imprimable en PDF pour la boutique</li>
+      </ul></div>
+    <div class="card"><div class="eb">Les producteurs</div><b class="t">Leurs permanences, partout</b>
+      <ul>
+        <li>Leurs permanences sur téléphone et ordinateur</li>
+        <li>Abonnement de leur agenda (Google, Apple) à leurs permanences</li>
+        <li>Demande d'échange de dernière minute, même la veille</li>
+        <li>Alertes par e-mail</li>
+      </ul></div>
+  </div>
+
+  <div class="ft"><span>Quentin Morel EI · QME · Quentin Morel Engineering (micro-entreprise) · 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune<br>SIRET 921 017 331 00023 · APE 6201Z · quentin.morel@qm-engineering.fr · qm-engineering.fr · TVA non applicable, art. 293 B du CGI</span><span>Page 1 / 3</span></div>
+</section>
+
+<!-- ===================== PAGE 2 ===================== -->
+<section class="page">
+  <div class="hd">
+    <div class="brand"><svg viewBox="0 0 80 80" width="34" height="34"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#141414"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><div><b>QME</b><small>Quentin Morel Engineering</small></div></div>
+    <div class="r"><h1>Proposition technique</h1><div>8 décembre 2026</div><div>Réf. devis QME-2026-017</div></div>
+  </div>
+
+  <h3 style="margin-top:0">Le cycle d'un mois</h3>
+  <div class="steps">
+    <div><b>Ouverture</b><span>La saisie des indisponibilités du mois suivant s'ouvre ; chaque producteur reçoit un e-mail.</span></div>
+    <div><b>Saisie</b><span>Chacun coche ses indisponibilités sur son téléphone avant la date limite ; un rappel part aux retardataires.</span></div>
+    <div><b>Calcul</b><span>L'administrateur lance le calcul : l'outil répartit les créneaux selon les quotas, les samedis, les fériés et les contraintes.</span></div>
+    <div><b>Ajustement</b><span>L'administrateur voit les créneaux non pourvus et les règles non tenues, et corrige à la main.</span></div>
+    <div><b>Publication</b><span>Le planning est publié : chacun le retrouve sur son téléphone, dans son agenda, et la boutique l'imprime.</span></div>
+    <div><b>Imprévus</b><span>Un producteur demande un échange ; un volontaire se propose ; l'outil vérifie les contraintes ; l'administrateur valide.</span></div>
+  </div>
+
+  <h3>Le moteur de répartition</h3>
+  <ul class="sm">
+    <li><b>Ce qu'il respecte toujours</b> : les indisponibilités saisies, les incompatibilités entre producteurs, les jours impossibles, la règle « jamais seul en formation », l'effectif prévu sur chaque créneau.</li>
+    <li><b>Ce qu'il équilibre</b> : le quota mensuel de chacun, le nombre de samedis et de jours fériés, au plus près du pourcentage fixé.</li>
+    <li><b>L'équité dans le temps</b> : le solde de chaque producteur (en plus ou en moins, samedis compris) est reporté au mois suivant et rattrapé progressivement.</li>
+    <li><b>Quand tout n'est pas possible</b> : le moteur propose quand même le meilleur planning, et liste les créneaux non pourvus et les règles non tenues, pour que l'administrateur décide.</li>
+    <li><b>Les contraintes évoluent</b> : les contraintes prévues au cadrage se règlent sur les fiches, sans développement ; un nouveau type de contrainte fait l'objet d'un petit devis.</li>
+  </ul>
+
+  <h3>Comptes, données et sécurité</h3>
+  <ul class="sm">
+    <li>Application web : elle s'ouvre dans le navigateur du téléphone et de l'ordinateur, sans installation.</li>
+    <li>Deux profils : administrateur (réglages, calcul, ajustements, validation des échanges) et producteur (indisponibilités, permanences, échanges). Tous les producteurs de l'annuaire ont un compte ; seuls ceux qui tiennent des permanences sont planifiés.</li>
+    <li>Votre base Baserow est reprise une fois au démarrage ; l'outil devient ensuite la référence et Baserow n'est plus nécessaire.</li>
+    <li>Données hébergées en Europe, sur des comptes au nom de la boutique ; exportables à tout moment dans un tableur.</li>
+  </ul>
+
+  <h3>Déroulé du projet</h3>
+  <table class="sm tl">
+    <tr><td>Signature</td><td>Au plus tard le 8 janvier 2027. Dans la semaine : cadrage des règles avec vous et reprise de la base Baserow.</td></tr>
+    <tr><td>Janvier 2027</td><td>Réalisation, points réguliers avec vous.</td></tr>
+    <tr><td>Fin janvier 2027</td><td>Livraison et essai sur un mois réel ; ajustements ; formation de l'administrateur.</td></tr>
+    <tr><td>Février 2027</td><td>Ouverture des comptes aux producteurs et saisie des indisponibilités de mars.</td></tr>
+    <tr><td>Fin février 2027</td><td>Premier planning généré et publié : celui de mars 2027. Mise en service.</td></tr>
+  </table>
+
+  <div class="ft"><span>Quentin Morel EI · QME · Quentin Morel Engineering (micro-entreprise) · 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune<br>SIRET 921 017 331 00023 · APE 6201Z · quentin.morel@qm-engineering.fr · qm-engineering.fr · TVA non applicable, art. 293 B du CGI</span><span>Page 2 / 3</span></div>
+</section>
+
+<!-- ===================== PAGE 3 ===================== -->
+<section class="page">
+  <div class="hd">
+    <div class="brand"><svg viewBox="0 0 80 80" width="34" height="34"><path d="M40,0 A40,40 0 0 1 80,40 V80 H40 A40,40 0 0 1 0,40 A40,40 0 0 1 40,0 Z" fill="#141414"/><rect x="40" y="40" width="40" height="40" fill="#D9302A"/><circle cx="40" cy="40" r="15" fill="#F0EDE6"/></svg><div><b>QME</b><small>Quentin Morel Engineering</small></div></div>
+    <div class="r"><h1>Proposition technique</h1><div>8 décembre 2026</div><div>Réf. devis QME-2026-017</div></div>
+  </div>
+
+  <h3 style="margin-top:0">Le forfait</h3>
+  <table class="sm">
+    <tr><td style="width:62mm"><b>Réalisation et mise en service</b></td><td>8 000 € HT, forfait unique, payé une fois. 50 % à la signature, 50 % à la mise en service. Aucun abonnement QME.</td></tr>
+    <tr><td><b>Suivi des fonctionnalités</b></td><td>3 mois après la mise en service : ajustements et petites corrections fonctionnelles.</td></tr>
+    <tr><td><b>Correction des anomalies</b></td><td>12 mois après la mise en service, sans frais.</td></tr>
+    <tr><td><b>Évolutions</b></td><td>Nouveau type de contrainte, nouveau module : sur devis.</td></tr>
+  </table>
+
+  <h3>Les abonnements techniques, pris en charge par la boutique</h3>
+  <p class="sm">QME ne facture aucun abonnement. Si un service technique est nécessaire au fonctionnement de l'outil, son compte est ouvert au nom de la boutique, qui choisit sa formule et la paie directement au fournisseur : QME n'est pas intermédiaire et ne refacture rien.</p>
+  <table class="sm cmp">
+    <tr><th>Base de données (Supabase, en Europe)</th><th>Supabase gratuit</th><th>Supabase Pro</th></tr>
+    <tr><td>Coût</td><td>0 €</td><td>À partir de 25 $ par mois</td></tr>
+    <tr><td>Disponibilité</td><td>Mise en pause après une semaine sans activité</td><td>Jamais mise en pause</td></tr>
+    <tr><td>Sauvegardes</td><td>Aucune sauvegarde automatique restaurable</td><td>Sauvegarde automatique chaque jour, conservée 7 jours</td></tr>
+    <tr><td>Support</td><td>Communauté seulement</td><td>Support par e-mail</td></tr>
+  </table>
+  <p class="note" style="margin-top:2mm"><b>Notre recommandation : Supabase Pro</b>, parce que le planning engage une quarantaine de personnes chaque mois : il doit rester disponible et pouvoir être restauré. L'hébergement de l'application et l'envoi des e-mails sont prévus sur des offres gratuites adaptées à votre volume ; s'il fallait un jour un abonnement, il serait pris par la boutique dans les mêmes conditions.</p>
+  <p class="sm muted" style="margin-top:1.5mm">Tarifs publics de Supabase (supabase.com/pricing) au 2 décembre 2026, en dollars, susceptibles d'évoluer.</p>
+
+  <h3>Points à confirmer au cadrage</h3>
+  <table class="sm hyp">
+    <tr><td>Jours d'ouverture</td><td>Les jours tenus en permanence et les horaires de chaque créneau (matin, après-midi). Votre site indique une ouverture du lundi après-midi au samedi : à préciser.</td></tr>
+    <tr><td>Effectif par créneau</td><td>Le nombre de producteurs attendus sur chaque créneau, réglable par jour (le samedi peut en demander davantage).</td></tr>
+    <tr><td>Contraintes de départ</td><td>La liste des contraintes à prévoir dès la mise en service ; celles que vous nous avez citées sont comprises.</td></tr>
+    <tr><td>Administrateurs</td><td>Le nombre de personnes qui auront le profil administrateur.</td></tr>
+    <tr><td>Jours fériés</td><td>Les jours fériés où la boutique est ouverte.</td></tr>
+    <tr><td>Date limite</td><td>La date limite de saisie des indisponibilités chaque mois.</td></tr>
+  </table>
+
+  <h3>Prochaines étapes</h3>
+  <ul class="sm">
+    <li>Vous relisez cette proposition et le devis QME-2026-017, choisissez votre formule Supabase et me posez vos questions.</li>
+    <li>À la signature, nous fixons ensemble la date du cadrage.</li>
+  </ul>
+  <p style="margin-top:3mm"><b>Quentin Morel</b></p>
+
+  <div class="ft"><span>Quentin Morel EI · QME · Quentin Morel Engineering (micro-entreprise) · 5G Rue François Mermet, 69160 Tassin-la-Demi-Lune<br>SIRET 921 017 331 00023 · APE 6201Z · quentin.morel@qm-engineering.fr · qm-engineering.fr · TVA non applicable, art. 293 B du CGI</span><span>Page 3 / 3</span></div>
+</section>
+</body></html>
