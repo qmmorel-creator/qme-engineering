@@ -151,6 +151,7 @@ de Quentin), après vérification que leurs masters subsistent.
 | Sessions arrêtées et compte rendu (audit du 27/11, terminé) | `session_0183EW52M87qRnEdJTbVsNUz` |
 | [Étude] Etsy pour les templates QME (test de 30 jours, boutique ouverte le 07/12/2026) | `session_0183EW54Gxu4wEJahku4CBFq` |
 | [Site] Suppression de la version anglaise (PR #445 fusionnée le 07/12, terminé) | `session_0183EW51ZqaLnV5waGmwKtiB` |
+| [Marketing] Pinterest et fiche Google Business (07/12/2026 ; PR #455 et #456) | `session_0183EW53JdLXK3E8dN79MoHM` |
 
 ## Hors QME (même compte)
 
@@ -164,6 +165,7 @@ d'usage du compte.
 
 ## Journal du registre
 
+- 07/12/2026 : Pinterest et fiche Google : session [Marketing] rattachée au GOD ; routine `[Routine] Pinterest` (jeudi 11:37, `trig_01VF6YxHv15nm5KFSznasddA`) créée à la demande de Quentin, #455 et #456 fusionnées le 07/12 ; feu vert permanent pour la PR hebdomadaire.
 - 07/12/2026 : test Etsy (boutique QMEngineering ouverte le 07/12, 5 kits) : session [Étude] Etsy rattachée au GOD, routine Instinct « Boutique Etsy QME » inscrite. Version anglaise du site et campagne X arrêtées (PR #445) ; la consigne de l'agent de contenu doit encore retirer X (accord de Quentin requis dans sa session).
 - 27/11/2026 : création. BTP, auto-écoles et gîtes rattachées au master Audit campagnes ciblées. Bilan hebdomadaire
   rattaché au GOD (nouvelle tâche ; l'ancienne, dans la session `cse_0183EW534wKDLESuAkAQHqve`, est désactivée).
@@ -201,6 +203,7 @@ Les routines ne réveillent plus les masters : chacune a sa session `[Routine] �
 | Bilan hebdo + DMARC 07/12 | `session_0183EW55S6bhRbA1EVEH953S` | `trig_01SXSUFRSdJMSMQUZdrR6skQ`, `trig_012Z6tT4pas9gjXLyQJSVeeW` | lun 8:37 | Opus |
 | Bauhaus adouci | `session_0183EW55tGTNUetQUASFadWX` | `trig_01J3S8K6E48usP2vktRzteNu` | du 04 au 31/12 11:17 (à prolonger ou supprimer en janvier) | Sonnet |
 | Mini-story (session neuve) | — | `trig_012wLpA4j8LMYHB74ZS9qyTb` | lun, mer, ven 8:40 | Opus |
+| Pinterest · 21 épingles par semaine (session neuve ; justification : Pinterest demandé par Quentin le 07/12, l'import CSV reste manuel ; feu vert permanent de Quentin (07/12/2026) pour fusionner la PR hebdomadaire si Netlify est vert et sans nouvel échec de test) | — | `trig_01VF6YxHv15nm5KFSznasddA` | jeu 11:37 | par défaut |
 
 Tâches personnelles : voir « Hors QME ». Thalvego · synchronisation supprimée le 29/11 (inutile selon Quentin).
 Les routines en « session neuve à chaque passage » ne sont pas possibles depuis une session : elles n'y reçoivent aucun
