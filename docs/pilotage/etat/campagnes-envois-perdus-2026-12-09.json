@@ -1,0 +1,62 @@
+{
+ "architectes-interieur": [
+  "mc-design-studio-montpellier-r",
+  "melinda-borderie-toulouse-r",
+  "mf-interieurs-toulouse-r",
+  "olivia-ballet-design-rennes-r",
+  "studio-7-interieurs-raismes-r",
+  "studio-975-lyon-r",
+  "studio-anata-lyon-r",
+  "studio-blad-lyon-r",
+  "studio-eloise-groussolle-angers-r",
+  "studio-heko-craponne-r",
+  "studio-mv-nantes-r",
+  "studio-seve-lille-r",
+  "suzine-home-nantes-r",
+  "sylvie-fauvage-grenoble-r"
+ ],
+ "artisans-boutique": [
+  "le-palais-fleuri-vivonne-r",
+  "oh-artisan-fleuriste-ceyrat-r",
+  "or-vegetal-pau-r",
+  "passion-fleurs-cournon-d-auvergne-r",
+  "pois-de-senteur-dijon-r",
+  "pollen-fleurs-coulaines-r",
+  "prestig-flore-amiens-r",
+  "quimper-flora-quimper-r",
+  "reves-en-fleurs-ingre-r",
+  "saona-metz-r",
+  "studio-madeleine-troyes-r",
+  "un-jardin-en-ville-bordeaux-r",
+  "univers-floral-limoges-r"
+ ],
+ "auto-ecole": [
+  "auto-ecole-les-portiques-la-motte-servolex-la-motte-servolex",
+  "easy-drive-strasbourg",
+  "ecole-de-conduite-porte-de-l-ain-saint-maurice-de-beynost",
+  "option-permis-pamiers-r",
+  "permilike-pontoise-r",
+  "permis-accelere-toulon-r",
+  "permis-va-l-i-d-pamiers-r",
+  "pixel-conduite-vesoul-r",
+  "presqu-ile-conduite-guerande-r",
+  "presto-permis-aix-en-provence-r",
+  "proconduite-bourg-en-bresse-r",
+  "rascol-auto-ecole-albi-r",
+  "reussite-conduite-rambouillet-r",
+  "rmv-auto-moto-ecole-albi-r",
+  "rodez-permis-rodez-r",
+  "smf-permis-ajaccio-r",
+  "soa-auto-ecole-antibes-r",
+  "traject-auto-ecole-lons-le-saunier-r",
+  "une-ligne-2-conduites-roanne-r",
+  "ze-permis-pau-r",
+  "zeneco-conduite-vinay-r"
+ ],
+ "hotels": [
+  "jeanne-et-jules-rostrenen-r",
+  "la-bonne-famille-sarrazac-r"
+ ],
+ "_total": 50,
+ "_cause": "SMTP 535 5.7.1 Authentication failed depuis le 2026-12-08 ~16:50Z; campagnes mises en pause automatiquement le 2026-12-09 11:48Z"
+}
