@@ -24,5 +24,6 @@ une conversation dédiée (session enfant de Master Tunnel de vente, `session_01
 | Laurent · Alpes Premium | `session_0183EW55J9roScKM2ESeUrbQ` | `p-c415b37ca9` | `3eb73f68-ad65-4171-95d6-f7fcd82570d4` | 25/11/2026 | ouvert |
 | Laetitia Jeannet Aigueperse · CD Pétanque Haute-Vienne | `session_0183EW54RUcji4hAZSt7uodf` | `p-c39d629b3e` | `e59fc982-0be5-4ed2-8d45-267a2e2cdcff` | 27/11/2026 | ouvert |
 | Anatole Rosa · GEBAQ (désamiantage, Pauillac) | `session_0183EW52iWFAW57ZvEzPbkE9` (créée par le GOD) | `md-gebaq-pauillac` | `00e36eb1-1220-435f-b911-e00f8ddb420d` | 01/12/2026 | ouvert |
+| Christophe Kuntz · SDMI (désamiantage, Strasbourg) | `session_0183EW53KDYa1mbcBswEy6cX` | `md-sdmi-strasbourg` | à créer | 09/12/2026 | ouvert · visio proposée par le prospect le vendredi 11/12 au matin |
 
 Hors registre (affiliation, session [MASTER] Suivi Influenceurs) : Optimind, Yuzu Agency / Odélia, Le van à la française.
