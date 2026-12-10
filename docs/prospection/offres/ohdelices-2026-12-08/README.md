@@ -28,7 +28,7 @@ locale), rendu Playwright A4.
 | Échanges de dernière minute | 10 |
 | Tableau de bord des quotas | 6 |
 | Export iCal et PDF imprimable | 6 |
-| Recette sur un vrai mois, formation, mise en service | 12 |
+| Recette sur les données d'un mois réel, formation, mise en service | 12 |
 | **Total** | **128 h = 16 j × 500 € = 8 000 € HT** |
 
 **Décision de Quentin (08/12)** : 8 000 € jugé trop cher. Prix affiché d'abord 2 500 € − 300 € = 2 200 € HT, puis ramené à 1 700 € HT net (2 000 € − 300 €, 15 %),
