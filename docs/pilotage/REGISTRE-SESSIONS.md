@@ -165,6 +165,7 @@ d'usage du compte.
 
 ## Journal du registre
 
+- 10/12/2026 : **décision de Quentin : arrêt de la prospection, du Concept métier et des publications sur les réseaux sociaux ; seule l'affiliation (influenceurs) continue.** Tâches désactivées (non supprimées) par le GOD : Agent prospection `trig_014hMnEvYPaRtQwTCxrqUM29`, Campagnes ciblées `trig_01W3htMxuRk8QrtGmNWmV8b8`, Concept métier `trig_015NDnxA7cEf8iGTwbwcGZa6`, Agent contenu `trig_01X2wLUYiVHVjmP3GWxDRNjo`, Mini-story `trig_012wLpA4j8LMYHB74ZS9qyTb`, Pinterest `trig_01VF6YxHv15nm5KFSznasddA`. Les 15 campagnes de la file OVH restent en pause (depuis le 09/12). Masters Prospection, Concept métier, Audit campagnes, Contenu et Mini-stories prévenus. Tunnel de vente, Production, Gumroad et Affiliation inchangés.
 - 07/12/2026 : Pinterest et fiche Google : session [Marketing] rattachée au GOD ; routine `[Routine] Pinterest` (jeudi 11:37, `trig_01VF6YxHv15nm5KFSznasddA`) créée à la demande de Quentin, #455 et #456 fusionnées le 07/12 ; feu vert permanent pour la PR hebdomadaire.
 - 07/12/2026 : test Etsy (boutique QMEngineering ouverte le 07/12, 5 kits) : session [Étude] Etsy rattachée au GOD, routine Instinct « Boutique Etsy QME » inscrite. Version anglaise du site et campagne X arrêtées (PR #445) ; la consigne de l'agent de contenu doit encore retirer X (accord de Quentin requis dans sa session).
 - 27/11/2026 : création. BTP, auto-écoles et gîtes rattachées au master Audit campagnes ciblées. Bilan hebdomadaire
