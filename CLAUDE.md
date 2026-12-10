@@ -328,6 +328,10 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 
 ## Mini-stories QME (décision du 27/11/2026)
 
+- **ARRÊT** (décision de Quentin du 10/12/2026, transmise par le GOD) : plus aucune publication sur les réseaux sociaux,
+  mini-stories comprises : ni production ni programmation. Tâche « Mini-story QME du jour » désactivée. Les lignes déjà
+  programmées dans le planning ne sont pas touchées sans décision de Quentin. Les consignes ci-dessous sont suspendues.
+
 - **Agent master des mini-stories** (décision de Quentin du 27/11/2026) : la session `session_0183EW55iLAYXDKQ2SE6AK5p`
   pilote tout le volet mini-stories (liste des sujets, production, réserve Drive, accessoires de Grillon, audit et
   stratégie). Les autres sessions lui transmettent les demandes (`send_message`) ou y renvoient Quentin. Cible : Instagram
