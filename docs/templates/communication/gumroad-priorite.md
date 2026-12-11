@@ -12,6 +12,11 @@ d'étape quotidien, session de pilotage stratégique, lots de templates). Elle r
   (création, publication, mise en vente sur le site, prix, descriptions, dépublication, packs) passe par elle. Une autre
   session qui reçoit une demande Gumroad renvoie Quentin vers l'agent Gumroad ou lui transmet la demande
   (`send_message` vers cette session) ; elle ne crée, ne publie et ne modifie rien sur Gumroad elle-même.
+- **Etsy (décision de Quentin du 07/12/2026)** : le même agent est référent de la boutique Etsy « QMEngineering »
+  (https://qmengineering.etsy.com, ouverte le 07/12/2026, test de 30 jours, 5 kits PDF imprimables avec version web
+  offerte) : fiches, prix, publications, suivi des vues et des ventes. Les fiches portent la mention de l'IA. Codes
+  d'accès des acheteurs : sous-master Licences ; commandes et messages : routine Instinct « Boutique Etsy QME »
+  (`docs/strategie/etsy/PROMPT-INSTINCT-ETSY.md`). Référence : `docs/strategie/ETUDE-ETSY.md` et `docs/strategie/etsy/`.
 - **Tâche planifiée « Agent Gumroad · comparaison quotidienne »**, chaque jour à 8 h 45 (Paris), dans cette session :
   1. relève ce qui a changé ailleurs (PR et commits fusionnés dans `main` depuis la veille, sessions actives qui
      parlent de Gumroad, produits Gumroad modifiés) et le reporte dans les registres ;
