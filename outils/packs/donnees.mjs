@@ -48,6 +48,8 @@ export const TEMPLATES = {
   VRF: { slug: 'verifications', prix: 3500, phrase: 'Contrôles périodiques, échéances et preuves rangées.', permalien: 'verifications-reglementaires', pour: 'pro' },
   CTR: { slug: 'contrats', prix: 2500, phrase: 'Dates limites de résiliation calculées, plus de tacite reconduction subie.', permalien: 'contrats-fournisseurs', pour: 'pro' },
   PQT: { slug: 'colis', prix: 900, phrase: 'Colis reçus et envoyés, relais sur la carte, alerte avant la date limite de retrait.', permalien: 'suivi-colis', pour: 'perso' },
+  // Liste d'achats (T104) : prix provisoire, à confirmer par Quentin avant la fiche Gumroad.
+  PNR: { slug: 'liste-achats', prix: 1200, phrase: 'Achats prévus, prix relevés, budget du mois et échéancier, listes partagées.', pour: 'perso' },
   VAN: { slug: 'amenagement-van', prix: 2900, phrase: 'Étapes du chantier dans l\'ordre, planning, budget prévu et réel, homologation guidée.', pour: 'perso' },
   PJT: { slug: 'projets', prix: 7900, phrase: 'Tous tes projets, du planning au budget : Gantt, calendrier, charge, budget, risques et tableau de bord.', permalien: 'pilote-de-projets', pour: 'pro' },
   RGN: { slug: 'organigramme', prix: 1900, phrase: 'Qui répond à qui : postes à pourvoir, liens fonctionnels, présentation et impression.', permalien: 'organigramme', pour: 'pro' },

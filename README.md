@@ -315,6 +315,11 @@ copie est gardée dans le navigateur pour le hors-ligne. Pages non indexées (`X
   Netlify Blobs à Francfort (magasin `secret-santa`), code personnel haché (scrypt), effacement de
   l'échange 60 jours après sa date (180 jours sans date). Page `catalogue/secret-santa/`, démo
   `/templates/secret-santa/?demo`.
+- 12/12/2026, « Mise en vente prochaine » (démo libre, PR non fusionnée, fiche Gumroad à créer par l'agent Gumroad après
+  accord de Quentin) : `templates/liste-achats/` (PNR) **liste d'achats** (achats prévus, plusieurs liens et prix relevés
+  par article, statuts et bouton « Acheté », retour sous 14 jours, garantie, achats récurrents, budget mensuel et par
+  catégorie, courbe sur 12 mois, échéancier et calendrier, listes multiples, liste partagée par lien avec « réservé par »
+  via `/api/liste-achats/*`). Aucune IA intégrée. Page `catalogue/liste-achats/`, démo `/templates/liste-achats/?demo`.
 - 30/11/2026, prêt, « Mise en vente prochaine » (démo libre, fiche Gumroad à créer par l'agent Gumroad après accord de
   Quentin) : `templates/colis/` (PQT) **suivi des colis** reçus et envoyés (points relais, date limite de retrait avec
   alerte, carte OpenStreetMap avec regroupement des épingles, statuts réglables, délais par transporteur et par relais).
