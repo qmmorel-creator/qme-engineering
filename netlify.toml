@@ -703,6 +703,17 @@
     Cache-Control = "no-cache"
 
 [[headers]]
+  for = "/templates/liste-achats/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/templates/liste-achats/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
   for = "/templates/projets/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

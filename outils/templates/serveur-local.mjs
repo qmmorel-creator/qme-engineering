@@ -13,6 +13,7 @@ import { dependancesServeur } from '../../netlify/lib/secret-santa.mjs';
 import { traiterCompetition } from '../../templates/competition/moteur.js';
 import { dependancesCompetition } from '../../netlify/lib/competition.mjs';
 import { traiterOeuvres } from '../../netlify/lib/oeuvres.mjs';
+import { traiterListeAchats } from '../../netlify/lib/liste-achats-partage.mjs';
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const SECRET = process.env.TEMPLATES_SECRET || 'secret-de-developpement-local-uniquement-0123456789';
@@ -44,6 +45,8 @@ const santa = new Map();
 const stockageSanta = { get: async (c) => santa.get(c) ?? null, set: async (c, v) => { santa.set(c, structuredClone(v)); }, supprimer: async (c) => { santa.delete(c); }, lister: async (p) => [...santa.keys()].filter((c) => c.startsWith(p)) };
 const publics = new Map();
 const stockageCompetition = { get: async (c) => publics.get(c) ?? null, set: async (c, v) => { publics.set(c, structuredClone(v)); }, supprimer: async (c) => { publics.delete(c); }, lister: async (p) => [...publics.keys()].filter((c) => c.startsWith(p)) };
+const partagesListes = new Map();
+const stockageListes = { get: async (c) => structuredClone(partagesListes.get(c) ?? null), set: async (c, v) => { partagesListes.set(c, structuredClone(v)); }, supprimer: async (c) => { partagesListes.delete(c); } };
 const stockage = { get: async (c) => memoire.get(c) ?? null, set: async (c, v) => { memoire.set(c, structuredClone(v)); }, supprimer: async (c) => { memoire.delete(c); } };
 // Essai gratuit : registre en mémoire, e-mails affichés dans la console. QME_DECALAGE_JOURS=15 simule un essai terminé.
 const registreEssais = new Map();
@@ -108,6 +111,15 @@ createServer(async (req, res) => {
     for await (const m of req) morceaux.push(m);
     const corps = ['POST', 'PUT'].includes(req.method) ? Buffer.concat(morceaux) : undefined;
     const reponse = await traiterSecretSanta(new Request(url, { method: req.method, headers: req.headers, body: corps }), { stockage: stockageSanta, ...dependancesServeur(SECRET) });
+    res.writeHead(reponse.status, Object.fromEntries(reponse.headers));
+    return res.end(await reponse.text());
+  }
+  // Liste d'achats : listes partagées par lien et réservations des invités (stockage en mémoire).
+  if (url.pathname.startsWith('/api/liste-achats/')) {
+    const morceaux = [];
+    for await (const m of req) morceaux.push(m);
+    const corps = ['POST', 'PUT'].includes(req.method) ? Buffer.concat(morceaux) : undefined;
+    const reponse = await traiterListeAchats(new Request(url, { method: req.method, headers: req.headers, body: corps }), { secret: SECRET, stockage: stockageListes });
     res.writeHead(reponse.status, Object.fromEntries(reponse.headers));
     return res.end(await reponse.text());
   }

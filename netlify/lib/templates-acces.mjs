@@ -134,6 +134,8 @@ export const PRODUITS = {
   VAN: { nom: 'Aménagement de Van', url: '/templates/amenagement-van/' },
   // T103, décisions de Quentin du 01/12/2026 : 79 € (59 € au lancement), développement par lots, pas encore sur Gumroad.
   PJT: { nom: 'Pilote de projets', url: '/templates/projets/', gumroad: 'K5sHgIFTc5n0kwhszLr58Q==' },
+  // T104, demande de Quentin du 12/12/2026 : fiche Gumroad à créer par l'agent Gumroad après son feu vert.
+  PNR: { nom: 'Liste d\'achats', url: '/templates/liste-achats/' },
 };
 // Templates privés (hors Gumroad, hors catalogue, hors espace /connexion/) : ouverts par code PRODUIT-… comme les
 // autres, mais absents de PRODUITS, que lisent le site, les essais et l'espace acheteurs. Préfixe sans O, I ni L

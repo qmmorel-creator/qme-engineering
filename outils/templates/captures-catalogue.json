@@ -93,5 +93,7 @@
   "voyage": "templates-voyage-tableau.webp",
   "colis": "templates-colis-carte.webp",
   "organigramme": "templates-organigramme-arbre.webp",
-  "amenagement-van": "apercu/amenagement-van.webp"
+  "amenagement-van": "apercu/amenagement-van.webp",
+  "liste-achats": "templates-liste-achats-liste.webp",
+  "projets": "templates-projets-tableau.webp"
 }
