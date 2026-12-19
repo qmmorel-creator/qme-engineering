@@ -742,6 +742,10 @@
       const revenu = Number.isInteger(alimentation?.revenus?.[mb.id]) ? alimentation.revenus[mb.id] : mb.revenu;
       return `<label class="champ">${esc(mb.nom)}<small>Salaire net de ${nomMois(m)}</small><input name="revenu-${esc(mb.id)}" data-revenu-mensuel data-membre="${esc(mb.id)}" inputmode="decimal" value="${v(revenu)}" placeholder="Revenu mensuel" aria-label="Salaire réel de ${esc(mb.nom)} en ${nomMois(m)}" autocomplete="off"></label>`;
     }).join('');
+    const chargesPersoMois = E.membres.map((mb) => {
+      const montant = alimentation?.chargesPerso?.[mb.id];
+      return `<label class="champ">${esc(mb.nom)}<small>Charges fixes de ${nomMois(m)}</small><input name="charge-perso-${esc(mb.id)}" data-charge-perso data-membre="${esc(mb.id)}" inputmode="decimal" value="${Number.isInteger(montant) && montant ? v(montant) : ''}" placeholder="0,00" aria-label="Charges fixes personnelles de ${esc(mb.nom)} en ${nomMois(m)}" autocomplete="off"></label>`;
+    }).join('');
     const precedent = alim(R.ajoutMois(m, -1));
     const lignesPrevues = depensesPrevues.map((x) => `<div class="depense-prevue"><label class="champ"><span class="sr-only">Libellé de la dépense prévue</span><input name="libelle-${esc(x.id)}" value="${esc(x.libelle)}" maxlength="80" placeholder="Ex. Courses" aria-label="Libellé de la dépense prévue"></label><label class="champ"><span class="sr-only">Montant en euros</span><input name="montant-${esc(x.id)}" inputmode="decimal" value="${v(x.montant)}" placeholder="0,00" aria-label="Montant de ${esc(x.libelle || 'la dépense prévue')}"></label><label class="champ"><span class="sr-only">Catégorie</span><select name="categorie-${esc(x.id)}" aria-label="Catégorie de ${esc(x.libelle || 'la dépense prévue')}">${E.categories.map((cat) => `<option value="${esc(cat.id)}" ${categoriePrevision(x) === cat.id ? 'selected' : ''}>${esc(cat.nom)}</option>`).join('')}</select></label><button class="btn lien" type="button" data-action="prevision-supprimer" data-id="${esc(x.id)}" aria-label="Supprimer cette prévision">Supprimer</button></div>`).join('');
     const versementsMois = E.versements.filter((x) => (x.mois || R.moisDe(x.date)) === m).sort((a, b) => b.date.localeCompare(a.date));
@@ -770,6 +774,7 @@
         <section class="bloc calcul"><h2 class="bloc-titre">Calcul du mois</h2>
           <form id="form-alim" data-mois="${m}" novalidate>
             <section class="salaires-mois"><h3 class="sous-titre">Salaires réels du mois</h3><p class="petit-texte">Le prorata des versements est recalculé avec ces revenus. La valeur de base du foyer est reprise si un salaire reste vide.</p><div class="salaires-mois-champs">${salairesMois}</div></section>
+            <section class="salaires-mois"><h3 class="sous-titre">Charges fixes personnelles du mois</h3><p class="petit-texte">Hors calcul du prorata : chaque montant s'ajoute tel quel au versement de la personne et au total à verser.</p><div class="salaires-mois-champs">${chargesPersoMois}</div></section>
             <div class="calcul-ligne"><span>Charges récurrentes communes<small>${c.ch.lignes.length ? `${pluriel(c.ch.lignes.filter((l) => l.pour === 'foyer').length, 'récurrente')} pour le foyer · détail ci-dessous` : 'À ajouter dans Récurrentes'}</small></span><b>${eur(c.ch.communes)}</b></div>
             <div class="calcul-ligne"><span>Dépenses courantes prévues<small>Prévisions détaillées du mois, distinctes des dépenses déjà payées</small></span><b>${eur(depensesPrevues.length ? depensesPrevues.reduce((s, x) => s + (Number.isInteger(x.montant) ? x.montant : 0), 0) : c.courantes)}</b></div>
             <div class="previsions-mois">${lignesPrevues || `<p class="vide-texte">Aucune dépense prévue détaillée pour ce mois.</p>`}<div class="actions"><button class="btn petit" type="button" data-action="prevision-ajouter">Ajouter une ligne</button><button class="btn petit" type="button" data-action="prevision-copier" ${precedent ? '' : 'disabled'}>Récupérer ${nomMois(R.ajoutMois(m, -1), true).replace('.', '')}</button></div></div>
@@ -781,7 +786,7 @@
             <p class="erreur" role="alert"></p>
           </form>
           ${c.ch.lignes.length ? `<details class="detail-charges"><summary>Détail des charges récurrentes</summary><ul>${lignesCh}</ul></details>` : ''}
-          <details class="detail-charges"><summary>Comment c'est calculé</summary><p class="aide">À couvrir = charges récurrentes communes payées par le compte + dépenses courantes prévues + autres sorties − solde du compte avant les versements du mois. Ce montant est réparti selon la clé du foyer (${libelleCle(true)}), au centime près. Chacun y ajoute ses charges personnelles (une récurrente du compte faite pour lui seul), que le solde ne diminue pas. Si le solde dépasse les charges, il ne reste à verser que les charges personnelles.</p></details>
+          <details class="detail-charges"><summary>Comment c'est calculé</summary><p class="aide">À couvrir = charges récurrentes communes payées par le compte + dépenses courantes prévues + autres sorties − solde du compte avant les versements du mois. Ce montant est réparti selon la clé du foyer (${libelleCle(true)}), au centime près. Chacun y ajoute ses charges personnelles (une récurrente du compte faite pour lui seul, ou une charge fixe saisie pour le mois), hors prorata, que le solde ne diminue pas. Si le solde dépasse les charges, il ne reste à verser que les charges personnelles.</p></details>
         </section>
         <section class="bloc"><h2 class="bloc-titre">Suivi du compte</h2>
           <div class="calcul-ligne"><span>Solde avant les versements</span><b>${c.solde !== null ? eur(c.solde) : '–'}</b></div>
@@ -819,6 +824,12 @@
       if (brut && (revenu === null || revenu < 0)) { err.textContent = `Salaire illisible pour ${nom(input.dataset.membre)} : écris par exemple 2 450,00.`; return; }
       if (revenu === null) delete revenus[input.dataset.membre]; else revenus[input.dataset.membre] = revenu;
     }
+    const chargesPerso = { ...(alim(m)?.chargesPerso || {}) };
+    for (const input of form.querySelectorAll('[data-charge-perso]')) {
+      const brut = input.value.trim(), montant = brut ? R.versCentimes(brut) : null;
+      if (brut && (montant === null || montant < 0)) { err.textContent = `Charge personnelle illisible pour ${nom(input.dataset.membre)} : écris par exemple 120,00.`; return; }
+      if (!montant) delete chargesPerso[input.dataset.membre]; else chargesPerso[input.dataset.membre] = montant;
+    }
     if ([...form.querySelectorAll('[name^="montant-"]')].some((x) => x.value.trim() && R.versCentimes(x.value) === null)) { err.textContent = 'Montant illisible dans une dépense prévue : écris par exemple 45,90.'; return; }
     if (lignes.some((x) => x.montant < 0)) { err.textContent = 'Les dépenses prévues ne peuvent pas être négatives.'; return; }
     const courantes = lignes.length ? lignes.reduce((s, x) => s + x.montant, 0) : lire('courantes');
@@ -829,7 +840,7 @@
       if (k !== 'solde' && x !== null && x < 0) { err.textContent = 'Les charges prévues ne peuvent pas être négatives.'; return; }
     }
     const a = alim(m);
-    const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, revenus, chargesPerso: alim(m)?.chargesPerso || {}, depensesPrevues: lignes, modifLe: maintenant() };
+    const rec = { id: idAlim(m), mois: m, courantes: champs.courantes ?? 0, autres: champs.autres ?? 0, solde: champs.solde, revenus, chargesPerso, depensesPrevues: lignes, modifLe: maintenant() };
     if (a) Object.assign(a, rec); else E.alimentations.push(rec);
     delete E.supprimes[rec.id];
     sauver();
