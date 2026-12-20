@@ -775,8 +775,15 @@
           ${lignes.map((l, i) => `<text x="${n.x + 7}" y="${y0 + i * (fs + 2)}" fill="${texte}" font-size="${fs}" font-weight="700">${esc(l)}</text>`).join('')}
           <text x="${n.x + 7}" y="${y0 + (lignes.length - 1) * (fs + 2) + fs + 2}" fill="${texte}" font-size="${fs}">${eurR(n.valeur)}</text></g>`;
       }
-      const max = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56));
       const yc = n.y + n.h / 2;
+      if (d.uneLigne) {
+        // Grand écran : « Nom  montant » sur une seule ligne, centrée sur la barre.
+        const montant = eurR(n.valeur);
+        const maxNom = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56)) - montant.length - 1;
+        return `<g class="noeud" ${info}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${fond}" stroke="#141414" stroke-width="1.5"/>
+          <text class="halo" x="${n.x - 6}" y="${yc + fs * 0.36}" text-anchor="end" font-size="${fs}"><tspan font-weight="700">${esc(tronquer(nom, maxNom))}</tspan><tspan fill="#45413A"> ${montant}</tspan></text></g>`;
+      }
+      const max = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56));
       // Nom trop long : sur deux lignes (coupure à un espace) quand la ligne est assez haute, sinon tronqué.
       let lignes = [tronquer(nom, max)];
       if (nom.length > max && n.slot >= fs * 3.4) {

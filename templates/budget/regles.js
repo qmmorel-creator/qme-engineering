@@ -254,15 +254,19 @@
     const colonnes = quatre ? [sources, flux.groupes, flux.categories, flux.origines] : [sources, flux.groupes, flux.categories];
     const noeuds = [];
     let H = 0;
+    // Grand écran : les catégories ont une étiquette sur une ligne (nom et montant), donc des lignes serrées,
+    // pour que leur colonne ne soit pas beaucoup plus haute que les autres.
+    const serre = !compact;
     colonnes.forEach((col, ci) => {
       let y = 0;
+      const [lg, ec] = serre && ci === 2 ? [20, 4] : [ligne, ecart];
       col.forEach((n) => {
         const h = Math.max(2, n.valeur * k);
-        const slot = Math.max(h, ligne);
+        const slot = Math.max(h, lg);
         noeuds.push({ col: ci, id: n.id, nom: n.nom, groupe: n.groupe, commun: !!n.commun, valeur: n.valeur, x: xs[ci], w: ws[ci], y: y + (slot - h) / 2, h, haut: y, slot });
-        y += slot + ecart;
+        y += slot + ec;
       });
-      H = Math.max(H, y - ecart);
+      H = Math.max(H, y - ec);
     });
     const parId = (col, id) => noeuds.find((n) => n.col === col && n.id === id);
     const curseurs = new Map(noeuds.map((n) => [n, { sortie: n.y, entree: n.y }]));
@@ -283,7 +287,7 @@
     tracer(flux.liensSG, 0, 1);
     tracer(flux.liensGC, 1, 2);
     if (quatre) tracer(flux.liensCO, 2, 3);
-    return { L, H: Math.ceil(H), compact, quatre, sansSources: compact, noeuds, liens };
+    return { L, H: Math.ceil(H), compact, quatre, sansSources: compact, uneLigne: serre, noeuds, liens };
   }
 
   // ---------- Opérations fixes ----------
