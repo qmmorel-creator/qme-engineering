@@ -175,12 +175,18 @@ test('disposition du Sankey : pas de chevauchement, hauteur minimale par nœud',
   const d = R.dispositionSankey(R.fluxSankey(E, '2026-11'), { largeur: 358 });
   assert.equal(d.L, 358);
   assert.ok(d.compact);
-  for (const col of [0, 1, 2]) {
+  // Sur téléphone, la colonne des revenus est masquée (total affiché au-dessus du graphique).
+  assert.ok(d.sansSources);
+  assert.equal(d.noeuds.some((x) => x.col === 0), false);
+  for (const col of [1, 2]) {
     const n = d.noeuds.filter((x) => x.col === col).sort((a, b) => a.haut - b.haut);
     n.forEach((x, i) => { assert.ok(x.slot >= 34); if (i) assert.ok(x.haut >= n[i - 1].haut + n[i - 1].slot); });
   }
   assert.ok(d.noeuds.every((n) => n.x + n.w <= d.L));
-  assert.equal(d.liens.length, R.fluxSankey(E, '2026-11').liensSG.length + 3);
+  assert.equal(d.liens.length, 3);
+  // Sur grand écran, les trois colonnes restent.
+  const g = R.dispositionSankey(R.fluxSankey(E, '2026-11'), { largeur: 1100 });
+  assert.equal(g.liens.length, R.fluxSankey(E, '2026-11').liensSG.length + 3);
 });
 
 test('opérations fixes : une par mois, jour ramené à la fin du mois', () => {

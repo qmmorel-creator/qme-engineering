@@ -82,7 +82,7 @@ test('hors ligne : chaque fichier chargé par index.html est dans la coquille du
   for (const s of SLUGS) {
     const ix = lire(`templates/${s}/index.html`), sw = lire(`templates/${s}/sw.js`);
     const coquille = sw.match(/const COQUILLE = \[(.*)\];/)[1];
-    const charges = [...ix.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map((m) => m[1].replace(/^\/templates\/[^/]+\/(?=[^/]+$)/, ''));
+    const charges = [...ix.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map((m) => m[1].replace(new RegExp(`^/templates/${s}/(?=[^/]+$)`), '')); // un fichier d'un autre template garde son chemin
     assert.ok(charges.length >= 5, s);
     for (const f of charges) assert.ok(coquille.includes(`'${f}'`), `${s} : ${f} absent de la coquille`);
     const v = sw.match(/VERSION = '([a-z-]+)-([0-9a-z]+)'/);

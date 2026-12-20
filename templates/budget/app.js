@@ -207,7 +207,9 @@
   // B · catégorie des nouvelles liaisons : 'auto' = correspondance commun → perso ; 'unique' = la catégorie choisie.
   //     Une liaison v1 (sans réglage) reste en 'unique' : ses enveloppes ne bougent pas.
   // C · rétroactivité : départ choisi à la liaison, au plus R.RETRO_MAX mois en arrière (0 = pas de rétroactivité).
-  const LIAISON = { compte: 'detail', categoriesNouvelles: 'auto', retroMax: R.RETRO_MAX };
+  // D · liaisons existantes en catégorie unique (v3) : migrerUnique false = gardées telles quelles, avec un bouton
+  //     « Ventiler dans mes catégories » dans les réglages ; true = basculées d'office en 'auto' à la prochaine lecture.
+  const LIAISON = { compte: 'detail', categoriesNouvelles: 'auto', retroMax: R.RETRO_MAX, migrerUnique: false };
   const modeCategoriesLien = (L) => (L?.categories === 'auto' ? 'auto' : 'unique');
   let lienEnCours = false, lienLu = null;
   function requeteCommun(methode, chemin, { code, corps } = {}) {
@@ -228,6 +230,7 @@
   async function majLienCommun({ silencieux = true } = {}) {
     const L = E?.lienCommun;
     if (!L || session.demo || lienEnCours || !RC || lectureSeule()) return;
+    if (LIAISON.migrerUnique && L.categories !== 'auto') L.categories = 'auto';
     lienEnCours = true;
     try {
       const { statut, corps } = await requeteCommun('GET', '/donnees', { code: L.code });
@@ -334,6 +337,17 @@
       majLienCommun({ silencieux: true });
     });
   }
+  function ventilerCommun() {
+    if (!E.lienCommun) return;
+    instantane();
+    E.lienCommun.categories = 'auto';
+    // Les lignes reprises gardent leurs identifiants : la lecture suivante les replace dans leurs vraies catégories
+    // (rien ne disparaît hors ligne).
+    if (modale().open) modale().close();
+    sauver(); rendre();
+    toast('Dépenses communes ventilées dans tes catégories.', { libelle: 'Annuler', faire: annuler });
+    majLienCommun({ silencieux: true });
+  }
   function delierCommun() {
     if (!E.lienCommun || !confirm('Délier Gestion Dépenses Communes ? Les opérations déjà reprises restent dans ton budget, comme des dépenses ordinaires.')) return;
     instantane();
@@ -353,6 +367,8 @@
         : `Chaque dépense du foyer s'ajoute à ta quote-part ${modeCategoriesLien(L) === 'auto' ? `dans tes catégories (à défaut « ${esc(categorie(L.categorieId)?.nom || 'Sans catégorie')} »)` : `dans « ${esc(categorie(L.categorieId)?.nom || 'Sans catégorie')} »`}, depuis ${esc(libelleMois(L.depuis || moisCourant(), { month: 'long', year: 'numeric' }).toLowerCase())}`}${maj}.</p>
       ${L.mode === 'compte' && LIAISON.compte !== 'versement' && Number.isInteger(L.versement) ? `<p class="aide">Pour information, ton versement de ce mois au compte joint : <b>${eur(L.versement)}</b> (il n'est pas compté en plus des dépenses).</p>` : ''}
       ${L.erreur ? `<p class="erreur">${esc(L.erreur)}</p>` : ''}
+      ${modeCategoriesLien(L) === 'unique' && !(L.mode === 'compte' && LIAISON.compte === 'versement') ? `<p class="aide">Tes dépenses communes sont toutes dans une seule catégorie. Tu peux les ventiler dans leurs vraies catégories (courses dans Alimentation, loyer dans Logement…) : pense alors à revoir tes enveloppes.</p>
+      <div class="rang"><button class="btn petit primaire" type="button" data-action="lien-ventiler">Ventiler dans mes catégories</button></div>` : ''}
       <div class="rang"><button class="btn petit" type="button" data-action="lien-maj">Mettre à jour</button><button class="btn petit" type="button" data-action="lien-commun">Modifier</button><button class="btn petit" type="button" data-action="lien-delier">Délier</button></div></div>`;
   }
   function modaleOperationCommun(o) {
@@ -722,21 +738,23 @@
   const COULEUR_COMMUN = '#8C857A';
 
   function blocSankey() {
-    const flux = R.fluxSankey(E, mois);
-    const communs = new Set(flux.categories.filter((c) => c.commun).map((c) => c.id));
+    const largeur = largeurGraphique();
+    const flux = R.fluxSankey(E, mois, { compact: largeur < 560 });
     if (!flux.revenus && !flux.sorties) return vide('Aucun mouvement ce mois-ci', 'Saisis un revenu ou une dépense : le diagramme montrera le trajet de ton argent.', '<button class="btn primaire" data-action="operation" data-type="depense">Ajouter une dépense</button>');
-    const d = R.dispositionSankey(flux, { largeur: largeurGraphique() });
+    const d = R.dispositionSankey(flux, { largeur });
     const fs = d.compact ? 11 : 13;
     const couleurNoeud = (n) => (n.col === 0 ? (n.id === 'manque' ? ['#D9302A', '#fff'] : ['#141414', '#F0EDE6'])
-      : n.col === 1 ? (n.id === 'reste' ? ['url(#hachures)', '#141414'] : [groupe(n.id).couleur, groupe(n.id).texte]) : [communs.has(n.id) ? COULEUR_COMMUN : groupe(n.groupe).couleur, '#141414']);
-    const couleurLien = (l) => (l.groupe === 'reste' ? '#B9B2A3' : communs.has(l.vers) && l.groupe === l.de ? COULEUR_COMMUN : groupe(l.groupe).couleur);
+      : n.col === 1 ? (n.id === 'reste' ? ['url(#hachures)', '#141414'] : [groupe(n.id).couleur, groupe(n.id).texte]) : n.col === 2 ? [groupe(n.groupe).couleur, '#141414']
+      : n.id === 'commun' ? [COULEUR_COMMUN, '#141414'] : ['#FBF7F1', '#141414']);
+    // Colonne des origines : les liens vers « Commun » prennent le gris taupe, ceux vers « Perso » la couleur du groupe.
+    const couleurLien = (l) => (l.groupe === 'reste' ? '#B9B2A3' : l.c0 === 2 && l.vers === 'commun' ? COULEUR_COMMUN : groupe(l.groupe).couleur);
     const noms = {};
     flux.sources.forEach((s) => { noms[`0:${s.id}`] = s.id === 'manque' ? 'Déficit' : s.nom; });
     flux.groupes.forEach((g) => { noms[`1:${g.id}`] = nomGroupe(g.id); });
-    flux.categories.forEach((c) => { noms[`2:${c.id}`] = c.commun && flux.categories.filter((x) => x.commun).length > 1 ? `Commun (${nomGroupe(c.groupe).toLowerCase()})` : c.nom; });
+    flux.categories.forEach((c) => { noms[`2:${c.id}`] = c.nom; });
+    (flux.origines || []).forEach((o) => { noms[`3:${o.id}`] = o.id === 'commun' ? 'Commun' : 'Perso'; });
     const liens = d.liens.map((l) => {
-      const de = l.groupe === l.de ? noms[`1:${l.de}`] : noms[`0:${l.de}`];
-      const vers = l.groupe === l.de ? noms[`2:${l.vers}`] : noms[`1:${l.vers}`];
+      const de = noms[`${l.c0}:${l.de}`], vers = noms[`${l.c0 + 1}:${l.vers}`];
       return `<path class="lien" d="${l.d}" fill="${couleurLien(l)}" data-info="${esc(`${de} → ${vers}|${eur(l.valeur)}`)}"/>`;
     }).join('');
     const xMaxEtiquette = d.noeuds.find((n) => n.col === 1)?.x + d.noeuds.find((n) => n.col === 1)?.w || d.L / 2;
@@ -744,7 +762,7 @@
       const [fond, texte] = couleurNoeud(n);
       const nom = noms[`${n.col}:${n.id}`] || n.nom;
       const info = `data-info="${esc(`${nom}|${eur(n.valeur)}`)}"`;
-      if (n.col < 2) {
+      if (n.col !== 2) {
         const max = Math.floor((n.w - 12) / (fs * 0.56));
         // Nom trop long : sur deux lignes si le bloc est assez haut, sinon tronqué.
         let lignes = [tronquer(nom, max)];
@@ -757,18 +775,34 @@
           ${lignes.map((l, i) => `<text x="${n.x + 7}" y="${y0 + i * (fs + 2)}" fill="${texte}" font-size="${fs}" font-weight="700">${esc(l)}</text>`).join('')}
           <text x="${n.x + 7}" y="${y0 + (lignes.length - 1) * (fs + 2) + fs + 2}" fill="${texte}" font-size="${fs}">${eurR(n.valeur)}</text></g>`;
       }
-      const max = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56));
       const yc = n.y + n.h / 2;
+      if (d.uneLigne) {
+        // Grand écran : « Nom  montant » sur une seule ligne, centrée sur la barre.
+        const montant = eurR(n.valeur);
+        const maxNom = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56)) - montant.length - 1;
+        return `<g class="noeud" ${info}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${fond}" stroke="#141414" stroke-width="1.5"/>
+          <text class="halo" x="${n.x - 6}" y="${yc + fs * 0.36}" text-anchor="end" font-size="${fs}"><tspan font-weight="700">${esc(tronquer(nom, maxNom))}</tspan><tspan fill="#45413A"> ${montant}</tspan></text></g>`;
+      }
+      const max = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56));
+      // Nom trop long : sur deux lignes (coupure à un espace) quand la ligne est assez haute, sinon tronqué.
+      let lignes = [tronquer(nom, max)];
+      if (nom.length > max && n.slot >= fs * 3.4) {
+        const coupe = nom.lastIndexOf(' ', max);
+        if (coupe > 0) lignes = [nom.slice(0, coupe), tronquer(nom.slice(coupe + 1), max)];
+      }
+      const y0 = yc - 2 - (lignes.length - 1) * (fs + 1) / 2;
       return `<g class="noeud" ${info}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${fond}" stroke="#141414" stroke-width="1.5"/>
-        <text class="halo" x="${n.x - 6}" y="${yc - 2}" text-anchor="end" font-size="${fs}" font-weight="700">${esc(tronquer(nom, max))}</text>
-        <text class="halo" x="${n.x - 6}" y="${yc + fs}" text-anchor="end" font-size="${fs}" fill="#45413A">${eurR(n.valeur)}</text></g>`;
+        ${lignes.map((l, i) => `<text class="halo" x="${n.x - 6}" y="${y0 + i * (fs + 1)}" text-anchor="end" font-size="${fs}" font-weight="700">${esc(l)}</text>`).join('')}
+        <text class="halo" x="${n.x - 6}" y="${y0 + (lignes.length - 1) * (fs + 1) + fs + 2}" text-anchor="end" font-size="${fs}" fill="#45413A">${eurR(n.valeur)}</text></g>`;
     }).join('');
     const svg = `<svg viewBox="0 0 ${d.L} ${d.H}" width="${d.L}" height="${d.H}" role="img" aria-label="Diagramme des flux de ${libelleMois(mois)} : ${eur(flux.revenus)} de revenus, ${eur(flux.sorties)} de dépenses et d'épargne. Détail dans le tableau ci-dessous.">
       <defs><pattern id="hachures" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBFAF6"/><rect width="3" height="8" fill="#D9D4C8"/></pattern></defs>
       ${liens}${noeuds}</svg>`;
-    const lignes = [...flux.liensSG.map((l) => [noms[`0:${l.de}`], noms[`1:${l.vers}`], l.valeur]), ...flux.liensGC.map((l) => [noms[`1:${l.de}`], noms[`2:${l.vers}`], l.valeur])];
+    const lignes = [...flux.liensSG.map((l) => [noms[`0:${l.de}`], noms[`1:${l.vers}`], l.valeur]), ...flux.liensGC.map((l) => [noms[`1:${l.de}`], noms[`2:${l.vers}`], l.valeur]),
+      ...(flux.liensCO || []).map((l) => [noms[`2:${l.de}`], noms[`3:${l.vers}`], l.valeur])];
     return `<figure class="graphique sankey">
-      <div class="graphique-tete"><h2>${libelleMois(mois)}</h2><div class="legende">${B.groupes.map((g) => `<span><i style="background:${g.couleur}"></i>${esc(g.nom)}</span>`).join('')}${communs.size ? `<span><i style="background:${COULEUR_COMMUN}"></i>Budget commun (ta part)</span>` : ''}${flux.groupes.some((g) => g.id === 'reste') ? '<span><i class="hachure"></i>Non dépensé</span>' : ''}${flux.sources.some((s) => s.id === 'manque') ? '<span><i style="background:var(--rouge)"></i>Déficit : sorties supérieures aux revenus</span>' : ''}</div></div>
+      <div class="graphique-tete"><h2>${libelleMois(mois)}</h2><div class="legende">${B.groupes.map((g) => `<span><i style="background:${g.couleur}"></i>${esc(g.nom)}</span>`).join('')}${(flux.origines || []).length ? `<span><i style="background:${COULEUR_COMMUN}"></i>Commun (ta part)</span><span><i style="background:#FBF7F1;border-color:#141414"></i>Perso</span>` : ''}${flux.groupes.some((g) => g.id === 'reste') ? '<span><i class="hachure"></i>Non dépensé</span>' : ''}${flux.sources.some((s) => s.id === 'manque') ? '<span><i style="background:var(--rouge)"></i>Déficit : sorties supérieures aux revenus</span>' : ''}</div></div>
+      ${d.sansSources && flux.revenus ? `<p class="sankey-revenus"><b>Revenus ${eurR(flux.revenus)}</b>${flux.sources.filter((x) => x.id !== 'manque').map((x) => `<span>${esc(x.nom)} ${eurR(x.valeur)}</span>`).join('')}</p>` : ''}
       <div class="sankey-cadre">${svg}</div>
       <div class="infobulle" hidden></div>
       <details class="tableau-flux"><summary>Voir les flux en tableau</summary><div class="defile" tabindex="0" role="region" aria-label="Flux en tableau"><table class="tableau"><thead><tr><th>De</th><th>Vers</th><th class="nb">Montant</th></tr></thead><tbody>${lignes.map(([a, b, v]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="nb">${eur(v)}</td></tr>`).join('')}</tbody></table></div></details>
@@ -805,7 +839,7 @@
     const env = R.etatEnveloppes(E, mois);
     const parId = Object.fromEntries(env.map((x) => [x.id, x]));
     const dep = R.depensesDuMois(E, mois);
-    dep.commun = R.communDuMois(E, mois).parCat;
+    dep.commun = liaisonActive() ? R.communDuMois(E, mois).parCat : null;
     const rev = R.revenusDuMois(E, mois);
     const prevu = R.revenusPrevus(E);
     const totalEnv = env.reduce((s, x) => s + x.enveloppe, 0);
@@ -831,6 +865,13 @@
       ${E.categories.length ? `<div class="groupes-env">${groupes}</div>` : vide('Aucune catégorie', 'Ajoute des catégories depuis le catalogue.', '<button class="btn primaire" data-action="catalogue">Catalogue</button>')}`;
   }
 
+  // Liaison commun : chaque catégorie se lit en deux sous-sections, « Commun » (ta part des dépenses du foyer,
+  // lecture seule) et « Perso » (ce que tu saisis), dès qu'une liaison existe ou a existé.
+  const liaisonActive = () => !!E.lienCommun || E.operations.some(R.estCommun);
+  const lignesOrigine = (commun, total) => `<ul class="env-origines" aria-label="Répartition commun et perso">
+      <li class="commun"><i></i><span>Commun</span><b>${eur(commun)}</b></li>
+      <li class="perso"><i></i><span>Perso</span><b>${eur(total - commun)}</b></li></ul>`;
+
   function ligneEnveloppe(c, x, dep) {
     const pct = x.disponible > 0 ? Math.min(100, (x.depense / x.disponible) * 100) : (x.depense ? 100 : 0);
     const sous = c.sous.map((s) => [s.nom, dep.parSous[`${c.id}/${s.id}`] || 0]).filter(([, v]) => v);
@@ -843,7 +884,8 @@
         ${reste}
       </button>
       <div class="jauge" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <p class="env-detail">${x.disponible < 0 ? `Déficit reporté des mois précédents : ${eur(-x.disponible)}. ${eur(x.depense)} dépensés` : `${eur(x.depense)} dépensés sur ${eur(x.disponible)}`}${dep.commun?.[c.id] ? `, dont ${eur(dep.commun[c.id])} du commun` : ''}${x.report ? ` (enveloppe ${eur(x.enveloppe)} ${x.report > 0 ? '+' : '−'} report ${eur(Math.abs(x.report))})` : ''}</p>
+      <p class="env-detail">${x.disponible < 0 ? `Déficit reporté des mois précédents : ${eur(-x.disponible)}. ${eur(x.depense)} dépensés` : `${eur(x.depense)} dépensés sur ${eur(x.disponible)}`}${x.report ? ` (enveloppe ${eur(x.enveloppe)} ${x.report > 0 ? '+' : '−'} report ${eur(Math.abs(x.report))})` : ''}</p>
+      ${dep.commun && x.depense ? lignesOrigine(dep.commun[c.id] || 0, x.depense) : ''}
       ${sous.length ? `<details class="env-sous"><summary>Détail par sous-catégorie</summary><ul>${sous.map(([n, v]) => `<li><span>${esc(n)}</span><b>${eur(v)}</b></li>`).join('')}</ul></details>` : ''}
     </li>`;
   }
@@ -945,6 +987,7 @@
       ['Mois au-dessus', `${dessus}<small>/ ${actifs.length}</small>`, 'Sorties supérieures aux enveloppes', 'var(--rouge)', 'rond'],
     ].map(([lib, v, d, c, f]) => `<div class="tuile ${f}" style="--c:${c}"><p class="surtitre">${lib}</p><b>${v}</b><span>${d}</span></div>`).join('');
     const listeMois = serie.map((m) => m.mois).filter((m) => m >= (E.debut || m));
+    const avecOrigines = liaisonActive();
     const ecarts = R.ecartsCategories(E, listeMois).filter((x) => x.budget || x.total).sort((a, b) => b.ecart - a.ecart);
     return `
       <div class="vue-tete"><div><h1>Bilan</h1><p>Les 12 mois jusqu'à ${libelleMois(fin).toLowerCase()} : ce qui est sorti chaque mois, par groupe, face à tes revenus.</p></div></div>
@@ -957,7 +1000,7 @@
         <div class="sr-only"><table><caption>Sorties et revenus par mois</caption><thead><tr><th>Mois</th><th>Besoins</th><th>Envies</th><th>Épargne</th><th>Dont budget commun</th><th>Revenus</th><th>Enveloppes</th></tr></thead><tbody>${serie.map((m) => `<tr><td>${libelleMois(m.mois)}</td><td>${eur(m.depenses.besoins)}</td><td>${eur(m.depenses.envies)}</td><td>${eur(m.depenses.epargne)}</td><td>${eur(m.commun || 0)}</td><td>${eur(m.revenus)}</td><td>${eur(m.enveloppes)}</td></tr>`).join('')}</tbody></table></div>
       </figure>
       <h2 class="titre-section">Écart au budget par catégorie <span>Depuis ${libelleMois(listeMois[0] || fin).toLowerCase()}, sans les reports. Positif : dépensé de plus que prévu.</span></h2>
-      ${ecarts.length ? `<div class="defile" tabindex="0" role="region" aria-label="Écart au budget par catégorie"><table class="tableau"><thead><tr><th>Catégorie</th><th class="nb">Moyenne / mois</th><th class="nb">Dépensé</th><th class="nb">Prévu</th><th class="nb">Écart</th></tr></thead><tbody>${ecarts.map((x) => `<tr style="--c:${groupe(x.groupe).couleur}"><td><span class="nom-matiere"><i></i>${esc(categorie(x.id)?.nom)}</span></td><td class="nb">${eur(x.moyenne)}</td><td class="nb">${eur(x.total)}${x.commun ? `<small class="dont-commun">dont ${eur(x.commun)} commun</small>` : ''}</td><td class="nb">${eur(x.budget)}</td><td class="nb ${x.ecart > 0 ? 'moins' : ''}">${eur(x.ecart, { signe: true })}</td></tr>`).join('')}</tbody></table></div>` : '<p class="carte-calme">Pas encore assez de données.</p>'}
+      ${ecarts.length ? `<div class="defile" tabindex="0" role="region" aria-label="Écart au budget par catégorie"><table class="tableau"><thead><tr><th>Catégorie</th><th class="nb">Moyenne / mois</th><th class="nb">Dépensé</th>${avecOrigines ? '<th class="nb">Commun</th><th class="nb">Perso</th>' : ''}<th class="nb">Prévu</th><th class="nb">Écart</th></tr></thead><tbody>${ecarts.map((x) => `<tr style="--c:${groupe(x.groupe).couleur}"><td><span class="nom-matiere"><i></i>${esc(categorie(x.id)?.nom)}</span></td><td class="nb">${eur(x.moyenne)}</td><td class="nb">${eur(x.total)}</td>${avecOrigines ? `<td class="nb commun">${eur(x.commun || 0)}</td><td class="nb">${eur(x.total - (x.commun || 0))}</td>` : ''}<td class="nb">${eur(x.budget)}</td><td class="nb ${x.ecart > 0 ? 'moins' : ''}">${eur(x.ecart, { signe: true })}</td></tr>`).join('')}</tbody></table></div>` : '<p class="carte-calme">Pas encore assez de données.</p>'}
       <p class="avertissement">${esc(AVERTISSEMENT)}</p>`;
   }
 
@@ -1399,6 +1442,7 @@
       case 'mois-courant': mois = moisCourant(); rendre(); break;
       case 'reglages': modaleReglages(); break;
       case 'lien-commun': modaleLienCommun(); break;
+      case 'lien-ventiler': ventilerCommun(); break;
       case 'lien-maj': modale().open && modale().close(); majLienCommun({ silencieux: false }); break;
       case 'lien-delier': modale().open && modale().close(); delierCommun(); break;
       case 'ecran-accueil': modaleEcranAccueil(); break;

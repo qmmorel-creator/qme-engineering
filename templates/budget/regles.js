@@ -162,10 +162,12 @@
   // ---------- Flux (diagramme de Sankey) ----------
   // sources (revenus réels) → groupes (besoins, envies, épargne, non dépensé) → catégories.
   // Si les sorties dépassent les revenus, une source « manque » équilibre le diagramme.
-  // Liaison commun : dans chaque groupe, la part venue du budget commun forme un nœud « Budget commun »
-  // (id commun-<groupe>, commun: true) placé en tête et jamais regroupé dans « Autres » ; les catégories ne
-  // gardent que leur part personnelle. Les totaux par groupe sont inchangés.
-  function fluxSankey(E, mois, { maxParGroupe = 6, separerCommun = true } = {}) {
+  // Liaison commun (v3, 20/12/2026) : les catégories gardent leur valeur totale ; une 4e colonne (origines) divise
+  // chaque catégorie vers deux nœuds, « Commun » (part venue du budget commun) et « Perso ». Sans dépense commune
+  // dans le mois, le diagramme reste à trois colonnes, identique à avant la liaison.
+  // compact (téléphone) : 4 catégories au plus par groupe et les postes sous 3 % des sorties regroupés dans « Autres ».
+  function fluxSankey(E, mois, { maxParGroupe = 6, separerCommun = true, compact = false } = {}) {
+    if (compact) maxParGroupe = Math.min(maxParGroupe, 4);
     const dep = depensesDuMois(E, mois);
     const rev = revenusDuMois(E, mois);
     const com = separerCommun ? communDuMois(E, mois) : { parCat: {}, total: 0 };
@@ -174,18 +176,16 @@
       .map((s) => ({ id: s.id, nom: s.nom, valeur: rev.parSource[s.id] || 0 })).filter((s) => s.valeur > 0);
     const categories = [];
     for (const g of GROUPES) {
-      const cats = E.categories.filter((c) => c.groupe === g);
-      const liste = cats.map((c) => ({ id: c.id, nom: c.nom, groupe: g, valeur: (dep.parCat[c.id] || 0) - (com.parCat[c.id] || 0) }))
+      const liste = E.categories.filter((c) => c.groupe === g).map((c) => ({ id: c.id, nom: c.nom, groupe: g, valeur: dep.parCat[c.id] || 0 }))
         .filter((c) => c.valeur > 0).sort((a, b) => b.valeur - a.valeur);
-      const enCommun = cats.filter((c) => com.parCat[c.id]);
-      const tete = enCommun.length ? [{ id: `commun-${g}`, nom: 'Budget commun', groupe: g, commun: true,
-        valeur: enCommun.reduce((s, c) => s + com.parCat[c.id], 0), regroupe: enCommun.map((c) => c.id) }] : [];
-      const place = Math.max(1, maxParGroupe - tete.length);
-      if (liste.length > place) {
-        const autres = liste.splice(place - 1);
+      const seuil = compact ? dep.total * 0.03 : 0;
+      const petits = liste.findIndex((c) => c.valeur < seuil);
+      const coupe = Math.min(liste.length > maxParGroupe ? maxParGroupe - 1 : liste.length, petits >= 0 && liste.length - petits >= 2 ? Math.max(1, petits) : liste.length);
+      if (coupe < liste.length) {
+        const autres = liste.splice(coupe);
         liste.push({ id: `autres-${g}`, nom: `Autres (${autres.length})`, groupe: g, valeur: autres.reduce((s, c) => s + c.valeur, 0), regroupe: autres.map((c) => c.id) });
       }
-      categories.push(...tete, ...liste);
+      categories.push(...liste);
     }
     // Dépenses dans une catégorie supprimée : comptées en besoins, « Sans catégorie ».
     const orphelines = Object.entries(dep.parCat).filter(([id]) => !connues.has(id)).reduce((s, [, v]) => s + v, 0);
@@ -212,32 +212,61 @@
       groupes.forEach((g, gi) => sources.forEach((s, si) => { if (parts[gi][si] > 0) liensSG.push({ de: s.id, vers: g.id, valeur: parts[gi][si] }); }));
     }
     const liensGC = categories.map((c) => ({ de: c.groupe, vers: c.id, valeur: c.valeur }));
-    return { sources, groupes, categories, liensSG, liensGC, revenus: rev.total, sorties };
+    // Colonne des origines : part commune de chaque catégorie (regroupées et orphelines comprises), le reste en perso.
+    const origines = [], liensCO = [];
+    if (com.total > 0) {
+      const communDe = (c) => (c.id === 'sans' ? Object.entries(com.parCat).filter(([id]) => !connues.has(id)).reduce((s, [, v]) => s + v, 0)
+        : (c.regroupe || [c.id]).reduce((s, id) => s + (com.parCat[id] || 0), 0));
+      let tc = 0, tp = 0;
+      // L'épargne ne vient jamais du commun : ses catégories s'arrêtent à la 3e colonne (pas de lien vers « Perso »).
+      for (const c of categories) {
+        if (c.groupe === 'epargne') continue;
+        const vc = Math.min(c.valeur, communDe(c)), vp = c.valeur - vc;
+        if (vc > 0) { liensCO.push({ de: c.id, vers: 'commun', valeur: vc, groupe: c.groupe }); tc += vc; }
+        if (vp > 0) { liensCO.push({ de: c.id, vers: 'perso', valeur: vp, groupe: c.groupe }); tp += vp; }
+      }
+      if (tc) origines.push({ id: 'commun', nom: 'Commun', valeur: tc, commun: true });
+      if (tp) origines.push({ id: 'perso', nom: 'Perso', valeur: tp });
+    }
+    return { sources, groupes, categories, liensSG, liensGC, origines, liensCO, revenus: rev.total, sorties };
   }
 
   // Disposition du Sankey pour une largeur donnée (pixels réels : le texte reste lisible sur téléphone).
   // Chaque nœud occupe au moins `ligne` pixels de haut (deux lignes de texte), sans chevauchement.
+  // Téléphone (compact) : la colonne des revenus est masquée (total affiché au-dessus du graphique, détail dans le
+  // tableau) pour laisser la place aux noms des catégories ; lignes plus hautes pour des noms sur deux lignes.
   function dispositionSankey(flux, { largeur = 720, ligne = 34, ecart = 8, hauteurUtile } = {}) {
     const L = Math.max(280, Math.round(largeur));
     const compact = L < 560;
+    if (compact) ligne = Math.max(ligne, 42);
     const bloc = compact ? 84 : 132;
-    const xs = [0, Math.round(compact ? L * 0.34 : L * 0.36), L - 12];
-    const ws = [bloc, bloc, 12];
+    // Quatre colonnes quand la liaison commun a des dépenses ce mois-ci : catégories en barres fines au centre,
+    // nœuds Commun et Perso en blocs à droite. Sinon trois colonnes, disposition d'origine.
+    const quatre = (flux.origines || []).length > 0;
+    const blocO = compact ? 62 : 110;
+    const xs = compact ? (quatre ? [0, 0, Math.round(L * 0.66), L - blocO] : [0, 0, L - 12])
+      : quatre ? [0, Math.round(L * 0.24), Math.round(L * 0.70), L - blocO] : [0, Math.round(L * 0.36), L - 12];
+    const ws = compact ? (quatre ? [0, 80, 10, blocO] : [0, 92, 12]) : quatre ? [bloc, bloc, 12, blocO] : [bloc, bloc, 12];
     const total = Math.max(flux.revenus, flux.sorties);
     const Hv = hauteurUtile || (compact ? 240 : 320);
     const k = total > 0 ? Hv / total : 0;
-    const colonnes = [flux.sources, flux.groupes, flux.categories];
+    const sources = compact ? [] : flux.sources;
+    const colonnes = quatre ? [sources, flux.groupes, flux.categories, flux.origines] : [sources, flux.groupes, flux.categories];
     const noeuds = [];
     let H = 0;
+    // Grand écran : les catégories ont une étiquette sur une ligne (nom et montant), donc des lignes serrées,
+    // pour que leur colonne ne soit pas beaucoup plus haute que les autres.
+    const serre = !compact;
     colonnes.forEach((col, ci) => {
       let y = 0;
+      const [lg, ec] = serre && ci === 2 ? [20, 4] : [ligne, ecart];
       col.forEach((n) => {
         const h = Math.max(2, n.valeur * k);
-        const slot = Math.max(h, ligne);
-        noeuds.push({ col: ci, id: n.id, nom: n.nom, groupe: n.groupe, valeur: n.valeur, x: xs[ci], w: ws[ci], y: y + (slot - h) / 2, h, haut: y, slot });
-        y += slot + ecart;
+        const slot = Math.max(h, lg);
+        noeuds.push({ col: ci, id: n.id, nom: n.nom, groupe: n.groupe, commun: !!n.commun, valeur: n.valeur, x: xs[ci], w: ws[ci], y: y + (slot - h) / 2, h, haut: y, slot });
+        y += slot + ec;
       });
-      H = Math.max(H, y - ecart);
+      H = Math.max(H, y - ec);
     });
     const parId = (col, id) => noeuds.find((n) => n.col === col && n.id === id);
     const curseurs = new Map(noeuds.map((n) => [n, { sortie: n.y, entree: n.y }]));
@@ -251,13 +280,14 @@
         curseurs.get(a).sortie += l.valeur * k; curseurs.get(b).entree += l.valeur * k;
         const x0 = a.x + a.w, x1 = b.x, xm = (x0 + x1) / 2;
         const r = (v) => Math.round(v * 10) / 10;
-        liens.push({ de: l.de, vers: l.vers, valeur: l.valeur, groupe: c0 === 0 ? l.vers : l.de,
+        liens.push({ de: l.de, vers: l.vers, valeur: l.valeur, c0, groupe: l.groupe || (c0 === 0 ? l.vers : l.de),
           d: `M${r(x0)},${r(y0)}C${r(xm)},${r(y0)} ${r(xm)},${r(y1)} ${r(x1)},${r(y1)}L${r(x1)},${r(y1 + e)}C${r(xm)},${r(y1 + e)} ${r(xm)},${r(y0 + e)} ${r(x0)},${r(y0 + e)}Z` });
       }
     };
     tracer(flux.liensSG, 0, 1);
     tracer(flux.liensGC, 1, 2);
-    return { L, H: Math.ceil(H), compact, noeuds, liens };
+    if (quatre) tracer(flux.liensCO, 2, 3);
+    return { L, H: Math.ceil(H), compact, quatre, sansSources: compact, uneLigne: serre, noeuds, liens };
   }
 
   // ---------- Opérations fixes ----------
