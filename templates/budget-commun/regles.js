@@ -317,6 +317,45 @@
     return { mode: 'avances', montant, nb };
   }
 
+  // Détail par dépense pour un membre (liaison v2, 20/12/2026) : chaque dépense du foyer avec SA quote-part,
+  // pour le budget perso. On compte ce que la personne consomme, pas ce qu'elle avance :
+  // - dépense payée par un membre : quote-part de sa répartition (plus fort reste, somme exacte au centime) ;
+  // - dépense payée par le compte commun : pour une personne → 100 % à elle ; pour le foyer → clé du foyer
+  //   (égale, prorata des revenus du mois, parts), comme le calcul des versements.
+  // Les récurrentes dues jusqu'à `jusqua` (AAAA-MM-JJ) sont incluses même si personne n'a ouvert le commun :
+  // leurs identifiants (r-<id>-<mois>) sont ceux que le commun créera, donc rien n'est jamais compté deux fois.
+  // Les virements d'équilibrage et les versements au compte ne sont pas des dépenses : jamais repris.
+  // null si la personne n'est plus membre du foyer.
+  function quotesLiaison(etat, d, membres) {
+    if (d.payeur !== COMPTE) return quotesDepense(d, membres);
+    if (d.pour && d.pour !== 'foyer') return membres.some((m) => m.id === d.pour) ? { [d.pour]: d.montant } : {};
+    const a = (etat.alimentations || []).find((x) => x.id === `a-${moisDe(d.date)}`);
+    const mb = membres.map((m) => ({ ...m, revenu: Number.isInteger(a?.revenus?.[m.id]) ? a.revenus[m.id] : m.revenu }));
+    const cle = etat.reglages?.cle || {};
+    const res = repartir(d.montant, mb, ['egale', 'prorata', 'parts'].includes(cle.mode) ? cle.mode : 'egale', { parts: cle.parts || {} });
+    return res.quotes || repartir(d.montant, mb, 'egale').quotes || {};
+  }
+  function lignesMembre(etat, membreId, { depuis, jusqua }) {
+    const membres = etat?.membres || [];
+    if (!membres.some((m) => m.id === membreId)) return null;
+    const depenses = Array.isArray(etat.depenses) ? etat.depenses : [];
+    const dues = genererRecurrentes(etat.recurrentes || [], depenses, etat.supprimes, jusqua, membres);
+    const nomMembre = (id) => (id === COMPTE ? 'Compte commun' : membres.find((m) => m.id === id)?.nom || 'Ancien membre');
+    const nomCat = (id) => (etat.categories || []).find((c) => c.id === id)?.nom || 'Sans catégorie';
+    const fin = String(jusqua).slice(0, 7);
+    const lignes = [];
+    for (const d of [...depenses, ...dues]) {
+      if (!d || !d.id || !Number.isInteger(d.montant) || d.montant <= 0 || typeof d.date !== 'string') continue;
+      const m = moisDe(d.date);
+      if (m < depuis || m > fin) continue;
+      const q = quotesLiaison(etat, d, membres)[membreId] || 0;
+      if (!Number.isInteger(q) || q <= 0) continue;
+      lignes.push({ id: d.id, date: d.date, montant: q, total: d.montant, libelle: d.libelle || nomCat(d.categorie),
+        categorie: d.categorie || null, categorieNom: nomCat(d.categorie), payeur: nomMembre(d.payeur) });
+    }
+    return lignes.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  }
+
   // ---------- Fusion (conflit entre deux appareils) ----------
   // Chaque élément porte un id et modifLe (ISO) ; les suppressions laissent une trace dans
   // « supprimes » {id: date}. Union des deux versions : la modification la plus récente l'emporte,
@@ -363,6 +402,6 @@
   racine.BCM = {
     versCentimes, euros, repartirPoids, repartir, quotesDepense, MODES,
     soldes, equilibrer, moisDe, ajoutMois, joursDansMois, genererRecurrentes, bilanMois, fusionner,
-    COMPTE, chargesPrevues, alimentation, soldeEstime, verses, COLLECTIONS, besoinCompte, partDuMois,
+    COMPTE, chargesPrevues, alimentation, soldeEstime, verses, COLLECTIONS, besoinCompte, partDuMois, lignesMembre, quotesLiaison,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

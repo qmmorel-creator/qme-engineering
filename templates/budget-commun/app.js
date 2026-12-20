@@ -1185,7 +1185,7 @@
         <h2>Un code, les mêmes comptes pour tous.</h2>
         <p>Copie le code de partage et envoie-le aux membres du foyer. Chacun ouvre <b>qm-engineering.fr/connexion</b> sur son téléphone et le saisit : tout le monde voit et modifie les mêmes dépenses. Si deux personnes enregistrent en même temps, les deux versions sont réunies.</p>
         <p><b>Ce code n'ouvre que ce budget commun.</b> Si tu as acheté un pack, ton budget perso et tes autres templates restent privés. Ne donne jamais la clé de licence d'un pack : elle ouvre tous ses templates.</p>
-        <p><b>Et ton budget perso ?</b> Colle ce même code dans Mon Budget (Réglages, Gestion Dépenses Communes) : ta part du mois s'y ajoute, sans que le foyer voie ton budget.</p>
+        <p><b>Et ton budget perso ?</b> Colle ce même code dans Mon Budget (Réglages, Gestion Dépenses Communes) : chaque dépense du foyer s'y ajoute à ta quote-part, et une modification ici s'y répercute, sans que le foyer voie ton budget.</p>
         <p><b>Attention :</b> le code donne un accès complet (ajouter, modifier, supprimer). Ne le donne qu'aux personnes du foyer.</p></div>
         ${session.demo ? '' : `<button class="btn jaune" data-action="copier-cle">Copier le code de partage</button>`}
       </section>
