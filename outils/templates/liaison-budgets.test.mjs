@@ -225,3 +225,33 @@ test('catégories regroupées dans « Autres » : la part commune les suit', () 
   assert.ok(autres.regroupe.includes('c7'));
   assert.equal(f.liensCO.find((l) => l.de === 'autres-besoins' && l.vers === 'commun').valeur, 300);
 });
+
+test('Sankey sur téléphone (compact) : sans colonne des revenus, petits postes regroupés, épargne hors Commun / Perso', () => {
+  const cats = [
+    ...Array.from({ length: 7 }, (_, i) => ({ id: `b${i}`, nom: `Besoin ${i}`, groupe: 'besoins', enveloppe: 0, sous: [] })),
+    { id: 'ep', nom: 'Épargne de précaution', groupe: 'epargne', enveloppe: 0, sous: [] },
+  ];
+  const montants = [40000, 20000, 10000, 8000, 900, 800, 700];
+  const ops = montants.map((m, i) => ({ id: `o${i}`, type: 'depense', montant: m, categorieId: `b${i}`, date: '2026-11-02' }));
+  ops.push({ id: 'oe', type: 'depense', montant: 15000, categorieId: 'ep', date: '2026-11-02' });
+  ops.push({ id: 'commun-x', type: 'depense', montant: 5000, categorieId: 'b0', date: '2026-11-03', origine: 'commun' });
+  const E = { categories: cats, sources: [{ id: 's1', nom: 'Salaire', prevu: 150000 }], operations: ops };
+  const f = R.fluxSankey(E, '2026-11', { compact: true }), large = R.fluxSankey(E, '2026-11');
+  // Moins de nœuds, mêmes totaux.
+  assert.ok(f.categories.length < large.categories.length);
+  assert.ok(f.categories.filter((c) => c.groupe === 'besoins').length <= 4);
+  const somme = (t) => t.reduce((s, x) => s + x.valeur, 0);
+  assert.equal(somme(f.categories), somme(large.categories));
+  // Les postes sous 3 % des dépenses sont dans « Autres ».
+  const autres = f.categories.find((c) => c.id === 'autres-besoins');
+  assert.ok(['b4', 'b5', 'b6'].every((id) => autres.regroupe.includes(id)));
+  // L'épargne ne se divise pas vers Commun / Perso.
+  assert.equal(f.liensCO.some((l) => l.de === 'ep'), false);
+  assert.equal(somme(f.origines), somme(f.liensCO));
+  // Disposition : pas de colonne des revenus, lignes lisibles, rien ne déborde.
+  const d = R.dispositionSankey(f, { largeur: 358 });
+  assert.equal(d.sansSources, true);
+  assert.equal(d.noeuds.some((n) => n.col === 0), false);
+  assert.ok(d.noeuds.filter((n) => n.col === 2).every((n) => n.slot >= 42));
+  assert.ok(d.noeuds.every((n) => n.x >= 0 && n.x + n.w <= d.L));
+});

@@ -604,3 +604,6 @@ mark,
 .env-origines span{color:var(--texte-2)}
 .env-origines b{font-weight:700}
 td.commun{color:#5E584E}
+/* Sankey sur téléphone : revenus au-dessus du graphique (la colonne des sources est masquée). */
+.sankey-revenus{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;font-size:13px;color:var(--texte-2)}
+.sankey-revenus b{color:var(--encre);width:100%}

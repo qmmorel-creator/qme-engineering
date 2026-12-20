@@ -165,7 +165,9 @@
   // Liaison commun (v3, 20/12/2026) : les catégories gardent leur valeur totale ; une 4e colonne (origines) divise
   // chaque catégorie vers deux nœuds, « Commun » (part venue du budget commun) et « Perso ». Sans dépense commune
   // dans le mois, le diagramme reste à trois colonnes, identique à avant la liaison.
-  function fluxSankey(E, mois, { maxParGroupe = 6, separerCommun = true } = {}) {
+  // compact (téléphone) : 4 catégories au plus par groupe et les postes sous 3 % des sorties regroupés dans « Autres ».
+  function fluxSankey(E, mois, { maxParGroupe = 6, separerCommun = true, compact = false } = {}) {
+    if (compact) maxParGroupe = Math.min(maxParGroupe, 4);
     const dep = depensesDuMois(E, mois);
     const rev = revenusDuMois(E, mois);
     const com = separerCommun ? communDuMois(E, mois) : { parCat: {}, total: 0 };
@@ -176,8 +178,11 @@
     for (const g of GROUPES) {
       const liste = E.categories.filter((c) => c.groupe === g).map((c) => ({ id: c.id, nom: c.nom, groupe: g, valeur: dep.parCat[c.id] || 0 }))
         .filter((c) => c.valeur > 0).sort((a, b) => b.valeur - a.valeur);
-      if (liste.length > maxParGroupe) {
-        const autres = liste.splice(maxParGroupe - 1);
+      const seuil = compact ? dep.total * 0.03 : 0;
+      const petits = liste.findIndex((c) => c.valeur < seuil);
+      const coupe = Math.min(liste.length > maxParGroupe ? maxParGroupe - 1 : liste.length, petits >= 0 && liste.length - petits >= 2 ? Math.max(1, petits) : liste.length);
+      if (coupe < liste.length) {
+        const autres = liste.splice(coupe);
         liste.push({ id: `autres-${g}`, nom: `Autres (${autres.length})`, groupe: g, valeur: autres.reduce((s, c) => s + c.valeur, 0), regroupe: autres.map((c) => c.id) });
       }
       categories.push(...liste);
@@ -213,7 +218,9 @@
       const communDe = (c) => (c.id === 'sans' ? Object.entries(com.parCat).filter(([id]) => !connues.has(id)).reduce((s, [, v]) => s + v, 0)
         : (c.regroupe || [c.id]).reduce((s, id) => s + (com.parCat[id] || 0), 0));
       let tc = 0, tp = 0;
+      // L'épargne ne vient jamais du commun : ses catégories s'arrêtent à la 3e colonne (pas de lien vers « Perso »).
       for (const c of categories) {
+        if (c.groupe === 'epargne') continue;
         const vc = Math.min(c.valeur, communDe(c)), vp = c.valeur - vc;
         if (vc > 0) { liensCO.push({ de: c.id, vers: 'commun', valeur: vc, groupe: c.groupe }); tc += vc; }
         if (vp > 0) { liensCO.push({ de: c.id, vers: 'perso', valeur: vp, groupe: c.groupe }); tp += vp; }
@@ -226,21 +233,25 @@
 
   // Disposition du Sankey pour une largeur donnée (pixels réels : le texte reste lisible sur téléphone).
   // Chaque nœud occupe au moins `ligne` pixels de haut (deux lignes de texte), sans chevauchement.
+  // Téléphone (compact) : la colonne des revenus est masquée (total affiché au-dessus du graphique, détail dans le
+  // tableau) pour laisser la place aux noms des catégories ; lignes plus hautes pour des noms sur deux lignes.
   function dispositionSankey(flux, { largeur = 720, ligne = 34, ecart = 8, hauteurUtile } = {}) {
     const L = Math.max(280, Math.round(largeur));
     const compact = L < 560;
+    if (compact) ligne = Math.max(ligne, 42);
     const bloc = compact ? 84 : 132;
     // Quatre colonnes quand la liaison commun a des dépenses ce mois-ci : catégories en barres fines au centre,
     // nœuds Commun et Perso en blocs à droite. Sinon trois colonnes, disposition d'origine.
     const quatre = (flux.origines || []).length > 0;
     const blocO = compact ? 62 : 110;
-    const xs = quatre ? [0, Math.round(L * (compact ? 0.23 : 0.24)), Math.round(L * (compact ? 0.70 : 0.70)), L - blocO]
-      : [0, Math.round(compact ? L * 0.34 : L * 0.36), L - 12];
-    const ws = quatre ? [compact ? 66 : bloc, compact ? 66 : bloc, compact ? 10 : 12, blocO] : [bloc, bloc, 12];
+    const xs = compact ? (quatre ? [0, 0, Math.round(L * 0.66), L - blocO] : [0, 0, L - 12])
+      : quatre ? [0, Math.round(L * 0.24), Math.round(L * 0.70), L - blocO] : [0, Math.round(L * 0.36), L - 12];
+    const ws = compact ? (quatre ? [0, 80, 10, blocO] : [0, 92, 12]) : quatre ? [bloc, bloc, 12, blocO] : [bloc, bloc, 12];
     const total = Math.max(flux.revenus, flux.sorties);
     const Hv = hauteurUtile || (compact ? 240 : 320);
     const k = total > 0 ? Hv / total : 0;
-    const colonnes = quatre ? [flux.sources, flux.groupes, flux.categories, flux.origines] : [flux.sources, flux.groupes, flux.categories];
+    const sources = compact ? [] : flux.sources;
+    const colonnes = quatre ? [sources, flux.groupes, flux.categories, flux.origines] : [sources, flux.groupes, flux.categories];
     const noeuds = [];
     let H = 0;
     colonnes.forEach((col, ci) => {
@@ -272,7 +283,7 @@
     tracer(flux.liensSG, 0, 1);
     tracer(flux.liensGC, 1, 2);
     if (quatre) tracer(flux.liensCO, 2, 3);
-    return { L, H: Math.ceil(H), compact, quatre, noeuds, liens };
+    return { L, H: Math.ceil(H), compact, quatre, sansSources: compact, noeuds, liens };
   }
 
   // ---------- Opérations fixes ----------

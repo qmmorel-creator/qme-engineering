@@ -738,9 +738,10 @@
   const COULEUR_COMMUN = '#8C857A';
 
   function blocSankey() {
-    const flux = R.fluxSankey(E, mois);
+    const largeur = largeurGraphique();
+    const flux = R.fluxSankey(E, mois, { compact: largeur < 560 });
     if (!flux.revenus && !flux.sorties) return vide('Aucun mouvement ce mois-ci', 'Saisis un revenu ou une dépense : le diagramme montrera le trajet de ton argent.', '<button class="btn primaire" data-action="operation" data-type="depense">Ajouter une dépense</button>');
-    const d = R.dispositionSankey(flux, { largeur: largeurGraphique() });
+    const d = R.dispositionSankey(flux, { largeur });
     const fs = d.compact ? 11 : 13;
     const couleurNoeud = (n) => (n.col === 0 ? (n.id === 'manque' ? ['#D9302A', '#fff'] : ['#141414', '#F0EDE6'])
       : n.col === 1 ? (n.id === 'reste' ? ['url(#hachures)', '#141414'] : [groupe(n.id).couleur, groupe(n.id).texte]) : n.col === 2 ? [groupe(n.groupe).couleur, '#141414']
@@ -776,9 +777,16 @@
       }
       const max = Math.floor((n.x - 8 - xMaxEtiquette - 6) / (fs * 0.56));
       const yc = n.y + n.h / 2;
+      // Nom trop long : sur deux lignes (coupure à un espace) quand la ligne est assez haute, sinon tronqué.
+      let lignes = [tronquer(nom, max)];
+      if (nom.length > max && n.slot >= fs * 3.4) {
+        const coupe = nom.lastIndexOf(' ', max);
+        if (coupe > 0) lignes = [nom.slice(0, coupe), tronquer(nom.slice(coupe + 1), max)];
+      }
+      const y0 = yc - 2 - (lignes.length - 1) * (fs + 1) / 2;
       return `<g class="noeud" ${info}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${fond}" stroke="#141414" stroke-width="1.5"/>
-        <text class="halo" x="${n.x - 6}" y="${yc - 2}" text-anchor="end" font-size="${fs}" font-weight="700">${esc(tronquer(nom, max))}</text>
-        <text class="halo" x="${n.x - 6}" y="${yc + fs}" text-anchor="end" font-size="${fs}" fill="#45413A">${eurR(n.valeur)}</text></g>`;
+        ${lignes.map((l, i) => `<text class="halo" x="${n.x - 6}" y="${y0 + i * (fs + 1)}" text-anchor="end" font-size="${fs}" font-weight="700">${esc(l)}</text>`).join('')}
+        <text class="halo" x="${n.x - 6}" y="${y0 + (lignes.length - 1) * (fs + 1) + fs + 2}" text-anchor="end" font-size="${fs}" fill="#45413A">${eurR(n.valeur)}</text></g>`;
     }).join('');
     const svg = `<svg viewBox="0 0 ${d.L} ${d.H}" width="${d.L}" height="${d.H}" role="img" aria-label="Diagramme des flux de ${libelleMois(mois)} : ${eur(flux.revenus)} de revenus, ${eur(flux.sorties)} de dépenses et d'épargne. Détail dans le tableau ci-dessous.">
       <defs><pattern id="hachures" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBFAF6"/><rect width="3" height="8" fill="#D9D4C8"/></pattern></defs>
@@ -787,6 +795,7 @@
       ...(flux.liensCO || []).map((l) => [noms[`2:${l.de}`], noms[`3:${l.vers}`], l.valeur])];
     return `<figure class="graphique sankey">
       <div class="graphique-tete"><h2>${libelleMois(mois)}</h2><div class="legende">${B.groupes.map((g) => `<span><i style="background:${g.couleur}"></i>${esc(g.nom)}</span>`).join('')}${(flux.origines || []).length ? `<span><i style="background:${COULEUR_COMMUN}"></i>Commun (ta part)</span><span><i style="background:#FBF7F1;border-color:#141414"></i>Perso</span>` : ''}${flux.groupes.some((g) => g.id === 'reste') ? '<span><i class="hachure"></i>Non dépensé</span>' : ''}${flux.sources.some((s) => s.id === 'manque') ? '<span><i style="background:var(--rouge)"></i>Déficit : sorties supérieures aux revenus</span>' : ''}</div></div>
+      ${d.sansSources && flux.revenus ? `<p class="sankey-revenus"><b>Revenus ${eurR(flux.revenus)}</b>${flux.sources.filter((x) => x.id !== 'manque').map((x) => `<span>${esc(x.nom)} ${eurR(x.valeur)}</span>`).join('')}</p>` : ''}
       <div class="sankey-cadre">${svg}</div>
       <div class="infobulle" hidden></div>
       <details class="tableau-flux"><summary>Voir les flux en tableau</summary><div class="defile" tabindex="0" role="region" aria-label="Flux en tableau"><table class="tableau"><thead><tr><th>De</th><th>Vers</th><th class="nb">Montant</th></tr></thead><tbody>${lignes.map(([a, b, v]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="nb">${eur(v)}</td></tr>`).join('')}</tbody></table></div></details>
