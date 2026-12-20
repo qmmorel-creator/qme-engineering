@@ -182,18 +182,46 @@ test('ancien compte sans liaison : aucun changement de calcul ni de graphique', 
   assert.equal(R.serieMois(E, '2026-11', 1)[0].commun, 0);
 });
 
-test('Sankey : nœud « Budget commun » distinct, totaux par groupe inchangés', () => {
+test('Sankey : colonne Commun / Perso après les catégories, plus de nœud « Budget commun »', () => {
   const E = { debut: '2026-11', categories: categoriesPerso(), sources: [{ id: 's1', nom: 'Salaire', prevu: 200000 }], ajustements: {}, fixes: [],
     operations: appliquer(perso(), commun()) };
   const f = R.fluxSankey(E, '2026-11'), brut = R.fluxSankey(E, '2026-11', { separerCommun: false });
-  const noeud = f.categories.find((c) => c.commun);
-  assert.equal(noeud.id, 'commun-besoins');
-  assert.equal(noeud.nom, 'Budget commun');
-  assert.equal(noeud.valeur, R.communDuMois(E, '2026-11').total);
-  assert.equal(f.categories.find((c) => c.id === 'alimentation').valeur, 2500); // part perso seule
+  assert.equal(f.categories.some((c) => c.commun || String(c.id).startsWith('commun-')), false);
+  // Catégories à leur valeur totale (perso + commun), groupes inchangés.
+  assert.deepEqual(simple(f.categories), simple(brut.categories));
   assert.deepEqual(simple(f.groupes), simple(brut.groupes));
-  assert.equal(f.categories.reduce((s, c) => s + c.valeur, 0), brut.categories.reduce((s, c) => s + c.valeur, 0));
-  const ecart = R.ecartsCategories(E, ['2026-11']).find((x) => x.id === 'logement');
-  assert.equal(ecart.commun, 57778);
-  assert.equal(somme({ a: f.liensGC.filter((l) => l.vers === 'commun-besoins').reduce((s, l) => s + l.valeur, 0) }), noeud.valeur);
+  const pc = lignes(commun()).find((x) => x.id === 'd2').montant; // 50,00 ou 50,01 € selon le plus fort reste
+  assert.equal(f.categories.find((c) => c.id === 'alimentation').valeur, 2500 + pc);
+  // Chaque catégorie se divise vers Commun et Perso ; totaux exacts.
+  const com = R.communDuMois(E, '2026-11').total;
+  assert.deepEqual(simple(f.origines.map((o) => [o.id, o.valeur])), [['commun', com], ['perso', 2500]]);
+  const vers = (cat, o) => f.liensCO.find((l) => l.de === cat && l.vers === o)?.valeur || 0;
+  assert.equal(vers('alimentation', 'commun'), pc);
+  assert.equal(vers('alimentation', 'perso'), 2500);
+  assert.equal(vers('logement', 'commun'), 57778);
+  assert.equal(vers('logement', 'perso'), 0);
+  for (const c of f.categories) assert.equal(vers(c.id, 'commun') + vers(c.id, 'perso'), c.valeur);
+  // Disposition : quatre colonnes, nœuds Commun et Perso tout à droite.
+  const d = R.dispositionSankey(f, { largeur: 1100 });
+  assert.equal(d.quatre, true);
+  const col3 = d.noeuds.filter((n) => n.col === 3);
+  assert.deepEqual(simple(col3.map((n) => n.id)), ['commun', 'perso']);
+  assert.ok(col3.every((n) => n.x + n.w <= d.L && n.x > Math.max(...d.noeuds.filter((x) => x.col === 2).map((x) => x.x))));
+  assert.equal(d.liens.filter((l) => l.c0 === 2).length, f.liensCO.length);
+  // Sans dépense commune : trois colonnes, comme avant.
+  const sans = { ...E, operations: perso() };
+  assert.equal(R.dispositionSankey(R.fluxSankey(sans, '2026-11'), { largeur: 1100 }).quatre, false);
+  // Récap par catégorie : part commune et part perso.
+  const ecart = R.ecartsCategories(E, ['2026-11']).find((x) => x.id === 'alimentation');
+  assert.deepEqual([ecart.commun, ecart.total - ecart.commun], [pc, 2500]);
+});
+
+test('catégories regroupées dans « Autres » : la part commune les suit', () => {
+  const cats = Array.from({ length: 8 }, (_, i) => ({ id: `c${i}`, nom: `C${i}`, groupe: 'besoins', enveloppe: 0, sous: [] }));
+  const ops = cats.map((c, i) => ({ id: `o${i}`, type: 'depense', montant: 1000 * (8 - i), categorieId: c.id, date: '2026-11-02' }));
+  ops.push({ id: 'commun-z', type: 'depense', montant: 300, categorieId: 'c7', date: '2026-11-03', origine: 'commun' });
+  const f = R.fluxSankey({ categories: cats, sources: [], operations: ops }, '2026-11');
+  const autres = f.categories.find((c) => c.id === 'autres-besoins');
+  assert.ok(autres.regroupe.includes('c7'));
+  assert.equal(f.liensCO.find((l) => l.de === 'autres-besoins' && l.vers === 'commun').valeur, 300);
 });

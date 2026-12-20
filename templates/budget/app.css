@@ -595,3 +595,12 @@ mark,
 .detail-commun{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}
 .detail-commun dt{color:var(--discret)}
 .detail-commun dd{margin:0;text-align:right}
+/* Liaison v3 : sous-sections Commun et Perso par catégorie. */
+.env-origines{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:13px}
+.env-origines li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--trait)}
+.env-origines i{width:10px;height:10px;display:block;border:1px solid #141414}
+.env-origines .commun i{background:var(--commun)}
+.env-origines .perso i{background:var(--surface)}
+.env-origines span{color:var(--texte-2)}
+.env-origines b{font-weight:700}
+td.commun{color:#5E584E}
