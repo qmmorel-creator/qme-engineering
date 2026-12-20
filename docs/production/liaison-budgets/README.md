@@ -20,3 +20,11 @@ Demande de Quentin transmise par le GOD au master Production. Sous-session `[Pro
 - Liaisons existantes en catégorie unique : gardées telles quelles, avec un bouton « Ventiler dans mes catégories » dans
   les réglages ; `LIAISON.migrerUnique = true` les bascule d'office.
 - Captures : `v3/` (`budget-sankey-*`, `budget-recap-enveloppes-*`, `budget-recap-bilan-*`, `budget-mois-*`).
+
+### Sankey : lisibilité (validé par Quentin le 20/12/2026)
+
+- Téléphone (< 560 px) : colonne des revenus masquée, total et sources affichés au-dessus du graphique ; 4 catégories
+  au plus par groupe, postes sous 3 % des dépenses regroupés dans « Autres (n) » ; noms longs sur deux lignes.
+- Grand écran : étiquettes des catégories sur une ligne (nom et montant), lignes de 20 px, pour que la colonne des
+  catégories ait à peu près la hauteur des autres.
+- L'épargne ne se divise pas vers Commun / Perso : seules les dépenses y vont.
