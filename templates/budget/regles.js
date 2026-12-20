@@ -162,23 +162,32 @@
   // ---------- Flux (diagramme de Sankey) ----------
   // sources (revenus réels) → groupes (besoins, envies, épargne, non dépensé) → catégories.
   // Si les sorties dépassent les revenus, une source « manque » équilibre le diagramme.
-  function fluxSankey(E, mois, { maxParGroupe = 6 } = {}) {
+  // Liaison commun : dans chaque groupe, la part venue du budget commun forme un nœud « Budget commun »
+  // (id commun-<groupe>, commun: true) placé en tête et jamais regroupé dans « Autres » ; les catégories ne
+  // gardent que leur part personnelle. Les totaux par groupe sont inchangés.
+  function fluxSankey(E, mois, { maxParGroupe = 6, separerCommun = true } = {}) {
     const dep = depensesDuMois(E, mois);
     const rev = revenusDuMois(E, mois);
+    const com = separerCommun ? communDuMois(E, mois) : { parCat: {}, total: 0 };
+    const connues = new Set(E.categories.map((c) => c.id));
     const sources = [...E.sources, { id: 'autre', nom: 'Autres revenus' }]
       .map((s) => ({ id: s.id, nom: s.nom, valeur: rev.parSource[s.id] || 0 })).filter((s) => s.valeur > 0);
     const categories = [];
     for (const g of GROUPES) {
-      const liste = E.categories.filter((c) => c.groupe === g).map((c) => ({ id: c.id, nom: c.nom, groupe: g, valeur: dep.parCat[c.id] || 0 }))
+      const cats = E.categories.filter((c) => c.groupe === g);
+      const liste = cats.map((c) => ({ id: c.id, nom: c.nom, groupe: g, valeur: (dep.parCat[c.id] || 0) - (com.parCat[c.id] || 0) }))
         .filter((c) => c.valeur > 0).sort((a, b) => b.valeur - a.valeur);
-      if (liste.length > maxParGroupe) {
-        const autres = liste.splice(maxParGroupe - 1);
+      const enCommun = cats.filter((c) => com.parCat[c.id]);
+      const tete = enCommun.length ? [{ id: `commun-${g}`, nom: 'Budget commun', groupe: g, commun: true,
+        valeur: enCommun.reduce((s, c) => s + com.parCat[c.id], 0), regroupe: enCommun.map((c) => c.id) }] : [];
+      const place = Math.max(1, maxParGroupe - tete.length);
+      if (liste.length > place) {
+        const autres = liste.splice(place - 1);
         liste.push({ id: `autres-${g}`, nom: `Autres (${autres.length})`, groupe: g, valeur: autres.reduce((s, c) => s + c.valeur, 0), regroupe: autres.map((c) => c.id) });
       }
-      categories.push(...liste);
+      categories.push(...tete, ...liste);
     }
     // Dépenses dans une catégorie supprimée : comptées en besoins, « Sans catégorie ».
-    const connues = new Set(E.categories.map((c) => c.id));
     const orphelines = Object.entries(dep.parCat).filter(([id]) => !connues.has(id)).reduce((s, [, v]) => s + v, 0);
     if (orphelines) categories.push({ id: 'sans', nom: 'Sans catégorie', groupe: 'besoins', valeur: orphelines });
     const tg = parGroupe(categories);
@@ -272,7 +281,7 @@
       const m = ajoutMois(fin, i - n + 1);
       const d = { besoins: 0, envies: 0, epargne: 0 };
       for (const [id, v] of Object.entries(idx[m] || {})) d[groupeDe[id] || 'besoins'] += v;
-      return { mois: m, revenus: revenusDuMois(E, m).total, depenses: d, total: d.besoins + d.envies + d.epargne,
+      return { mois: m, revenus: revenusDuMois(E, m).total, depenses: d, total: d.besoins + d.envies + d.epargne, commun: communDuMois(E, m).total,
         enveloppes: E.categories.reduce((s, c) => s + enveloppeDu(E, c.id, m), 0) };
     });
   }
@@ -283,7 +292,8 @@
     return E.categories.map((c) => {
       const budget = mois.reduce((s, m) => s + enveloppeDu(E, c.id, m), 0);
       const total = mois.reduce((s, m) => s + (idx[m]?.[c.id] || 0), 0);
-      return { id: c.id, groupe: c.groupe, budget, total, ecart: total - budget, moyenne: mois.length ? Math.round(total / mois.length) : 0 };
+      const commun = mois.reduce((s, m) => s + (communDuMois(E, m).parCat[c.id] || 0), 0);
+      return { id: c.id, groupe: c.groupe, budget, total, commun, ecart: total - budget, moyenne: mois.length ? Math.round(total / mois.length) : 0 };
     });
   }
 
@@ -312,7 +322,62 @@
     return liste;
   }
 
+  // ---------- Liaison v2 : une opération par dépense commune (20/12/2026) ----------
+  // Chaque dépense du commun devient une opération perso en lecture seule : id commun-<id de la dépense>,
+  // origine 'commun', montant = quote-part du membre (calculée par BCM.lignesMembre), métadonnées dans `commun`.
+  // Remplacement complet des mois relus : une dépense modifiée ou supprimée dans le commun se répercute,
+  // et les anciennes opérations agrégées (commun-AAAA-MM, liaison v1) de ces mois disparaissent au profit du détail.
+  // Catégorie : mode 'auto' → correspondance commun → perso, à défaut la catégorie choisie ; mode 'unique' → la
+  // catégorie choisie pour tout. Les mois hors de la liste relue restent tels quels.
+  const CORRESPONDANCE_COMMUN = {
+    logement: ['logement'], energie: ['energie'], courses: ['alimentation', 'Courses'], abonnements: ['telecoms'],
+    assurances: ['assurances'], transport: ['transports'], maison: ['shopping', 'Maison et décoration'], enfants: ['enfants'],
+    sorties: ['sorties'], sante: ['sante'], animaux: ['animaux'],
+  };
+  const normaliserNom = (s) => String(s || '').trim().toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function categorieCommun(ligne, categories, { mode = 'auto', categorieId } = {}) {
+    const existe = (id) => categories.find((c) => c.id === id);
+    const defaut = existe(categorieId) ? categorieId : (categories[0]?.id || null);
+    if (mode !== 'auto') return { categorieId: defaut, sousId: null };
+    const [cat, sousNom] = CORRESPONDANCE_COMMUN[ligne.categorie] || [];
+    let c = cat && existe(cat);
+    if (!c) c = categories.find((x) => normaliserNom(x.nom) === normaliserNom(ligne.categorieNom));
+    if (!c) return { categorieId: defaut, sousId: null };
+    const s = sousNom ? (c.sous || []).find((x) => x.nom === sousNom) : null;
+    return { categorieId: c.id, sousId: s?.id || null };
+  }
+  function appliquerDetailCommun(operations, lignes, mois, { mode = 'auto', categorieId, categories = [], foyer = '' } = {}) {
+    const relus = new Set(mois);
+    const garde = operations.filter((o) => o.origine !== 'commun' || !relus.has(moisDe(o.date)));
+    const ajout = [];
+    for (const l of lignes) {
+      if (!relus.has(moisDe(l.date)) || !Number.isInteger(l.montant) || l.montant <= 0) continue;
+      const cat = categorieCommun(l, categories, { mode, categorieId });
+      ajout.push({ id: `commun-${l.id}`, type: 'depense', montant: l.montant, categorieId: cat.categorieId, sousId: cat.sousId, sourceId: null,
+        libelle: l.libelle, date: l.date, origine: 'commun',
+        commun: { total: l.total, payeur: l.payeur, categorie: l.categorieNom, foyer } });
+    }
+    return [...garde, ...ajout].sort((a, b) => a.date.localeCompare(b.date));
+  }
+  // Mois à relire, avec un départ choisi à la liaison (rétroactivité) borné à `max` mois en arrière.
+  const RETRO_MAX = 12;
+  const estCommun = (o) => o?.origine === 'commun';
+  // Filtre d'origine pour les vues : '' (tout), 'perso', 'commun'.
+  const garderOrigine = (o, origine) => !origine || (origine === 'commun' ? estCommun(o) : !estCommun(o));
+  // Total « dont commun » d'un mois, global et par catégorie.
+  function communDuMois(E, mois) {
+    const parCat = {};
+    let total = 0;
+    for (const o of E.operations) {
+      if (o.type !== 'depense' || !estCommun(o) || moisDe(o.date) !== mois) continue;
+      parCat[o.categorieId] = (parCat[o.categorieId] || 0) + o.montant;
+      total += o.montant;
+    }
+    return { parCat, total };
+  }
+
   racine.BDG = {
+    appliquerDetailCommun, categorieCommun, CORRESPONDANCE_COMMUN, RETRO_MAX, estCommun, garderOrigine, communDuMois,
     GROUPES, versCentimes, euros, eurosRonds, moisDe, ajoutMois, joursDansMois, ecartMois, repartirPoids,
     enveloppeDu, indexDepenses, depensesDuMois, revenusDuMois, revenusPrevus, statutEnveloppe, etatEnveloppes,
     parGroupe, repere503020, fluxSankey, dispositionSankey, genererFixes, serieMois, ecartsCategories,

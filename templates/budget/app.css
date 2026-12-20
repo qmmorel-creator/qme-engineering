@@ -584,3 +584,14 @@ textarea,
 .infobulle,
 mark,
 .tuto li{border-radius:var(--r-doux)}
+
+/* Liaison avec le budget commun (20/12/2026) : couleur du compte commun de Gestion Dépenses Communes. */
+:root{--commun:#8C857A}
+.etiquette.commun{background:var(--commun);color:#141414;margin-left:6px;vertical-align:2px;letter-spacing:.06em;font-size:10px;padding:2px 6px}
+.op.commun i{background:repeating-linear-gradient(45deg,var(--c) 0 3px,var(--commun) 3px 6px);outline:1px solid var(--commun)}
+.filtres.trois{grid-template-columns:repeat(3,minmax(0,1fr));max-width:960px}
+@media (max-width:640px){.filtres.trois{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filtres.trois .champ:last-child{grid-column:1/-1}}
+.dont-commun{display:block;font-size:12px;color:var(--discret);font-weight:400}
+.detail-commun{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}
+.detail-commun dt{color:var(--discret)}
+.detail-commun dd{margin:0;text-align:right}

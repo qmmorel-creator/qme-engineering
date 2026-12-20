@@ -40,7 +40,7 @@
   const session = { code: null, jeton: null, demo: false, base: null, memoriser: true };
   let vue = 'mois';
   let mois = moisCourant();
-  let filtre = { categorie: '', texte: '' };
+  let filtre = { categorie: '', texte: '', origine: '' };
   let annulation = null;
 
   const etatVide = () => ({ version: 1, tutorielVu: false, foyer: '', modele: null, debut: moisCourant(), categories: [], sources: [], ajustements: {}, operations: [], fixes: [] });
@@ -201,6 +201,14 @@
   // réponses du commun (version, infos d'essai) pour celles de Mon Budget.
   const RC = window.BCM;
   const PRODUIT_COMMUN = 'BCM';
+  // Choix de conception de la liaison v2 (20/12/2026), soumis à Quentin et faciles à changer ici :
+  // A · foyer en compte commun : 'detail' = chaque dépense à la quote-part de la clé du foyer ; 'versement' = une
+  //     opération par mois avec le versement au compte joint (comportement v1).
+  // B · catégorie des nouvelles liaisons : 'auto' = correspondance commun → perso ; 'unique' = la catégorie choisie.
+  //     Une liaison v1 (sans réglage) reste en 'unique' : ses enveloppes ne bougent pas.
+  // C · rétroactivité : départ choisi à la liaison, au plus R.RETRO_MAX mois en arrière (0 = pas de rétroactivité).
+  const LIAISON = { compte: 'detail', categoriesNouvelles: 'auto', retroMax: R.RETRO_MAX };
+  const modeCategoriesLien = (L) => (L?.categories === 'auto' ? 'auto' : 'unique');
   let lienEnCours = false, lienLu = null;
   function requeteCommun(methode, chemin, { code, corps } = {}) {
     return new Promise((ok) => {
@@ -227,13 +235,22 @@
       if (statut !== 200) { if (!silencieux) toast('Gestion Dépenses Communes ne répond pas. Réessaie une fois en ligne.'); return; }
       const d = corps?.donnees;
       if (!membresCommun(d).some((m) => m.id === L.membreId)) { signalerLien('Tu ne fais plus partie de ce foyer dans Gestion Dépenses Communes : lie de nouveau le commun dans les réglages.', silencieux); return; }
-      const parts = R.moisALier(L.depuis, moisCourant()).map((m) => ({ mois: m, ...RC.partDuMois(d, L.membreId, m) }));
-      const avant = JSON.stringify(E.operations.filter((o) => o.origine === 'commun'));
-      E.operations = R.appliquerPartsCommun(E.operations, parts, { categorieId: L.categorieId });
-      const change = avant !== JSON.stringify(E.operations.filter((o) => o.origine === 'commun'));
+      const mois = R.moisALier(L.depuis, moisCourant());
+      const modeFoyer = d?.reglages?.fonctionnement === 'compte' ? 'compte' : 'avances';
       const foyer = nomFoyerCommun(d), membre = membresCommun(d).find((m) => m.id === L.membreId)?.nom || L.membreNom;
-      const infos = foyer !== L.foyerNom || membre !== L.membreNom || L.erreur;
-      Object.assign(L, { foyerNom: foyer, membreNom: membre, mode: d?.reglages?.fonctionnement === 'compte' ? 'compte' : 'avances' });
+      const avant = JSON.stringify(E.operations.filter(R.estCommun));
+      if (modeFoyer === 'compte' && LIAISON.compte === 'versement') {
+        const parts = mois.map((m) => ({ mois: m, ...RC.partDuMois(d, L.membreId, m) }));
+        E.operations = R.appliquerPartsCommun(E.operations, parts, { categorieId: L.categorieId });
+      } else {
+        const lignes = RC.lignesMembre(d, L.membreId, { depuis: mois[0], jusqua: auj() }) || [];
+        E.operations = R.appliquerDetailCommun(E.operations, lignes, mois, { mode: modeCategoriesLien(L), categorieId: L.categorieId, categories: E.categories, foyer });
+      }
+      const change = avant !== JSON.stringify(E.operations.filter(R.estCommun));
+      // Versement du mois au compte joint : affiché à titre d'information dans les réglages (jamais compté deux fois).
+      const versement = modeFoyer === 'compte' ? RC.partDuMois(d, L.membreId, moisCourant())?.montant ?? null : null;
+      const infos = foyer !== L.foyerNom || membre !== L.membreNom || L.erreur || L.versement !== versement || L.mode !== modeFoyer;
+      Object.assign(L, { foyerNom: foyer, membreNom: membre, mode: modeFoyer, versement });
       delete L.erreur;
       lienLu = new Date();
       if (change || infos) { sauver(); rendre(); }
@@ -276,10 +293,21 @@
     const membreDefaut = L?.membreId && membres.some((m) => m.id === L.membreId) ? L.membreId : membres[0].id;
     const catDefaut = L?.categorieId && categorie(L.categorieId) ? L.categorieId : categorieParDefautCommun();
     const mode = lu.donnees?.reglages?.fonctionnement === 'compte' ? 'compte' : 'avances';
-    const corps = `<p class="aide">Foyer <b>${esc(nomFoyerCommun(lu.donnees))}</b> · ${mode === 'compte' ? 'compte commun : ton <b>versement du mois</b> sur le compte joint s\'ajoutera à ton budget.' : 'avances et remboursements : ta <b>part des dépenses du mois</b> (pas ce que tu as avancé) s\'ajoutera à ton budget.'}</p>
+    const versementSeul = mode === 'compte' && LIAISON.compte === 'versement';
+    const modeCat = L ? modeCategoriesLien(L) : LIAISON.categoriesNouvelles;
+    const c0 = moisCourant();
+    const depuisDefaut = L?.depuis || c0;
+    const departs = [0, 1, 2, 3, 6, 12].filter((n) => n <= LIAISON.retroMax).map((n) => R.ajoutMois(c0, -n));
+    if (!departs.includes(depuisDefaut) && depuisDefaut < c0) departs.push(depuisDefaut);
+    departs.sort().reverse();
+    const corps = `<p class="aide">Foyer <b>${esc(nomFoyerCommun(lu.donnees))}</b> · ${versementSeul ? 'compte commun : ton <b>versement du mois</b> sur le compte joint s\'ajoutera à ton budget.' : `chaque dépense du foyer s'ajoutera à ton budget <b>à ta quote-part</b>${mode === 'compte' ? ', selon la clé de répartition du compte commun' : ' (ta part, pas ce que tu as avancé)'}, en lecture seule.`}</p>
       <label class="champ">Qui es-tu dans ce foyer ?<select name="membre">${membres.map((m) => `<option value="${esc(m.id)}" ${m.id === membreDefaut ? 'selected' : ''}>${esc(m.nom || 'Sans nom')}</option>`).join('')}</select></label>
-      <label class="champ">Catégorie de ton budget qui reçoit cette dépense<select name="categorie">${E.categories.map((c) => `<option value="${c.id}" ${c.id === catDefaut ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}<option value="__nouvelle" ${catDefaut === '__nouvelle' ? 'selected' : ''}>Nouvelle catégorie « Dépenses communes »</option></select></label>
-      <p class="aide">Une opération par mois, à partir de ce mois-ci, mise à jour à chaque ouverture de ton budget. Si tu notais déjà ta part à la main, supprime ces saisies pour ne pas la compter deux fois. Pense à donner une enveloppe à la catégorie choisie.</p>
+      ${versementSeul ? '' : `<fieldset class="champ" style="border:0;padding:0;margin:0"><legend style="padding:0;margin-bottom:6px">Catégories</legend>
+        <div class="bascule"><label><input type="radio" name="modeCat" value="auto" ${modeCat === 'auto' ? 'checked' : ''}><span>Dans mes catégories</span></label><label><input type="radio" name="modeCat" value="unique" ${modeCat === 'unique' ? 'checked' : ''}><span>Une seule catégorie</span></label></div>
+        <small class="aide">« Dans mes catégories » : les courses vont dans Alimentation, le loyer dans Logement…, et ce qui n'a pas d'équivalent dans la catégorie ci-dessous.</small></fieldset>`}
+      <label class="champ">${versementSeul ? 'Catégorie de ton budget qui reçoit cette dépense' : 'Catégorie par défaut'}<select name="categorie">${E.categories.map((c) => `<option value="${c.id}" ${c.id === catDefaut ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}<option value="__nouvelle" ${catDefaut === '__nouvelle' ? 'selected' : ''}>Nouvelle catégorie « Dépenses communes »</option></select></label>
+      <label class="champ">Reprendre les dépenses<select name="depuis">${departs.map((m) => `<option value="${m}" ${m === depuisDefaut ? 'selected' : ''}>${m === c0 ? 'à partir de ce mois-ci' : `depuis ${esc(libelleMois(m, { month: 'long', year: 'numeric' }).toLowerCase())}`}</option>`).join('')}</select></label>
+      <p class="aide">Mise à jour à chaque ouverture de ton budget : une dépense modifiée ou supprimée dans le commun l'est aussi ici. Si tu notais déjà ta part à la main sur cette période, supprime ces saisies pour ne pas la compter deux fois.</p>
       <p class="erreur" role="alert"></p>`;
     ouvrirModale('Lier à Gestion Dépenses Communes', corps, '<button class="btn primaire" value="ok">Lier</button><button class="btn" value="annuler">Annuler</button>', (f) => {
       const membreId = String(f.get('membre') || '');
@@ -292,9 +320,15 @@
         E.categories.push(c); categorieId = c.id;
       }
       const ancien = E.lienCommun;
-      if (ancien && ancien.categorieId !== categorieId) E.operations.forEach((o) => { if (o.origine === 'commun') o.categorieId = categorieId; });
+      const categories = versementSeul ? modeCat : (f.get('modeCat') === 'auto' ? 'auto' : 'unique');
+      const depuisLu = String(f.get('depuis') || '');
+      const depuis = departs.includes(depuisLu) ? depuisLu : (ancien?.depuis || moisCourant());
+      // Changement de membre, de catégorie ou de départ : on repart de zéro sur les opérations reprises.
+      if (ancien && (ancien.membreId !== membreId || ancien.categorieId !== categorieId || modeCategoriesLien(ancien) !== categories || ancien.depuis !== depuis)) {
+        E.operations = E.operations.filter((o) => !R.estCommun(o));
+      }
       E.lienCommun = { code: lu.code, membreId, membreNom: membre.nom || '', foyerNom: nomFoyerCommun(lu.donnees), categorieId,
-        depuis: ancien?.depuis || moisCourant(), mode, modifLe: new Date().toISOString() };
+        categories, depuis, mode, modifLe: new Date().toISOString() };
       sauver(); rendre();
       toast(`Lié au foyer ${nomFoyerCommun(lu.donnees)}.`, { libelle: 'Annuler', faire: annuler });
       majLienCommun({ silencieux: true });
@@ -315,15 +349,28 @@
     const maj = lienLu ? ` · lu à ${lienLu.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : '';
     return `<div class="groupe"><h3>Gestion Dépenses Communes</h3>
       <p>Lié au foyer <b>${esc(L.foyerNom)}</b>, en tant que <b>${esc(L.membreNom || '?')}</b>.</p>
-      <p class="aide">${L.mode === 'compte' ? 'Ton versement du mois au compte commun' : 'Ta part des dépenses communes du mois'} s'ajoute dans « ${esc(categorie(L.categorieId)?.nom || 'Sans catégorie')} »${maj}.</p>
+      <p class="aide">${L.mode === 'compte' && LIAISON.compte === 'versement' ? `Ton versement du mois au compte commun s'ajoute dans « ${esc(categorie(L.categorieId)?.nom || 'Sans catégorie')} »`
+        : `Chaque dépense du foyer s'ajoute à ta quote-part ${modeCategoriesLien(L) === 'auto' ? `dans tes catégories (à défaut « ${esc(categorie(L.categorieId)?.nom || 'Sans catégorie')} »)` : `dans « ${esc(categorie(L.categorieId)?.nom || 'Sans catégorie')} »`}, depuis ${esc(libelleMois(L.depuis || moisCourant(), { month: 'long', year: 'numeric' }).toLowerCase())}`}${maj}.</p>
+      ${L.mode === 'compte' && LIAISON.compte !== 'versement' && Number.isInteger(L.versement) ? `<p class="aide">Pour information, ton versement de ce mois au compte joint : <b>${eur(L.versement)}</b> (il n'est pas compté en plus des dépenses).</p>` : ''}
       ${L.erreur ? `<p class="erreur">${esc(L.erreur)}</p>` : ''}
       <div class="rang"><button class="btn petit" type="button" data-action="lien-maj">Mettre à jour</button><button class="btn petit" type="button" data-action="lien-commun">Modifier</button><button class="btn petit" type="button" data-action="lien-delier">Délier</button></div></div>`;
   }
   function modaleOperationCommun(o) {
     const L = E.lienCommun;
-    const corps = `<p><b>${esc(o.libelle)}</b> · ${eur(o.montant)} · ${esc(libelleMois(o.date.slice(0, 7), { month: 'long', year: 'numeric' }))}</p>
-      <p class="aide">Reprise de Gestion Dépenses Communes${L ? ` (foyer ${esc(L.foyerNom)}, ${esc(L.membreNom)})` : ''} et mise à jour à chaque ouverture de ton budget. Pour la changer, modifie les dépenses dans le commun.</p>`;
-    ouvrirModale('Part du commun', corps, `${L && !session.demo ? '<button class="btn primaire" value="maj">Mettre à jour</button>' : ''}<button class="btn" value="annuler">Fermer</button>`, (f, action) => {
+    const k = o.commun;
+    const c = categorie(o.categorieId);
+    const quand = k ? fmt(o.date, { day: 'numeric', month: 'long', year: 'numeric' }) : libelleMois(o.date.slice(0, 7), { month: 'long', year: 'numeric' });
+    const foyer = k?.foyer || L?.foyerNom;
+    const corps = `<p><b>${esc(o.libelle)}</b> · ${esc(quand)}</p>
+      ${k ? `<dl class="detail-commun">
+        <dt>Ta part</dt><dd><b>${eur(o.montant)}</b></dd>
+        <dt>Dépense du foyer</dt><dd>${eur(k.total)}${k.total ? ` (${(Math.round((o.montant * 1000) / k.total) / 10).toLocaleString('fr-FR')} %)` : ''}</dd>
+        <dt>Payée par</dt><dd>${esc(k.payeur || '?')}</dd>
+        <dt>Catégorie du commun</dt><dd>${esc(k.categorie || '?')}</dd>
+        <dt>Dans ton budget</dt><dd>${esc(c?.nom || 'Sans catégorie')}</dd>
+      </dl>` : `<p>${eur(o.montant)}</p>`}
+      <p class="aide">Reprise de Gestion Dépenses Communes${foyer ? ` (foyer ${esc(foyer)}${L ? `, ${esc(L.membreNom)}` : ''})` : ''}, en lecture seule : pour la modifier ou la supprimer, fais-le dans le commun ; ton budget suit à sa prochaine ouverture.</p>`;
+    ouvrirModale(k ? 'Dépense du budget commun' : 'Part du commun', corps, `${L && !session.demo ? '<button class="btn primaire" value="maj">Mettre à jour</button>' : ''}<button class="btn" value="annuler">Fermer</button>`, (f, action) => {
       if (action === 'maj') majLienCommun({ silencieux: false });
     });
   }
@@ -378,6 +425,15 @@
       if (i === -2) { dep(4, 98000, 'vacances', 'Transport', 'Billets d\'avion'); dep(5, 86000, 'vacances', 'Hébergement', 'Location d\'été'); }
       if (i === -1) { dep(15, 102000, 'impots', 'Taxe foncière', 'Taxe foncière'); dep(27, 6500, 'cadeaux', 'Anniversaires', 'Cadeau d\'anniversaire'); }
       if (i === -3) dep(14, 15000, 'dons', 'Associations', 'Don');
+      // Liaison avec Gestion Dépenses Communes : maison de famille partagée en trois (lecture seule, à la quote-part).
+      const commun = (j, total, part, cat, sousNom, libelle, payeur, catCommun) => {
+        if (j <= max) D.operations.push({ id: `commun-demo-${m}-${j}`, date: `${m}-${deux(j)}`, type: 'depense', montant: part, categorieId: cat, sousId: sous(cat, sousNom), sourceId: null,
+          libelle, origine: 'commun', commun: { total, payeur, categorie: catCommun, foyer: 'Maison de famille' } });
+      };
+      commun(2, 36000, 12000, 'logement', 'Charges de copropriété', 'Charges de la maison', 'Compte commun', 'Logement');
+      commun(9, 6900, 2300, 'energie', 'Électricité', 'Électricité de la maison', 'Léa', 'Énergie et eau');
+      commun(15, 13500, 4500, 'alimentation', 'Courses', 'Courses du week-end en famille', 'Camille', 'Courses');
+      if (i === -1) commun(20, 24000, 8000, 'vacances', 'Sur place', 'Jardinier', 'Hugo', 'Maison');
     }
     // Mois en cours : forcer chaque état visible, à la date du jour.
     const t = auj();
@@ -616,9 +672,10 @@
       : `Tes enveloppes sont dépassées de <mark class="rouge">${eurR(-reste)}</mark>.`;
     const sous = mois === c && reste > 0 ? `Soit environ ${eurR(Math.floor(reste / joursRestants))} par jour d'ici la fin du mois (${pluriel(joursRestants, 'jour')}).` : mois > c ? 'Mois à venir : seules les enveloppes et les opérations déjà saisies comptent.' : '';
     const solde = rev.total - dep.total;
+    const communMois = R.communDuMois(E, mois).total;
     const tuiles = [
       ['Revenus', eurR(rev.total), `sur ${eurR(prevu)} prévus`, 'var(--encre)', 'rond'],
-      ['Dépenses', eurR(reel.besoins + reel.envies), `sur ${eurR(Math.max(0, dispo.besoins) + Math.max(0, dispo.envies))} d'enveloppes`, 'var(--bleu)', ''],
+      ['Dépenses', eurR(reel.besoins + reel.envies), `sur ${eurR(Math.max(0, dispo.besoins) + Math.max(0, dispo.envies))} d'enveloppes${communMois ? `, dont ${eurR(communMois)} du commun` : ''}`, 'var(--bleu)', ''],
       ['Épargne', eurR(reel.epargne), `sur ${eurR(Math.max(0, dispo.epargne))} prévus`, 'var(--vert)', 'rond'],
       ['Solde du mois', `${solde < 0 ? '−' : solde > 0 ? '+' : ''}${eurR(Math.abs(solde))}`, 'Revenus moins dépenses et épargne', solde < 0 ? 'var(--rouge)' : 'var(--jaune)', '', solde < 0],
     ].map(([lib, v, d, col, f, neg]) => `<div class="tuile ${f}" style="--c:${col}"><p class="surtitre">${lib}</p><b${neg ? ' class="moins"' : ''}>${v}</b><span>${d}</span></div>`).join('');
@@ -661,19 +718,22 @@
   const largeurGraphique = () => Math.round(Math.min(1100, Math.max(288, ($('#vue')?.clientWidth || window.innerWidth) - 36)));
   const tronquer = (s, max) => (s.length > max ? `${s.slice(0, Math.max(1, max - 1))}…` : s);
   const nomGroupe = (id) => (id === 'reste' ? 'Non dépensé' : groupe(id).nom);
+  // Couleur du budget commun : le gris taupe du compte commun de Gestion Dépenses Communes (#8C857A).
+  const COULEUR_COMMUN = '#8C857A';
 
   function blocSankey() {
     const flux = R.fluxSankey(E, mois);
+    const communs = new Set(flux.categories.filter((c) => c.commun).map((c) => c.id));
     if (!flux.revenus && !flux.sorties) return vide('Aucun mouvement ce mois-ci', 'Saisis un revenu ou une dépense : le diagramme montrera le trajet de ton argent.', '<button class="btn primaire" data-action="operation" data-type="depense">Ajouter une dépense</button>');
     const d = R.dispositionSankey(flux, { largeur: largeurGraphique() });
     const fs = d.compact ? 11 : 13;
     const couleurNoeud = (n) => (n.col === 0 ? (n.id === 'manque' ? ['#D9302A', '#fff'] : ['#141414', '#F0EDE6'])
-      : n.col === 1 ? (n.id === 'reste' ? ['url(#hachures)', '#141414'] : [groupe(n.id).couleur, groupe(n.id).texte]) : [groupe(n.groupe).couleur, '#141414']);
-    const couleurLien = (l) => (l.groupe === 'reste' ? '#B9B2A3' : groupe(l.groupe).couleur);
+      : n.col === 1 ? (n.id === 'reste' ? ['url(#hachures)', '#141414'] : [groupe(n.id).couleur, groupe(n.id).texte]) : [communs.has(n.id) ? COULEUR_COMMUN : groupe(n.groupe).couleur, '#141414']);
+    const couleurLien = (l) => (l.groupe === 'reste' ? '#B9B2A3' : communs.has(l.vers) && l.groupe === l.de ? COULEUR_COMMUN : groupe(l.groupe).couleur);
     const noms = {};
     flux.sources.forEach((s) => { noms[`0:${s.id}`] = s.id === 'manque' ? 'Déficit' : s.nom; });
     flux.groupes.forEach((g) => { noms[`1:${g.id}`] = nomGroupe(g.id); });
-    flux.categories.forEach((c) => { noms[`2:${c.id}`] = c.nom; });
+    flux.categories.forEach((c) => { noms[`2:${c.id}`] = c.commun && flux.categories.filter((x) => x.commun).length > 1 ? `Commun (${nomGroupe(c.groupe).toLowerCase()})` : c.nom; });
     const liens = d.liens.map((l) => {
       const de = l.groupe === l.de ? noms[`1:${l.de}`] : noms[`0:${l.de}`];
       const vers = l.groupe === l.de ? noms[`2:${l.vers}`] : noms[`1:${l.vers}`];
@@ -708,7 +768,7 @@
       ${liens}${noeuds}</svg>`;
     const lignes = [...flux.liensSG.map((l) => [noms[`0:${l.de}`], noms[`1:${l.vers}`], l.valeur]), ...flux.liensGC.map((l) => [noms[`1:${l.de}`], noms[`2:${l.vers}`], l.valeur])];
     return `<figure class="graphique sankey">
-      <div class="graphique-tete"><h2>${libelleMois(mois)}</h2><div class="legende">${B.groupes.map((g) => `<span><i style="background:${g.couleur}"></i>${esc(g.nom)}</span>`).join('')}${flux.groupes.some((g) => g.id === 'reste') ? '<span><i class="hachure"></i>Non dépensé</span>' : ''}${flux.sources.some((s) => s.id === 'manque') ? '<span><i style="background:var(--rouge)"></i>Déficit : sorties supérieures aux revenus</span>' : ''}</div></div>
+      <div class="graphique-tete"><h2>${libelleMois(mois)}</h2><div class="legende">${B.groupes.map((g) => `<span><i style="background:${g.couleur}"></i>${esc(g.nom)}</span>`).join('')}${communs.size ? `<span><i style="background:${COULEUR_COMMUN}"></i>Budget commun (ta part)</span>` : ''}${flux.groupes.some((g) => g.id === 'reste') ? '<span><i class="hachure"></i>Non dépensé</span>' : ''}${flux.sources.some((s) => s.id === 'manque') ? '<span><i style="background:var(--rouge)"></i>Déficit : sorties supérieures aux revenus</span>' : ''}</div></div>
       <div class="sankey-cadre">${svg}</div>
       <div class="infobulle" hidden></div>
       <details class="tableau-flux"><summary>Voir les flux en tableau</summary><div class="defile" tabindex="0" role="region" aria-label="Flux en tableau"><table class="tableau"><thead><tr><th>De</th><th>Vers</th><th class="nb">Montant</th></tr></thead><tbody>${lignes.map(([a, b, v]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="nb">${eur(v)}</td></tr>`).join('')}</tbody></table></div></details>
@@ -745,6 +805,7 @@
     const env = R.etatEnveloppes(E, mois);
     const parId = Object.fromEntries(env.map((x) => [x.id, x]));
     const dep = R.depensesDuMois(E, mois);
+    dep.commun = R.communDuMois(E, mois).parCat;
     const rev = R.revenusDuMois(E, mois);
     const prevu = R.revenusPrevus(E);
     const totalEnv = env.reduce((s, x) => s + x.enveloppe, 0);
@@ -782,7 +843,7 @@
         ${reste}
       </button>
       <div class="jauge" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <p class="env-detail">${x.disponible < 0 ? `Déficit reporté des mois précédents : ${eur(-x.disponible)}. ${eur(x.depense)} dépensés` : `${eur(x.depense)} dépensés sur ${eur(x.disponible)}`}${x.report ? ` (enveloppe ${eur(x.enveloppe)} ${x.report > 0 ? '+' : '−'} report ${eur(Math.abs(x.report))})` : ''}</p>
+      <p class="env-detail">${x.disponible < 0 ? `Déficit reporté des mois précédents : ${eur(-x.disponible)}. ${eur(x.depense)} dépensés` : `${eur(x.depense)} dépensés sur ${eur(x.disponible)}`}${dep.commun?.[c.id] ? `, dont ${eur(dep.commun[c.id])} du commun` : ''}${x.report ? ` (enveloppe ${eur(x.enveloppe)} ${x.report > 0 ? '+' : '−'} report ${eur(Math.abs(x.report))})` : ''}</p>
       ${sous.length ? `<details class="env-sous"><summary>Détail par sous-catégorie</summary><ul>${sous.map(([n, v]) => `<li><span>${esc(n)}</span><b>${eur(v)}</b></li>`).join('')}</ul></details>` : ''}
     </li>`;
   }
@@ -791,6 +852,7 @@
   function operationsFiltrees() {
     const t = filtre.texte.trim().toLowerCase();
     return E.operations.filter((o) => o.date.startsWith(mois))
+      .filter((o) => R.garderOrigine(o, filtre.origine))
       .filter((o) => !filtre.categorie || (filtre.categorie === 'revenus' ? o.type === 'revenu' : o.categorieId === filtre.categorie))
       .filter((o) => !t || `${o.libelle || ''} ${categorie(o.categorieId)?.nom || ''} ${source(o.sourceId)?.nom || ''} ${sousCat(categorie(o.categorieId), o.sousId)?.nom || ''}`.toLowerCase().includes(t))
       .sort((a, b) => b.date.localeCompare(a.date) || (a.type === 'revenu' ? -1 : 1));
@@ -803,7 +865,8 @@
     const jours = [...new Set(ops.map((o) => o.date))];
     const dep = ops.filter((o) => o.type === 'depense').reduce((s, o) => s + o.montant, 0);
     const rev = ops.filter((o) => o.type === 'revenu').reduce((s, o) => s + o.montant, 0);
-    return `<p class="totaux-ops">${pluriel(ops.length, 'opération')} · dépenses <b>${eur(dep)}</b> · revenus <b>${eur(rev)}</b></p>
+    const com = ops.filter((o) => o.type === 'depense' && R.estCommun(o)).reduce((s, o) => s + o.montant, 0);
+    return `<p class="totaux-ops">${pluriel(ops.length, 'opération')} · dépenses <b>${eur(dep)}</b>${com && com !== dep ? ` dont <b>${eur(com)}</b> du commun` : ''} · revenus <b>${eur(rev)}</b></p>
       ${jours.map((j) => `<section class="jour-ops"><h2>${maj(fmt(j, { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>${ops.filter((o) => o.date === j).map(ligneOperation).join('')}</section>`).join('')}`;
   }
 
@@ -814,7 +877,9 @@
     const sousNom = sousCat(c, o.sousId)?.nom;
     const titre = o.libelle || sousNom || c?.nom || s?.nom || 'Revenu';
     const detail = o.type === 'revenu' ? (s?.nom || 'Autre revenu') : `${c?.nom || 'Sans catégorie'}${sousNom ? ` › ${sousNom}` : ''}`;
-    return `<button class="op ${o.type}" data-action="operation" data-id="${o.id}" style="--c:${couleur}"><i></i><span><b>${esc(titre)}</b><small>${esc(detail)}${o.fixeId ? ' · fixe' : ''}${o.origine === 'commun' ? ' · commun' : ''}</small></span><em>${o.type === 'revenu' ? '+' : '−'}${eur(o.montant)}</em></button>`;
+    const com = R.estCommun(o);
+    const detailCommun = com ? (o.commun ? ` · ta part de ${eur(o.commun.total)}, payé par ${o.commun.payeur}` : ' · part du mois') : '';
+    return `<button class="op ${o.type}${com ? ' commun' : ''}" data-action="operation" data-id="${o.id}" style="--c:${couleur}"><i></i><span><b>${esc(titre)}${com ? ' <span class="etiquette commun">Commun</span>' : ''}</b><small>${esc(detail)}${o.fixeId ? ' · fixe' : ''}${esc(detailCommun)}</small></span><em>${o.type === 'revenu' ? '+' : '−'}${eur(o.montant)}</em></button>`;
   }
 
   function vueOperations() {
@@ -824,12 +889,13 @@
       <div class="vue-tete"><div><h1>Opérations</h1>${navMois()}</div>
         <div class="actions"><button class="btn" data-action="operation" data-type="revenu">${ICONES.plus}Revenu</button><button class="btn primaire" data-action="operation" data-type="depense">${ICONES.plus}Dépense</button></div></div>
       ${fixes.length ? `<div class="bandeau-fixes"><p><b>${pluriel(fixes.length, 'opération fixe', 'opérations fixes')}</b> pas encore ${fixes.length > 1 ? 'ajoutées' : 'ajoutée'} en ${libelleMois(mois, { month: 'long' }).toLowerCase()} : ${esc(fixes.slice(0, 4).map((f) => f.libelle).join(', '))}${fixes.length > 4 ? '…' : ''}.</p><button class="btn petit primaire" data-action="ajouter-fixes">Les ajouter</button></div>` : ''}
-      <div class="filtres"><label class="champ">Catégorie<select id="filtre-cat">${options}</select></label><label class="champ">Rechercher<input id="filtre-texte" type="search" value="${esc(filtre.texte)}" placeholder="Libellé, catégorie…"></label></div>
+      <div class="filtres${E.operations.some(R.estCommun) ? ' trois' : ''}"><label class="champ">Catégorie<select id="filtre-cat">${options}</select></label>${E.operations.some(R.estCommun) ? `<label class="champ">Origine<select id="filtre-origine"><option value="">Perso et commun</option><option value="perso" ${filtre.origine === 'perso' ? 'selected' : ''}>Perso seulement</option><option value="commun" ${filtre.origine === 'commun' ? 'selected' : ''}>Budget commun seulement</option></select></label>` : ''}<label class="champ">Rechercher<input id="filtre-texte" type="search" value="${esc(filtre.texte)}" placeholder="Libellé, catégorie…"></label></div>
       <div id="liste-ops">${listeOperations()}</div>`;
   }
 
   function brancherFiltres() {
     $('#filtre-cat')?.addEventListener('change', (e) => { filtre.categorie = e.target.value; $('#liste-ops').innerHTML = listeOperations(); });
+    $('#filtre-origine')?.addEventListener('change', (e) => { filtre.origine = e.target.value; $('#liste-ops').innerHTML = listeOperations(); });
     $('#filtre-texte')?.addEventListener('input', (e) => { filtre.texte = e.target.value; $('#liste-ops').innerHTML = listeOperations(); });
   }
 
@@ -856,7 +922,7 @@
       }).join('');
       const marque = m.revenus ? `<line class="revenu" x1="${x - 4}" x2="${x + w + 4}" y1="${y(m.revenus)}" y2="${y(m.revenus)}"/>` : '';
       const etiquette = (serie.length - 1 - i) % (compact ? 2 : 1) === 0 ? `<text class="axe" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${libelleMois(m.mois, { month: 'short' }).replace('.', '')}</text>` : '';
-      const info = `${libelleMois(m.mois)}|Besoins : ${eur(m.depenses.besoins)}|Envies : ${eur(m.depenses.envies)}|Épargne : ${eur(m.depenses.epargne)}|Revenus : ${eur(m.revenus)}|Enveloppes : ${eur(m.enveloppes)}`;
+      const info = `${libelleMois(m.mois)}|Besoins : ${eur(m.depenses.besoins)}|Envies : ${eur(m.depenses.envies)}|Épargne : ${eur(m.depenses.epargne)}${m.commun ? `|dont budget commun : ${eur(m.commun)}` : ''}|Revenus : ${eur(m.revenus)}|Enveloppes : ${eur(m.enveloppes)}`;
       return `<g class="colonne">${rects}${marque}</g>${etiquette}<rect class="zone" x="${g + i * larg}" y="0" width="${larg}" height="${H - b}" data-info="${esc(info)}"/>`;
     }).join('');
     return `<svg viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" role="img" aria-label="Dépenses et épargne par mois sur 12 mois, avec les revenus ; détail dans le tableau ci-dessous">${grilles}${colonnes}</svg>`;
@@ -888,10 +954,10 @@
         <div class="graphique-tete"><h2>Sorties par mois</h2><div class="legende">${ORDRE_PILE.map((k) => `<span><i style="background:${groupe(k).couleur}"></i>${esc(groupe(k).nom)}</span>`).join('')}<span><i class="trait-revenu"></i>Revenus</span></div></div>
         ${graphiqueBilan(serie)}
         <div class="infobulle" hidden></div>
-        <div class="sr-only"><table><caption>Sorties et revenus par mois</caption><thead><tr><th>Mois</th><th>Besoins</th><th>Envies</th><th>Épargne</th><th>Revenus</th><th>Enveloppes</th></tr></thead><tbody>${serie.map((m) => `<tr><td>${libelleMois(m.mois)}</td><td>${eur(m.depenses.besoins)}</td><td>${eur(m.depenses.envies)}</td><td>${eur(m.depenses.epargne)}</td><td>${eur(m.revenus)}</td><td>${eur(m.enveloppes)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="sr-only"><table><caption>Sorties et revenus par mois</caption><thead><tr><th>Mois</th><th>Besoins</th><th>Envies</th><th>Épargne</th><th>Dont budget commun</th><th>Revenus</th><th>Enveloppes</th></tr></thead><tbody>${serie.map((m) => `<tr><td>${libelleMois(m.mois)}</td><td>${eur(m.depenses.besoins)}</td><td>${eur(m.depenses.envies)}</td><td>${eur(m.depenses.epargne)}</td><td>${eur(m.commun || 0)}</td><td>${eur(m.revenus)}</td><td>${eur(m.enveloppes)}</td></tr>`).join('')}</tbody></table></div>
       </figure>
       <h2 class="titre-section">Écart au budget par catégorie <span>Depuis ${libelleMois(listeMois[0] || fin).toLowerCase()}, sans les reports. Positif : dépensé de plus que prévu.</span></h2>
-      ${ecarts.length ? `<div class="defile" tabindex="0" role="region" aria-label="Écart au budget par catégorie"><table class="tableau"><thead><tr><th>Catégorie</th><th class="nb">Moyenne / mois</th><th class="nb">Dépensé</th><th class="nb">Prévu</th><th class="nb">Écart</th></tr></thead><tbody>${ecarts.map((x) => `<tr style="--c:${groupe(x.groupe).couleur}"><td><span class="nom-matiere"><i></i>${esc(categorie(x.id)?.nom)}</span></td><td class="nb">${eur(x.moyenne)}</td><td class="nb">${eur(x.total)}</td><td class="nb">${eur(x.budget)}</td><td class="nb ${x.ecart > 0 ? 'moins' : ''}">${eur(x.ecart, { signe: true })}</td></tr>`).join('')}</tbody></table></div>` : '<p class="carte-calme">Pas encore assez de données.</p>'}
+      ${ecarts.length ? `<div class="defile" tabindex="0" role="region" aria-label="Écart au budget par catégorie"><table class="tableau"><thead><tr><th>Catégorie</th><th class="nb">Moyenne / mois</th><th class="nb">Dépensé</th><th class="nb">Prévu</th><th class="nb">Écart</th></tr></thead><tbody>${ecarts.map((x) => `<tr style="--c:${groupe(x.groupe).couleur}"><td><span class="nom-matiere"><i></i>${esc(categorie(x.id)?.nom)}</span></td><td class="nb">${eur(x.moyenne)}</td><td class="nb">${eur(x.total)}${x.commun ? `<small class="dont-commun">dont ${eur(x.commun)} commun</small>` : ''}</td><td class="nb">${eur(x.budget)}</td><td class="nb ${x.ecart > 0 ? 'moins' : ''}">${eur(x.ecart, { signe: true })}</td></tr>`).join('')}</tbody></table></div>` : '<p class="carte-calme">Pas encore assez de données.</p>'}
       <p class="avertissement">${esc(AVERTISSEMENT)}</p>`;
   }
 
@@ -1205,7 +1271,7 @@
       ['ciel', 'Surveille tes enveloppes', `Une enveloppe passe <b>Presque vide</b> à 90&nbsp;% dépensés et <b>Dépassée</b> au-delà de son montant. Une dépense dans une catégorie sans enveloppe est <b>Hors budget</b>. Ces enveloppes remontent dans <b>À surveiller</b>, sur l'onglet <b>Mois</b>, qui indique aussi, pour le mois en cours, combien tu peux encore dépenser par jour.`],
       ['sable', 'Reporte ce qui reste', `Coche <b>Reporter le reste d'un mois sur l'autre</b> dans une catégorie : ce qui reste de son enveloppe s'ajoute au mois suivant et un dépassement s'en retire. Pratique pour les vacances, les impôts ou les cadeaux&nbsp;: tu mets de côté un peu chaque mois. Le report se calcule depuis le mois de départ du budget${depart}.`],
       ['rose', 'Situe-toi avec le repère 50/30/20', `Tes catégories sont rangées en besoins, envies et épargne. L'onglet <b>Mois</b> compare la part de chaque groupe dans tes revenus du mois à un repère courant&nbsp;: 50&nbsp;%, 30&nbsp;% et 20&nbsp;%. C'est un repère, pas une règle. Le diagramme <b>Où va l'argent</b> montre le trajet de tes revenus jusqu'à chaque catégorie.`],
-      ['ciel', 'Relie ta part du commun', `Tu partages des dépenses dans <b>Gestion Dépenses Communes</b>&nbsp;? Dans les <b>Réglages</b>, colle son code de partage et choisis qui tu es&nbsp;: ta part du mois s'ajoute ici toute seule (ta part des dépenses, ou ton versement au compte joint). Les autres membres du foyer ne voient rien de ton budget.`],
+      ['ciel', 'Relie ta part du commun', `Tu partages des dépenses dans <b>Gestion Dépenses Communes</b>&nbsp;? Dans les <b>Réglages</b>, colle son code de partage et choisis qui tu es&nbsp;: chaque dépense du foyer s'ajoute ici toute seule, à ta quote-part, marquée <b>Commun</b> et en lecture seule (on la modifie dans le commun). Les autres membres du foyer ne voient rien de ton budget.`],
     ];
     const corps = `
       <p>Le budget compare chaque mois ce que tu avais prévu à ce que tu dépenses vraiment. Ton rôle&nbsp;: répartir tes revenus prévus en enveloppes, puis noter tes dépenses et tes revenus au fil du mois.</p>
