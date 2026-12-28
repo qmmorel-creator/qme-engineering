@@ -34,7 +34,7 @@ Ordre : bloquant d'abord, puis Gumroad, puis par lot. Dernière mise à jour : 1
 
 ## Gumroad (à faire dans l'éditeur, aucun outil ne le permet)
 
-- **Liste d'achats (28/12/2026), pour Licences** : brouillon `liste-achats` à compléter (lien `https://qm-engineering.fr/connexion/`), clé de licence à activer, prix de 12 € à confirmer par Quentin.
+- **Liste d'achats (28/12/2026), pour Licences** : brouillon `liste-achats` (lien d'accès ajouté), clé de licence à activer, prix de 12 € à confirmer par Quentin.
 - **Aménagement de Van** : la fiche partenariat attend toujours l'accord de Quentin.
 - **Clés de licence à activer (04/12/2026, pour Licences)** : Pilote de projets (PJT, 59 €) : https://gumroad.com/products/islbav/edit. Publication et fusion de la PR #426 dès que la clé est active.
 - Couverture en double à supprimer : Générateur de devis, Trésorerie prévisionnelle, Organisateur d'événement (garder la

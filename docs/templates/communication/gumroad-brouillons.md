@@ -345,4 +345,4 @@ bouton « Ouvrir mon pack ». Aucune couverture : pas d'image `packs-<slug>-couv
 
 | Code | Produit | Identifiant Gumroad | Permalien | Prix | Statut |
 |------|---------|---------------------|-----------|------|--------|
-| PNR | Liste d'achats | tYJaUeq3oAD36VQgPmJ0Bw== | /l/liste-achats | 12 € (provisoire, à confirmer par Quentin) | **brouillon** : manquent le lien d'accès (`/connexion/`), la couverture (`assets/templates-liste-achats-couverture.png`, à mettre en ligne) et la clé de licence |
+| PNR | Liste d'achats | tYJaUeq3oAD36VQgPmJ0Bw== | /l/liste-achats | 12 € (provisoire, à confirmer par Quentin) | **brouillon**, lien d'accès `/connexion/` ajouté le 28/12 : manquent la couverture (`assets/templates-liste-achats-couverture.png`, à mettre en ligne) et la clé de licence |
