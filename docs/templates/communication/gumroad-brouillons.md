@@ -340,3 +340,9 @@ bouton « Ouvrir mon pack ». Aucune couverture : pas d'image `packs-<slug>-couv
 | PNS | Pack Écoles et formateurs | ShSmzOm_zm-_El2YWLbgYg== | /l/pack-enseignant | 111 € | **en vente** (27/11/2026) |
 | PFA | Pack Maison et famille | 99eGWGaue9QqJFk_Rh_4SA== | /l/pack-famille | 67 € | **en vente** (27/11/2026) |
 | PAR | Pack Papiers et décisions d’argent | M6p4-RqavJe9FM9mxSsokw== | /l/pack-argent | 60 € | **en vente** (27/11/2026) |
+
+## Liste d'achats (brouillon créé le 14/12/2026, complété le 28/12/2026)
+
+| Code | Produit | Identifiant Gumroad | Permalien | Prix | Statut |
+|------|---------|---------------------|-----------|------|--------|
+| PNR | Liste d'achats | tYJaUeq3oAD36VQgPmJ0Bw== | /l/liste-achats | 12 € (provisoire, à confirmer par Quentin) | **brouillon** : manquent le lien d'accès (`/connexion/`), la couverture (`assets/templates-liste-achats-couverture.png`, à mettre en ligne) et la clé de licence |
