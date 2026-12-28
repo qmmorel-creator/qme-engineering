@@ -1,5 +1,6 @@
 # État · Tunnel de vente (une ligne par passage, la plus récente en tête)
 
+- 2026-12-28 (soir) · Inchangé, à valider par Quentin : Barlier, brouillon r2216594217397837030 (créneaux) ; brouillons Pendulier, ARVA, Givry, Barteau et Kelly (OVH) ; SDMI. Aucune relance due, aucun mail de prospect du tunnel depuis le 25/12.
 - 2026-12-25 (soir) · Inchangé (Noël) : Barlier, brouillons et SDMI toujours en attente de Quentin. Aucune relance due, aucun mail de prospect du tunnel.
 - 2026-12-24 (soir) · Inchangé, à valider par Quentin (transmis au GOD) : Barlier, brouillon r2216594217397837030 ; brouillons Pendulier, ARVA, Givry, Barteau et Kelly (OVH) ; SDMI. Aucune relance due, aucun mail de prospect du tunnel, aucune session réveillée.
 - 2026-12-23 (soir) · Inchangé, à valider par Quentin (transmis au GOD) : Barlier, brouillon r2216594217397837030 (créneaux à compléter) ; brouillons Pendulier, ARVA, Givry, Barteau et Kelly (OVH) ; SDMI. Aucune relance due, aucun mail de prospect du tunnel, aucune session réveillée.
