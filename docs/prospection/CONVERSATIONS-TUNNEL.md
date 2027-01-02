@@ -3,6 +3,7 @@
 Règle : `docs/prospection/PROMPT-MASTER-TUNNEL-VENTE.md` § 1 bis (décision de Quentin du 25/11/2026). Un client potentiel =
 une conversation dédiée (session enfant de Master Tunnel de vente, `session_0183EW52aSoTaYaYHgqbh564`), titre
 `[Tunnel] <Prénom Nom> · <Entreprise>`, tags `tunnel` et `tunnel:<slug>`. Ce registre est tenu par le Master.
+La colonne « Fiche QME » est une archive (module QME de Nexora retiré le 02/01/2027) : pour un nouveau prospect, mettre « — ».
 
 | Prospect | Conversation dédiée | Fiche QME | Projet Nexora | Créée le | État |
 |---|---|---|---|---|---|

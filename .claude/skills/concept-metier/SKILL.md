@@ -5,6 +5,10 @@ description: Campagne hebdomadaire QME « Concept métier » (session [MASTER] C
 
 # Concept métier (une campagne par semaine)
 
+> **Arrêtée le 10/12/2026** (décision de Quentin, registre des sessions). Cette procédure s'appuie sur les outils QME de
+> Nexora (`get_qme`, `list_qme`, `mutate_qme`), **retirés le 02/01/2027** : elle ne peut pas être relancée telle quelle.
+> Avant toute reprise, Quentin choisit où suivre les prospects (`CLAUDE.md`, « Suivi des prospects et des clients »).
+
 Décision de Quentin du 27/11/2026, transmise par le GOD (`session_0183EW54bFyxAQcskkhnKJvb`) et confirmée dans la session
 maître. Remplace la campagne quotidienne par concept (`campagne-concept`, dont le suivi des vagues déjà lancées continue).
 Objectif : vendre du **sur-mesure à partir de 1 500 € HT** à des métiers dont le besoin est trop particulier pour un

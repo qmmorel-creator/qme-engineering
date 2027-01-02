@@ -2,7 +2,7 @@
 
 Sous-master `[Production] Licences` (`session_0183EW533FcUsTe1HcA8zwfT`), sous le [MASTER] Production. Créé le
 27/11/2026. Dossier `docs/` : non publié par Netlify (404). **Aucune adresse e-mail, aucun identifiant, mot de passe ni
-secret dans ce fichier** : les adresses des acheteurs restent dans Gumroad, celles des clients dans Nexora Optim › QME.
+secret dans ce fichier** : les adresses des acheteurs restent dans Gumroad, celles des clients dans leur projet Nexora.
 
 ## 1. Inventaire du 27/11/2026
 

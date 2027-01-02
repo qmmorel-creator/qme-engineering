@@ -1,7 +1,7 @@
 # Journal des campagnes de prospection par concept
 
 Tenu par le skill `.claude/skills/campagne-concept/` (session maître, lundi–vendredi 13 h 47). Une section par campagne,
-la plus récente en haut. La source de vérité des prospects reste **Nexora Optim › QME** (`vague` de chaque fiche) ; ce
+la plus récente en haut. Les prospects étaient suivis dans Nexora Optim › QME, retiré le 02/01/2027 ; ce
 fichier sert à éviter les doublons de thèmes et à garder les écartés et les réserves.
 
 ## Thèmes déjà traités

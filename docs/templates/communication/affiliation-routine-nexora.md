@@ -1,5 +1,10 @@
 # Routine d'envoi et de surveillance · affiliation, version Nexora (à partir de la migration)
 
+> **Suspendue depuis le 02/01/2027.** La file d'envoi et le pilotage décrits ici vivaient dans le module QME de Nexora,
+> retiré ce jour-là : plus aucun envoi en série n'est possible par cette routine. Les créateurs en discussion restent suivis
+> dans leur projet Nexora (skill `retour-affiliation`). Avant toute reprise, Quentin choisit où tenir la file ; ne jamais
+> repartir du Sheet gelé du 24/11/2026, qui ignore les envois faits depuis (risque de double envoi).
+
 Décision de Quentin du 24/11/2026 : la file d'envoi de l'affiliation quitte le Google Sheet « QME · Affiliation ·
 file d'envoi » (`1WL_lNTRSAUuCug93kgxNhLe6CSQI5icky75IrYlkpiQ`, gelé en archive) pour **Nexora Optim › QME ›
 Affiliation**, lue et écrite par le MCP Nexora (`get_qme`, `list_qme`, `mutate_qme`). Ce fichier remplace
