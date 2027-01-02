@@ -151,39 +151,42 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   avec un influenceur ou une agence d'influenceurs, partenariat, relance, réponse à un prospect. Un brouillon ou un envoi
   sans la signature « Bandeau » (version HTML) ne part pas. Procédure : `docs/templates/communication/signature/README.md`.
 
-## Suivi des prospects, des clients et de l'affiliation : Nexora Optim › QME (décision du 24/11/2026)
+## Suivi des prospects et des clients : projets Nexora (module QME retiré le 02/01/2027)
 
-- **Source unique** : l'onglet **QME de Nexora Optim** (`/qme`), lu et écrit par le MCP Nexora : `get_qme`
-  (`entity: "summary"` : relances dues, balle chez QME, prospects sérieux et tièdes), `list_qme` (filtres, pagination),
-  `mutate_qme` (étape, relance, balle, prochaine action, échanges datés, clients, devis `QME-AAAA-NNN`, contrats,
-  factures, créateurs et pilotage de la file d'affiliation). À lire avant toute relance, devis, réponse ou nouveau mail
-  à un prospect ; à mettre à jour le jour même par la session qui traite un échange. **Aucune tâche Nexora pour ce que
-  Claude fait automatiquement** (décision du 25/11/2026 : relances, envois, suivis de campagne) : une relance se suit par
-  la date `relance` de la fiche QME (filtre `dueOnly`), jamais par `create_task`. Avant de conclure qu'un prospect attend une réponse, chercher
-  `to:<adresse>` dans tous les fils Gmail.
-- **Jamais de prospect sans adresse e-mail** (décision de Quentin du 24/11/2026) : une entreprise sans adresse e-mail publique (formulaire, téléphone seul) n'est pas créée dans Nexora Optim › QME ; l'étape `pas-de-mail` n'est plus utilisée, et les 410 fiches qui la portaient ont été supprimées le 24/11/2026.
+- **Le module QME de Nexora Optim n'existe plus** (décision de Quentin du 01/01/2027, publiée le 02/01/2027) : ni l'écran
+  `/qme`, ni les outils du connecteur `get_qme`, `list_qme`, `mutate_qme`, `get_qme_dashboard`, `get_qme_quote`… Ne plus les
+  appeler. Un document du dépôt qui les cite encore est une archive : les règles ci-dessous priment.
+- **Source unique du suivi** : le **projet Nexora du prospect**, avec sa tâche « État global du prospect » (étape par le
+  statut, échanges datés, balle, prochaine action, montant en jeu) et sa Note Bible (documents et devis émis). À lire avant
+  toute relance, devis, réponse ou nouveau mail ; à mettre à jour le jour même par la session qui traite un échange.
+- **Relance** : la **date de fin** de la tâche « État global » est la date du prochain point. Relances dues : `list_tasks`,
+  `query: "État global du prospect"`, `dateTo:` aujourd'hui, sans les statuts Refus et Signé. **Aucune tâche Nexora pour ce que Claude fait
+  automatiquement** (décision du 25/11/2026 : relances, envois, suivis de campagne). Avant de conclure qu'un prospect
+  attend une réponse, chercher `to:<adresse>` dans tous les fils Gmail.
+- **Prospection de masse arrêtée** le 10/12/2026 (registre des sessions) : les entreprises seulement contactées n'ont plus
+  de fiche. Avant tout nouveau contact : liste d'opposition du site, `docs/prospection/desinscrits.md`, puis Gmail
+  `in:anywhere <domaine>`. Reprendre une campagne demande à Quentin de choisir d'abord où suivre les prospects.
 - `docs/prospection/suivi-prospects.md`, `journal-refus.md` et le Sheet « QME · Affiliation · file d'envoi » sont des
-  **archives** (état au 24/11/2026, migré dans Nexora) : ne plus les modifier.
+  **archives** (état au 24/11/2026) : ne plus les modifier.
 - La **liste d'opposition du site** reste la référence des désinscriptions (`REGLES-PROSPECTION.md`) : une réponse
-  « stop » ou hostile y est inscrite le jour même, ET le prospect ou créateur passe à l'étape `oppose` dans Nexora.
-- Ventes, audience, essais et plannings restent dans leurs sources (Gumroad, site, Sheets) : Nexora les lit en direct
-  (`get_qme_dashboard`), sans copie. Référence : `docs/QME.md` du dépôt nexora.
+  « stop » ou hostile y est inscrite le jour même, ET la tâche « État global », si elle existe, passe en Refus.
+- Ventes, audience, essais et plannings se lisent dans leurs sources : Gumroad, site (GoatCounter, `/admin/essais/`), Sheets.
 - **Un projet Nexora par prospect** (décision du 24/11/2026), dans le dossier « QM Engineering ». À sa création, il
   reçoit toujours une tâche **« État global du prospect »**, dont le statut est l'un des six statuts réservés aux
-  projets prospects : Prospect, Discussion, Offre envoyée, Négociation, Refus, Signé. Ce statut suit chaque échange,
-  en même temps que la fiche QME du prospect, et une **Note Bible** (voir plus bas). Procédure et identifiants :
+  projets prospects : Prospect, Discussion, Offre envoyée, Négociation, Refus, Signé. Ce statut suit chaque échange. Le
+  projet reçoit aussi une **Note Bible** (voir plus bas). Procédure et identifiants :
   `docs/prospection/NEXORA-PROSPECTS.md`.
 - **Mise à jour de Nexora après chaque action** (règle absolue, décision du 24/11/2026) : chaque traitement d'un
   prospect, d'un client ou d'un créateur en discussion (mail reçu ou envoyé, réponse, relance, appel, visio, concept,
   proposition, devis, contrat, facture, refus) est reporté **le jour même, avant de rendre la main**, dans tous les
-  endroits concernés de Nexora Optim : fiche QME (échanges, étape, balle, prochaine action, relance), fiche client et
-  devis, tâche « État global du prospect », Note Bible, tâches de réunion du projet (aucune tâche de relance). Liste de contrôle :
+  endroits concernés de Nexora Optim : tâche « État global du prospect » (statut, échanges datés, balle, prochaine action,
+  date du prochain point), Note Bible, tâches de réunion du projet (aucune tâche de relance). Liste de contrôle :
   `docs/prospection/NEXORA-PROSPECTS.md` § 2. Une action non reportée dans Nexora est considérée comme non faite.
 - **Note Bible par prospect** (décision du 24/11/2026) : chaque projet prospect a une tâche « Note Bible · <Prospect> »
   (type Notes, statut Valable) qui porte **en tête le lien de la page de concept**, puis la liste de tous les PDF émis
   (type, date, version, lien Drive). À chaque document émis : copie du PDF dans le dossier Drive du prospect
-  (`04 - Prospects & clients`), ligne ajoutée à la Note Bible, lien reporté dans la fiche QME (`conceptUrl`,
-  `conceptPdf`, `pdf` du devis). Modèle et rangement : `docs/prospection/NEXORA-PROSPECTS.md` § 3.
+  (`04 - Prospects & clients`), ligne et pièce jointe ajoutées à la Note Bible (numéro et montant pour un devis). Modèle et
+  rangement : `docs/prospection/NEXORA-PROSPECTS.md` § 3.
 
 ## Master Concept métier : sur-mesure pour des métiers non couverts (décision du 27/11/2026)
 
@@ -217,7 +220,7 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
   de rôle mail par mail, chacune s'étalant sur plusieurs jours si besoin), copie cachée vers la boîte pro de Quentin, signature et mention
   d'opposition ajoutées par le serveur, opposition relue avant chaque envoi.
 - **Page et brouillon validés par Quentin avant tout envoi** ; projets Nexora seulement pour les retours intéressés,
-  après son accord. Prospects tenus à jour dans Nexora Optim › QME (`vague: "cible-<sujet>"`).
+  après son accord.
 
 ## Concepts : personnalisés au secteur, jamais un SaaS générique (décision du 27/11/2026)
 
@@ -232,16 +235,13 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 - **Skill de référence : `.claude/skills/concept-prospect/` du dépôt** (règle intégrée, versionnée ici). Il prime sur le
   skill claude.ai `anthropic-skills:concept-prospect`, resté générique : toujours appeler `concept-prospect` (version du dépôt).
 
-## Concepts : registre dans Nexora Optim › QME › Concepts (décision du 24/11/2026)
+## Concepts : registre dans le dépôt et la Note Bible (module QME retiré le 02/01/2027)
 
-- **Tout agent qui crée ou modifie un concept** (page `concepts/<slug>/`, PDF, démo de concept, généré à la main ou par
-  `outils/concepts/registres.mjs`) **l'enregistre ou le met à jour le jour même dans Nexora** : MCP Nexora
-  `mutate_qme`, `entity: "concept"`, `action: "upsert_many"`, éléments donnés par
-  `node outils/concepts/registre-nexora.mjs <slug…>` (identifiant stable `cpt-<slug>` : rejouer ne crée pas de doublon).
-  Puis compléter dans le même appel ou juste après : `statut` (`brouillon`, `en-ligne`, `envoye`, `discussion`, `retenu`,
-  `abandonne`), `segment`, `vague`, `dateEnvoi`, et `prospectId` ou `clientId` (lus par `list_qme`), et mettre le
-  `conceptUrl` de la fiche prospect. Un envoi, une réponse ou un abandon met aussi le statut du concept à jour.
-  Un concept absent de Nexora est un oubli à corriger : vérifier avec `list_qme` (`domain: "concepts"`).
+- Le registre des concepts de Nexora a disparu avec le module QME. **La page `concepts/<slug>/` du dépôt fait foi** ; le
+  lien avec le prospect est porté par sa **Note Bible** : page de concept en tête, puis une ligne `[Concept]` par version
+  envoyée (date, version, lien Drive). Tout agent qui crée, modifie ou envoie un concept la met à jour le jour même.
+- L'état du concept (envoyé, en discussion, retenu, abandonné) se lit dans la tâche « État global » du prospect.
+- Un concept sans prospect (concept métier) est suivi dans `docs/prospection/campagnes-concept.md`.
 
 ## Gumroad : référent unique (décision du 24/11/2026)
 
@@ -316,11 +316,12 @@ Site de QME (Quentin Morel Engineering) et templates vendus sur Gumroad. Lire `R
 
 - **Référent unique : la session « [MASTER] Suivi Influenceurs »** (`session_0183EW53pHmtjN8ttBAEgiRL`, décision de
   Quentin du 24/11/2026). Tout ce qui concerne les influenceurs, créateurs et agences d'influenceurs pour l'affiliation
-  (vagues 1 et 2, réponses, brouillons, relances, commissions, démos personnalisées, fiches créateurs de Nexora Optim ›
-  QME › Affiliation, y compris Laurine / Optimind et Odélia / Yuzu) est traité par cette session. Les autres sessions
+  (vagues 1 et 2, réponses, brouillons, relances, commissions, démos personnalisées, projets Nexora des
+  créateurs en discussion, y compris Laurine / Optimind et Odélia / Yuzu) est traité par cette session. Les autres sessions
   n'y écrivent, n'y envoient et n'y modifient rien : elles renvoient Quentin vers elle ou lui transmettent l'élément
-  (`send_message`), sans rien transférer ni supprimer d'autre sans l'accord de Quentin. Routine :
-  `docs/templates/communication/affiliation-routine-nexora.md`.
+  (`send_message`), sans rien transférer ni supprimer d'autre sans l'accord de Quentin. La
+  routine d'envoi en série est **suspendue** : sa file vivait dans le module QME retiré
+  (`docs/templates/communication/affiliation-routine-nexora.md`).
 - **Retour d'un influenceur intéressé** : skill `.claude/skills/retour-affiliation/` (analyse de la niche, démo
   personnalisée `/demo/<prénom>`, vidéo privée, brouillon en deux volets : produits à recommander contre commission,
   puis sur-mesure pour lui). Aucun taux de commission dans les mails : le demander à Quentin à chaque fois. Rien

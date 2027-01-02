@@ -4,20 +4,22 @@ Référence obligatoire pour toute session (humaine ou agent) qui traite un pros
 de l'affiliation en discussion. Décisions de Quentin du 24/11/2026. `docs/prospection/suivi-prospects.md` est une
 archive : la procédure à jour est ici.
 
+**Mise à jour du 02/01/2027** : le module QME de Nexora (écran `/qme`, outils `get_qme`, `list_qme`, `mutate_qme`) est
+retiré. Ce qui se notait sur les fiches QME (échanges, balle, prochaine action, relance, devis) se note désormais dans la
+tâche « État global du prospect » et la Note Bible du projet. Les anciennes fiches ne sont plus lisibles par le
+connecteur : en cas de trou, repartir de Gmail et de Drive.
+
 ## 1. Où vit l'information d'un prospect
 
 | Endroit | Outil (MCP Nexora) | Contenu |
 |---|---|---|
-| Fiche QME du prospect (`/qme`) | `get_qme`, `list_qme`, `mutate_qme` `entity: "prospect"` (ou `"createur"`) | étape, niveau, balle, prochaine action, relance, dernier message, échanges datés, `conceptUrl`, `gmailFil` |
-| Fiche QME du client | `mutate_qme` `entity: "client"` | `conceptUrl`, `conceptPdf`, `conceptTitre`, `conceptDate`, `propositionPdf`, `prodUrl`, échanges |
-| Devis, contrats, factures | `mutate_qme` `entity: "devis"` / `"contrat"` / `"facture"` | numéro `QME-AAAA-NNN`, version, statut, montants, lien `pdf` |
 | Projet Nexora du prospect | `list_projects`, `list_tasks` | dossier « QM Engineering », un projet par prospect |
-| Tâche « État global du prospect » | `update_task` | statut parmi les six statuts prospects + description datée |
-| Tâche « Note Bible · <prospect> » | `update_task` | lien de la page de concept en tête, liste de tous les documents émis |
-| Tâches d'action et réunions | `create_task`, `complete_task`, `save_meeting_report` | une tâche par action que Quentin doit faire lui-même ; **aucune tâche pour une relance ni pour ce que Claude fait automatiquement** (décision du 25/11/2026) : la relance se suit par la date `relance` de la fiche QME |
+| Tâche « État global du prospect » | `update_task` | statut parmi les six statuts prospects ; description : échanges datés, balle, prochaine action, montant en jeu, fil Gmail ; **date de fin = date du prochain point** |
+| Tâche « Note Bible · <prospect> » | `update_task` | lien de la page de concept en tête, liste de tous les documents émis ; pour un devis : numéro `QME-AAAA-NNN`, version, montant, statut |
+| Tâches d'action et réunions | `create_task`, `complete_task`, `save_meeting_report` | une tâche par action que Quentin doit faire lui-même ; **aucune tâche pour une relance ni pour ce que Claude fait automatiquement** (décision du 25/11/2026) : la relance se suit par la date de fin de la tâche « État global » |
 | Dossier Google Drive du prospect | Google Drive | copie de chaque PDF émis |
 
-**Jamais de prospect sans adresse e-mail** (décision de Quentin du 24/11/2026) : une entreprise sans adresse e-mail publique (formulaire, téléphone seul) n'est pas créée dans Nexora Optim › QME ; l'étape `pas-de-mail` n'est plus utilisée, et les 410 fiches qui la portaient ont été supprimées le 24/11/2026.
+**Jamais de prospect sans adresse e-mail** (décision de Quentin du 24/11/2026) : une entreprise sans adresse e-mail publique (formulaire, téléphone seul) ne reçoit pas de projet Nexora.
 
 La liste d'opposition du site reste la référence des désinscriptions (`docs/templates/communication/REGLES-PROSPECTION.md`).
 
@@ -28,30 +30,23 @@ contrat, facture, refus, « stop », changement de prochaine action), la session
 avant de rendre la main**, tous les endroits concernés du § 1. Une action non reportée dans Nexora est considérée comme
 non faite.
 
-Avant d'agir : lire la fiche QME (`get_qme` avec l'id), la tâche « État global » et la Note Bible du projet ; chercher
+Avant d'agir : lire la tâche « État global » et la Note Bible du projet (`list_tasks` avec `projectId`, `get_task`) ; chercher
 `to:<adresse>` dans tous les fils Gmail avant de conclure qu'un prospect attend une réponse.
 
 Après l'action, passer cette liste dans l'ordre :
 
-1. **Fiche QME** (`mutate_qme`, `update`, avec `expectedRevision` lue juste avant) : ajouter un élément à `echanges`
-   (date, `sens` `recu` / `envoye` / `note`, contenu court, `montant` s'il y a un prix ; relire la liste avant, elle
-   est remplacée en entier), puis `etape`, `balle`, `prochaineAction`, `relance`, `dernierMessage`, `niveau` selon le
-   cas. Jamais le texte intégral d'un mail : une citation courte suffit.
-2. **Fiche client, devis, contrat, facture** s'ils existent ou naissent de l'action : créer ou mettre à jour l'entité,
-   avec le lien du PDF (`conceptPdf`, `propositionPdf`, `pdf` du devis).
-3. **Tâche « État global du prospect »** : statut (§ 4) et description réécrite : qui, quoi, état daté, balle,
-   prochaine action.
-4. **Note Bible** : une ligne par document émis (§ 3), et le lien de la page de concept en tête dès qu'il existe.
-5. **Drive** : copie du PDF émis dans le dossier du prospect (§ 3.3).
-6. **Tâches du projet** : aucune tâche de relance (décision du 25/11/2026 : la relance se suit par la date `relance` de la
-   fiche QME) ; un rendez-vous = une
-   tâche de type Réunions avec ses heures, puis son compte rendu (`save_meeting_report`) ; une action terminée =
+1. **Tâche « État global du prospect »** (`update_task`, version lue juste avant) : statut (§ 4), description réécrite (qui,
+   quoi, échanges datés avec une citation courte, balle, prochaine action, montant en jeu) et date de fin = date du
+   prochain point. Jamais le texte intégral d'un mail.
+2. **Note Bible** : une ligne par document émis (§ 3), devis et contrats avec leur numéro, montant et statut, et le lien de la page de concept en tête dès qu'il existe.
+3. **Drive** : copie du PDF émis dans le dossier du prospect (§ 3.3).
+4. **Tâches du projet** : aucune tâche de relance (décision du 25/11/2026) ; un rendez-vous = une tâche de type Réunions avec ses heures, puis son compte rendu (`save_meeting_report`) ; une action terminée =
    `complete_task`.
-7. **Relire** ce qui a été écrit (`get_qme`, `get_task`) avant d'annoncer que c'est fait.
+5. **Relire** ce qui a été écrit (`get_task`) avant d'annoncer que c'est fait.
 
-Refus ou « stop » : fiche en `perdu` (ou `oppose` pour un « stop » ou une réponse hostile, avec inscription sur la
-liste d'opposition le jour même), `motifSortie`, tâche « État global » en **Refus**. Contrat signé : fiche client
-`signe`, contrat créé, tâche « État global » en **Signé**.
+Refus ou « stop » : tâche « État global » en **Refus**, motif et date dans la description (« stop » ou réponse hostile :
+inscription sur la liste d'opposition du site le jour même). Contrat signé : tâche « État global » en **Signé**, contrat
+ajouté à la Note Bible.
 
 ## 3. Note Bible du prospect
 
@@ -92,8 +87,7 @@ Réserve : ce qui n'a pas pu être vérifié ou archivé.
 À **chaque document émis** (concept, nouvelle version, proposition, devis, contre-proposition, contrat, facture,
 plaquette ou références envoyées) : ajouter sa ligne, sans effacer les versions précédentes. Une version remplacée
 reste listée avec la mention « remplacée par vN ». Un document prêt mais non envoyé est noté « NON envoyé ».
-Dès qu'une page de concept existe, son lien passe **en tête** de la note et dans `conceptUrl` des fiches QME
-prospect et client.
+Dès qu'une page de concept existe, son lien passe **en tête** de la note.
 
 ### 3.3 Rangement Drive
 
@@ -119,8 +113,8 @@ Dès qu'un prospect répond avec intérêt (ou qu'un créateur de l'affiliation 
 3. Créer la tâche **« État global du prospect »** (type Tâches, responsable Quentin Morel, dates du jour), au statut
    qui correspond à l'étape.
 4. Créer la **Note Bible** (§ 3.1) et, si un document a déjà été émis, le dossier Drive (§ 3.3).
-5. Relier la fiche QME : vérifier que le prospect existe dans `/qme` (sinon `mutate_qme` `create`) et y reporter
-   l'échange qui a déclenché la création.
+5. Reporter dans « État global » l'échange qui a déclenché la création, le fil Gmail (`sourceThreadId`) et la date du
+   prochain point (date de fin).
 
 Les tâches propres à un prospect vont dans son projet, pas dans « QME - Stratégie ».
 

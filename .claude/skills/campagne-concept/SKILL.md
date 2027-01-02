@@ -5,6 +5,10 @@ description: Campagne quotidienne de prospection QME par concept (lundi–vendre
 
 # Campagne quotidienne par concept
 
+> **Arrêtée le 10/12/2026** (décision de Quentin, registre des sessions). Cette procédure s'appuie sur les outils QME de
+> Nexora (`get_qme`, `list_qme`, `mutate_qme`), **retirés le 02/01/2027** : elle ne peut pas être relancée telle quelle.
+> Avant toute reprise, Quentin choisit où suivre les prospects (`CLAUDE.md`, « Suivi des prospects et des clients »).
+
 > **Remplacé le 27/11/2026** par le skill `concept-metier` (décision de Quentin : un métier par semaine, plaquette PDF,
 > sur-mesure à partir de 1 500 € HT). Ce skill ne sert plus qu'au suivi des vagues déjà envoyées depuis Gmail
 > (registres, frigoristes, dégraissage des hottes) : réponses et relance J+7 dans le même fil (§ 1).

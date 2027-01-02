@@ -5,6 +5,10 @@ description: Campagne ciblée de prospection QME autour d'un template ou d'un pa
 
 # Campagne ciblée par pack
 
+> **Arrêtée le 10/12/2026** (décision de Quentin, registre des sessions). Cette procédure s'appuie sur les outils QME de
+> Nexora (`get_qme`, `list_qme`, `mutate_qme`), **retirés le 02/01/2027** : elle ne peut pas être relancée telle quelle.
+> Avant toute reprise, Quentin choisit où suivre les prospects (`CLAUDE.md`, « Suivi des prospects et des clients »).
+
 Modèle : vague « auto-écoles » du 25/11/2026 (`outils/prospection/campagnes/auto-ecole.mjs`, `/concepts/auto-ecole/`,
 journal `docs/prospection/campagne-auto-ecole.md`). Différence avec `campagne-concept` : on ne conçoit pas un outil
 nouveau, on présente un **template ou un pack déjà prêt** à tout un secteur, à grande échelle, avec l'ouverture sur le

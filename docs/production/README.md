@@ -33,7 +33,7 @@ Il envoie au master Production (`send_message`) le dossier de passation :
    outils existants à brancher, hébergement) ;
 4. interlocuteurs côté client et canal préféré.
 
-Le master vérifie que ces éléments sont dans Nexora (`get_qme` client et devis). Un dossier incomplet est renvoyé au
+Le master vérifie que ces éléments sont dans Nexora (« État global » et Note Bible du projet). Un dossier incomplet est renvoyé au
 Tunnel avec la liste des manques ; **aucune réalisation ne démarre sur un devis non accepté**.
 
 La conversation `[Tunnel]` reste ouverte jusqu'à la mise en service (facturation, échanges commerciaux) ; la

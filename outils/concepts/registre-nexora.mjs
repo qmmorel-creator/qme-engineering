@@ -1,3 +1,5 @@
+// OBSOLÈTE depuis le 02/01/2027 : le registre des concepts de Nexora (module QME, outil mutate_qme) est retiré.
+// Gardé pour lister les concepts du dépôt (nom, titre, dates) ; ne plus chercher à l'enregistrer dans Nexora.
 // node outils/concepts/registre-nexora.mjs [slug…] → éléments à passer à mutate_qme (MCP Nexora) :
 //   { entity: "concept", action: "upsert_many", items: [...], idempotencyKey: "concepts-<date>-<slugs>" }
 // Registre des concepts dans Nexora Optim › QME › Concepts (règle de CLAUDE.md, décision du 24/11/2026) : tout agent

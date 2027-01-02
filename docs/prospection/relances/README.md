@@ -8,18 +8,18 @@ du conteneur.
 
 1. **Opposition** (`docs/templates/communication/REGLES-PROSPECTION.md`) :
    - exclure les adresses et domaines de `docs/prospection/desinscrits.md` ;
-   - exclure les fiches Nexora à l'étape `oppose` ou `perdu` ;
-   - exclure toute fiche dont les échanges contiennent « stop », « désinscri », « Énervé », « ne plus contacter » ou « ne plus relancer » ;
+   - exclure les projets Nexora dont la tâche « État global » est en Refus ;
+   - exclure toute personne dont les échanges (Gmail, « État global ») contiennent « stop », « désinscri », « Énervé », « ne plus contacter » ou « ne plus relancer » ;
    - vérifier la liste d'opposition du site : `GET /api/compte/opposition`, avec le code administrateur ou l'en-tête `X-Opposition-Token`.
 2. **Mention d'opposition** en dernier paragraphe, avec le lien personnel. L'outil l'ajoute, en français ou en anglais.
 3. **Signature graphique « Bandeau »** dans la version HTML : six images en `cid:att0` à `att5`, à joindre telles
    quelles (`attachments`). L'outil reprend `netlify/lib/signature.mjs`.
-4. **Suivi** : la cible et l'état se lisent dans **Nexora Optim › QME**. Chaque envoi est reporté le jour même
+4. **Suivi** : l'état se lit dans le **projet Nexora** du prospect (module QME retiré le 02/01/2027). Chaque envoi est reporté le jour même
    (`docs/prospection/NEXORA-PROSPECTS.md` § 2).
 5. **Aucun envoi sans le feu vert de Quentin**. Les brouillons d'abord, avec un exemple par vague.
 6. **Pas de copie à Floriane Jolliot** : les relances de campagne sont des mails de masse (règle du 27/11/2026 dans
    `CLAUDE.md`). La copie à Floriane est réservée aux mails personnalisés.
-7. **Aucune tâche Nexora pour une relance** (règle du 25/11/2026) : la relance se suit par la date `relance` de la fiche QME.
+7. **Aucune tâche Nexora pour une relance** (règle du 25/11/2026) : la relance se suit par la date de fin de la tâche « État global ».
 
 ## Modes
 

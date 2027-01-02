@@ -1,5 +1,9 @@
 # Agent prospection QME (quotidien) · prompt
 
+> **Arrêtée le 10/12/2026** (décision de Quentin, registre des sessions). Cette procédure s'appuie sur les outils QME de
+> Nexora (`get_qme`, `list_qme`, `mutate_qme`), **retirés le 02/01/2027** : elle ne peut pas être relancée telle quelle.
+> Avant toute reprise, Quentin choisit où suivre les prospects (`CLAUDE.md`, « Suivi des prospects et des clients »).
+
 Demande de Quentin du 24/11/2026 : un agent unique de prospection qui tourne une fois par jour, lance le nettoyage des
 refus, repère les relances à faire, regarde ce que font les autres sessions en matière de prospection et intègre tout
 dans Nexora Optim › QME. Il est à la prospection ce que l'« Agent contenu réseaux sociaux QME (quotidien) » est au

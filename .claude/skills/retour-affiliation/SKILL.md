@@ -146,13 +146,11 @@ Appliquer le skill `video-demo`, sections 1 et 2 seulement : pas de programmatio
 
 ## 7. Fiche Nexora et demande à Quentin
 
-1. Fiche du créateur dans **Nexora Optim › QME** (MCP `list_qme` `domain: "createurs"`, puis `mutate_qme`
-   `entity: "createur"`, source unique depuis le 24/11/2026 ; le Sheet « file d'envoi » est une archive) :
-   `etape: "interesse"`, `reponse` (date et extrait), `prochaineAction` :
+1. **Projet Nexora** du créateur (module QME retiré le 02/01/2027 ; le Sheet « file d'envoi » est une archive) : vérifier
+   qu'il n'existe pas déjà (`list_tasks`, `query` : nom), sinon le créer avec sa tâche « État global du prospect » au
+   statut Discussion et sa **Note Bible**, lien de la démo en tête (`docs/prospection/NEXORA-PROSPECTS.md` § 3 et § 4).
+   Dans l'État global : réponse (date et extrait), puis
    `EN COURS : retour préparé (PR #N, brouillon prêt), en attente de Quentin`.
-   La routine de surveillance ignore les créateurs dont l'étape n'est plus `envoye` : pas de double traitement.
-   Créer aussi son **projet Nexora** (tâche « État global du prospect » au statut Discussion et **Note Bible** avec
-   le lien de la démo en tête) : `docs/prospection/NEXORA-PROSPECTS.md` § 3 et § 4.
 2. Compte rendu à Quentin. En mode automatique, une `PushNotification` de moins de 200 caractères, puis le
    détail :
    - résumé de la niche ;
@@ -176,9 +174,9 @@ Appliquer le skill `video-demo`, sections 1 et 2 seulement : pas de programmatio
 4. Contrôler l'envoi :
    - `get_thread` : le message est dans le fil ;
    - `search_threads` avec `in:sent filename:<nom du fichier>` : la pièce jointe est partie.
-5. Fiche Nexora du créateur : `prochaineAction` `TRAITÉ : réponse envoyée le JJ/MM HH:MM (démo, vidéo, commission,
-   sur mesure, visio) ; ne pas relancer automatiquement`, et un élément `echanges` (`sens: "envoye"`). S'il devient
-   partenaire : `etape: "partenaire"`. Mettre à jour le même jour la tâche « État global du prospect », la Note Bible
+5. État global du créateur : `TRAITÉ : réponse envoyée le JJ/MM HH:MM (démo, vidéo, commission,
+   sur mesure, visio) ; ne pas relancer automatiquement`, avec l'échange daté. S'il devient
+   partenaire : statut Signé. Mettre à jour le même jour la Note Bible
    (vidéo privée, PDF éventuels copiés dans son dossier Drive) et les tâches du projet : liste de contrôle
    `docs/prospection/NEXORA-PROSPECTS.md` § 2.
 6. Le taux de commission validé se configure dans Gumroad au moment de créer son lien. L'accès gratuit
@@ -187,8 +185,8 @@ Appliquer le skill `video-demo`, sections 1 et 2 seulement : pas de programmatio
 
 ## Ce qu'il ne faut pas faire
 
-- Envoyer un message à une autre session Claude : c'est bloqué par les permissions. Passer par la fiche
-  Nexora du créateur (`mutate_qme`).
+- Envoyer un message à une autre session Claude : c'est bloqué par les permissions. Passer par le projet
+  Nexora du créateur (tâche « État global », `update_task`).
 - Rendre un fichier Drive public pour contourner une pièce jointe.
 - Reprendre un scénario vidéo sans le relire (durée, frappe, dates).
 - Proposer un template qui n'est pas en vente, ou citer un pack dont la page ne répond pas.

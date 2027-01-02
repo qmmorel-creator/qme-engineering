@@ -1,7 +1,6 @@
 // node outils/concepts/registres.mjs [slug…] → concepts/<slug>/index.html
 // Concepts « registre de contrôle d'équipements » (stratégie docs/prospection/strategie-2026-12.md).
-// Après génération : enregistrer chaque concept dans Nexora (CLAUDE.md, § Concepts) avec
-// node outils/concepts/registre-nexora.mjs <slug…> puis mutate_qme (entity concept, upsert_many).
+// Après génération : lien et version dans la Note Bible du prospect (CLAUDE.md, § Concepts).
 // Données : outils/concepts/registres.json. Page générique d'un thème : champs facultatifs « court » (objet du mail de
 // contact) et « coeur » (bandeau central), le nom pouvant alors être « les … » (ex. « les frigoristes et climaticiens »). Maquettes en HTML (données fictives), page non indexée (netlify.toml).
 import fs from 'node:fs';

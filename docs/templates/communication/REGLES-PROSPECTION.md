@@ -27,7 +27,7 @@ La mention vient après la signature graphique QME (version HTML, obligatoire de
 **Signature impérative (décision du 23/11/2026)** : tout e-mail de prospection, qu'il porte sur du sur-mesure ou sur
 de l'affiliation avec un influenceur ou une agence d'influenceurs (relances et réponses comprises), porte la signature
 graphique « Bandeau ». Sans elle, le mail ne part pas, au même titre que sans la mention d'opposition. Avant d'écrire
-à un prospect déjà en discussion, lire sa fiche dans Nexora Optim › QME, sa tâche « État global du prospect » et sa
+à un prospect déjà en discussion, lire, dans son projet Nexora, sa tâche « État global du prospect » et sa
 Note Bible, puis tout mettre à jour le jour même après l'envoi (`docs/prospection/NEXORA-PROSPECTS.md` § 2 ;
 `suivi-prospects.md` est une archive).
 
